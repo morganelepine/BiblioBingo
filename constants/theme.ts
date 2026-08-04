@@ -1,0 +1,126 @@
+// ─── Colors ──────────────────────────────────────────────────────────────────
+export const Colors = {
+    // Core monochrome
+    primary: "#000000",
+    onPrimary: "#FFFFFF",
+    ink: "#000000",
+    canvas: "#FFFFFF",
+    inverseCanvas: "#000000",
+    inverseInk: "#FFFFFF",
+
+    // Ink opacity variants
+    inkSecondary: "rgba(0, 0, 0, 0.6)",
+    inkSubtle: "rgba(0, 0, 0, 0.55)",
+    inkMuted: "rgba(0, 0, 0, 0.5)",
+    inkFaint: "rgba(0, 0, 0, 0.45)",
+
+    // Surfaces
+    surfaceSoft: "#F7F7F5",
+    hairline: "#E6E6E6",
+    hairlineSoft: "#F1F1F1",
+
+    // Pastel blocks
+    blockGreen: "#AEE9AA",
+    blockOrange: "#FFC0A7",
+    blockCream: "#FEEBDA",
+    blockMauve: "#EAB8FF",
+    blockBlue: "#B3DEE2",
+    blockYellow: "#FFFDA1",
+    blockNavy: "#312d6c",
+
+    // Colorful texts
+    textGreen: "#3CA934",
+    textOrange: "#E4612D",
+    textMauve: "#A02DD2",
+    textBlue: "#1BABB8",
+    textYellow: "#DAD715",
+
+    // Accents
+    accentMagenta: "#FF3D8B",
+    semanticSuccess: "#1EA64A",
+    semanticError: "#CC0000",
+    overlayScrim: "#000000",
+} as const;
+
+export function pickBlockColor(id: string): string {
+    let h = 0;
+    for (const c of id) h = (h * 31 + (c.codePointAt(0) ?? 0)) & 0xffff;
+    return BlockColorList[h % BlockColorList.length];
+}
+
+// Category → block color for bingo cells
+export const CategoryBlock: Record<string, string> = {
+    author: Colors.blockYellow,
+    title: Colors.blockGreen,
+    cover: Colors.blockMauve,
+    genre: Colors.blockOrange,
+    theme: Colors.blockBlue,
+    reading: Colors.blockCream,
+};
+
+// ─── Typography ──────────────────────────────────────────────────────────────
+export const FontSize = {
+    displayXl: 86,
+    displayLg: 64,
+    displayMd: 46,
+    displaySm: 36,
+    headline: 26,
+    bodyXl: 24,
+    bodyLg: 20,
+    body: 18,
+    bodySm: 16,
+    button: 16,
+    bodyXs: 14,
+    caption: 12,
+} as const;
+
+// Approximating figmaSans variable weights with RN standard weights
+export const FontWeight = {
+    light: "300" as const,
+    regular: "400" as const,
+    medium: "500" as const,
+    semibold: "600" as const,
+    bold: "700" as const,
+} as const;
+
+import { Platform } from "react-native";
+
+export const FontFamily = {
+    sans: undefined as string | undefined,
+    mono: Platform.select({ ios: "Courier", android: "monospace" }) as string,
+} as const;
+
+// ─── Spacing (8px base) ──────────────────────────────────────────────────────
+export const Spacing = {
+    hair: 1,
+    micro: 2,
+    xxs: 4,
+    xs: 8,
+    sm: 12,
+    md: 16,
+    lg: 24,
+    xl: 32,
+    xxl: 48,
+    section: 96,
+} as const;
+
+// Ordered palette for rotating assignment (no blockNavy — too dark for cells)
+export const BlockColorList = [
+    Colors.blockGreen,
+    Colors.blockCream,
+    Colors.blockMauve,
+    Colors.blockYellow,
+    Colors.blockBlue,
+    Colors.blockOrange,
+] as const;
+
+// ─── Border Radius ───────────────────────────────────────────────────────────
+export const BorderRadius = {
+    xs: 2,
+    sm: 6,
+    md: 8,
+    lg: 24,
+    xl: 32,
+    pill: 50,
+    full: 9999,
+} as const;

@@ -1,0 +1,32 @@
+# Supabase CLI project config. Fill in `project_id` with your project's
+# reference id (Project Settings > General > Reference ID in the Supabase
+# dashboard), or run `supabase link --project-ref <ref>` once, which writes
+# it here automatically.
+project_id = "zfhfvjeiueendjnuemst"
+
+# Requires the caller's Supabase JWT (forwarded automatically by
+# supabase.functions.invoke() from the app) — same guarantee as the old
+# `security definer` SQL function only ever acting on auth.uid().
+
+[functions.evaluate-favorite-book-badge]
+verify_jwt = true
+
+[functions.evaluate-friendship-badge]
+verify_jwt = true
+
+[functions.evaluate-cell-badges]
+verify_jwt = true
+
+[functions.delete-account]
+verify_jwt = true
+
+# Never called by the app — only by pg_cron with the project's secret key as
+# its bearer token (see the pg_cron block near the end of schema.sql). The
+# secret key isn't a JWT, so "verify JWT with legacy secret" must stay off —
+# verifyServiceRole() in _shared/auth.ts is the only auth these two get.
+
+[functions.renew-constant-bingo]
+verify_jwt = false
+
+[functions.send-inactivity-reminders]
+verify_jwt = false

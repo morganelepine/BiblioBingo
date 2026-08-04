@@ -1,0 +1,105 @@
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { FavoritesList } from "../../components/books/FavoritesList";
+import { MineSubTab, Tab } from "../../components/books/BooksHeader";
+import { MyGridBooksList } from "../../components/books/MyGridBooksList";
+import { UserBooksList } from "../../components/books/UserBooksList";
+import { ErrorState } from "../../components/ui/ErrorState";
+import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
+import { useBingosQuery } from "../../hooks/useBingos";
+import { useBooksQuery } from "../../hooks/useBooks";
+import { useFavoriteBooksQuery } from "../../hooks/useFavoriteBooks";
+import { useUserBooksQuery } from "../../hooks/useUserBooks";
+
+export default function BooksScreen() {
+    const [activeTab, setActiveTab] = useState<Tab>("mine");
+    const [mineSubTab, setMineSubTab] = useState<MineSubTab>("withCell");
+
+    const { data: books, isLoading, isError, refetch } = useBooksQuery();
+    const { data: bingos } = useBingosQuery();
+    const {
+        data: userBooks,
+        isLoading: isUserBooksLoading,
+        isError: isUserBooksError,
+        refetch: refetchUserBooks,
+    } = useUserBooksQuery();
+    const {
+        data: favoriteBooks,
+        isLoading: isFavoritesLoading,
+        isError: isFavoritesError,
+        refetch: refetchFavorites,
+    } = useFavoriteBooksQuery();
+
+    const router = useRouter();
+
+    const loading =
+        activeTab === "favorites"
+            ? isFavoritesLoading
+            : mineSubTab === "withCell"
+              ? isLoading
+              : isUserBooksLoading;
+    const error =
+        activeTab === "favorites"
+            ? isFavoritesError
+            : mineSubTab === "withCell"
+              ? isError
+              : isUserBooksError;
+
+    if (loading) {
+        return <LoadingIndicator />;
+    }
+
+    if (error) {
+        return (
+            <ErrorState
+                message="Oops... Une erreur est survenue lors du chargement de tes livres"
+                onRetry={() => {
+                    if (activeTab === "favorites") refetchFavorites();
+                    else if (mineSubTab === "withCell") refetch();
+                    else refetchUserBooks();
+                }}
+            />
+        );
+    }
+
+    if (activeTab === "favorites") {
+        return (
+            <FavoritesList
+                activeTab={activeTab}
+                onActiveTabChange={setActiveTab}
+                mineSubTab={mineSubTab}
+                onMineSubTabChange={setMineSubTab}
+                favoriteBooks={favoriteBooks ?? []}
+            />
+        );
+    }
+
+    if (mineSubTab !== "withCell") {
+        const data = (userBooks ?? []).filter((book) =>
+            mineSubTab === "withoutCell"
+                ? book.status === "read"
+                : book.status === "idea",
+        );
+        return (
+            <UserBooksList
+                activeTab={activeTab}
+                onActiveTabChange={setActiveTab}
+                mineSubTab={mineSubTab}
+                onMineSubTabChange={setMineSubTab}
+                data={data}
+            />
+        );
+    }
+
+    return (
+        <MyGridBooksList
+            activeTab={activeTab}
+            onActiveTabChange={setActiveTab}
+            mineSubTab={mineSubTab}
+            onMineSubTabChange={setMineSubTab}
+            books={books ?? []}
+            bingos={bingos}
+            onNavigateHome={() => router.navigate("/")}
+        />
+    );
+}

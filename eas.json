@@ -1,0 +1,41 @@
+{
+    "cli": {
+        "version": ">= 20.5.0",
+        "appVersionSource": "remote"
+    },
+    "build": {
+        "development": {
+            "developmentClient": true,
+            "distribution": "internal",
+            "channel": "development",
+            "env": {
+                "APP_VARIANT": "development"
+            }
+        },
+        "preview": {
+            "distribution": "internal",
+            "channel": "preview",
+            "android": {
+                "buildType": "apk"
+            },
+            "env": {
+                "APP_VARIANT": "preview"
+            }
+        },
+        "production": {
+            "autoIncrement": true,
+            "channel": "production",
+            "android": {
+                "buildType": "app-bundle"
+            },
+            "env": {
+                "APP_VARIANT": "production",
+                "SENTRY_ORG": "bibliobingo",
+                "SENTRY_PROJECT": "react-native"
+            }
+        }
+    },
+    "submit": {
+        "production": {}
+    }
+}

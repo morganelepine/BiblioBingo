@@ -1,0 +1,158 @@
+export type GridSize = 3 | 6 | 9 | 12 | 24 | 36 | 48 | 60;
+
+export type ThemeCategory =
+    | "author"
+    | "title"
+    | "cover"
+    | "genre"
+    | "theme"
+    | "reading";
+
+export type ThemePeriod = "printemps" | "été" | "automne" | "hiver";
+
+export type BingoKind = "constant" | "thematic";
+
+export type Theme = {
+    id: string;
+    label: string;
+    category: ThemeCategory;
+    periods?: ThemePeriod[] | null;
+    recommended_book_title?: string | null;
+    recommended_book_author?: string | null;
+    created_at: string;
+};
+
+export type Bingo = {
+    id: string;
+    user_id: string;
+    template_id: string;
+    title: string;
+    grid_size: GridSize;
+    kind: BingoKind;
+    cells: BingoCell[];
+    valid_until?: string;
+    created_at: string;
+    updated_at?: string;
+};
+
+export type BingoCell = {
+    id: string;
+    user_bingo_id: string;
+    position: number;
+    theme_id: string;
+    themes?: Theme;
+    completed: boolean;
+    book_title?: string;
+    book_author?: string;
+    book_rating?: number;
+    cover_url?: string;
+    read_at?: string;
+    suggested_book_title?: string;
+    suggested_book_author?: string;
+    suggested_cover_url?: string;
+    updated_at?: string;
+};
+
+export type BookEntry = {
+    user_bingo_cell_id: string;
+    user_bingo_id: string;
+    user_bingo_title: string;
+    book_title: string;
+    book_author?: string;
+    book_rating?: number;
+    cover_url?: string;
+    read_at?: string;
+    theme_label?: string;
+    theme_category?: ThemeCategory;
+};
+
+export type UserBookStatus = "read" | "idea";
+
+export type UserBook = {
+    id: string;
+    status: UserBookStatus;
+    book_title: string;
+    book_author?: string;
+    book_rating?: number;
+    cover_url?: string;
+    read_at?: string;
+    linked_cell_id?: string;
+    created_at: string;
+};
+
+export type FavoriteBook = {
+    book_title: string;
+    book_author: string;
+};
+
+export type Profile = {
+    id: string;
+    username?: string;
+    is_admin?: boolean;
+    main_grid_size?: GridSize;
+    main_user_bingo_id?: string;
+    favorite_book_title?: string;
+    favorite_book_author?: string;
+    notifications_enabled?: boolean;
+    show_book_covers?: boolean;
+};
+
+export type FriendshipStatus = "pending" | "accepted" | "rejected";
+
+export type PublicProfile = {
+    id: string;
+    username: string;
+};
+
+export type Friend = {
+    friendshipId: string;
+    profile: PublicProfile;
+};
+
+export type FriendRequest = {
+    id: string;
+    status: FriendshipStatus;
+    created_at: string;
+    profile: PublicProfile;
+};
+
+export type ThematicTemplate = {
+    id: string;
+    title: string;
+    grid_size: GridSize;
+    valid_from: string;
+    valid_until: string;
+};
+
+export type AppVersionRequirements = {
+    min_supported_version: string;
+    latest_version: string;
+    update_message?: string | null;
+    store_url_ios?: string | null;
+    store_url_android?: string | null;
+};
+
+export type BadgeCriteria =
+    | { metric: "books_read_count"; threshold: number }
+    | { metric: "completed_bingos_count"; threshold: number }
+    | { metric: "cover_theme_completions"; threshold: number }
+    | { metric: "title_theme_completions"; threshold: number }
+    | { metric: "grid_categories_covered"; threshold: number }
+    | { metric: "grid_distinct_authors"; threshold: number }
+    | { metric: "favorite_book_set" }
+    | { metric: "friends_count"; threshold: number };
+
+export type Badge = {
+    id: string;
+    code: string;
+    label: string;
+    description: string;
+    icon?: string;
+    criteria: BadgeCriteria;
+};
+
+export type UserBadge = {
+    id: string;
+    earned_at: string;
+    badge: Badge;
+};

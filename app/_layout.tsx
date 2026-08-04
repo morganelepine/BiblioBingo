@@ -1,0 +1,151 @@
+import { QueryClientProvider } from "@tanstack/react-query";
+import { Stack, useRouter, useSegments } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import * as SplashScreen from "expo-splash-screen";
+import * as Sentry from "@sentry/react-native";
+import { useEffect } from "react";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { AppAlertHost } from "../components/ui/AppAlertHost";
+import { CelebrationHost } from "../components/ui/CelebrationHost";
+import { ErrorBoundary } from "../components/ui/ErrorBoundary";
+import { ToastHost } from "../components/ui/ToastHost";
+import { UpdateGateHost } from "../components/ui/UpdateGateHost";
+import { Colors } from "../constants/theme";
+import { useAuth } from "../hooks/useAuth";
+import { configureNotificationHandler } from "../lib/notifications";
+import { hasSeenOnboarding } from "../lib/onboardingSeen";
+import { queryClient } from "../query/queryClient";
+
+SplashScreen.preventAutoHideAsync();
+configureNotificationHandler();
+
+Sentry.init({
+    dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
+
+    // Set tracesSampleRate to 1.0 to capture 100% of transactions for performance monitoring.
+    // We recommend adjusting this value in production, or using tracesSampler for finer control
+    tracesSampleRate: 0,
+});
+
+function AuthGuard() {
+    const { session, loading } = useAuth();
+    const segments = useSegments();
+    const router = useRouter();
+
+    useEffect(() => {
+        if (loading) return;
+        let cancelled = false;
+
+        (async () => {
+            const inAuthGroup = segments[0] === "(auth)";
+            const inResetPassword = segments.at(1) === "reset-password";
+            const inOnboarding = segments[0] === "onboarding";
+
+            if (!session) {
+                if (!inAuthGroup) router.replace("/(auth)/login");
+                return;
+            }
+
+            const seen = await hasSeenOnboarding(session.user.id);
+            if (cancelled) return;
+
+            if (!seen && !inOnboarding) {
+                router.replace("/onboarding");
+            } else if (seen && inAuthGroup && !inResetPassword) {
+                router.replace("/(tabs)");
+            }
+        })();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [session, loading, segments]);
+
+    useEffect(() => {
+        if (!loading) {
+            SplashScreen.hideAsync();
+        }
+    }, [loading]);
+
+    return (
+        <Stack>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+            <Stack.Screen
+                name="(auth)/login"
+                options={{ headerShown: false }}
+            />
+            <Stack.Screen
+                name="(auth)/register"
+                options={{ headerShown: false }}
+            />
+            <Stack.Screen
+                name="(auth)/reset-password"
+                options={{
+                    title: "Nouveau mot de passe",
+                    headerStyle: { backgroundColor: Colors.canvas },
+                    headerTintColor: Colors.ink,
+                    headerTitleStyle: { fontWeight: "700" },
+                    headerBackButtonDisplayMode: "minimal",
+                }}
+            />
+            <Stack.Screen
+                name="(auth)/forgot-password"
+                options={{
+                    title: "Mot de passe oublié",
+                    headerStyle: { backgroundColor: Colors.canvas },
+                    headerTintColor: Colors.ink,
+                    headerTitleStyle: { fontWeight: "700" },
+                    headerBackTitle: "Connexion",
+                }}
+            />
+            <Stack.Screen
+                name="bingo/[id]"
+                options={{
+                    headerStyle: { backgroundColor: Colors.canvas },
+                    headerTintColor: Colors.ink,
+                    headerTitleStyle: { fontWeight: "700" },
+                    headerBackTitle: "Retour",
+                }}
+            />
+            <Stack.Screen
+                name="friends/search"
+                options={{
+                    title: "Ajouter un·e ami·e",
+                    headerStyle: { backgroundColor: Colors.canvas },
+                    headerTintColor: Colors.ink,
+                    headerTitleStyle: { fontWeight: "700" },
+                    headerBackTitle: "Retour",
+                }}
+            />
+            <Stack.Screen
+                name="friends/[id]"
+                options={{
+                    headerStyle: { backgroundColor: Colors.canvas },
+                    headerTintColor: Colors.ink,
+                    headerTitleStyle: { fontWeight: "700" },
+                    headerBackTitle: "Retour",
+                }}
+            />
+        </Stack>
+    );
+}
+
+function RootLayout() {
+    return (
+        <SafeAreaProvider>
+            <StatusBar style="dark" translucent backgroundColor="transparent" />
+            <ErrorBoundary>
+                <QueryClientProvider client={queryClient}>
+                    <AuthGuard />
+                    <AppAlertHost />
+                    <ToastHost />
+                    <CelebrationHost />
+                    <UpdateGateHost />
+                </QueryClientProvider>
+            </ErrorBoundary>
+        </SafeAreaProvider>
+    );
+}
+
+export default Sentry.wrap(RootLayout);

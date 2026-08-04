@@ -1,0 +1,264 @@
+import { Ionicons } from "@expo/vector-icons";
+import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import {
+    ActivityIndicator,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { BingoDetailHero } from "../../components/bingo/detail/BingoDetailHero";
+import { BingoGrid } from "../../components/bingo/detail/BingoGrid";
+import { CellDetailModal } from "../../components/bingo/detail/CellDetailModal";
+import { LogCellModal } from "../../components/bingo/detail/LogCellModal";
+import { MoveBookModal } from "../../components/books/MoveBookModal";
+import { ErrorBoundary } from "../../components/ui/ErrorBoundary";
+import {
+    Colors,
+    FontFamily,
+    FontSize,
+    Spacing,
+    pickBlockColor,
+} from "../../constants/theme";
+import {
+    useBingosQuery,
+    useDeleteCell,
+    useFriendBingosQuery,
+    useRemoveBingo,
+} from "../../hooks/useBingos";
+import { useProfileQuery } from "../../hooks/useProfile";
+import { AppAlert } from "../../lib/appAlert";
+import { isPastDate } from "../../lib/date";
+import { reportError } from "../../lib/reportError";
+import { BingoCell } from "../../types";
+
+type CellModalState =
+    | { mode: "log"; cell: BingoCell }
+    | { mode: "view"; cell: BingoCell }
+    | { mode: "move"; cell: BingoCell }
+    | null;
+
+export default function BingoDetailScreen() {
+    const { id, friendId } = useLocalSearchParams<{
+        id: string;
+        friendId?: string;
+    }>();
+    const readOnly = !!friendId;
+    const navigation = useNavigation();
+    const router = useRouter();
+    const { data: ownBingos, isLoading: isOwnLoading } = useBingosQuery();
+    const { data: friendBingos, isLoading: isFriendLoading } =
+        useFriendBingosQuery(friendId);
+    const bingos = readOnly ? friendBingos : ownBingos;
+    const isLoading = readOnly ? isFriendLoading : isOwnLoading;
+    const { data: profile } = useProfileQuery();
+    const deleteCell = useDeleteCell();
+    const removeBingo = useRemoveBingo();
+
+    const [modalState, setModalState] = useState<CellModalState>(null);
+
+    const bingo = bingos?.find((b) => b.id === id);
+    const accent = bingo ? pickBlockColor(bingo.id) : Colors.blockMauve;
+
+    const handleRemoveBingo = useCallback(() => {
+        AppAlert.alert(
+            "Retirer la grille",
+            "Cette grille et toutes ses cases cochées seront supprimées définitivement",
+            [
+                {
+                    text: "Retirer",
+                    onPress: async () => {
+                        try {
+                            await removeBingo.mutateAsync({ bingoId: id });
+                            router.back();
+                        } catch (error) {
+                            reportError("Error removing bingo:", error);
+                            AppAlert.alert(
+                                "Erreur",
+                                "Impossible de retirer la grille.",
+                            );
+                        }
+                    },
+                },
+                { text: "Annuler", style: "cancel" },
+            ],
+        );
+    }, [id, removeBingo.mutateAsync, router]);
+
+    useEffect(() => {
+        if (!bingo) return;
+        navigation.setOptions({
+            title: bingo.title,
+            headerRight:
+                !readOnly && bingo.kind === "thematic"
+                    ? () => (
+                          <TouchableOpacity
+                              onPress={handleRemoveBingo}
+                              accessibilityRole="button"
+                              accessibilityLabel="Retirer cette grille"
+                              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                              style={styles.headerTrash}
+                          >
+                              <Ionicons
+                                  name="trash-outline"
+                                  size={20}
+                                  color={Colors.ink}
+                              />
+                          </TouchableOpacity>
+                      )
+                    : undefined,
+        });
+    }, [bingo, navigation, handleRemoveBingo, readOnly]);
+
+    const isExpired = bingo?.valid_until
+        ? isPastDate(bingo.valid_until)
+        : false;
+
+    const handleCellPress = useCallback(
+        (cell: BingoCell) => {
+            if (cell.completed) {
+                setModalState({ mode: "view", cell });
+                return;
+            }
+            if (readOnly) return;
+            if (isExpired) {
+                AppAlert.alert(
+                    "Grille expirée",
+                    "Cette grille est terminée, tu ne peux plus y ajouter de livres.",
+                );
+                return;
+            }
+            setModalState({ mode: "log", cell });
+        },
+        [isExpired, readOnly],
+    );
+
+    function handleMoveCell() {
+        if (modalState?.mode !== "view") return;
+        setModalState({ mode: "move", cell: modalState.cell });
+    }
+
+    function handleDeleteCell() {
+        if (modalState?.mode !== "view") return;
+        const cell = modalState.cell;
+        AppAlert.alert(
+            "Supprimer l'entrée",
+            "La case sera décochée et le livre supprimé.",
+            [
+                {
+                    text: "Supprimer",
+                    onPress: async () => {
+                        try {
+                            await deleteCell.mutateAsync({ cell });
+                            closeModal();
+                        } catch (error) {
+                            reportError("Error deleting cell entry:", error);
+                            AppAlert.alert(
+                                "Erreur",
+                                "Impossible de supprimer l'entrée.",
+                            );
+                        }
+                    },
+                },
+                { text: "Annuler", style: "cancel" },
+            ],
+        );
+    }
+
+    function closeModal() {
+        setModalState(null);
+    }
+
+    if (isLoading) {
+        return (
+            <View style={styles.center}>
+                <ActivityIndicator size="large" color={Colors.primary} />
+            </View>
+        );
+    }
+
+    if (!bingo) {
+        return (
+            <View style={styles.center}>
+                <Text style={styles.errorText}>Bingo introuvable.</Text>
+            </View>
+        );
+    }
+
+    const completed = bingo.cells.filter((c) => c.completed).length;
+    const isCompact = bingo.grid_size <= 12;
+
+    return (
+        <SafeAreaView style={styles.safe} edges={["bottom"]}>
+            <ErrorBoundary message="Impossible d'afficher cette grille">
+                {isCompact ? (
+                    <View style={styles.compact}>
+                        <BingoDetailHero
+                            gridSize={bingo.grid_size}
+                            completed={completed}
+                            accent={accent}
+                        />
+                        <BingoGrid
+                            bingo={bingo}
+                            onCellPress={handleCellPress}
+                            expand
+                            showCovers={!!profile?.show_book_covers}
+                            accent={accent}
+                        />
+                    </View>
+                ) : (
+                    <ScrollView contentContainerStyle={styles.scroll}>
+                        <BingoDetailHero
+                            gridSize={bingo.grid_size}
+                            completed={completed}
+                            accent={accent}
+                        />
+                        <BingoGrid
+                            bingo={bingo}
+                            onCellPress={handleCellPress}
+                            showCovers={!!profile?.show_book_covers}
+                            accent={accent}
+                        />
+                    </ScrollView>
+                )}
+            </ErrorBoundary>
+
+            <LogCellModal
+                cell={modalState?.mode === "log" ? modalState.cell : null}
+                onClose={closeModal}
+            />
+
+            <CellDetailModal
+                cell={modalState?.mode === "view" ? modalState.cell : null}
+                onClose={closeModal}
+                onMove={handleMoveCell}
+                onDelete={handleDeleteCell}
+                readOnly={readOnly}
+            />
+
+            <MoveBookModal
+                sourceCell={
+                    modalState?.mode === "move" ? modalState.cell : null
+                }
+                onClose={closeModal}
+            />
+        </SafeAreaView>
+    );
+}
+
+const styles = StyleSheet.create({
+    safe: { flex: 1, backgroundColor: Colors.canvas },
+    scroll: { paddingBottom: Spacing.md },
+    compact: { flex: 1, paddingBottom: Spacing.md },
+    center: { flex: 1, alignItems: "center", justifyContent: "center" },
+    errorText: {
+        fontFamily: FontFamily.mono,
+        fontSize: FontSize.bodySm,
+        color: Colors.semanticError,
+        textAlign: "center",
+    },
+    headerTrash: { opacity: 0.45, paddingHorizontal: Spacing.xs },
+});

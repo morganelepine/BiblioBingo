@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "755912434419",
+    "project_id": "biblioobingo",
+    "storage_bucket": "biblioobingo.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:755912434419:android:f294a41c7ff2e1081a4d86",
+        "android_client_info": {
+          "package_name": "com.merrymate.bibliobingo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCXO7KBAFr9Z41LDivjldTCaJVIbDktPa4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
