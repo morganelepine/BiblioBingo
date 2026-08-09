@@ -26,7 +26,7 @@ import { TabSwitcher } from "../../components/ui/TabSwitcher";
 import { Colors, Spacing } from "../../constants/theme";
 import { useAuth } from "../../hooks/useAuth";
 import { useBadgesQuery } from "../../hooks/profile/useBadges";
-import { useBingosQuery } from "../../hooks/bingos/useBingos";
+import { useBingosQuery, useMainBingo } from "../../hooks/bingos/useBingos";
 import { useBooksQuery } from "../../hooks/books/useBooks";
 import { useProfileQuery } from "../../hooks/profile/useProfile";
 import { useUserBooksQuery } from "../../hooks/books/useUserBooks";
@@ -40,6 +40,7 @@ export default function ProfileScreen() {
     const [activeTab, setActiveTab] = useState<Tab>("profile");
     const { user } = useAuth();
     const { data: bingos } = useBingosQuery();
+    const { mainBingo } = useMainBingo();
     const { data: books } = useBooksQuery();
     const { data: userBooks } = useUserBooksQuery();
     const { data: badges } = useBadgesQuery();
@@ -53,8 +54,6 @@ export default function ProfileScreen() {
     if (isProfileLoading) {
         return <LoadingIndicator />;
     }
-
-    const mainBingo = bingos?.find((b) => b.id === profile?.main_user_bingo_id);
 
     // Lifetime count feeds the reader status ladder.
     // The profile's "Livres dévorés" tile, on the other hand,
