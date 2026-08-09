@@ -36,15 +36,15 @@ export const ONBOARDING_SLIDES: OnboardingSlideContent[] = [
     },
     {
         icon: "checkmark-done-outline",
-        color: Colors.blockCream,
+        color: Colors.blockYellow,
         title: "1 case = 1 thème = 1 livre",
         body: "Quand un livre que tu as lu correspond à un thème, ouvre la case et renseigne le titre pour la valider.",
         detailedBody:
-            "Quand un livre que tu as lu correspond à un thème, ouvre la case et renseigne le titre pour la valider.\n\nSi tu lis finalement un livre qui correspond mieux à cette case, tu pourras le changer de case plus tard.\n\nChaque case appartient à une catégorie : thème sur l'auteur·ice (cases jaunes), sur le titre (cases vertes), sur la couverture (cases mauves), sur le genre (cases bleues) ou sur la lecture (cases beiges).",
+            "Quand un livre que tu as lu correspond à un thème, ouvre la case et renseigne le titre pour la valider.\n\nSi tu lis finalement un livre qui correspond mieux à cette case, tu pourras le changer de case plus tard.\n\nChaque case appartient à une catégorie : thème sur l'auteur·ice (cases roses), sur le titre (cases vertes), sur la couverture (cases mauves), sur l'histoire (cases bleues), sur le genre (cases oranges) ou sur la lecture (cases jaunes).",
     },
     {
         icon: "bookmark-outline",
-        color: Colors.blockOrange,
+        color: Colors.blockBlue,
         title: "Suis tes lectures",
         body: "Chaque livre que tu valides dans une case se retrouve dans l'onglet Bibli pour garder un suivi de tes lectures.\n\nActive les rappels pour ne pas oublier de compléter ta grille !",
         detailedBody:
@@ -53,7 +53,7 @@ export const ONBOARDING_SLIDES: OnboardingSlideContent[] = [
     },
     {
         icon: "sparkles-outline",
-        color: Colors.blockBlue,
+        color: Colors.blockPink,
         title: "Relève des défis",
         body: "En plus de ta grille annuelle, tu peux ajouter des grilles thématiques bonus pour les saisons ou les fêtes.\n\nPlus tu lis, plus tu as de chance de gagner des badges : retrouve-les dans ton profil !",
         detailedBody:
@@ -61,7 +61,7 @@ export const ONBOARDING_SLIDES: OnboardingSlideContent[] = [
     },
     {
         icon: "people-outline",
-        color: Colors.blockYellow,
+        color: Colors.blockOrange,
         title: "Partage tes lectures",
         body: "Ajoute tes ami·e·s pour suivre leurs lectures et trouver de l'inspiration pour tes propres grilles.",
         detailedBody:

@@ -79,7 +79,7 @@ export default function HomeScreen() {
         <SafeAreaView style={styles.safe} edges={["top"]}>
             <ScrollView contentContainerStyle={styles.scroll}>
                 <PageHero
-                    color={Colors.blockMauve}
+                    color={Colors.blockBlue}
                     eyebrow="BiblioBingo"
                     title="Mes bingos"
                 />

@@ -46,7 +46,7 @@ export function BooksHeader({
     return (
         <>
             <PageHero
-                color={Colors.blockOrange}
+                color={Colors.blockPink}
                 eyebrow="BiblioBingo"
                 title="Ma bibli"
             />

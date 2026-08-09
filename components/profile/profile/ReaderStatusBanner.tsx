@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
         alignItems: "center",
     },
     imageContainer: {
-        backgroundColor: Colors.blockCream,
+        backgroundColor: Colors.blockYellow,
         padding: Spacing.sm,
         marginRight: Spacing.sm,
         borderRadius: BorderRadius.pill,

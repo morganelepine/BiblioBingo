@@ -39,7 +39,7 @@ export function ProfileStats({
                     </Text>
                 )}
             </View>
-            <View style={[styles.stat, { backgroundColor: Colors.blockMauve }]}>
+            <View style={[styles.stat, { backgroundColor: Colors.blockPink }]}>
                 <Text style={styles.number}>{bookCount}</Text>
                 <Text style={styles.label}>
                     {bookCount < 2 ? "Livre dévoré" : "Livres dévorés"}
