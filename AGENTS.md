@@ -13,7 +13,7 @@ BiblioBingo is a React Native / Expo app for tracking reading challenges via bin
 1. Copy `.env.example` to `.env` and fill in `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` with the **dev** project's values (see Environments below).
 2. `npm install`
 3. `npx supabase login`.
-4. Database: `npx supabase db push --project-ref <dev-ref>` to apply `supabase/migrations/` (schema changes are migration files from here on, not a hand-pasted schema dump — see Database Migrations below).
+4. Database: `npx supabase db push --db-url <dev-db-url>` to apply `supabase/migrations/` (schema changes are migration files from here on, not a hand-pasted schema dump — see Database Migrations below). `db push` has no `--project-ref` flag (unlike `functions deploy`/`secrets set`) — `<dev-db-url>` is the dev project's connection string from Project Settings → Database → Connection string (URI tab), with the DB password filled in and percent-encoded if it has special characters.
 5. Edge Functions (`supabase/functions/`): `npx supabase functions deploy <name> --project-ref <dev-ref>` per function (run `npm run test:functions` first — see Dev Commands).
 
 ## Environments
@@ -23,7 +23,7 @@ Two separate Supabase projects exist — there is no paid branching, so this is 
 - **Prod** — the project referenced by `supabase/config.toml`'s `project_id`. This is the CLI's default link; never `supabase link` over it.
 - **Dev** — a second, independent Supabase project (own database, own auth users, own storage, own Edge Function secrets). Nothing about it lives in `config.toml`.
 
-To target dev with any CLI command, pass `--project-ref <dev-ref>` explicitly (`db push`, `functions deploy`, `secrets set`, …) instead of re-linking — re-linking would rewrite the committed `project_id` and risk an accidental push to prod later. `.env` holds the dev project's `EXPO_PUBLIC_SUPABASE_URL`/`KEY` for day-to-day work; `.env.production` (gitignored) holds prod's, used only for release builds.
+To target dev with most CLI commands, pass `--project-ref <dev-ref>` explicitly (`functions deploy`, `secrets set`, …) instead of re-linking — re-linking would rewrite the committed `project_id` and risk an accidental push to prod later. `db push` is the exception: it has no `--project-ref` flag, so target dev with `--db-url <dev-db-url>` instead (see Setup above) — still without touching the linked project. `.env` holds the dev project's `EXPO_PUBLIC_SUPABASE_URL`/`KEY` for day-to-day work; `.env.production` (gitignored) holds prod's, used only for release builds.
 
 Both projects need migrations and Edge Functions deployed to them independently — deploying to one does not affect the other. Edge Function secrets are per-project too: `SUPABASE_URL`/`SUPABASE_ANON_KEY`/`SUPABASE_SECRET_KEYS` are auto-injected by Supabase on both (the `SUPABASE_` prefix is reserved — `supabase secrets set` will refuse to set it manually), but custom secrets (e.g. `SENTRY_DSN`) must be set on each project separately via `supabase secrets set <NAME>=<value> --project-ref <ref>`.
 
