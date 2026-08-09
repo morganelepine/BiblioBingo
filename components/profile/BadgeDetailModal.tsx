@@ -9,6 +9,7 @@ import {
 } from "../../constants/theme";
 import { Badge } from "../../types";
 import { CenteredModal } from "../ui/CenteredModal";
+import { BadgeIcon } from "./BadgeIcon";
 
 type Props = {
     badge: Badge | null;
@@ -28,7 +29,7 @@ export function BadgeDetailModal({
             inset={Spacing.xxl}
         >
             <View style={styles.card}>
-                <Text style={styles.icon}>{badge?.icon ?? "🏅"}</Text>
+                {badge && <BadgeIcon badge={badge} size={100} />}
                 <Text style={styles.title}>{badge?.label}</Text>
                 <Text style={styles.description}>{badge?.description}</Text>
                 <Text style={styles.date}>
@@ -56,9 +57,6 @@ const styles = StyleSheet.create({
         minWidth: "100%",
         gap: Spacing.sm,
         alignItems: "center",
-    },
-    icon: {
-        fontSize: 40,
     },
     title: {
         textAlign: "center",

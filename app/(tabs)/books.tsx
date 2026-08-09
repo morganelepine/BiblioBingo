@@ -80,6 +80,11 @@ export default function BooksScreen() {
                 ? book.status === "read"
                 : book.status === "idea",
         );
+        // "À caser" books are read, so rank the most recently read first —
+        // ideas have no read_at yet, so they keep the hook's created_at order.
+        if (mineSubTab === "withoutCell") {
+            data.sort((a, b) => (b.read_at ?? "").localeCompare(a.read_at ?? ""));
+        }
         return (
             <UserBooksList
                 activeTab={activeTab}

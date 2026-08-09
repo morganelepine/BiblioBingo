@@ -66,6 +66,10 @@ const READER_STATUSES = [
     },
 ] as const;
 
+export const READER_STATUS_IMAGES: ImageSourcePropType[] = READER_STATUSES.map(
+    (status) => status.image,
+);
+
 export type ReaderStatus = {
     label: string;
     threshold: number;

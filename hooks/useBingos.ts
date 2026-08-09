@@ -521,6 +521,48 @@ export function useDeleteCell() {
     });
 }
 
+/**
+ * Deletes a pending-suggestion row by id — used when an idea gets re-applied
+ * to a different cell (see ApplyUserBookModal), so the cell it used to be
+ * pinned to doesn't keep showing it forever. Unlike useDeleteCell this only
+ * ever targets suggestion-only rows (never a completed one: completing a
+ * cell already deletes the linked user_books row, see useUpdateCell), so
+ * matching on id alone is safe.
+ */
+export function useClearCellSuggestion() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: async ({ id }: { id: string }) => {
+            const { error } = await supabase
+                .from("user_bingo_cells")
+                .delete()
+                .eq("id", id);
+
+            if (error) throw error;
+        },
+        onSuccess: (_data, { id }) => {
+            queryClient.setQueryData<Bingo[]>(BINGO_QUERY_KEY, (current) =>
+                current?.map((bingo) => ({
+                    ...bingo,
+                    cells: bingo.cells.map((c) =>
+                        c.id === id
+                            ? {
+                                  ...c,
+                                  id: `${bingo.id}-${c.position}`,
+                                  suggested_book_title: undefined,
+                                  suggested_book_author: undefined,
+                                  suggested_cover_url: undefined,
+                                  updated_at: undefined,
+                              }
+                            : c,
+                    ),
+                })),
+            );
+        },
+    });
+}
+
 const THEMATIC_TEMPLATES_QUERY_KEY = ["thematic_templates"] as const;
 
 export function useThematicTemplates() {
@@ -595,6 +637,42 @@ export function useUpgradeMainBingo() {
             }
 
             if (currentSize && newSize < currentSize) {
+                // Shrinking the grid drops every cell beyond the new size —
+                // preserve any completed book on them as an unfiled "read" entry
+                // (see handleDeleteCell) instead of losing it.
+                if (user) {
+                    const { data: droppedCells, error: droppedError } =
+                        await supabase
+                            .from("user_bingo_cells")
+                            .select(
+                                "book_title, book_author, book_rating, cover_url, read_at",
+                            )
+                            .eq("user_bingo_id", bingoId)
+                            .eq("completed", true)
+                            .not("book_title", "is", null)
+                            .gte("position", newSize);
+
+                    if (droppedError) throw droppedError;
+
+                    if (droppedCells?.length) {
+                        const { error: insertError } = await supabase
+                            .from("user_books")
+                            .insert(
+                                droppedCells.map((cell) => ({
+                                    user_id: user.id,
+                                    status: "read" as const,
+                                    book_title: cell.book_title as string,
+                                    book_author: cell.book_author,
+                                    book_rating: cell.book_rating,
+                                    cover_url: cell.cover_url,
+                                    read_at: cell.read_at,
+                                })),
+                            );
+
+                        if (insertError) throw insertError;
+                    }
+                }
+
                 const { error: deleteError } = await supabase
                     .from("user_bingo_cells")
                     .delete()
@@ -607,6 +685,7 @@ export function useUpgradeMainBingo() {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: BINGO_QUERY_KEY });
             queryClient.invalidateQueries({ queryKey: ["profile"] });
+            queryClient.invalidateQueries({ queryKey: USER_BOOKS_QUERY_KEY });
         },
     });
 }

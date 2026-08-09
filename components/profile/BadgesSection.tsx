@@ -10,6 +10,7 @@ import { Colors, FontFamily, FontSize, Spacing } from "../../constants/theme";
 import { useAllBadgesQuery } from "../../hooks/useBadges";
 import { Badge, UserBadge } from "../../types";
 import { BadgeDetailModal } from "./BadgeDetailModal";
+import { BadgeIcon } from "./BadgeIcon";
 import { SectionCard } from "./sections/SectionCard";
 
 type Selection = { badge: Badge; earnedAt: string | null };
@@ -44,10 +45,14 @@ export function BadgesSection({
                             accessibilityRole="button"
                             accessibilityLabel={`${badge.label} : ${badge.description}${earnedAt ? "" : " (pas encore obtenu)"}`}
                         >
-                            <Text style={styles.icon}>
-                                {badge.icon ?? "🏅"}
-                            </Text>
-                            <Text style={styles.badgeLabel} numberOfLines={2}>
+                            <BadgeIcon badge={badge} size={50} />
+                            <Text
+                                style={[
+                                    styles.badgeLabel,
+                                    earnedAt && styles.badgeLabelUnlocked,
+                                ]}
+                                numberOfLines={2}
+                            >
                                 {badge.label}
                             </Text>
                         </TouchableOpacity>
@@ -77,16 +82,16 @@ const styles = StyleSheet.create({
         marginVertical: Spacing.micro,
     },
     badgeLocked: {
-        opacity: 0.35,
-    },
-    icon: {
-        fontSize: 24,
+        opacity: 0.2,
     },
     badgeLabel: {
         fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
-        color: Colors.inkSubtle,
+        color: Colors.ink,
         textAlign: "center",
         letterSpacing: -0.4,
+    },
+    badgeLabelUnlocked: {
+        // color: Colors.textOrange,
     },
 });

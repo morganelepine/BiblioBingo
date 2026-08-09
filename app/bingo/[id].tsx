@@ -30,6 +30,7 @@ import {
     useRemoveBingo,
 } from "../../hooks/useBingos";
 import { useProfileQuery } from "../../hooks/useProfile";
+import { useAddUserBook } from "../../hooks/useUserBooks";
 import { AppAlert } from "../../lib/appAlert";
 import { isPastDate } from "../../lib/date";
 import { reportError } from "../../lib/reportError";
@@ -56,6 +57,7 @@ export default function BingoDetailScreen() {
     const isLoading = readOnly ? isFriendLoading : isOwnLoading;
     const { data: profile } = useProfileQuery();
     const deleteCell = useDeleteCell();
+    const addUserBook = useAddUserBook();
     const removeBingo = useRemoveBingo();
 
     const [modalState, setModalState] = useState<CellModalState>(null);
@@ -144,14 +146,30 @@ export default function BingoDetailScreen() {
     function handleDeleteCell() {
         if (modalState?.mode !== "view") return;
         const cell = modalState.cell;
+        // Joker completions have no book attached — nothing to preserve.
+        const hasBook = !!cell.book_title;
         AppAlert.alert(
             "Supprimer l'entrée",
-            "La case sera décochée et le livre supprimé.",
+            hasBook
+                ? 'La case sera décochée et le livre déplacé dans l\'onglet "À caser" de ta bibli'
+                : "La case sera décochée et le joker perdu",
             [
                 {
                     text: "Supprimer",
                     onPress: async () => {
                         try {
+                            if (hasBook) {
+                                // Preserve the book as an unfiled "read" entry rather than losing it
+                                // so that the user can re-apply it to another cell later.
+                                await addUserBook.mutateAsync({
+                                    status: "read",
+                                    book_title: cell.book_title as string,
+                                    book_author: cell.book_author,
+                                    cover_url: cell.cover_url,
+                                    book_rating: cell.book_rating,
+                                    read_at: cell.read_at,
+                                });
+                            }
                             await deleteCell.mutateAsync({ cell });
                             closeModal();
                         } catch (error) {

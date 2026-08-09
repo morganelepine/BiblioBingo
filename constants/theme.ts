@@ -30,7 +30,7 @@ export const Colors = {
 
     // Colorful texts
     textGreen: "#3CA934",
-    textOrange: "#E4612D",
+    textOrange: "#f77f00",
     textMauve: "#A02DD2",
     textBlue: "#1BABB8",
     textYellow: "#DAD715",

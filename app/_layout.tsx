@@ -14,10 +14,17 @@ import { Colors } from "../constants/theme";
 import { useAuth } from "../hooks/useAuth";
 import { configureNotificationHandler } from "../lib/notifications";
 import { hasSeenOnboarding } from "../lib/onboardingSeen";
+import { preloadImages } from "../lib/preloadImages";
+import { BADGE_IMAGES } from "../lib/badgeImages";
+import { READER_STATUS_IMAGES } from "../lib/readerStatus";
 import { queryClient } from "../query/queryClient";
 
 SplashScreen.preventAutoHideAsync();
 configureNotificationHandler();
+// Fire-and-forget: warms the reader status/badge artwork into expo-image's
+// memory cache while the splash/auth screens are up, so they're ready by the
+// time the user reaches the profile tab (see lib/preloadImages.ts).
+preloadImages([...READER_STATUS_IMAGES, ...Object.values(BADGE_IMAGES)]);
 
 Sentry.init({
     dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,

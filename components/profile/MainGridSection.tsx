@@ -58,7 +58,7 @@ export function MainGridSection({ mainBingo }: Readonly<Props>) {
                 const plural = lostCount > 1;
                 AppAlert.alert(
                     "Attention 👀",
-                    `${lostCount} case${plural ? "s" : ""} complétée${plural ? "s" : ""} de ta grille actuelle ${plural ? "seront supprimées" : "sera supprimée"} car ${plural ? "elles n'existent" : "elle n'existe"} pas dans la grille plus petite. Cette action est irréversible.`,
+                    `${lostCount} livre${plural ? "s" : ""} ajouté${plural ? "s" : ""} à ta grille actuelle ${plural ? "seront déplacés" : "sera déplacé"} dans l'onglet "À caser" de ta bibliothèque car ${plural ? "ces thèmes n'existent" : "ce thème n'existe"} pas dans la grille plus petite. Cette action est irréversible.`,
                     [
                         {
                             text: "Continuer",

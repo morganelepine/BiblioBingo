@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { useSuggestCell, useUpdateCell } from "../../hooks/useBingos";
+import {
+    useClearCellSuggestion,
+    useSuggestCell,
+    useUpdateCell,
+} from "../../hooks/useBingos";
 import { useDeleteUserBook, useLinkUserBook } from "../../hooks/useUserBooks";
 import { AppAlert } from "../../lib/appAlert";
 import { reportError } from "../../lib/reportError";
@@ -14,6 +18,7 @@ type Props = {
 export function ApplyUserBookModal({ userBook, onClose }: Readonly<Props>) {
     const updateCell = useUpdateCell();
     const suggestCell = useSuggestCell();
+    const clearCellSuggestion = useClearCellSuggestion();
     const deleteUserBook = useDeleteUserBook();
     const linkUserBook = useLinkUserBook();
     const [isApplying, setIsApplying] = useState(false);
@@ -52,6 +57,7 @@ export function ApplyUserBookModal({ userBook, onClose }: Readonly<Props>) {
                             // The idea stays in "À lire" as pending —
                             // it's deleted once that case is actually
                             // completed (see useUpdateCell).
+                            const previousCellId = userBook.linked_cell_id;
                             const cell = await suggestCell.mutateAsync({
                                 cell: targetCell,
                                 suggested_book_title: userBook.book_title,
@@ -63,6 +69,14 @@ export function ApplyUserBookModal({ userBook, onClose }: Readonly<Props>) {
                                 id: userBook.id,
                                 linked_cell_id: cell.id,
                             });
+                            // Re-applying an idea already pinned elsewhere:
+                            // clear its old cell so it doesn't keep showing
+                            // the suggestion there too.
+                            if (previousCellId && previousCellId !== cell.id) {
+                                await clearCellSuggestion.mutateAsync({
+                                    id: previousCellId,
+                                });
+                            }
                         }
                         onClose();
                     } catch (error) {

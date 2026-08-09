@@ -1,4 +1,5 @@
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { StyleSheet, Text, View } from "react-native";
 import {
     BorderRadius,
     Colors,
@@ -26,7 +27,8 @@ export function ReaderStatusBanner({
                     <Image
                         source={status.image}
                         style={styles.image}
-                        resizeMode="contain"
+                        contentFit="contain"
+                        cachePolicy="memory"
                         accessible={false}
                     />
                 </View>
