@@ -15,12 +15,13 @@ import {
     Bingo,
     BingoCell,
     BookEntry,
+    CellCompletionSource,
     GridSize,
     ThematicTemplate,
     UserBook,
 } from "../types";
 
-const BINGO_QUERY_KEY = ["bingos"] as const;
+export const BINGO_QUERY_KEY = ["bingos"] as const;
 
 type RawTemplate =
     | {
@@ -47,6 +48,7 @@ type RawUserCell = {
     position: number;
     theme_id: string;
     completed: boolean;
+    completion_source?: "joker";
     book_title?: string;
     book_author?: string;
     book_rating?: number;
@@ -72,7 +74,7 @@ type RawUserBingoRow = {
 };
 
 const USER_BINGOS_SELECT =
-    "id, user_id, template_id, title, grid_size, created_at, updated_at, user_bingo_cells(id, user_bingo_id, position, theme_id, completed, book_title, book_author, book_rating, cover_url, read_at, suggested_book_title, suggested_book_author, suggested_cover_url, updated_at, themes(*)), bingo_templates(kind, valid_until, bingo_template_cells(position, theme_id, themes(*)))";
+    "id, user_id, template_id, title, grid_size, created_at, updated_at, user_bingo_cells(id, user_bingo_id, position, theme_id, completed, completion_source, book_title, book_author, book_rating, cover_url, read_at, suggested_book_title, suggested_book_author, suggested_cover_url, updated_at, themes(*)), bingo_templates(kind, valid_until, bingo_template_cells(position, theme_id, themes(*)))";
 
 function mapUserBingoRow(row: RawUserBingoRow): Bingo {
     const template = pick(row.bingo_templates);
@@ -107,6 +109,7 @@ function mapUserBingoRow(row: RawUserBingoRow): Bingo {
                         theme_id: cell.theme_id,
                         themes: pick(cell.themes),
                         completed: userCell?.completed ?? false,
+                        completion_source: userCell?.completion_source,
                         book_title: userCell?.book_title,
                         book_author: userCell?.book_author,
                         book_rating: userCell?.book_rating,
@@ -168,6 +171,7 @@ export function useFriendBingosQuery(friendId: string | undefined) {
 type UpdateCellInput = {
     cell: Pick<BingoCell, "id" | "user_bingo_id" | "position" | "theme_id">;
     completed: boolean;
+    completion_source?: CellCompletionSource | null;
     book_title?: string | null;
     book_author?: string | null;
     book_rating?: number | null;
@@ -176,7 +180,7 @@ type UpdateCellInput = {
 };
 
 const UPDATE_CELL_SELECT =
-    "id, user_bingo_id, position, theme_id, completed, book_title, book_author, book_rating, cover_url, read_at, suggested_book_title, suggested_book_author, suggested_cover_url, updated_at";
+    "id, user_bingo_id, position, theme_id, completed, completion_source, book_title, book_author, book_rating, cover_url, read_at, suggested_book_title, suggested_book_author, suggested_cover_url, updated_at";
 
 export function useUpdateCell() {
     const queryClient = useQueryClient();
@@ -267,6 +271,8 @@ export function useUpdateCell() {
                                       ...c,
                                       id: data.id,
                                       completed: data.completed,
+                                      completion_source:
+                                          data.completion_source ?? undefined,
                                       book_title: data.book_title ?? undefined,
                                       book_author:
                                           data.book_author ?? undefined,
@@ -489,6 +495,7 @@ export function useDeleteCell() {
                                       ...c,
                                       id: `${bingo.id}-${cell.position}`,
                                       completed: false,
+                                      completion_source: undefined,
                                       book_title: undefined,
                                       book_author: undefined,
                                       book_rating: undefined,

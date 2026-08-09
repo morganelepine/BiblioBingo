@@ -15,6 +15,8 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
         "Pour des raisons de sécurité, vous ne pourrez effectuer cette demande qu'après 8 secondes.",
     "New password should be different from the old password":
         "Le nouveau mot de passe doit être différent de l'ancien mot de passe.",
+    "Network request failed":
+        "Impossible de se connecter au serveur. Vérifiez votre connexion internet.",
 };
 
 export function translateAuthError(error: unknown): string {

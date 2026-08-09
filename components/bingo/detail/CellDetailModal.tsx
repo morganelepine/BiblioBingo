@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import {
     BorderRadius,
     Colors,
@@ -10,6 +10,7 @@ import {
     Spacing,
 } from "../../../constants/theme";
 import { BingoCell } from "../../../types";
+import { CenteredModal } from "../../ui/CenteredModal";
 import { Hearts } from "../../ui/Hearts";
 
 interface CellDetailModalProps {
@@ -28,26 +29,15 @@ export function CellDetailModal({
     readOnly = false,
 }: Readonly<CellDetailModalProps>) {
     return (
-        <Modal
-            visible={cell !== null}
-            animationType="fade"
-            transparent
-            onRequestClose={onClose}
-            accessibilityViewIsModal
-            statusBarTranslucent
-        >
-            <TouchableOpacity
-                style={styles.overlay}
-                activeOpacity={1}
-                onPress={onClose}
-                accessibilityLabel="Fermer"
-                accessibilityRole="button"
-            >
-                <TouchableOpacity activeOpacity={1}>
-                    <View style={styles.card}>
-                        <Text style={styles.theme}>
-                            {cell?.themes?.label ?? "—"}
-                        </Text>
+        <CenteredModal visible={cell !== null} onClose={onClose}>
+            <View style={styles.card}>
+                <Text style={styles.theme}>{cell?.themes?.label ?? "—"}</Text>
+                {cell?.completion_source === "joker" ? (
+                    <Text style={styles.book}>
+                        🃏 Case validée avec un Joker
+                    </Text>
+                ) : (
+                    <>
                         {cell?.cover_url ? (
                             <Image
                                 source={{ uri: cell.cover_url }}
@@ -80,64 +70,61 @@ export function CellDetailModal({
                                 )}
                             </Text>
                         ) : null}
+                    </>
+                )}
 
-                        {!readOnly && (
-                            <View>
-                                <View style={styles.separator} />
-                                <View style={styles.actions}>
-                                    <TouchableOpacity
-                                        style={styles.actionButton}
-                                        onPress={onMove}
-                                        accessibilityRole="button"
-                                        accessibilityLabel="Changer ce livre de case"
-                                    >
-                                        <Ionicons
-                                            name="swap-horizontal-outline"
-                                            size={14}
-                                            color={Colors.ink}
-                                        />
-                                        <Text style={styles.actionText}>
-                                            Changer de case
-                                        </Text>
-                                    </TouchableOpacity>
-                                    <TouchableOpacity
-                                        style={styles.actionButton}
-                                        onPress={onDelete}
-                                        accessibilityRole="button"
-                                        accessibilityLabel="Supprimer la lecture"
-                                    >
-                                        <Ionicons
-                                            name="trash-outline"
-                                            size={14}
-                                            color={Colors.semanticError}
-                                        />
-                                        <Text
-                                            style={[
-                                                styles.actionText,
-                                                styles.deleteText,
-                                            ]}
-                                        >
-                                            Supprimer
-                                        </Text>
-                                    </TouchableOpacity>
-                                </View>
-                            </View>
-                        )}
+                {!readOnly && (
+                    <View>
+                        <View style={styles.separator} />
+                        <View style={styles.actions}>
+                            <TouchableOpacity
+                                style={styles.actionButton}
+                                onPress={onMove}
+                                accessibilityRole="button"
+                                accessibilityLabel={
+                                    cell?.completion_source === "joker"
+                                        ? "Changer ce joker de case"
+                                        : "Changer ce livre de case"
+                                }
+                            >
+                                <Ionicons
+                                    name="swap-horizontal-outline"
+                                    size={14}
+                                    color={Colors.ink}
+                                />
+                                <Text style={styles.actionText}>
+                                    Changer de case
+                                </Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                style={styles.actionButton}
+                                onPress={onDelete}
+                                accessibilityRole="button"
+                                accessibilityLabel="Supprimer la lecture"
+                            >
+                                <Ionicons
+                                    name="trash-outline"
+                                    size={14}
+                                    color={Colors.semanticError}
+                                />
+                                <Text
+                                    style={[
+                                        styles.actionText,
+                                        styles.deleteText,
+                                    ]}
+                                >
+                                    Supprimer
+                                </Text>
+                            </TouchableOpacity>
+                        </View>
                     </View>
-                </TouchableOpacity>
-            </TouchableOpacity>
-        </Modal>
+                )}
+            </View>
+        </CenteredModal>
     );
 }
 
 const styles = StyleSheet.create({
-    overlay: {
-        flex: 1,
-        backgroundColor: `${Colors.overlayScrim}66`,
-        alignItems: "center",
-        justifyContent: "center",
-        padding: Spacing.xl,
-    },
     card: {
         backgroundColor: Colors.canvas,
         borderRadius: BorderRadius.lg,
@@ -165,7 +152,7 @@ const styles = StyleSheet.create({
     },
     book: {
         textAlign: "center",
-        fontSize: FontSize.bodyLg,
+        fontSize: FontSize.body,
         fontWeight: FontWeight.bold,
         color: Colors.ink,
     },

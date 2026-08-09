@@ -1,24 +1,75 @@
+import { ImageSourcePropType } from "react-native";
+
 // Reader status ladder, keyed by total number of books read.
 // Purely derived from the count (no persistence): unlike badges, a status isn't "earned and kept"
 // It reflects the current count and can move in either direction if a book is ever un-marked as read.
 const READER_STATUSES = [
-    { threshold: 0, label: "Page blanche" },
-    { threshold: 5, label: "Premier chapitre" },
-    { threshold: 20, label: "Apprenti·e copiste" },
-    { threshold: 40, label: "Scribe" },
-    { threshold: 60, label: "Curieux·se des mots" },
-    { threshold: 80, label: "Bibliophile" },
-    { threshold: 100, label: "Autorité des pages" },
-    { threshold: 120, label: "Rat de bibliothèque" },
-    { threshold: 140, label: "Archiviste" },
-    { threshold: 160, label: "Puits de science" },
-    { threshold: 180, label: "Mémoire des pages" },
-    { threshold: 200, label: "Encyclopédie vivante" },
+    {
+        threshold: 0,
+        label: "Page blanche",
+        image: require("../assets/reader-status/01-page-blanche.png"),
+    },
+    {
+        threshold: 5,
+        label: "Novice des lettres",
+        image: require("../assets/reader-status/02-novice-des-lettres.png"),
+    },
+    {
+        threshold: 20,
+        label: "Apprenti·e copiste",
+        image: require("../assets/reader-status/03-apprentie-copiste.png"),
+    },
+    {
+        threshold: 40,
+        label: "Scribe",
+        image: require("../assets/reader-status/04-scribe.png"),
+    },
+    {
+        threshold: 60,
+        label: "Curieux·se des mots",
+        image: require("../assets/reader-status/05-curieuse-des-mots.png"),
+    },
+    {
+        threshold: 80,
+        label: "Bibliophile",
+        image: require("../assets/reader-status/06-bibliophile.png"),
+    },
+    {
+        threshold: 100,
+        label: "Autorité des pages",
+        image: require("../assets/reader-status/07-autorite-des-pages.png"),
+    },
+    {
+        threshold: 120,
+        label: "Rat de bibliothèque",
+        image: require("../assets/reader-status/08-rat-de-bibliotheque.png"),
+    },
+    {
+        threshold: 140,
+        label: "Archiviste",
+        image: require("../assets/reader-status/09-archiviste.png"),
+    },
+    {
+        threshold: 160,
+        label: "Puits de science",
+        image: require("../assets/reader-status/10-puits-de-science.png"),
+    },
+    {
+        threshold: 180,
+        label: "Mémoire des pages",
+        image: require("../assets/reader-status/11-memoire-des-pages.png"),
+    },
+    {
+        threshold: 200,
+        label: "Encyclopédie vivante",
+        image: require("../assets/reader-status/12-encyclopedie-vivante.png"),
+    },
 ] as const;
 
 export type ReaderStatus = {
     label: string;
     threshold: number;
+    image: ImageSourcePropType;
     next: { label: string; threshold: number } | null;
     /** Progress towards `next`, in [0, 1]. 1 when there's no next tier. */
     progress: number;
@@ -35,6 +86,7 @@ export function getReaderStatus(bookCount: number): ReaderStatus {
     return {
         label: current.label,
         threshold: current.threshold,
+        image: current.image,
         next: next ? { label: next.label, threshold: next.threshold } : null,
         progress: next
             ? (bookCount - current.threshold) /

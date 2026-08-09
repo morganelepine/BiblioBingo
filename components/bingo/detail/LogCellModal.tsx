@@ -22,6 +22,10 @@ import {
     Spacing,
 } from "../../../constants/theme";
 import { useUpdateCell } from "../../../hooks/useBingos";
+import {
+    useAvailableJokerCount,
+    useUseJokerCard,
+} from "../../../hooks/useCards";
 import { AppAlert } from "../../../lib/appAlert";
 import { reportError } from "../../../lib/reportError";
 import { BingoCell } from "../../../types";
@@ -43,6 +47,8 @@ interface LogCellModalProps {
 
 export function LogCellModal({ cell, onClose }: Readonly<LogCellModalProps>) {
     const updateCell = useUpdateCell();
+    const jokerCount = useAvailableJokerCount();
+    const useJokerCard = useUseJokerCard();
     const [bookTitle, setBookTitle] = useState("");
     const [bookAuthor, setBookAuthor] = useState("");
     const [coverUrl, setCoverUrl] = useState<string | undefined>(undefined);
@@ -65,6 +71,35 @@ export function LogCellModal({ cell, onClose }: Readonly<LogCellModalProps>) {
             setManualUnlocked(!!title);
         }
     }, [cell?.id]);
+
+    function handleUseJoker() {
+        if (!cell) return;
+        const remaining = jokerCount - 1;
+        AppAlert.alert(
+            "Utiliser un Joker ?",
+            remaining > 0
+                ? `Cette case sera cochée sans lecture.\nIl te restera encore ${remaining} joker${remaining > 1 ? "s" : ""}.`
+                : "Cette case sera cochée sans lecture.\nC'est ton dernier joker.",
+            [
+                {
+                    text: "Utiliser",
+                    onPress: async () => {
+                        try {
+                            await useJokerCard.mutateAsync({ cell });
+                            onClose();
+                        } catch (error) {
+                            reportError("Error using joker card:", error);
+                            AppAlert.alert(
+                                "Erreur",
+                                "Impossible d'utiliser le joker.",
+                            );
+                        }
+                    },
+                },
+                { text: "Annuler", style: "cancel" },
+            ],
+        );
+    }
 
     async function handleSubmit() {
         if (!cell) return;
@@ -99,6 +134,22 @@ export function LogCellModal({ cell, onClose }: Readonly<LogCellModalProps>) {
             onClose={onClose}
             footer={
                 <View style={styles.footer}>
+                    {jokerCount > 0 && (
+                        <TouchableOpacity
+                            style={styles.jokerButton}
+                            onPress={handleUseJoker}
+                            disabled={useJokerCard.isPending}
+                            accessibilityRole="button"
+                            accessibilityLabel={`Utiliser un joker (${jokerCount} disponible${jokerCount > 1 ? "s" : ""})`}
+                            accessibilityState={{
+                                disabled: useJokerCard.isPending,
+                            }}
+                        >
+                            <Text style={styles.jokerButtonText}>
+                                🃏 Utiliser un joker
+                            </Text>
+                        </TouchableOpacity>
+                    )}
                     <TouchableOpacity
                         style={styles.submitButton}
                         onPress={handleSubmit}
@@ -281,6 +332,18 @@ const styles = StyleSheet.create({
     },
     footer: {
         gap: Spacing.sm,
+    },
+    jokerButton: {
+        borderWidth: 1,
+        borderColor: Colors.hairline,
+        borderRadius: BorderRadius.pill,
+        paddingVertical: Spacing.sm,
+        alignItems: "center",
+    },
+    jokerButtonText: {
+        fontSize: FontSize.bodySm,
+        fontWeight: FontWeight.medium,
+        color: Colors.ink,
     },
     submitButton: {
         backgroundColor: Colors.primary,

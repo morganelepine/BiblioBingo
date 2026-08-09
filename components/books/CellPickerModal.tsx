@@ -27,6 +27,8 @@ type Props = {
     onClose: () => void;
     onSelectCell: (cell: BingoCell) => void;
     isBusy?: boolean;
+    /** True when placing a joker rather than a book — swaps the wording accordingly. */
+    isJoker?: boolean;
 };
 
 /** Grid → empty case picker shared by MoveBookModal and ApplyUserBookModal. */
@@ -35,10 +37,12 @@ export function CellPickerModal({
     onClose,
     onSelectCell,
     isBusy = false,
+    isJoker = false,
 }: Readonly<Props>) {
     const { data: allBingos } = useBingosQuery();
     const bingos = allBingos?.filter((b) => !isBingoExpired(b.valid_until));
     const [selectedBingoId, setSelectedBingoId] = useState<string | null>(null);
+    const itemLabel = isJoker ? "joker" : "livre";
 
     useEffect(() => {
         if (!visible) setSelectedBingoId(null);
@@ -57,8 +61,8 @@ export function CellPickerModal({
                 </Text>
                 <Text style={styles.subheading}>
                     {selectedBingo
-                        ? "Dans quelle case veux-tu ranger ce\u00A0livre\u00A0?"
-                        : "Dans quelle grille veux-tu ranger ce\u00A0livre\u00A0?"}
+                        ? `Dans quelle case veux-tu placer ce\u00A0${itemLabel}\u00A0?`
+                        : `Dans quelle grille veux-tu placer ce\u00A0${itemLabel}\u00A0?`}
                 </Text>
             </View>
 
@@ -115,7 +119,7 @@ export function CellPickerModal({
                             onPress={() => onSelectCell(cell)}
                             disabled={isBusy}
                             accessibilityRole="button"
-                            accessibilityLabel={`Placer le livre sur la case ${
+                            accessibilityLabel={`Placer le ${itemLabel} sur la case ${
                                 cell.themes?.label ?? ""
                             }`}
                             accessibilityState={{ disabled: isBusy }}

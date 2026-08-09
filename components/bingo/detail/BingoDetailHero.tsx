@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import {
     BorderRadius,
     Colors,
@@ -7,6 +8,11 @@ import {
     FontWeight,
     Spacing,
 } from "../../../constants/theme";
+import {
+    useAvailableJokerCount,
+    useJokerCardType,
+} from "../../../hooks/useCards";
+import { JokerInfoModal } from "./JokerInfoModal";
 
 interface BingoDetailHeroProps {
     gridSize: number;
@@ -19,6 +25,9 @@ export function BingoDetailHero({
     completed,
     accent,
 }: Readonly<BingoDetailHeroProps>) {
+    const jokerCount = useAvailableJokerCount();
+    const jokerCardType = useJokerCardType();
+    const [showJokerInfo, setShowJokerInfo] = useState(false);
     const percent = gridSize > 0 ? Math.round((completed / gridSize) * 100) : 0;
     const remaining = gridSize - completed;
     const isComplete = gridSize > 0 && remaining === 0;
@@ -30,6 +39,22 @@ export function BingoDetailHero({
 
     return (
         <View style={[styles.hero, { backgroundColor: accent }]}>
+            {jokerCount > 0 && (
+                <TouchableOpacity
+                    style={styles.jokerBadge}
+                    onPress={() => setShowJokerInfo(true)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${jokerCount} joker${jokerCount > 1 ? "s" : ""} disponible${jokerCount > 1 ? "s" : ""}. Voir le détail`}
+                >
+                    <Text style={styles.jokerBadgeText}>🃏 x{jokerCount}</Text>
+                </TouchableOpacity>
+            )}
+            <JokerInfoModal
+                visible={showJokerInfo}
+                onClose={() => setShowJokerInfo(false)}
+                cardType={jokerCardType}
+                count={jokerCount}
+            />
             {!isComplete && (
                 <>
                     <Text style={styles.percent}>{percent} %</Text>
@@ -56,6 +81,21 @@ const styles = StyleSheet.create({
         padding: Spacing.lg,
         borderRadius: BorderRadius.lg,
         alignItems: "center",
+    },
+    jokerBadge: {
+        position: "absolute",
+        top: Spacing.sm,
+        right: Spacing.sm,
+        backgroundColor: "rgba(255,255,255,0.55)",
+        borderRadius: BorderRadius.pill,
+        paddingHorizontal: Spacing.sm,
+        paddingVertical: Spacing.xs,
+    },
+    jokerBadgeText: {
+        fontFamily: FontFamily.mono,
+        fontSize: FontSize.caption,
+        fontWeight: FontWeight.semibold,
+        color: Colors.ink,
     },
     percent: {
         fontSize: FontSize.displaySm,

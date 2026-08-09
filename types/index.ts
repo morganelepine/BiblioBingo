@@ -35,6 +35,8 @@ export type Bingo = {
     updated_at?: string;
 };
 
+export type CellCompletionSource = "joker";
+
 export type BingoCell = {
     id: string;
     user_bingo_id: string;
@@ -42,6 +44,7 @@ export type BingoCell = {
     theme_id: string;
     themes?: Theme;
     completed: boolean;
+    completion_source?: CellCompletionSource;
     book_title?: string;
     book_author?: string;
     book_rating?: number;
@@ -155,4 +158,22 @@ export type UserBadge = {
     id: string;
     earned_at: string;
     badge: Badge;
+};
+
+export type CardStatus = "available" | "used";
+
+export type CardType = {
+    id: string;
+    code: string;
+    label: string;
+    description: string;
+    icon?: string;
+};
+
+export type UserCard = {
+    id: string;
+    status: CardStatus;
+    used_at?: string;
+    used_on_user_bingo_cell_id?: string;
+    card_type: CardType;
 };

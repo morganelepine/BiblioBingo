@@ -1,5 +1,6 @@
-import { StyleSheet, Text } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 import {
+    BorderRadius,
     Colors,
     FontFamily,
     FontSize,
@@ -20,30 +21,59 @@ export function ReaderStatusBanner({
             label="Mon statut"
             accessibilityLabel="Statut de lecteur·ice"
         >
-            <Text style={styles.label}>{status.label}</Text>
-            <ProgressBar
-                completed={bookCount}
-                total={status.next?.threshold ?? status.threshold}
-                height={4}
-                style={styles.progressBar}
-                accessibilityLabel={
-                    status.next
-                        ? `${status.label}, ${status.next.threshold - bookCount} livre${status.next.threshold - bookCount > 1 ? "s" : ""} avant ${status.next.label}`
-                        : status.label
-                }
-            />
-            {status.next ? (
-                <Text style={styles.hint}>
-                    Encore {status.next.threshold - bookCount} livre
-                    {status.next.threshold - bookCount > 1 ? "s" : ""} à lire
-                    pour devenir {status.next.label}
-                </Text>
-            ) : null}
+            <View style={styles.row}>
+                <View style={styles.imageContainer}>
+                    <Image
+                        source={status.image}
+                        style={styles.image}
+                        resizeMode="contain"
+                        accessible={false}
+                    />
+                </View>
+                <View style={styles.textColumn}>
+                    <Text style={styles.label}>{status.label}</Text>
+                    <ProgressBar
+                        completed={bookCount}
+                        total={status.next?.threshold ?? status.threshold}
+                        height={4}
+                        style={styles.progressBar}
+                        accessibilityLabel={
+                            status.next
+                                ? `${status.label}, ${status.next.threshold - bookCount} livre${status.next.threshold - bookCount > 1 ? "s" : ""} avant ${status.next.label}`
+                                : status.label
+                        }
+                    />
+                    {status.next ? (
+                        <Text style={styles.hint}>
+                            Encore {status.next.threshold - bookCount} livre
+                            {status.next.threshold - bookCount > 1 ? "s" : ""} à
+                            lire pour devenir {status.next.label}
+                        </Text>
+                    ) : null}
+                </View>
+            </View>
         </SectionCard>
     );
 }
 
 const styles = StyleSheet.create({
+    row: {
+        flexDirection: "row",
+        alignItems: "center",
+    },
+    imageContainer: {
+        backgroundColor: Colors.blockCream,
+        padding: Spacing.sm,
+        marginRight: Spacing.sm,
+        borderRadius: BorderRadius.pill,
+    },
+    image: {
+        width: 56,
+        height: 56,
+    },
+    textColumn: {
+        flex: 1,
+    },
     label: {
         fontSize: FontSize.bodySm,
         fontWeight: FontWeight.semibold,
