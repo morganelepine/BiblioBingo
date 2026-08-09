@@ -134,6 +134,22 @@ export const BlockColorList = [
     Colors.blockBlue,
 ] as const;
 
+// Assigns each item a color by its position in `orderedIds` (index 0 = first
+// created), cycling through BlockColorList. Unlike pickBlockColor's per-id
+// hash, this stays predictable across a sequence — "the first grid is green,
+// the second is cream, …" — and stable as new items are appended, as long as
+// `orderedIds` keeps existing items in the same order.
+export function assignBlockColorsByOrder(
+    orderedIds: readonly string[],
+): Map<string, string> {
+    return new Map(
+        orderedIds.map((id, index) => [
+            id,
+            BlockColorList[index % BlockColorList.length],
+        ]),
+    );
+}
+
 export const BlockDarkColorList = [
     Colors.textGreen,
     Colors.textMauve,

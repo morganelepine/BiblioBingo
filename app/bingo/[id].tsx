@@ -17,6 +17,7 @@ import { LogCellModal } from "../../components/bingo/detail/LogCellModal";
 import { MoveBookModal } from "../../components/books/modals/MoveBookModal";
 import { ErrorBoundary } from "../../components/ui/ErrorBoundary";
 import {
+    assignBlockColorsByOrder,
     Colors,
     FontFamily,
     FontSize,
@@ -63,7 +64,17 @@ export default function BingoDetailScreen() {
     const [modalState, setModalState] = useState<CellModalState>(null);
 
     const bingo = bingos?.find((b) => b.id === id);
-    const accent = bingo ? pickBlockColor(bingo.id) : Colors.blockMauve;
+    // Same creation-order coloring as the home/friend grid list (see
+    // assignBlockColorsByOrder), so a grid's detail page matches its card.
+    const nonConstantBingos = bingos?.filter((b) => b.kind !== "constant");
+    const accentByBingoId = assignBlockColorsByOrder(
+        (nonConstantBingos ?? []).map((b) => b.id),
+    );
+    const accent = bingo
+        ? bingo?.kind === "constant"
+            ? pickBlockColor(bingo.id)
+            : (accentByBingoId.get(bingo.id) ?? Colors.blockMauve)
+        : Colors.blockMauve;
 
     const handleRemoveBingo = useCallback(() => {
         AppAlert.alert(
