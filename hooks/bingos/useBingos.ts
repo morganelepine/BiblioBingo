@@ -709,11 +709,11 @@ export function useUpgradeMainBingo() {
                 if (deleteError) throw deleteError;
             }
 
-            // Tops up Jokers for the new size tier
-            // (0 at 12, 1 at 24/36, 2 at 48/60)
-            // See grant_main_grid_tier_joker.
+            // Tops up cards for the new size tier:
+            // 1 Joker at 24+, 1 Joker & 1 Reco at 48+.
+            // See grant_main_grid_tier_cards.
             const { error: grantError } = await supabase.rpc(
-                "grant_main_grid_tier_joker",
+                "grant_main_grid_tier_cards",
             );
             if (grantError) throw grantError;
         },
