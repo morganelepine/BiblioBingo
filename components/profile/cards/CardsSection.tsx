@@ -38,9 +38,6 @@ export function CardsSection() {
     const getOnPlayHandler = (cardTypeCode: string) => {
         if (cardTypeCode === "joker") return () => setShowPlayJoker(true);
         if (cardTypeCode === "reco") return () => setShowPlayReco(true);
-
-        // @TODO "grid" (avant-première) has no spend/view logic yet,
-        // so it stays inert until it gets its own.
         return undefined;
     };
 

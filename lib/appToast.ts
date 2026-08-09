@@ -51,6 +51,6 @@ export function subscribeAppToast(listener: Listener): () => void {
 /** Shows one toast per newly-earned badge, in order. */
 export function showBadgeToasts(badges: readonly Badge[]) {
     badges.forEach((badge) => {
-        showAppToast(`Badge "${badge.label}" débloqué !`, badge.icon);
+        showAppToast(`Badge "${badge.label}" débloqué`, badge.icon);
     });
 }

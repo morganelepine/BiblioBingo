@@ -178,11 +178,11 @@ const styles = StyleSheet.create({
     slotColumn: {
         alignItems: "center",
         gap: Spacing.xxs,
-        width: 76,
+        width: 78,
     },
     slot: {
+        flex: 1,
         alignItems: "center",
-        justifyContent: "center",
         borderWidth: 1,
         borderColor: Colors.hairline,
         borderRadius: BorderRadius.md,
