@@ -20,7 +20,6 @@ import { describeGrantReason } from "../../../lib/cardGrantReason";
 import { CardType, UserCard } from "../../../types";
 import { CardIcon } from "../../ui/CardIcon";
 import { CardInfoModal } from "../../ui/CardInfoModal";
-import { SectionCard } from "../sections/SectionCard";
 
 type CardTypeSectionProps = {
     cardType: CardType;
@@ -88,6 +87,65 @@ function CardSlot({
     );
 }
 
+function ComingSoonPreview({ cardType }: Readonly<{ cardType: CardType }>) {
+    return (
+        <View
+            style={styles.comingSoonWrap}
+            accessible
+            accessibilityLabel={`Carte "${cardType.label}" bientôt disponible`}
+        >
+            <View style={styles.comingSoonBadge}>
+                <Text style={styles.comingSoonBadgeText}>
+                    Bientôt disponible
+                </Text>
+            </View>
+        </View>
+    );
+}
+
+type CardTypeSectionBodyProps = {
+    cardType: CardType;
+    cards: UserCard[];
+    orderedCards: UserCard[];
+    onPlay?: () => void;
+    onViewUsed?: (card: UserCard) => void;
+};
+
+function CardTypeSectionBody({
+    cardType,
+    cards,
+    orderedCards,
+    onPlay,
+    onViewUsed,
+}: Readonly<CardTypeSectionBodyProps>) {
+    if (cardType.coming_soon) {
+        return <ComingSoonPreview cardType={cardType} />;
+    }
+
+    if (cards.length === 0) {
+        return <Text style={styles.emptyHint}>{EARN_MORE_HINT}</Text>;
+    }
+
+    return (
+        <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.slotScroll}
+            contentContainerStyle={styles.slotRow}
+        >
+            {orderedCards.map((card) => (
+                <CardSlot
+                    key={card.id}
+                    card={card}
+                    cardType={cardType}
+                    onPlay={onPlay}
+                    onViewUsed={onViewUsed}
+                />
+            ))}
+        </ScrollView>
+    );
+}
+
 export function CardTypeSection({
     cardType,
     cards,
@@ -105,7 +163,13 @@ export function CardTypeSection({
     });
 
     return (
-        <SectionCard accessibilityLabel={cardType.label}>
+        <View
+            accessibilityLabel={cardType.label}
+            style={[
+                styles.section,
+                cardType.coming_soon && { backgroundColor: Colors.surfaceSoft },
+            ]}
+        >
             <View style={styles.titleRow}>
                 <Text style={styles.title}>{cardType.label}</Text>
                 <TouchableOpacity
@@ -122,37 +186,32 @@ export function CardTypeSection({
                 </TouchableOpacity>
             </View>
 
-            {cards.length > 0 ? (
-                <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    style={styles.slotScroll}
-                    contentContainerStyle={styles.slotRow}
-                >
-                    {orderedCards.map((card) => (
-                        <CardSlot
-                            key={card.id}
-                            card={card}
-                            cardType={cardType}
-                            onPlay={onPlay}
-                            onViewUsed={onViewUsed}
-                        />
-                    ))}
-                </ScrollView>
-            ) : (
-                <Text style={styles.emptyHint}>{EARN_MORE_HINT}</Text>
-            )}
+            <CardTypeSectionBody
+                cardType={cardType}
+                cards={cards}
+                orderedCards={orderedCards}
+                onPlay={onPlay}
+                onViewUsed={onViewUsed}
+            />
 
             <CardInfoModal
                 cardType={showInfo ? cardType : null}
                 count={availableCount}
                 onClose={() => setShowInfo(false)}
             />
-        </SectionCard>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
+    section: {
+        borderRadius: BorderRadius.md,
+        paddingVertical: Spacing.sm,
+        paddingHorizontal: Spacing.md,
+        marginBottom: Spacing.md,
+        borderWidth: 1,
+        borderColor: Colors.hairline,
+    },
     titleRow: {
         flexDirection: "row",
         alignItems: "center",
@@ -208,5 +267,23 @@ const styles = StyleSheet.create({
     emptyHint: {
         fontSize: FontSize.bodyXs,
         color: Colors.inkFaint,
+    },
+    comingSoonWrap: {
+        height: 36,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    comingSoonBadge: {
+        backgroundColor: Colors.blockYellow,
+        borderRadius: BorderRadius.pill,
+        paddingHorizontal: Spacing.md,
+        paddingVertical: Spacing.xxs,
+    },
+    comingSoonBadgeText: {
+        fontFamily: FontFamily.mono,
+        fontSize: FontSize.caption,
+        color: Colors.primary,
+        letterSpacing: 0.6,
+        textTransform: "uppercase",
     },
 });
