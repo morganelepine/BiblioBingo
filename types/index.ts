@@ -169,6 +169,7 @@ export type CardType = {
     label: string;
     description: string;
     icon?: string;
+    coming_soon: boolean;
 };
 
 /** What a used "reco" card revealed.

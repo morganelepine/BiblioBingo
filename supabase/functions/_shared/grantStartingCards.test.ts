@@ -8,12 +8,12 @@ Deno.test("grants a joker card and a reco card to a fresh user", () =>
 
         const { data, error } = await db
             .from("user_cards")
-            .select("status, card_types(code)")
+            .select("status, cards(code)")
             .eq("user_id", userId);
         if (error) throw error;
 
         const codes = (data ?? [])
-            .map((row) => (row.card_types as unknown as { code: string }).code)
+            .map((row) => (row.cards as unknown as { code: string }).code)
             .sort();
         assertEquals(codes, ["joker", "reco"]);
         assertEquals(

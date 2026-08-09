@@ -13,30 +13,19 @@ import { ProgressBar } from "./ProgressBar";
 import { CardCaption } from "./CardCaption";
 
 type Props = {
-    globalBingos: Bingo[];
-    mainBingoId?: string;
+    mainBingo?: Bingo;
     onPress: () => void;
 };
 
-export function GlobalBingoCard({
-    globalBingos,
-    mainBingoId,
-    onPress,
-}: Readonly<Props>) {
-    const activeBingo = mainBingoId
-        ? (globalBingos.find((b) => b.id === mainBingoId) ?? null)
-        : null;
-
-    const completed = activeBingo
-        ? activeBingo.cells.filter((c) => c.completed).length
+export function GlobalBingoCard({ mainBingo, onPress }: Readonly<Props>) {
+    const completed = mainBingo
+        ? mainBingo.cells.filter((c) => c.completed).length
         : 0;
-    const total = activeBingo ? activeBingo.grid_size : 0;
+    const total = mainBingo ? mainBingo.grid_size : 0;
     const progress = total > 0 ? completed / total : 0;
 
-    const title = activeBingo ? activeBingo.title : "Le challenge 2026";
-    const a11yLabel = activeBingo
-        ? `${title}, ${completed} sur ${total} cases complétées`
-        : `${title} — Choisis la taille de ta grille principale pour commencer le challenge`;
+    const title = mainBingo ? mainBingo.title : "Le challenge 2026";
+    const a11yLabel = `${title}, ${completed} sur ${total} cases complétées`;
 
     return (
         <TouchableOpacity
@@ -63,16 +52,12 @@ export function GlobalBingoCard({
                 backgroundColor="rgba(255,255,255,0.2)"
             />
 
-            {activeBingo ? (
-                <CardCaption
-                    completed={completed}
-                    total={total}
-                    color={Colors.inverseInk}
-                    marginTop={Spacing.sm}
-                />
-            ) : (
-                <Text style={styles.cta}>Choisis la taille de ta grille →</Text>
-            )}
+            <CardCaption
+                completed={completed}
+                total={total}
+                color={Colors.inverseInk}
+                marginTop={Spacing.sm}
+            />
         </TouchableOpacity>
     );
 }
@@ -98,11 +83,5 @@ const styles = StyleSheet.create({
         color: Colors.inverseInk,
         letterSpacing: 1.2,
         textTransform: "uppercase",
-    },
-    cta: {
-        fontSize: FontSize.bodySm,
-        color: Colors.inverseInk,
-        opacity: 0.6,
-        marginTop: Spacing.sm,
     },
 });

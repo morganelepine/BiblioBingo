@@ -19,7 +19,7 @@ export async function grantStartingCards(
     if ((existing ?? []).length > 0) return;
 
     const { data: cardTypes, error: cardTypesError } = await db
-        .from("card_types")
+        .from("cards")
         .select("id")
         .in("code", STARTING_CARD_CODES);
     if (cardTypesError) throw cardTypesError;

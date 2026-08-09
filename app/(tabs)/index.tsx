@@ -24,32 +24,35 @@ import {
     FontSize,
     Spacing,
 } from "../../constants/theme";
-import { useBingosQuery } from "../../hooks/bingos/useBingos";
-import { useProfileQuery } from "../../hooks/profile/useProfile";
+import { useMainBingo } from "../../hooks/bingos/useBingos";
 import { useThematicExpiryAlerts } from "../../hooks/bingos/useThematicExpiryAlerts";
 import { isBingoExpired } from "../../lib/date";
 import { Bingo } from "../../types";
 
 export default function HomeScreen() {
-    const { data: bingos, isLoading, isError, refetch } = useBingosQuery();
-    const { data: profile } = useProfileQuery();
+    const {
+        data: bingos,
+        mainBingo,
+        isLoading,
+        isError,
+        refetch,
+    } = useMainBingo();
 
     const router = useRouter();
 
     const [showAddGrid, setShowAddGrid] = useState(false);
 
-    const globalBingos = bingos?.filter((b) => b.kind === "constant") ?? [];
-    const allUserBingos = bingos?.filter((b) => b.kind !== "constant") ?? [];
-    const userBingos = allUserBingos.filter(
+    const thematicBingos = bingos?.filter((b) => b.kind !== "constant") ?? [];
+    const validThematicBingos = thematicBingos.filter(
         (b) => !isBingoExpired(b.valid_until),
     );
-    const expiredBingos = allUserBingos.filter((b) =>
+    const expiredThematicBingos = thematicBingos.filter((b) =>
         isBingoExpired(b.valid_until),
     );
-    // allUserBingos is oldest → newest (see useBingosQuery), so active and
+    // thematicBingos is oldest → newest (see useBingosQuery), so active and
     // expired grids share one stable creation-order sequence.
     const accentByBingoId = assignBlockColorsByOrder(
-        allUserBingos.map((b) => b.id),
+        thematicBingos.map((b) => b.id),
     );
 
     useThematicExpiryAlerts(bingos);
@@ -59,12 +62,8 @@ export default function HomeScreen() {
     }
 
     function handleGlobalPress() {
-        const chosen = globalBingos.find(
-            (b) => b.id === profile?.main_user_bingo_id,
-        );
-
-        if (chosen) {
-            router.push(`/bingo/${chosen.id}`);
+        if (mainBingo) {
+            router.push(`/bingo/${mainBingo.id}`);
         }
     }
 
@@ -93,13 +92,12 @@ export default function HomeScreen() {
                 <View style={styles.bingosView}>
                     <View style={{ marginBottom: Spacing.sm }}>
                         <GlobalBingoCard
-                            globalBingos={globalBingos}
-                            mainBingoId={profile?.main_user_bingo_id}
+                            mainBingo={mainBingo}
                             onPress={handleGlobalPress}
                         />
                     </View>
 
-                    {userBingos.map((bingo) => (
+                    {validThematicBingos.map((bingo) => (
                         <BingoCard
                             key={bingo.id}
                             bingo={bingo}
@@ -128,7 +126,7 @@ export default function HomeScreen() {
                 </TouchableOpacity>
 
                 <ExpiredBingosSection
-                    bingos={expiredBingos}
+                    bingos={expiredThematicBingos}
                     onPress={handleCardPress}
                     accentByBingoId={accentByBingoId}
                 />

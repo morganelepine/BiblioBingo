@@ -8,6 +8,7 @@ import { reportError } from "../../lib/reportError";
 import { seededShuffle, uuidToSeed } from "../../lib/shuffle";
 import { supabase } from "../../lib/supabase";
 import { BADGES_QUERY_KEY } from "../profile/useBadges";
+import { useProfileQuery } from "../profile/useProfile";
 import { BOOKS_QUERY_KEY } from "../books/useBooks";
 import { USER_BOOKS_QUERY_KEY } from "../books/useUserBooks";
 import {
@@ -150,6 +151,22 @@ export function useBingosQuery() {
             return (data as RawUserBingoRow[]).map(mapUserBingoRow);
         },
     });
+}
+
+/**
+ * The user's single active "constant" grid
+ * (DB-enforced: at most one is_main + non-archived bingo per user at a time).
+ * Looked up by profiles.main_user_bingo_id
+ */
+export function useMainBingo() {
+    const bingosQuery = useBingosQuery();
+    const { data: profile } = useProfileQuery();
+
+    const mainBingo = bingosQuery.data?.find(
+        (b) => b.id === profile?.main_user_bingo_id,
+    );
+
+    return { ...bingosQuery, mainBingo };
 }
 
 export function useFriendBingosQuery(friendId: string | undefined) {

@@ -12,10 +12,12 @@ import { UsedCardModal } from "./UsedCardModal";
 import { UserCard } from "../../../types";
 
 /** Profile "Cartes" tab: one section per card type in the catalogue
- * (Joker, Recommandations, Grilles thématiques),
+ * (Joker, Recommandations, Avant-première, Échange),
  * each showing every card the user owns of that type
  * - available : tap to play
- * - already used : tap to revisit what it was used on */
+ * - already used : tap to revisit what it was used on
+ * Avant-première and Échange have no acquisition/spend logic yet
+ * (cardType.coming_soon) — see CardTypeSection's placeholder for those. */
 export function CardsSection() {
     const { data: cardTypes, isLoading: isLoadingTypes } =
         useAllCardTypesQuery();
@@ -38,9 +40,6 @@ export function CardsSection() {
     const getOnPlayHandler = (cardTypeCode: string) => {
         if (cardTypeCode === "joker") return () => setShowPlayJoker(true);
         if (cardTypeCode === "reco") return () => setShowPlayReco(true);
-
-        // @TODO "grid" (avant-première) has no spend/view logic yet,
-        // so it stays inert until it gets its own.
         return undefined;
     };
 
@@ -53,7 +52,7 @@ export function CardsSection() {
                     cards={cardsByCode.get(cardType.code) ?? []}
                     onPlay={getOnPlayHandler(cardType.code)}
                     onViewUsed={
-                        cardType.code === "grid" ? undefined : setViewedCard
+                        cardType.coming_soon ? undefined : setViewedCard
                     }
                 />
             ))}

@@ -8,15 +8,14 @@ async function grantedReasons(
 ): Promise<string[]> {
     const { data, error } = await db
         .from("user_cards")
-        .select("granted_reason, card_types(code)")
+        .select("granted_reason, cards(code)")
         .eq("user_id", userId)
         .not("granted_reason", "is", null);
     if (error) throw error;
     return (data ?? [])
         .filter(
             (row) =>
-                (row.card_types as unknown as { code: string }).code ===
-                "joker",
+                (row.cards as unknown as { code: string }).code === "joker",
         )
         .map((row) => row.granted_reason as string)
         .sort((a, b) => Number(a.split("_")[2]) - Number(b.split("_")[2]));

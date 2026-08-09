@@ -17,7 +17,7 @@ export const CARDS_QUERY_KEY = ["cards"] as const;
 
 const USER_CARDS_SELECT =
     "id, status, used_at, used_on_user_bingo_cell_id, used_on_theme_id, granted_reason, " +
-    "card_types(id, code, label, description, icon), " +
+    "cards(id, code, label, description, icon, coming_soon), " +
     "used_on_theme:themes!used_on_theme_id(label, recommended_book_title, recommended_book_author), " +
     "used_on_cell:user_bingo_cells!used_on_user_bingo_cell_id(position, themes(label), user_bingos(title))";
 
@@ -59,13 +59,13 @@ type RawUserCardRow = {
     used_on_user_bingo_cell_id?: string;
     used_on_theme_id?: string;
     granted_reason?: string | null;
-    card_types: RawCardType;
+    cards: RawCardType;
     used_on_theme: RawUsedOnTheme;
     used_on_cell: RawUsedOnCell;
 };
 
 function mapUserCardRow(row: RawUserCardRow): UserCard | undefined {
-    const card_type = pick(row.card_types);
+    const card_type = pick(row.cards);
     if (!card_type) return undefined;
 
     const theme = pick(row.used_on_theme);
@@ -132,8 +132,8 @@ export function useAllCardTypesQuery() {
         queryKey: ["cards", "catalogue"],
         queryFn: async () => {
             const { data, error } = await supabase
-                .from("card_types")
-                .select("id, code, label, description, icon")
+                .from("cards")
+                .select("id, code, label, description, icon, coming_soon")
                 .order("created_at", { ascending: true });
 
             if (error) throw error;

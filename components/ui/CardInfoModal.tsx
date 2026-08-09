@@ -24,6 +24,7 @@ type Props = {
  * catalogue info + live count instead of two near-identical modals. */
 export function CardInfoModal({ cardType, count, onClose }: Readonly<Props>) {
     const getCountMessage = (): string => {
+        if (cardType?.coming_soon) return "Bientôt disponible";
         if (count > 1)
             return `Il te reste ${count} cartes "${cardType?.label}"`;
         if (count === 1) return `Il te reste une carte "${cardType?.label}"`;

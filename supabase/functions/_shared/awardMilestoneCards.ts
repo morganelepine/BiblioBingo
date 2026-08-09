@@ -43,7 +43,7 @@ export async function awardMilestoneCards(
 
     // Get the card type ID for the given card type code
     const { data: cardType, error: cardTypeError } = await db
-        .from("card_types")
+        .from("cards")
         .select("id")
         .eq("code", cardTypeCode)
         .single();
