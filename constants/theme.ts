@@ -32,7 +32,7 @@ export const Colors = {
     textGreen: "#3CA934",
     textOrange: "#f77f00",
     textMauve: "#A02DD2",
-    textBlue: "#1BABB8",
+    textBlue: "#1babb8",
     textYellow: "#DAD715",
 
     // Accents
@@ -42,10 +42,20 @@ export const Colors = {
     overlayScrim: "#000000",
 } as const;
 
-export function pickBlockColor(id: string): string {
+function hashPick(id: string, list: readonly string[]): string {
     let h = 0;
     for (const c of id) h = (h * 31 + (c.codePointAt(0) ?? 0)) & 0xffff;
-    return BlockColorList[h % BlockColorList.length];
+    return list[h % list.length];
+}
+
+export function pickBlockColor(id: string): string {
+    return hashPick(id, BlockColorList);
+}
+
+// Same deterministic pick as pickBlockColor, restricted to BlockDarkColorList
+// — for uses where the pastel palette reads as too light (e.g. a border on a white card).
+export function pickBlockDarkColor(id: string): string {
+    return hashPick(id, BlockDarkColorList);
 }
 
 // Category → block color for bingo cells
@@ -56,6 +66,14 @@ export const CategoryBlock: Record<string, string> = {
     genre: Colors.blockOrange,
     theme: Colors.blockBlue,
     reading: Colors.blockCream,
+};
+
+// card_type.code → border color for the profile Cards tab's slot tiles.
+// Uses the darker text* variants (see BlockDarkColorList) rather than the pastel blocks
+export const CardTypeBlock: Record<string, string> = {
+    joker: Colors.textBlue,
+    reco: Colors.textGreen,
+    grid: Colors.textMauve,
 };
 
 // ─── Typography ──────────────────────────────────────────────────────────────
@@ -104,7 +122,8 @@ export const Spacing = {
     section: 96,
 } as const;
 
-// Ordered palette for rotating assignment (no blockNavy — too dark for cells)
+// ─── Ordered palette for rotating assignment ───────────────────────────────────────────
+
 export const BlockColorList = [
     Colors.blockGreen,
     Colors.blockCream,
@@ -112,6 +131,13 @@ export const BlockColorList = [
     Colors.blockYellow,
     Colors.blockBlue,
     Colors.blockOrange,
+] as const;
+
+export const BlockDarkColorList = [
+    Colors.textGreen,
+    Colors.textMauve,
+    Colors.textBlue,
+    Colors.textOrange,
 ] as const;
 
 // ─── Border Radius ───────────────────────────────────────────────────────────

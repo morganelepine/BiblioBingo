@@ -13,7 +13,7 @@ type Props = {
 /**
  * Small centered fade-in card with a tap-outside-to-close backdrop.
  * Shared scaffolding for one-glance info popups
- * (BadgeDetailModal, CellDetailModal, JokerInfoModal, …)
+ * (BadgeDetailModal, CellDetailModal, CardInfoModal, …)
  */
 export function CenteredModal({
     visible,

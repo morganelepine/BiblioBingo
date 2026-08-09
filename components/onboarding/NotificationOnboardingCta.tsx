@@ -14,7 +14,7 @@ import {
     FontWeight,
     Spacing,
 } from "../../constants/theme";
-import { useEnableNotifications } from "../../hooks/useEnableNotifications";
+import { useEnableNotifications } from "../../hooks/profile/useEnableNotifications";
 
 export function NotificationOnboardingCta() {
     const enableNotifications = useEnableNotifications();

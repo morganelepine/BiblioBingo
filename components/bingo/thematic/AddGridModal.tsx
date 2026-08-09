@@ -9,7 +9,7 @@ import {
     useAddThematicBingo,
     useBingosQuery,
     useThematicTemplates,
-} from "../../../hooks/useBingos";
+} from "../../../hooks/bingos/useBingos";
 import { ThematicTemplate } from "../../../types";
 import {
     Colors,
@@ -26,7 +26,6 @@ import { TemplateCard, TemplateStatus } from "./TemplateCard";
 
 function getStatus(template: ThematicTemplate, today: string): TemplateStatus {
     if (template.valid_from > today) return "coming_soon";
-    if (template.valid_until < today) return "expired";
     return "valid";
 }
 

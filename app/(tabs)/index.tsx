@@ -23,9 +23,9 @@ import {
     FontSize,
     Spacing,
 } from "../../constants/theme";
-import { useBingosQuery } from "../../hooks/useBingos";
-import { useProfileQuery } from "../../hooks/useProfile";
-import { useThematicExpiryAlerts } from "../../hooks/useThematicExpiryAlerts";
+import { useBingosQuery } from "../../hooks/bingos/useBingos";
+import { useProfileQuery } from "../../hooks/profile/useProfile";
+import { useThematicExpiryAlerts } from "../../hooks/bingos/useThematicExpiryAlerts";
 import { isBingoExpired } from "../../lib/date";
 import { Bingo } from "../../types";
 

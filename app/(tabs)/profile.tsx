@@ -7,32 +7,33 @@ import {
 } from "react-native";
 import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { BadgesSection } from "../../components/profile/BadgesSection";
-import { BookCoverDisplaySection } from "../../components/profile/BookCoverDisplaySection";
-import { DeleteAccountButton } from "../../components/profile/DeleteAccountButton";
-import { FavoriteBookSection } from "../../components/profile/FavoriteBookSection";
-import { MainGridSection } from "../../components/profile/MainGridSection";
-import { NotificationsSection } from "../../components/profile/NotificationsSection";
 import { ProfileStats } from "../../components/profile/ProfileStats";
-import { ReaderStatusBanner } from "../../components/profile/ReaderStatusBanner";
-import { RulesSection } from "../../components/profile/RulesSection";
-import { SignOutButton } from "../../components/profile/SignOutButton";
-import { UsernameSection } from "../../components/profile/UsernameSection";
-import { PrivacyPolicySection } from "../../components/profile/PrivacyPolicySection";
+import { BookCoverDisplaySection } from "../../components/profile/settings/BookCoverDisplaySection";
+import { RulesSection } from "../../components/profile/settings/RulesSection";
+import { PrivacyPolicySection } from "../../components/profile/settings/PrivacyPolicySection";
+import { SignOutButton } from "../../components/profile/settings/SignOutButton";
+import { DeleteAccountButton } from "../../components/profile/settings/DeleteAccountButton";
+import { FavoriteBookSection } from "../../components/profile/profile/FavoriteBookSection";
+import { MainGridSection } from "../../components/profile/profile/MainGridSection";
+import { ReaderStatusBanner } from "../../components/profile/profile/ReaderStatusBanner";
+import { UsernameSection } from "../../components/profile/profile/UsernameSection";
+import { BadgesSection } from "../../components/profile/badges/BadgesSection";
+import { CardsSection } from "../../components/profile/cards/CardsSection";
 import { ErrorState } from "../../components/ui/ErrorState";
 import { PageHero } from "../../components/ui/PageHero";
 import { TabSwitcher } from "../../components/ui/TabSwitcher";
 import { Colors, Spacing } from "../../constants/theme";
 import { useAuth } from "../../hooks/useAuth";
-import { useBadgesQuery } from "../../hooks/useBadges";
-import { useBingosQuery } from "../../hooks/useBingos";
-import { useBooksQuery } from "../../hooks/useBooks";
-import { useProfileQuery } from "../../hooks/useProfile";
-import { useUserBooksQuery } from "../../hooks/useUserBooks";
+import { useBadgesQuery } from "../../hooks/profile/useBadges";
+import { useBingosQuery } from "../../hooks/bingos/useBingos";
+import { useBooksQuery } from "../../hooks/books/useBooks";
+import { useProfileQuery } from "../../hooks/profile/useProfile";
+import { useUserBooksQuery } from "../../hooks/books/useUserBooks";
 import { isBingoComplete } from "../../lib/bingo";
 import { isBingoExpired } from "../../lib/date";
+import { NotificationsSection } from "@/components/profile/settings/NotificationsSection";
 
-type Tab = "profile" | "badges" | "settings";
+type Tab = "profile" | "badges" | "cards" | "settings";
 
 export default function ProfileScreen() {
     const [activeTab, setActiveTab] = useState<Tab>("profile");
@@ -106,8 +107,14 @@ export default function ProfileScreen() {
                             { key: "profile", label: "Profil" },
                             { key: "badges", label: "Badges" },
                             {
+                                key: "cards",
+                                label: "Cartes",
+                                accessibilityLabel: "Cartes à jouer",
+                            },
+                            {
                                 key: "settings",
                                 label: "Paramètres",
+                                icon: "settings-outline",
                                 accessibilityLabel:
                                     "Paramètres de l'application",
                             },
@@ -118,6 +125,8 @@ export default function ProfileScreen() {
                     {activeTab === "profile" && (
                         <>
                             <ReaderStatusBanner bookCount={bookCount} />
+
+                            <UsernameSection username={profile?.username} />
 
                             <MainGridSection
                                 mainBingo={bingos?.find(
@@ -135,10 +144,10 @@ export default function ProfileScreen() {
                         <BadgesSection earnedBadges={badges} />
                     )}
 
+                    {activeTab === "cards" && <CardsSection />}
+
                     {activeTab === "settings" && (
                         <>
-                            <UsernameSection username={profile?.username} />
-
                             <NotificationsSection
                                 enabled={profile?.notifications_enabled}
                             />

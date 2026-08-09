@@ -25,8 +25,8 @@ import {
     useFriendshipsQuery,
     useRemoveFriendship,
     useRespondToFriendRequest,
-} from "../../hooks/useFriends";
-import { useProfileQuery } from "../../hooks/useProfile";
+} from "../../hooks/friends/useFriends";
+import { useProfileQuery } from "../../hooks/profile/useProfile";
 import { AppAlert } from "../../lib/appAlert";
 import { PublicProfile } from "../../types";
 

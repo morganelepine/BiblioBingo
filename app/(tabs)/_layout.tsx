@@ -9,7 +9,7 @@ import {
     FontSize,
     Spacing,
 } from "../../constants/theme";
-import { useFriendshipsQuery } from "../../hooks/useFriends";
+import { useFriendshipsQuery } from "../../hooks/friends/useFriends";
 
 const ICON_SIZE = 20;
 

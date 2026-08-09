@@ -12,7 +12,7 @@ import {
     useFriendshipsQuery,
     useSearchProfiles,
     useSendFriendRequest,
-} from "../../hooks/useFriends";
+} from "../../hooks/friends/useFriends";
 import { AppAlert } from "../../lib/appAlert";
 import { PublicProfile } from "../../types";
 

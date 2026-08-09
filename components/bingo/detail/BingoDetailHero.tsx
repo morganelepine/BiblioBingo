@@ -11,8 +11,8 @@ import {
 import {
     useAvailableJokerCount,
     useJokerCardType,
-} from "../../../hooks/useCards";
-import { JokerInfoModal } from "./JokerInfoModal";
+} from "../../../hooks/profile/useCards";
+import { CardInfoModal } from "../../ui/CardInfoModal";
 
 interface BingoDetailHeroProps {
     gridSize: number;
@@ -46,14 +46,15 @@ export function BingoDetailHero({
                     accessibilityRole="button"
                     accessibilityLabel={`${jokerCount} joker${jokerCount > 1 ? "s" : ""} disponible${jokerCount > 1 ? "s" : ""}. Voir le détail`}
                 >
-                    <Text style={styles.jokerBadgeText}>🃏 x{jokerCount}</Text>
+                    <Text style={styles.jokerBadgeText}>
+                        {jokerCount > 1 ? `🃏 x${jokerCount}` : "🃏"}
+                    </Text>
                 </TouchableOpacity>
             )}
-            <JokerInfoModal
-                visible={showJokerInfo}
-                onClose={() => setShowJokerInfo(false)}
-                cardType={jokerCardType}
+            <CardInfoModal
+                cardType={showJokerInfo ? (jokerCardType ?? null) : null}
                 count={jokerCount}
+                onClose={() => setShowJokerInfo(false)}
             />
             {!isComplete && (
                 <>
@@ -88,8 +89,7 @@ const styles = StyleSheet.create({
         right: Spacing.sm,
         backgroundColor: "rgba(255,255,255,0.55)",
         borderRadius: BorderRadius.pill,
-        paddingHorizontal: Spacing.sm,
-        paddingVertical: Spacing.xs,
+        padding: Spacing.sm,
     },
     jokerBadgeText: {
         fontFamily: FontFamily.mono,

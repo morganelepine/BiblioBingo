@@ -14,7 +14,7 @@ import { BingoDetailHero } from "../../components/bingo/detail/BingoDetailHero";
 import { BingoGrid } from "../../components/bingo/detail/BingoGrid";
 import { CellDetailModal } from "../../components/bingo/detail/CellDetailModal";
 import { LogCellModal } from "../../components/bingo/detail/LogCellModal";
-import { MoveBookModal } from "../../components/books/MoveBookModal";
+import { MoveBookModal } from "../../components/books/modals/MoveBookModal";
 import { ErrorBoundary } from "../../components/ui/ErrorBoundary";
 import {
     Colors,
@@ -28,9 +28,9 @@ import {
     useDeleteCell,
     useFriendBingosQuery,
     useRemoveBingo,
-} from "../../hooks/useBingos";
-import { useProfileQuery } from "../../hooks/useProfile";
-import { useAddUserBook } from "../../hooks/useUserBooks";
+} from "../../hooks/bingos/useBingos";
+import { useProfileQuery } from "../../hooks/profile/useProfile";
+import { useAddUserBook } from "../../hooks/books/useUserBooks";
 import { AppAlert } from "../../lib/appAlert";
 import { isPastDate } from "../../lib/date";
 import { reportError } from "../../lib/reportError";

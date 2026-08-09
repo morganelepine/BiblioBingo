@@ -1,15 +1,15 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { FavoritesList } from "../../components/books/FavoritesList";
+import { FavoritesList } from "../../components/books/favorite/FavoritesList";
 import { MineSubTab, Tab } from "../../components/books/BooksHeader";
-import { MyGridBooksList } from "../../components/books/MyGridBooksList";
-import { UserBooksList } from "../../components/books/UserBooksList";
+import { MyGridBooksList } from "../../components/books/lists/MyGridBooksList";
+import { UserBooksList } from "../../components/books/lists/UserBooksList";
 import { ErrorState } from "../../components/ui/ErrorState";
 import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
-import { useBingosQuery } from "../../hooks/useBingos";
-import { useBooksQuery } from "../../hooks/useBooks";
-import { useFavoriteBooksQuery } from "../../hooks/useFavoriteBooks";
-import { useUserBooksQuery } from "../../hooks/useUserBooks";
+import { useBingosQuery } from "../../hooks/bingos/useBingos";
+import { useBooksQuery } from "../../hooks/books/useBooks";
+import { useFavoriteBooksQuery } from "../../hooks/books/useFavoriteBooks";
+import { useUserBooksQuery } from "../../hooks/books/useUserBooks";
 
 export default function BooksScreen() {
     const [activeTab, setActiveTab] = useState<Tab>("mine");
@@ -83,7 +83,9 @@ export default function BooksScreen() {
         // "À caser" books are read, so rank the most recently read first —
         // ideas have no read_at yet, so they keep the hook's created_at order.
         if (mineSubTab === "withoutCell") {
-            data.sort((a, b) => (b.read_at ?? "").localeCompare(a.read_at ?? ""));
+            data.sort((a, b) =>
+                (b.read_at ?? "").localeCompare(a.read_at ?? ""),
+            );
         }
         return (
             <UserBooksList

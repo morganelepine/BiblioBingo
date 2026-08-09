@@ -21,16 +21,16 @@ import {
     FontWeight,
     Spacing,
 } from "../../../constants/theme";
-import { useUpdateCell } from "../../../hooks/useBingos";
+import { useUpdateCell } from "../../../hooks/bingos/useBingos";
 import {
     useAvailableJokerCount,
-    useUseJokerCard,
-} from "../../../hooks/useCards";
+    useConfirmUseJokerCard,
+} from "../../../hooks/profile/useCards";
 import { AppAlert } from "../../../lib/appAlert";
 import { reportError } from "../../../lib/reportError";
 import { BingoCell } from "../../../types";
 import { StarPicker } from "./StarPicker";
-import { BookSearchBar } from "../../books/BookSearchBar";
+import { BookSearchBar } from "../../books/search/BookSearchBar";
 
 function formatDate(date: Date): string {
     return date.toLocaleDateString("fr-FR", {
@@ -48,7 +48,7 @@ interface LogCellModalProps {
 export function LogCellModal({ cell, onClose }: Readonly<LogCellModalProps>) {
     const updateCell = useUpdateCell();
     const jokerCount = useAvailableJokerCount();
-    const useJokerCard = useUseJokerCard();
+    const useJokerCard = useConfirmUseJokerCard();
     const [bookTitle, setBookTitle] = useState("");
     const [bookAuthor, setBookAuthor] = useState("");
     const [coverUrl, setCoverUrl] = useState<string | undefined>(undefined);
@@ -74,31 +74,7 @@ export function LogCellModal({ cell, onClose }: Readonly<LogCellModalProps>) {
 
     function handleUseJoker() {
         if (!cell) return;
-        const remaining = jokerCount - 1;
-        AppAlert.alert(
-            "Utiliser un Joker ?",
-            remaining > 0
-                ? `Cette case sera cochée sans lecture.\nIl te restera encore ${remaining} joker${remaining > 1 ? "s" : ""}.`
-                : "Cette case sera cochée sans lecture.\nC'est ton dernier joker.",
-            [
-                {
-                    text: "Utiliser",
-                    onPress: async () => {
-                        try {
-                            await useJokerCard.mutateAsync({ cell });
-                            onClose();
-                        } catch (error) {
-                            reportError("Error using joker card:", error);
-                            AppAlert.alert(
-                                "Erreur",
-                                "Impossible d'utiliser le joker.",
-                            );
-                        }
-                    },
-                },
-                { text: "Annuler", style: "cancel" },
-            ],
-        );
+        useJokerCard.confirm(cell, onClose);
     }
 
     async function handleSubmit() {

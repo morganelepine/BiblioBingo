@@ -1,3 +1,5 @@
+import { Ionicons } from "@expo/vector-icons";
+import { ComponentProps } from "react";
 import {
     StyleSheet,
     Text,
@@ -17,6 +19,9 @@ export type TabItem<T extends string> = {
     key: T;
     label: string;
     accessibilityLabel?: string;
+    /** Renders this Ionicons glyph instead of the text label — `label`/
+     * `accessibilityLabel` still back the accessible name. */
+    icon?: ComponentProps<typeof Ionicons>["name"];
 };
 
 type Props<T extends string> = {
@@ -42,20 +47,29 @@ export function TabSwitcher<T extends string>({
                         style={[
                             styles.tabButton,
                             selected && styles.tabButtonActive,
+                            tab.icon && styles.tabButtonIcon,
                         ]}
                         onPress={() => onChange(tab.key)}
                         accessibilityRole="tab"
                         accessibilityLabel={tab.accessibilityLabel ?? tab.label}
                         accessibilityState={{ selected }}
                     >
-                        <Text
-                            style={[
-                                styles.tabButtonText,
-                                selected && styles.tabButtonTextActive,
-                            ]}
-                        >
-                            {tab.label}
-                        </Text>
+                        {tab.icon ? (
+                            <Ionicons
+                                name={tab.icon}
+                                size={18}
+                                color={selected ? Colors.onPrimary : Colors.ink}
+                            />
+                        ) : (
+                            <Text
+                                style={[
+                                    styles.tabButtonText,
+                                    selected && styles.tabButtonTextActive,
+                                ]}
+                            >
+                                {tab.label}
+                            </Text>
+                        )}
                     </TouchableOpacity>
                 );
             })}
@@ -77,6 +91,10 @@ const styles = StyleSheet.create({
     },
     tabButtonActive: {
         backgroundColor: Colors.ink,
+    },
+    tabButtonIcon: {
+        flex: 0,
+        paddingHorizontal: Spacing.md,
     },
     tabButtonText: {
         fontFamily: FontFamily.mono,

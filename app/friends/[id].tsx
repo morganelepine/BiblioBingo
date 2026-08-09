@@ -12,7 +12,7 @@ import { BingoCard } from "../../components/bingo/home/BingoCard";
 import { ExpiredBingosSection } from "../../components/bingo/home/ExpiredBingosSection";
 import { BookCard, BookCardItem } from "../../components/books/BookCard";
 import { ProfileStats } from "../../components/profile/ProfileStats";
-import { BadgesSection } from "../../components/profile/BadgesSection";
+import { BadgesSection } from "../../components/profile/badges/BadgesSection";
 import { TabSwitcher } from "../../components/ui/TabSwitcher";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { ErrorState } from "../../components/ui/ErrorState";
@@ -24,11 +24,11 @@ import {
     Spacing,
     BorderRadius,
 } from "../../constants/theme";
-import { useFriendBadgesQuery } from "../../hooks/useBadges";
-import { useFriendBingosQuery } from "../../hooks/useBingos";
-import { useFriendBooksQuery } from "../../hooks/useBooks";
-import { useFriendProfileQuery } from "../../hooks/useFriends";
-import { useFriendUserBooksQuery } from "../../hooks/useUserBooks";
+import { useFriendBadgesQuery } from "../../hooks/profile/useBadges";
+import { useFriendBingosQuery } from "../../hooks/bingos/useBingos";
+import { useFriendBooksQuery } from "../../hooks/books/useBooks";
+import { useFriendProfileQuery } from "../../hooks/friends/useFriends";
+import { useFriendUserBooksQuery } from "../../hooks/books/useUserBooks";
 import { isBingoComplete } from "../../lib/bingo";
 import { isBingoExpired } from "../../lib/date";
 import { Bingo } from "../../types";
