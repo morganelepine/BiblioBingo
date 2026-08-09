@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -19,12 +19,19 @@ import { markOnboardingSeen } from "../lib/onboardingSeen";
 export default function OnboardingScreen() {
     const router = useRouter();
     const { user } = useAuth();
+    const { detailed } = useLocalSearchParams<{ detailed?: string }>();
+    const isReview = detailed === "1";
     const [index, setIndex] = useState(0);
 
     const slide = ONBOARDING_SLIDES[index];
     const isLast = index === ONBOARDING_SLIDES.length - 1;
+    const detailedBody = isReview ? slide.detailedBody : slide.body;
 
     async function finish() {
+        if (isReview) {
+            router.back();
+            return;
+        }
         if (user) await markOnboardingSeen(user.id);
         router.replace("/(tabs)");
     }
@@ -67,13 +74,17 @@ export default function OnboardingScreen() {
                 <TouchableOpacity
                     onPress={finish}
                     accessibilityRole="button"
-                    accessibilityLabel="Passer l'introduction"
+                    accessibilityLabel={
+                        isReview ? "Fermer" : "Passer l'introduction"
+                    }
                 >
-                    <Text style={styles.skip}>Passer</Text>
+                    <Text style={styles.skip}>
+                        {isReview ? "Fermer" : "Passer"}
+                    </Text>
                 </TouchableOpacity>
             </View>
 
-            <OnboardingSlide slide={slide} />
+            <OnboardingSlide slide={slide} detailedBody={detailedBody} />
 
             <View style={styles.footer}>
                 <View style={styles.dots}>
@@ -93,10 +104,10 @@ export default function OnboardingScreen() {
                         style={styles.finishButton}
                         onPress={handleNext}
                         accessibilityRole="button"
-                        accessibilityLabel="C'est parti"
+                        accessibilityLabel={isReview ? "Fermer" : "C'est parti"}
                     >
                         <Text style={styles.finishButtonText}>
-                            C'est parti !
+                            {isReview ? "Fermer" : "C'est parti !"}
                         </Text>
                     </TouchableOpacity>
                 ) : (

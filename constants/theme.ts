@@ -23,10 +23,10 @@ export const Colors = {
     blockGreen: "#AEE9AA",
     blockOrange: "#FFC0A7",
     blockCream: "#FEEBDA",
-    blockMauve: "#EAB8FF",
+    blockMauve: "#DEB8FF",
     blockBlue: "#B3DEE2",
     blockYellow: "#FFFDA1",
-    blockNavy: "#312d6c",
+    blockNavy: "#2c2684",
 
     // Colorful texts
     textGreen: "#3CA934",

@@ -6,16 +6,20 @@ import { OnboardingSlideContent } from "./onboardingSlides";
 
 type Props = {
     slide: OnboardingSlideContent;
+    /** Overrides `slide.body` — used to show the longer text in review mode. */
+    detailedBody?: string;
 };
 
-export function OnboardingSlide({ slide }: Readonly<Props>) {
+export function OnboardingSlide({ slide, detailedBody }: Readonly<Props>) {
     return (
         <View style={styles.container}>
-            <View style={styles.badge} accessible={false}>
-                <Ionicons name={slide.icon} size={64} color={Colors.ink} />
-            </View>
+            {!detailedBody && (
+                <View style={styles.badge} accessible={false}>
+                    <Ionicons name={slide.icon} size={64} color={Colors.ink} />
+                </View>
+            )}
             <Text style={styles.title}>{slide.title}</Text>
-            <Text style={styles.body}>{slide.body}</Text>
+            <Text style={styles.body}>{detailedBody ?? slide.body}</Text>
             {slide.notificationCta && <NotificationOnboardingCta />}
         </View>
     );
