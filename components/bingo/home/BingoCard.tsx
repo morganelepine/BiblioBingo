@@ -6,7 +6,6 @@ import {
     FontSize,
     FontWeight,
     Spacing,
-    pickBlockColor,
 } from "../../../constants/theme";
 import { getDaysUntil } from "../../../lib/date";
 import { Bingo } from "../../../types";
@@ -17,6 +16,10 @@ import { CardCaption } from "./CardCaption";
 type Props = {
     bingo: Bingo;
     onPress: (bingo: Bingo) => void;
+    /** Background color, assigned by the caller from the grid's creation rank
+     * (see assignBlockColorsByOrder) rather than computed here,
+     * so every screen that lists the same grids agrees on its color. */
+    accent: string;
 };
 
 function getDaySuffix(days: number | null): string | undefined {
@@ -26,11 +29,10 @@ function getDaySuffix(days: number | null): string | undefined {
     return `${days} jour${plural} restant${plural}`;
 }
 
-export function BingoCard({ bingo, onPress }: Readonly<Props>) {
+export function BingoCard({ bingo, onPress, accent }: Readonly<Props>) {
     const completed = bingo.cells.filter((c) => c.completed).length;
     const total = bingo.grid_size;
     const progress = total > 0 ? completed / total : 0;
-    const accent = pickBlockColor(bingo.id);
 
     const daysRemaining = bingo.valid_until
         ? getDaysUntil(bingo.valid_until)

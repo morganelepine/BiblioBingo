@@ -17,6 +17,7 @@ import { GlobalBingoCard } from "../../components/bingo/home/GlobalBingoCard";
 import { ErrorState } from "../../components/ui/ErrorState";
 import { PageHero } from "../../components/ui/PageHero";
 import {
+    assignBlockColorsByOrder,
     BorderRadius,
     Colors,
     FontFamily,
@@ -44,6 +45,11 @@ export default function HomeScreen() {
     );
     const expiredBingos = allUserBingos.filter((b) =>
         isBingoExpired(b.valid_until),
+    );
+    // allUserBingos is oldest → newest (see useBingosQuery), so active and
+    // expired grids share one stable creation-order sequence.
+    const accentByBingoId = assignBlockColorsByOrder(
+        allUserBingos.map((b) => b.id),
     );
 
     useThematicExpiryAlerts(bingos);
@@ -79,7 +85,7 @@ export default function HomeScreen() {
         <SafeAreaView style={styles.safe} edges={["top"]}>
             <ScrollView contentContainerStyle={styles.scroll}>
                 <PageHero
-                    color={Colors.blockMauve}
+                    color={Colors.blockBlue}
                     eyebrow="BiblioBingo"
                     title="Mes bingos"
                 />
@@ -98,6 +104,10 @@ export default function HomeScreen() {
                             key={bingo.id}
                             bingo={bingo}
                             onPress={handleCardPress}
+                            accent={
+                                accentByBingoId.get(bingo.id) ??
+                                Colors.blockGreen
+                            }
                         />
                     ))}
                 </View>
@@ -120,6 +130,7 @@ export default function HomeScreen() {
                 <ExpiredBingosSection
                     bingos={expiredBingos}
                     onPress={handleCardPress}
+                    accentByBingoId={accentByBingoId}
                 />
             </ScrollView>
 

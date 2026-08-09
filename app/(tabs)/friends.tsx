@@ -105,7 +105,7 @@ export default function FriendsScreen() {
         <SafeAreaView style={styles.safe} edges={["top"]}>
             <ScrollView contentContainerStyle={styles.scroll}>
                 <PageHero
-                    color={Colors.blockBlue}
+                    color={Colors.blockOrange}
                     eyebrow="BiblioBingo"
                     title="Ma commu"
                 />
@@ -149,7 +149,7 @@ export default function FriendsScreen() {
                                     })
                                 }
                                 declineAccessibilityLabel={`Refuser la demande de @${request.profile.username}`}
-                                color={Colors.blockCream}
+                                color={Colors.blockYellow}
                             />
                         ))}
                     </View>

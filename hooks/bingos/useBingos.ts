@@ -143,7 +143,7 @@ export function useBingosQuery() {
                 .select(USER_BINGOS_SELECT)
                 .eq("user_id", user.id)
                 .eq("is_archived", false)
-                .order("created_at", { ascending: false });
+                .order("created_at", { ascending: true });
 
             if (error) throw error;
 
@@ -162,7 +162,7 @@ export function useFriendBingosQuery(friendId: string | undefined) {
                 .select(USER_BINGOS_SELECT)
                 .eq("user_id", friendId as string)
                 .eq("is_archived", false)
-                .order("created_at", { ascending: false });
+                .order("created_at", { ascending: true });
 
             if (error) throw error;
 

@@ -17,6 +17,7 @@ import { TabSwitcher } from "../../components/ui/TabSwitcher";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { ErrorState } from "../../components/ui/ErrorState";
 import {
+    assignBlockColorsByOrder,
     Colors,
     FontSize,
     FontWeight,
@@ -96,10 +97,18 @@ export default function FriendDetailScreen() {
         (b.item.read_at ?? "").localeCompare(a.item.read_at ?? ""),
     );
 
-    const activeBingos =
-        bingos?.filter((b) => !isBingoExpired(b.valid_until)) ?? [];
-    const expiredBingos =
-        bingos?.filter((b) => isBingoExpired(b.valid_until)) ?? [];
+    const allFriendBingos = bingos ?? [];
+    const activeBingos = allFriendBingos.filter(
+        (b) => !isBingoExpired(b.valid_until),
+    );
+    const expiredBingos = allFriendBingos.filter((b) =>
+        isBingoExpired(b.valid_until),
+    );
+    // allFriendBingos is oldest → newest (see useFriendBingosQuery), so
+    // active and expired grids share one stable creation-order sequence.
+    const accentByBingoId = assignBlockColorsByOrder(
+        allFriendBingos.map((b) => b.id),
+    );
     const completedBingoCount =
         bingos?.filter((b) => isBingoComplete(b)).length ?? 0;
     const inProgressBingoCount = activeBingos.filter(
@@ -138,6 +147,10 @@ export default function FriendDetailScreen() {
                                         key={bingo.id}
                                         bingo={bingo}
                                         onPress={handleCardPress}
+                                        accent={
+                                            accentByBingoId.get(bingo.id) ??
+                                            Colors.blockMauve
+                                        }
                                     />
                                 ))
                             )}
@@ -146,6 +159,7 @@ export default function FriendDetailScreen() {
                         <ExpiredBingosSection
                             bingos={expiredBingos}
                             onPress={handleCardPress}
+                            accentByBingoId={accentByBingoId}
                         />
                     </>
                 )}

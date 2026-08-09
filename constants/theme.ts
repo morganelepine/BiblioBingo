@@ -20,20 +20,21 @@ export const Colors = {
     hairlineSoft: "#F1F1F1",
 
     // Pastel blocks
-    blockGreen: "#AEE9AA",
-    blockOrange: "#FFC0A7",
-    blockCream: "#FEEBDA",
-    blockMauve: "#DEB8FF",
-    blockBlue: "#B3DEE2",
-    blockYellow: "#FFFDA1",
+    blockGreen: "#B2EEC9",
+    blockOrange: "#FFCF9F",
+    blockYellow: "#FDE4AB",
+    blockMauve: "#E1BEFF",
+    blockBlue: "#C1E3FF",
+    blockPink: "#FFCBE6",
     blockNavy: "#2c2684",
 
     // Colorful texts
-    textGreen: "#3CA934",
-    textOrange: "#f77f00",
-    textMauve: "#A02DD2",
-    textBlue: "#1babb8",
-    textYellow: "#DAD715",
+    textGreen: "#5CDFA4",
+    textOrange: "#FF9F63",
+    textMauve: "#9D74D9",
+    textBlue: "#79C3FF",
+    textYellow: "#FFCB51",
+    textPink: "#EF649C",
 
     // Accents
     accentMagenta: "#FF3D8B",
@@ -60,12 +61,12 @@ export function pickBlockDarkColor(id: string): string {
 
 // Category → block color for bingo cells
 export const CategoryBlock: Record<string, string> = {
-    author: Colors.blockYellow,
-    title: Colors.blockGreen,
-    cover: Colors.blockMauve,
+    author: Colors.blockMauve,
+    title: Colors.blockYellow,
+    cover: Colors.blockGreen,
     genre: Colors.blockOrange,
     theme: Colors.blockBlue,
-    reading: Colors.blockCream,
+    reading: Colors.blockPink,
 };
 
 // card_type.code → border color for the profile Cards tab's slot tiles.
@@ -126,12 +127,28 @@ export const Spacing = {
 
 export const BlockColorList = [
     Colors.blockGreen,
-    Colors.blockCream,
-    Colors.blockMauve,
+    Colors.blockPink,
     Colors.blockYellow,
-    Colors.blockBlue,
+    Colors.blockMauve,
     Colors.blockOrange,
+    Colors.blockBlue,
 ] as const;
+
+// Assigns each item a color by its position in `orderedIds` (index 0 = first
+// created), cycling through BlockColorList. Unlike pickBlockColor's per-id
+// hash, this stays predictable across a sequence — "the first grid is green,
+// the second is cream, …" — and stable as new items are appended, as long as
+// `orderedIds` keeps existing items in the same order.
+export function assignBlockColorsByOrder(
+    orderedIds: readonly string[],
+): Map<string, string> {
+    return new Map(
+        orderedIds.map((id, index) => [
+            id,
+            BlockColorList[index % BlockColorList.length],
+        ]),
+    );
+}
 
 export const BlockDarkColorList = [
     Colors.textGreen,
