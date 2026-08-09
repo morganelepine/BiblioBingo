@@ -30,6 +30,7 @@ export type Bingo = {
     grid_size: GridSize;
     kind: BingoKind;
     cells: BingoCell[];
+    valid_from?: string;
     valid_until?: string;
     created_at: string;
     updated_at?: string;

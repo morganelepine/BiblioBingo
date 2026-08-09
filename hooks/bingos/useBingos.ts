@@ -26,11 +26,13 @@ export const BINGO_QUERY_KEY = ["bingos"] as const;
 type RawTemplate =
     | {
           kind: "constant" | "thematic";
+          valid_from?: string | null;
           valid_until?: string | null;
           bingo_template_cells: RawTemplateCell[];
       }
     | {
           kind: "constant" | "thematic";
+          valid_from?: string | null;
           valid_until?: string | null;
           bingo_template_cells: RawTemplateCell[];
       }[]
@@ -74,7 +76,7 @@ type RawUserBingoRow = {
 };
 
 const USER_BINGOS_SELECT =
-    "id, user_id, template_id, title, grid_size, created_at, updated_at, user_bingo_cells(id, user_bingo_id, position, theme_id, completed, completion_source, book_title, book_author, book_rating, cover_url, read_at, suggested_book_title, suggested_book_author, suggested_cover_url, updated_at, themes(*)), bingo_templates(kind, valid_until, bingo_template_cells(position, theme_id, themes(*)))";
+    "id, user_id, template_id, title, grid_size, created_at, updated_at, user_bingo_cells(id, user_bingo_id, position, theme_id, completed, completion_source, book_title, book_author, book_rating, cover_url, read_at, suggested_book_title, suggested_book_author, suggested_cover_url, updated_at, themes(*)), bingo_templates(kind, valid_from, valid_until, bingo_template_cells(position, theme_id, themes(*)))";
 
 function mapUserBingoRow(row: RawUserBingoRow): Bingo {
     const template = pick(row.bingo_templates);
@@ -93,6 +95,7 @@ function mapUserBingoRow(row: RawUserBingoRow): Bingo {
         title: row.title,
         grid_size: row.grid_size,
         kind,
+        valid_from: template?.valid_from ?? undefined,
         valid_until: template?.valid_until ?? undefined,
         created_at: row.created_at,
         updated_at: row.updated_at,

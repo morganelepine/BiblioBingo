@@ -10,10 +10,13 @@ import { useBingosQuery } from "../../hooks/bingos/useBingos";
 import { useBooksQuery } from "../../hooks/books/useBooks";
 import { useFavoriteBooksQuery } from "../../hooks/books/useFavoriteBooks";
 import { useUserBooksQuery } from "../../hooks/books/useUserBooks";
+import { getCurrentYear } from "../../lib/date";
 
 export default function BooksScreen() {
     const [activeTab, setActiveTab] = useState<Tab>("mine");
     const [mineSubTab, setMineSubTab] = useState<MineSubTab>("withCell");
+
+    const currentYear = getCurrentYear();
 
     const { data: books, isLoading, isError, refetch } = useBooksQuery();
     const { data: bingos } = useBingosQuery();
@@ -94,6 +97,7 @@ export default function BooksScreen() {
                 mineSubTab={mineSubTab}
                 onMineSubTabChange={setMineSubTab}
                 data={data}
+                currentYear={currentYear}
             />
         );
     }
@@ -106,6 +110,7 @@ export default function BooksScreen() {
             onMineSubTabChange={setMineSubTab}
             books={books ?? []}
             bingos={bingos}
+            currentYear={currentYear}
             onNavigateHome={() => router.navigate("/")}
         />
     );

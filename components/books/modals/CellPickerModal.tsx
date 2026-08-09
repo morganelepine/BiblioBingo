@@ -18,6 +18,7 @@ import {
     Spacing,
 } from "../../../constants/theme";
 import { useBingosQuery } from "../../../hooks/bingos/useBingos";
+import { isBingoEligibleForBookDate } from "../../../lib/bingo";
 import { isBingoExpired } from "../../../lib/date";
 import { BingoCell } from "../../../types";
 import { ModalSheet } from "../../ui/ModalSheet";
@@ -29,6 +30,9 @@ type Props = {
     isBusy?: boolean;
     /** True when placing a joker rather than a book — swaps the wording accordingly. */
     isJoker?: boolean;
+    /** The book's reading date, if already known — constant grids for a
+     * different reading year are hidden from the picker when set. */
+    bookReadAt?: string;
 };
 
 /** Grid → empty case picker shared by MoveBookModal and ApplyUserBookModal. */
@@ -38,9 +42,12 @@ export function CellPickerModal({
     onSelectCell,
     isBusy = false,
     isJoker = false,
+    bookReadAt,
 }: Readonly<Props>) {
     const { data: allBingos } = useBingosQuery();
-    const bingos = allBingos?.filter((b) => !isBingoExpired(b.valid_until));
+    const bingos = allBingos
+        ?.filter((b) => !isBingoExpired(b.valid_until))
+        .filter((b) => isBingoEligibleForBookDate(b, bookReadAt));
     const [selectedBingoId, setSelectedBingoId] = useState<string | null>(null);
     const itemLabel = isJoker ? "joker" : "livre";
 
@@ -53,18 +60,24 @@ export function CellPickerModal({
         (cell) => !cell.completed,
     );
 
+    const noBingosAvailable = !selectedBingo && bingos?.length === 0;
+
     return (
         <ModalSheet visible={visible} onClose={onClose}>
-            <View style={styles.header}>
-                <Text style={styles.heading}>
-                    {selectedBingo ? selectedBingo.title : "Choisir une grille"}
-                </Text>
-                <Text style={styles.subheading}>
-                    {selectedBingo
-                        ? `Dans quelle case veux-tu placer ce\u00A0${itemLabel}\u00A0?`
-                        : `Dans quelle grille veux-tu placer ce\u00A0${itemLabel}\u00A0?`}
-                </Text>
-            </View>
+            {!noBingosAvailable ? (
+                <View style={styles.header}>
+                    <Text style={styles.heading}>
+                        {selectedBingo
+                            ? selectedBingo.title
+                            : "Choisir une grille"}
+                    </Text>
+                    <Text style={styles.subheading}>
+                        {selectedBingo
+                            ? `Dans quelle case veux-tu placer ce\u00A0${itemLabel}\u00A0?`
+                            : `Dans quelle grille veux-tu placer ce\u00A0${itemLabel}\u00A0?`}
+                    </Text>
+                </View>
+            ) : null}
 
             {selectedBingo ? (
                 <TouchableOpacity
@@ -87,6 +100,13 @@ export function CellPickerModal({
                 contentContainerStyle={styles.listContent}
                 showsVerticalScrollIndicator={false}
             >
+                {noBingosAvailable ? (
+                    <Text style={styles.emptyText}>
+                        Ce livre ne peut être placé dans aucune grille en cours
+                        en raison de sa date de lecture antérieure.
+                    </Text>
+                ) : null}
+
                 {!selectedBingo &&
                     (bingos ?? []).map((bingo) => (
                         <TouchableOpacity
@@ -223,6 +243,7 @@ const styles = StyleSheet.create({
         color: Colors.inkFaint,
         textAlign: "center",
         paddingVertical: Spacing.lg,
+        textTransform: "uppercase",
     },
     loaderOverlay: {
         paddingVertical: Spacing.md,

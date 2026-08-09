@@ -246,6 +246,7 @@ export default function BingoDetailScreen() {
 
             <LogCellModal
                 cell={modalState?.mode === "log" ? modalState.cell : null}
+                bingo={bingo}
                 onClose={closeModal}
             />
 

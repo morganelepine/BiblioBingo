@@ -31,7 +31,7 @@ import { useBooksQuery } from "../../hooks/books/useBooks";
 import { useProfileQuery } from "../../hooks/profile/useProfile";
 import { useUserBooksQuery } from "../../hooks/books/useUserBooks";
 import { isBingoComplete } from "../../lib/bingo";
-import { isBingoExpired } from "../../lib/date";
+import { getDateYear, isBingoExpired, getCurrentYear } from "../../lib/date";
 import { NotificationsSection } from "@/components/profile/settings/NotificationsSection";
 
 type Tab = "profile" | "badges" | "cards" | "settings";
@@ -54,9 +54,23 @@ export default function ProfileScreen() {
         return <LoadingIndicator />;
     }
 
-    const bookCount =
+    const mainBingo = bingos?.find((b) => b.id === profile?.main_user_bingo_id);
+
+    // Lifetime count feeds the reader status ladder.
+    // The profile's "Livres dévorés" tile, on the other hand,
+    // only counts books read during the main grid's challenge year.
+    const lifetimeBookCount =
         (books?.length ?? 0) +
         (userBooks?.filter((b) => b.status === "read").length ?? 0);
+
+    const currentYear = getCurrentYear();
+    const isInMainYear = (readAt?: string) =>
+        (getDateYear(readAt) ?? currentYear) === currentYear;
+    const yearBookCount =
+        (books?.filter((b) => isInMainYear(b.read_at)).length ?? 0) +
+        (userBooks?.filter(
+            (b) => b.status === "read" && isInMainYear(b.read_at),
+        ).length ?? 0);
 
     if (isProfileError) {
         return (
@@ -97,7 +111,7 @@ export default function ProfileScreen() {
                                     !isBingoComplete(b),
                             ).length ?? 0
                         }
-                        bookCount={bookCount}
+                        bookCount={yearBookCount}
                         badgeCount={badges?.length ?? 0}
                     />
 
@@ -125,15 +139,11 @@ export default function ProfileScreen() {
 
                     {activeTab === "profile" && (
                         <>
-                            <ReaderStatusBanner bookCount={bookCount} />
+                            <ReaderStatusBanner bookCount={lifetimeBookCount} />
 
                             <UsernameSection username={profile?.username} />
 
-                            <MainGridSection
-                                mainBingo={bingos?.find(
-                                    (b) => b.id === profile?.main_user_bingo_id,
-                                )}
-                            />
+                            <MainGridSection mainBingo={mainBingo} />
                             <FavoriteBookSection
                                 title={profile?.favorite_book_title}
                                 author={profile?.favorite_book_author}

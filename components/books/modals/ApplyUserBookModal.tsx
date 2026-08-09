@@ -106,6 +106,9 @@ export function ApplyUserBookModal({ userBook, onClose }: Readonly<Props>) {
             onClose={onClose}
             onSelectCell={handleSelectCell}
             isBusy={isApplying}
+            bookReadAt={
+                userBook?.status === "read" ? userBook.read_at : undefined
+            }
         />
     );
 }

@@ -27,8 +27,9 @@ import {
     useConfirmUseJokerCard,
 } from "../../../hooks/profile/useCards";
 import { AppAlert } from "../../../lib/appAlert";
+import { getGridDateBounds } from "../../../lib/date";
 import { reportError } from "../../../lib/reportError";
-import { BingoCell } from "../../../types";
+import { Bingo, BingoCell } from "../../../types";
 import { StarPicker } from "./StarPicker";
 import { BookSearchBar } from "../../books/search/BookSearchBar";
 
@@ -43,12 +44,19 @@ function formatDate(date: Date): string {
 interface LogCellModalProps {
     cell: BingoCell | null;
     onClose: () => void;
+    // valid_from/valid_until to bound the date picker
+    bingo?: Pick<Bingo, "valid_from" | "valid_until">;
 }
 
-export function LogCellModal({ cell, onClose }: Readonly<LogCellModalProps>) {
+export function LogCellModal({
+    cell,
+    onClose,
+    bingo,
+}: Readonly<LogCellModalProps>) {
     const updateCell = useUpdateCell();
     const jokerCount = useAvailableJokerCount();
     const useJokerCard = useConfirmUseJokerCard();
+    const dateBounds = getGridDateBounds(bingo?.valid_from, bingo?.valid_until);
     const [bookTitle, setBookTitle] = useState("");
     const [bookAuthor, setBookAuthor] = useState("");
     const [coverUrl, setCoverUrl] = useState<string | undefined>(undefined);
@@ -244,7 +252,8 @@ export function LogCellModal({ cell, onClose }: Readonly<LogCellModalProps>) {
                             if (Platform.OS === "android") setShowPicker(false);
                             if (date) setReadAt(date);
                         }}
-                        maximumDate={new Date()}
+                        minimumDate={dateBounds.minimumDate}
+                        maximumDate={dateBounds.maximumDate}
                         locale="fr-FR"
                     />
                 )}

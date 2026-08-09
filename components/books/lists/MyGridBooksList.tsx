@@ -8,6 +8,8 @@ import { bookListStyles } from "./bookListLayout";
 import { BookCard } from "../BookCard";
 import { BookDetailModal } from "../modals/BookDetailModal";
 import { BooksHeader, MineSubTab, Tab } from "../BooksHeader";
+import { PastYearGroups } from "./PastYearGroups";
+import { splitByYear } from "../../../lib/bookYears";
 
 type Props = {
     activeTab: Tab;
@@ -16,6 +18,7 @@ type Props = {
     onMineSubTabChange: (tab: MineSubTab) => void;
     books: BookEntry[];
     bingos: Bingo[] | undefined;
+    currentYear: number;
     onNavigateHome: () => void;
 };
 
@@ -26,6 +29,7 @@ export function MyGridBooksList({
     onMineSubTabChange,
     books,
     bingos,
+    currentYear,
     onNavigateHome,
 }: Readonly<Props>) {
     const [query, setQuery] = useState("");
@@ -38,10 +42,13 @@ export function MyGridBooksList({
         return `${title} ${author ?? ""}`.toLowerCase().includes(q);
     }
 
-    const filteredBooks = books.filter((book) =>
+    const isSearching = query.trim().length > 0;
+    const { current, pastYears } = splitByYear(books, currentYear);
+    // Searching looks across every year at once, so nothing found earlier
+    // stays hidden behind a collapsed past-year section.
+    const filteredBooks = (isSearching ? books : current).filter((book) =>
         matches(book.book_title, book.book_author),
     );
-    const isSearching = query.trim().length > 0;
 
     function findCell(book: BookEntry | null): BingoCell | null {
         if (!book) return null;
@@ -51,6 +58,10 @@ export function MyGridBooksList({
                 .find((cell) => cell.id === book.user_bingo_cell_id) ?? null
         );
     }
+
+    const editingBingo = bingos?.find(
+        (b) => b.id === editingCell?.user_bingo_id,
+    );
 
     const header = (
         <BooksHeader
@@ -64,6 +75,20 @@ export function MyGridBooksList({
         />
     );
 
+    function renderEmpty() {
+        if (isSearching) {
+            return (
+                <EmptyState message="Aucun livre ne correspond à ta recherche" />
+            );
+        }
+        return (
+            <EmptyState
+                message="Complète des cases de bingo pour retrouver tes livres lus cette année !"
+                onAction={onNavigateHome}
+            />
+        );
+    }
+
     return (
         <SafeAreaView style={bookListStyles.safe} edges={["top"]}>
             <FlatList
@@ -74,13 +99,18 @@ export function MyGridBooksList({
                 )}
                 contentContainerStyle={bookListStyles.list}
                 ListHeaderComponent={header}
-                ListEmptyComponent={
-                    isSearching ? (
-                        <EmptyState message="Aucun livre ne correspond à ta recherche" />
-                    ) : (
-                        <EmptyState
-                            message="Complète des cases de bingo pour retrouver tes livres lus !"
-                            onAction={onNavigateHome}
+                ListEmptyComponent={renderEmpty()}
+                ListFooterComponent={
+                    isSearching ? null : (
+                        <PastYearGroups
+                            groups={pastYears}
+                            keyExtractor={(book) => book.user_bingo_cell_id}
+                            renderItem={(book) => (
+                                <BookCard
+                                    item={book}
+                                    onPress={() => setSelected(book)}
+                                />
+                            )}
                         />
                     )
                 }
@@ -95,6 +125,7 @@ export function MyGridBooksList({
             />
             <LogCellModal
                 cell={editingCell}
+                bingo={editingBingo}
                 onClose={() => setEditingCell(null)}
             />
         </SafeAreaView>

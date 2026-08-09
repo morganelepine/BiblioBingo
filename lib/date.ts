@@ -2,10 +2,27 @@ function pad(n: number): string {
     return String(n).padStart(2, "0");
 }
 
+/** Parses a YYYY-MM-DD date column as a local-timezone Date at midnight —
+ * `new Date(dateStr)` would parse it as UTC and can land on the wrong day
+ * depending on the device's timezone. */
+function parseIsoDate(dateStr: string): Date {
+    const [year, month, day] = dateStr.split("-").map(Number);
+    return new Date(year, month - 1, day);
+}
+
+/** `date`'s calendar date in the device's local timezone, as YYYY-MM-DD. */
+function toLocalDateString(date: Date): string {
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 /** Today's calendar date in the device's local timezone, as YYYY-MM-DD. */
 export function getLocalToday(): string {
-    const now = new Date();
-    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    return toLocalDateString(new Date());
+}
+
+/** Calendar year of the device's local date today. */
+export function getCurrentYear(): number {
+    return new Date().getFullYear();
 }
 
 /**
@@ -14,8 +31,7 @@ export function getLocalToday(): string {
  * in the past.
  */
 export function getDaysUntil(dateStr: string): number {
-    const [year, month, day] = dateStr.split("-").map(Number);
-    const target = new Date(year, month - 1, day);
+    const target = parseIsoDate(dateStr);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     return Math.round((target.getTime() - today.getTime()) / 86_400_000);
@@ -41,4 +57,46 @@ export function getDaysSince(isoString: string): number {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     return Math.round((today.getTime() - start.getTime()) / 86_400_000);
+}
+
+/** Calendar year of an ISO date/timestamp string, or undefined if missing/invalid. */
+export function getDateYear(dateStr?: string): number | undefined {
+    if (!dateStr) return undefined;
+    const year = new Date(dateStr).getFullYear();
+    return Number.isNaN(year) ? undefined : year;
+}
+
+/**
+ * Date-picker bounds for logging a book onto a grid:
+ * its own `[validFrom, validUntil]` window (YYYY-MM-DD each), capped at today
+ */
+export function getGridDateBounds(
+    validFrom?: string,
+    validUntil?: string,
+): { minimumDate?: Date; maximumDate: Date } {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const endOfWindow = validUntil ? parseIsoDate(validUntil) : undefined;
+    return {
+        minimumDate: validFrom ? parseIsoDate(validFrom) : undefined,
+        maximumDate: endOfWindow && endOfWindow < today ? endOfWindow : today,
+    };
+}
+
+/**
+ * True if `dateStr` (any ISO date/timestamp) falls within [from, until]
+ * (both YYYY-MM-DD, inclusive), compared as local calendar dates.
+ * Missing bounds don't restrict that side; a missing `dateStr` is always in range.
+ */
+export function isDateWithinRange(
+    dateStr: string | undefined,
+    from?: string,
+    until?: string,
+): boolean {
+    if (!dateStr) return true;
+    const localDate = toLocalDateString(new Date(dateStr));
+    if (from && localDate < from) return false;
+    if (until && localDate > until) return false;
+    return true;
 }

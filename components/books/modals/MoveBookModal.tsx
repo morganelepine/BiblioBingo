@@ -78,6 +78,7 @@ export function MoveBookModal({ sourceCell, onClose }: Readonly<Props>) {
             onSelectCell={handleSelectCell}
             isBusy={isMoving}
             isJoker={isJoker}
+            bookReadAt={isJoker ? undefined : sourceCell?.read_at}
         />
     );
 }
