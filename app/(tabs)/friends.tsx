@@ -46,7 +46,7 @@ export default function FriendsScreen() {
         if (!profile?.username) {
             AppAlert.alert(
                 "Choisis un pseudo",
-                "Il te faut un pseudo pour que tes ami·e·s puissent te retrouver et pour en ajouter toi-même.\n\nTu peux l'ajouter dans les paramètres.",
+                "Il te faut un pseudo pour que tes ami·e·s puissent te retrouver et pour en ajouter toi-même.\n\nTu peux l'ajouter depuis ton profil.",
                 [
                     {
                         text: "J'y vais !",
@@ -128,7 +128,9 @@ export default function FriendsScreen() {
                 {incoming.length > 0 && (
                     <View style={styles.section}>
                         <Text style={styles.sectionLabel}>
-                            Demandes reçues ({incoming.length})
+                            {incoming.length > 1
+                                ? `Demandes reçues (${incoming.length})`
+                                : `Demande reçue (${incoming.length})`}
                         </Text>
                         {incoming.map((request) => (
                             <FriendRequestCard
@@ -156,7 +158,9 @@ export default function FriendsScreen() {
                 {outgoing.length > 0 && (
                     <View style={styles.section}>
                         <Text style={styles.sectionLabel}>
-                            Demandes envoyées ({outgoing.length})
+                            {outgoing.length > 1
+                                ? `Demandes envoyées (${outgoing.length})`
+                                : `Demande envoyée (${outgoing.length})`}
                         </Text>
                         {outgoing.map((request) => (
                             <FriendRequestCard
@@ -176,9 +180,13 @@ export default function FriendsScreen() {
                 )}
 
                 <View style={styles.section}>
-                    {friends.length === 0 ? (
-                        <EmptyState message="Ajoute tes ami·e·s pour construire ta communauté&nbsp;!" />
-                    ) : (
+                    {friends.length === 0 &&
+                        incoming.length === 0 &&
+                        outgoing.length === 0 && (
+                            <EmptyState message="Ajoute tes ami·e·s pour construire ta communauté&nbsp;!" />
+                        )}
+
+                    {friends.length > 0 && (
                         <>
                             {(outgoing.length > 0 || incoming.length > 0) && (
                                 <Text style={styles.sectionLabel}>

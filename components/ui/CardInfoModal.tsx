@@ -27,7 +27,7 @@ export function CardInfoModal({ cardType, count, onClose }: Readonly<Props>) {
         if (count > 1)
             return `Il te reste ${count} cartes "${cardType?.label}"`;
         if (count === 1) return `Il te reste une carte "${cardType?.label}"`;
-        return `Tu n'as pas encore de cartes "${cardType?.label}"`;
+        return `Tu n'as pas de cartes "${cardType?.label}"`;
     };
 
     return (

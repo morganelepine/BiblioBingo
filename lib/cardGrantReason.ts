@@ -1,0 +1,13 @@
+// Short, human-readable label for a user_cards.granted_reason value.
+// See the various award*/grant_* functions in supabase/functions/_shared
+// for where each reason gets written.
+export function describeGrantReason(reason: string | null | undefined): string {
+    if (!reason) return "Première connexion";
+    if (reason === "main_grid_tier") return "Grille agrandie";
+    if (reason === "thematic_bingo") return "Grille thématique ajoutée";
+
+    const milestoneMatch = /^(?:joker|reco)_books_(\d+)$/.exec(reason);
+    if (milestoneMatch) return `${milestoneMatch[1]} livres lus`;
+
+    return "Récompense";
+}

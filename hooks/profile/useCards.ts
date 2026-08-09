@@ -16,7 +16,7 @@ import {
 export const CARDS_QUERY_KEY = ["cards"] as const;
 
 const USER_CARDS_SELECT =
-    "id, status, used_at, used_on_user_bingo_cell_id, used_on_theme_id, " +
+    "id, status, used_at, used_on_user_bingo_cell_id, used_on_theme_id, granted_reason, " +
     "card_types(id, code, label, description, icon), " +
     "used_on_theme:themes!used_on_theme_id(label, recommended_book_title, recommended_book_author), " +
     "used_on_cell:user_bingo_cells!used_on_user_bingo_cell_id(position, themes(label), user_bingos(title))";
@@ -58,6 +58,7 @@ type RawUserCardRow = {
     used_at?: string;
     used_on_user_bingo_cell_id?: string;
     used_on_theme_id?: string;
+    granted_reason?: string | null;
     card_types: RawCardType;
     used_on_theme: RawUsedOnTheme;
     used_on_cell: RawUsedOnCell;
@@ -95,6 +96,7 @@ function mapUserCardRow(row: RawUserCardRow): UserCard | undefined {
                       bingo_title: cellBingo.title,
                   }
                 : undefined,
+        granted_reason: row.granted_reason,
         card_type,
     };
 }

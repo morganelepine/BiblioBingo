@@ -46,9 +46,7 @@ export function BingoDetailHero({
                     accessibilityRole="button"
                     accessibilityLabel={`${jokerCount} joker${jokerCount > 1 ? "s" : ""} disponible${jokerCount > 1 ? "s" : ""}. Voir le détail`}
                 >
-                    <Text style={styles.jokerBadgeText}>
-                        {jokerCount > 1 ? `🃏 x${jokerCount}` : "🃏"}
-                    </Text>
+                    <Text style={styles.jokerBadgeText}>🃏</Text>
                 </TouchableOpacity>
             )}
             <CardInfoModal

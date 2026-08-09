@@ -7,6 +7,7 @@ import {
     FontWeight,
     Spacing,
 } from "../../../constants/theme";
+import { describeGrantReason } from "../../../lib/cardGrantReason";
 import { UserCard } from "../../../types";
 import { CardIcon } from "../../ui/CardIcon";
 import { CenteredModal } from "../../ui/CenteredModal";
@@ -78,9 +79,16 @@ export function UsedCardModal({ card, onClose }: Readonly<Props>) {
                     </Text>
                 ) : null}
 
-                {usedDate ? (
-                    <Text style={styles.date}>Utilisée le {usedDate}</Text>
-                ) : null}
+                <View style={styles.infoContainer}>
+                    {usedDate ? (
+                        <Text style={styles.date}>
+                            Utilisation : {usedDate}
+                        </Text>
+                    ) : null}
+                    <Text style={styles.date}>
+                        Obtention : {describeGrantReason(card?.granted_reason)}
+                    </Text>
+                </View>
             </View>
         </CenteredModal>
     );
@@ -105,20 +113,27 @@ const styles = StyleSheet.create({
         textAlign: "center",
         marginTop: Spacing.xs,
     },
+    recommendedBook: {
+        marginTop: Spacing.xs,
+        alignItems: "center",
+    },
     book: {
         textAlign: "center",
         fontSize: FontSize.body,
         fontWeight: FontWeight.medium,
         color: Colors.ink,
     },
-    author: { fontSize: FontSize.bodySm, color: Colors.inkSecondary },
+    author: {
+        fontSize: FontSize.bodySm,
+        color: Colors.inkSecondary,
+        textAlign: "center",
+    },
     date: {
         fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkFaint,
-        marginTop: Spacing.xs,
     },
-    recommendedBook: {
+    infoContainer: {
         marginTop: Spacing.xs,
         alignItems: "center",
     },

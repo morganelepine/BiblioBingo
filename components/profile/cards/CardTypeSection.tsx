@@ -16,6 +16,7 @@ import {
     FontWeight,
     Spacing,
 } from "../../../constants/theme";
+import { describeGrantReason } from "../../../lib/cardGrantReason";
 import { CardType, UserCard } from "../../../types";
 import { CardIcon } from "../../ui/CardIcon";
 import { CardInfoModal } from "../../ui/CardInfoModal";
@@ -47,6 +48,7 @@ function CardSlot({
 }: Readonly<CardSlotProps>) {
     const isAvailable = card.status === "available";
     const isViewable = !isAvailable && !!onViewUsed;
+    const grantLabel = describeGrantReason(card.granted_reason);
 
     let onPress: (() => void) | undefined;
     if (isAvailable) onPress = onPlay;
@@ -61,20 +63,27 @@ function CardSlot({
 
     return (
         <TouchableOpacity
-            style={[
-                styles.slot,
-                isAvailable && {
-                    borderColor:
-                        CardTypeBlock[cardType.code] ?? Colors.hairline,
-                },
-                !isAvailable && styles.slotUsed,
-            ]}
+            style={styles.slotColumn}
             onPress={onPress}
             disabled={!onPress}
             accessibilityRole={onPress ? "button" : undefined}
             accessibilityLabel={accessibilityLabel}
         >
-            <CardIcon cardType={cardType} size={72} />
+            <View
+                style={[
+                    styles.slot,
+                    isAvailable && {
+                        borderColor:
+                            CardTypeBlock[cardType.code] ?? Colors.hairline,
+                    },
+                    !isAvailable && styles.slotUsed,
+                ]}
+            >
+                <CardIcon cardType={cardType} size={72} />
+                <Text style={styles.grantLabel} numberOfLines={3}>
+                    {grantLabel}
+                </Text>
+            </View>
         </TouchableOpacity>
     );
 }
@@ -89,6 +98,11 @@ export function CardTypeSection({
     const availableCount = cards.filter(
         (card) => card.status === "available",
     ).length;
+    // Available cards first, used ones trailing
+    const orderedCards = [...cards].sort((a, b) => {
+        if (a.status === b.status) return 0;
+        return a.status === "available" ? -1 : 1;
+    });
 
     return (
         <SectionCard accessibilityLabel={cardType.label}>
@@ -112,9 +126,10 @@ export function CardTypeSection({
                 <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
+                    style={styles.slotScroll}
                     contentContainerStyle={styles.slotRow}
                 >
-                    {cards.map((card) => (
+                    {orderedCards.map((card) => (
                         <CardSlot
                             key={card.id}
                             card={card}
@@ -152,9 +167,18 @@ const styles = StyleSheet.create({
         color: Colors.ink,
         textTransform: "uppercase",
     },
+    slotScroll: {
+        marginHorizontal: -Spacing.md,
+    },
     slotRow: {
         flexDirection: "row",
         gap: Spacing.sm,
+        paddingHorizontal: Spacing.md,
+    },
+    slotColumn: {
+        alignItems: "center",
+        gap: Spacing.xxs,
+        width: 76,
     },
     slot: {
         alignItems: "center",
@@ -162,9 +186,16 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: Colors.hairline,
         borderRadius: BorderRadius.md,
+        paddingVertical: Spacing.xs,
     },
     slotUsed: {
         opacity: 0.5,
+    },
+    grantLabel: {
+        fontFamily: FontFamily.mono,
+        fontSize: 10,
+        color: Colors.inkFaint,
+        textAlign: "center",
     },
     usedBadge: {
         position: "absolute",

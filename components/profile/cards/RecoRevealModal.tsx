@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
     BorderRadius,
@@ -37,14 +37,6 @@ export function RecoRevealModal({ reco, onClose }: Readonly<Props>) {
                         de {reco.recommended_book_author}
                     </Text>
                 ) : null}
-                <TouchableOpacity
-                    style={styles.closeButton}
-                    onPress={onClose}
-                    accessibilityRole="button"
-                    accessibilityLabel="Fermer"
-                >
-                    <Text style={styles.closeButtonText}>Fermer</Text>
-                </TouchableOpacity>
             </View>
         </CenteredModal>
     );
@@ -83,17 +75,4 @@ const styles = StyleSheet.create({
         color: Colors.ink,
     },
     author: { fontSize: FontSize.bodySm, color: Colors.inkSecondary },
-    closeButton: {
-        backgroundColor: Colors.blockGreen,
-        borderRadius: BorderRadius.pill,
-        paddingVertical: Spacing.sm,
-        paddingHorizontal: Spacing.xl,
-        marginTop: Spacing.sm,
-    },
-    closeButtonText: {
-        color: Colors.primary,
-        fontSize: FontSize.button,
-        fontWeight: FontWeight.semibold,
-        letterSpacing: -0.2,
-    },
 });

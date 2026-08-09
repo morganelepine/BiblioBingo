@@ -25,7 +25,7 @@ export default function OnboardingScreen() {
 
     const slide = ONBOARDING_SLIDES[index];
     const isLast = index === ONBOARDING_SLIDES.length - 1;
-    const detailedBody = isReview ? slide.detailedBody : slide.body;
+    const detailedBody = isReview ? slide.detailedBody : undefined;
 
     async function finish() {
         if (isReview) {

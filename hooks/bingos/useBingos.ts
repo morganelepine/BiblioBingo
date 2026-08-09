@@ -360,6 +360,13 @@ export function useUpdateCell() {
                                 queryKey: BADGES_QUERY_KEY,
                             });
                         }
+                        // evaluateCellBadges also silently grants Joker/Reco milestones as a side effect
+                        // (see awardJokerMilestones/awardRecoMilestones)
+                        // without reporting them back here, so unlike badges above
+                        // there's no `if` guard to skip an empty grant
+                        queryClient.invalidateQueries({
+                            queryKey: ["cards"],
+                        });
 
                         if (justCompletedBingo) {
                             showCelebration({
@@ -684,11 +691,23 @@ export function useUpgradeMainBingo() {
 
                 if (deleteError) throw deleteError;
             }
+
+            // Tops up Jokers for the new size tier
+            // (0 at 12, 1 at 24/36, 2 at 48/60)
+            // See grant_main_grid_tier_joker.
+            const { error: grantError } = await supabase.rpc(
+                "grant_main_grid_tier_joker",
+            );
+            if (grantError) throw grantError;
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: BINGO_QUERY_KEY });
             queryClient.invalidateQueries({ queryKey: ["profile"] });
             queryClient.invalidateQueries({ queryKey: USER_BOOKS_QUERY_KEY });
+            // Literal ["cards"] rather than importing CARDS_QUERY_KEY from useCards.ts,
+            // which already imports BINGO_QUERY_KEY from here.
+            // Importing back would create a circular dependency.
+            queryClient.invalidateQueries({ queryKey: ["cards"] });
         },
     });
 }
@@ -745,10 +764,19 @@ export function useAddThematicBingo() {
             if (bingoError) throw bingoError;
             if (!bingo) throw new Error("Failed to create bingo");
 
+            // One-shot Joker for this new thematic grid (6-cell grid min)
+            const { error: grantError } = await supabase.rpc(
+                "grant_thematic_bingo_joker",
+                { p_user_bingo_id: bingo.id },
+            );
+            if (grantError) throw grantError;
+
             return bingo;
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: BINGO_QUERY_KEY });
+            // See the comment on the same call in useUpgradeMainBingo above.
+            queryClient.invalidateQueries({ queryKey: ["cards"] });
         },
     });
 }

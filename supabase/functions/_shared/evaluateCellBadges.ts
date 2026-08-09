@@ -1,5 +1,7 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { awardBadgesForMetric } from "./awardBadgesForMetric.ts";
+import { awardJokerMilestones } from "./awardJokerMilestones.ts";
+import { awardRecoMilestones } from "./awardRecoMilestones.ts";
 import type { Badge } from "./types.ts";
 
 interface CellContext {
@@ -181,6 +183,14 @@ export async function evaluateCellBadges(
         getCompletedBingosCount(db, userId),
     ]);
 
+    // Run alongside the badge-awarding calls below rather than inside
+    // that Promise.all: they return void, not Badge[], so mixing them in
+    // would break the awards.flat() result.
+    const cardMilestones = Promise.all([
+        awardJokerMilestones(db, userId, bookCounts.booksReadCount),
+        awardRecoMilestones(db, userId, bookCounts.booksReadCount),
+    ]);
+
     const awards = await Promise.all([
         awardBadgesForMetric(
             db,
@@ -221,6 +231,8 @@ export async function evaluateCellBadges(
             completedBingosCount,
         ),
     ]);
+
+    await cardMilestones;
 
     return awards.flat();
 }

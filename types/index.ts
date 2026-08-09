@@ -195,6 +195,9 @@ export type UserCard = {
     used_on_cell?: UsedOnCell;
     used_on_theme_id?: string;
     used_on_theme?: UsedOnTheme;
+    /** Why this card was granted — null for the starting grant,
+     * see lib/cardGrantReason.ts to turn this into a human-readable label. */
+    granted_reason?: string | null;
     card_type: CardType;
 };
 
