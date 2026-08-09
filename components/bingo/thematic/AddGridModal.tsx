@@ -25,6 +25,7 @@ import { ModalSheet } from "../../ui/ModalSheet";
 import { TemplateCard, TemplateStatus } from "./TemplateCard";
 
 function getStatus(template: ThematicTemplate, today: string): TemplateStatus {
+    if (template.valid_until < today) return "expired";
     if (template.valid_from > today) return "coming_soon";
     return "valid";
 }

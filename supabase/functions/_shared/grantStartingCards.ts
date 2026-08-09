@@ -1,9 +1,11 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 
-// Grants the single Joker a new user starts with.
+// Grants the starting cards a new user begins with: one Joker and one Reco.
 // Idempotent — if the user already has any card
 // (e.g. a retried call, or SIGNED_IN firing again on a later login),
-// this is a no-op rather than stacking up extra jokers.
+// this is a no-op rather than stacking up extras.
+const STARTING_CARD_CODES = ["joker", "reco"] as const;
+
 export async function grantStartingCards(
     db: SupabaseClient,
     userId: string,
@@ -16,15 +18,17 @@ export async function grantStartingCards(
     if (existingError) throw existingError;
     if ((existing ?? []).length > 0) return;
 
-    const { data: jokerType, error: jokerTypeError } = await db
+    const { data: cardTypes, error: cardTypesError } = await db
         .from("card_types")
         .select("id")
-        .eq("code", "joker")
-        .single();
-    if (jokerTypeError) throw jokerTypeError;
+        .in("code", STARTING_CARD_CODES);
+    if (cardTypesError) throw cardTypesError;
 
-    const { error: insertError } = await db
-        .from("user_cards")
-        .insert({ user_id: userId, card_type_id: jokerType.id as string });
+    const { error: insertError } = await db.from("user_cards").insert(
+        (cardTypes ?? []).map((cardType: { id: string }) => ({
+            user_id: userId,
+            card_type_id: cardType.id,
+        })),
+    );
     if (insertError) throw insertError;
 }

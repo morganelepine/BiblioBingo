@@ -1,6 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from "react-native";
 import {
     BorderRadius,
     CardTypeBlock,
@@ -10,25 +16,79 @@ import {
     FontWeight,
     Spacing,
 } from "../../../constants/theme";
-import { CardType } from "../../../types";
+import { CardType, UserCard } from "../../../types";
 import { CardIcon } from "../../ui/CardIcon";
 import { CardInfoModal } from "../../ui/CardInfoModal";
 import { SectionCard } from "../sections/SectionCard";
 
 type CardTypeSectionProps = {
     cardType: CardType;
-    availableCount: number;
+    /** Every card of this type the user owns, available and used alike */
+    cards: UserCard[];
     onPlay?: () => void;
+    onViewUsed?: (card: UserCard) => void;
 };
 
-const DISPLAY_SLOTS = 4;
+const EARN_MORE_HINT =
+    "Remplis des cases de ton bingo pour gagner de nouvelles cartes !";
+
+type CardSlotProps = {
+    card: UserCard;
+    cardType: CardType;
+    onPlay?: () => void;
+    onViewUsed?: (card: UserCard) => void;
+};
+
+function CardSlot({
+    card,
+    cardType,
+    onPlay,
+    onViewUsed,
+}: Readonly<CardSlotProps>) {
+    const isAvailable = card.status === "available";
+    const isViewable = !isAvailable && !!onViewUsed;
+
+    let onPress: (() => void) | undefined;
+    if (isAvailable) onPress = onPlay;
+    else if (isViewable) onPress = () => onViewUsed?.(card);
+
+    let accessibilityLabel = `Carte "${cardType.label}"`;
+    if (isAvailable) {
+        accessibilityLabel += " disponible. Touche pour la jouer.";
+    } else if (isViewable) {
+        accessibilityLabel += " déjà utilisée. Touche pour revoir les détails.";
+    }
+
+    return (
+        <TouchableOpacity
+            style={[
+                styles.slot,
+                isAvailable && {
+                    borderColor:
+                        CardTypeBlock[cardType.code] ?? Colors.hairline,
+                },
+                !isAvailable && styles.slotUsed,
+            ]}
+            onPress={onPress}
+            disabled={!onPress}
+            accessibilityRole={onPress ? "button" : undefined}
+            accessibilityLabel={accessibilityLabel}
+        >
+            <CardIcon cardType={cardType} size={72} />
+        </TouchableOpacity>
+    );
+}
 
 export function CardTypeSection({
     cardType,
-    availableCount,
+    cards,
     onPlay,
+    onViewUsed,
 }: Readonly<CardTypeSectionProps>) {
     const [showInfo, setShowInfo] = useState(false);
+    const availableCount = cards.filter(
+        (card) => card.status === "available",
+    ).length;
 
     return (
         <SectionCard accessibilityLabel={cardType.label}>
@@ -48,38 +108,25 @@ export function CardTypeSection({
                 </TouchableOpacity>
             </View>
 
-            <View style={styles.slotRow}>
-                {Array.from({ length: DISPLAY_SLOTS }, (_, index) => {
-                    const acquired = index < availableCount;
-                    const isPlayable = acquired && !!onPlay;
-                    return (
-                        <TouchableOpacity
-                            key={index}
-                            style={[
-                                styles.slot,
-                                acquired && {
-                                    borderColor:
-                                        CardTypeBlock[cardType.code] ??
-                                        Colors.hairline,
-                                },
-                                !acquired && styles.slotLocked,
-                            ]}
-                            onPress={isPlayable ? onPlay : undefined}
-                            disabled={!isPlayable}
-                            accessibilityRole={
-                                isPlayable ? "button" : undefined
-                            }
-                            accessibilityLabel={
-                                acquired
-                                    ? `${cardType.label} disponible${isPlayable ? ". Touche pour la jouer" : ""}`
-                                    : `${cardType.label} pas encore acquise`
-                            }
-                        >
-                            <CardIcon cardType={cardType} size={56} />
-                        </TouchableOpacity>
-                    );
-                })}
-            </View>
+            {cards.length > 0 ? (
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.slotRow}
+                >
+                    {cards.map((card) => (
+                        <CardSlot
+                            key={card.id}
+                            card={card}
+                            cardType={cardType}
+                            onPlay={onPlay}
+                            onViewUsed={onViewUsed}
+                        />
+                    ))}
+                </ScrollView>
+            ) : (
+                <Text style={styles.emptyHint}>{EARN_MORE_HINT}</Text>
+            )}
 
             <CardInfoModal
                 cardType={showInfo ? cardType : null}
@@ -110,16 +157,25 @@ const styles = StyleSheet.create({
         gap: Spacing.sm,
     },
     slot: {
-        flex: 1,
-        aspectRatio: 1,
         alignItems: "center",
         justifyContent: "center",
         borderWidth: 1,
         borderColor: Colors.hairline,
         borderRadius: BorderRadius.md,
     },
-    slotLocked: {
-        opacity: 0.25,
-        borderWidth: 0,
+    slotUsed: {
+        opacity: 0.5,
+    },
+    usedBadge: {
+        position: "absolute",
+        top: Spacing.xxs,
+        right: Spacing.xxs,
+        backgroundColor: Colors.blockNavy,
+        borderRadius: BorderRadius.pill,
+        padding: 2,
+    },
+    emptyHint: {
+        fontSize: FontSize.bodyXs,
+        color: Colors.inkFaint,
     },
 });

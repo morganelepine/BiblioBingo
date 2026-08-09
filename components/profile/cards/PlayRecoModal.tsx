@@ -1,0 +1,54 @@
+import { useState } from "react";
+import { useUseRecoCard } from "../../../hooks/profile/useCards";
+import { AppAlert } from "../../../lib/appAlert";
+import { reportError } from "../../../lib/reportError";
+import { BingoCell, ThemeRecommendation } from "../../../types";
+import { CellPickerModal } from "../../books/modals/CellPickerModal";
+import { RecoRevealModal } from "./RecoRevealModal";
+
+type Props = {
+    visible: boolean;
+    onClose: () => void;
+};
+
+/** Grid → case picker for spending an available Reco card straight from the profile's Cards tab.
+ * Reuses the same CellPickerModal flow PlayJokerModal uses,
+ * but instead of completing the chosen case
+ * it reveals the case's theme recommendation in a follow-up modal — see useUseRecoCard. */
+export function PlayRecoModal({ visible, onClose }: Readonly<Props>) {
+    const useRecoCard = useUseRecoCard();
+    const [reco, setReco] = useState<ThemeRecommendation | null>(null);
+
+    async function handleSelectCell(cell: BingoCell) {
+        try {
+            const result = await useRecoCard.mutateAsync({
+                themeId: cell.theme_id,
+            });
+            setReco(result);
+        } catch (error) {
+            reportError("Error using reco card:", error);
+            AppAlert.alert(
+                "Erreur",
+                "Impossible d'obtenir une recommandation pour cette case.",
+            );
+        }
+    }
+
+    function handleCloseReveal() {
+        setReco(null);
+        onClose();
+    }
+
+    return (
+        <>
+            <CellPickerModal
+                visible={visible && reco === null}
+                onClose={onClose}
+                onSelectCell={handleSelectCell}
+                isBusy={useRecoCard.isPending}
+                isReco
+            />
+            <RecoRevealModal reco={reco} onClose={handleCloseReveal} />
+        </>
+    );
+}

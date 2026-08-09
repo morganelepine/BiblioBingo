@@ -14,7 +14,6 @@ import {
     Colors,
     FontFamily,
     FontSize,
-    FontWeight,
     Spacing,
 } from "../../../constants/theme";
 import { useBingosQuery } from "../../../hooks/bingos/useBingos";
@@ -30,18 +29,24 @@ type Props = {
     isBusy?: boolean;
     /** True when placing a joker rather than a book — swaps the wording accordingly. */
     isJoker?: boolean;
+    /** True when picking a case to reveal a theme's recommendation on
+     * (PlayRecoModal) rather than placing anything — filters to cases with
+     * no completion, no existing personal suggestion, and a theme that
+     * actually has a recommendation set, so there's never a dead end. */
+    isReco?: boolean;
     /** The book's reading date, if already known — constant grids for a
      * different reading year are hidden from the picker when set. */
     bookReadAt?: string;
 };
 
-/** Grid → empty case picker shared by MoveBookModal and ApplyUserBookModal. */
+/** Grid → empty case picker shared by MoveBookModal, ApplyUserBookModal and PlayRecoModal. */
 export function CellPickerModal({
     visible,
     onClose,
     onSelectCell,
     isBusy = false,
     isJoker = false,
+    isReco = false,
     bookReadAt,
 }: Readonly<Props>) {
     const { data: allBingos } = useBingosQuery();
@@ -49,126 +54,214 @@ export function CellPickerModal({
         ?.filter((b) => !isBingoExpired(b.valid_until))
         .filter((b) => isBingoEligibleForBookDate(b, bookReadAt));
     const [selectedBingoId, setSelectedBingoId] = useState<string | null>(null);
-    const itemLabel = isJoker ? "joker" : "livre";
+    // Skips the grid-selection step entirely when there's only one to pick from
+    const onlyBingoId = bingos?.length === 1 ? bingos[0].id : undefined;
+    const itemLabel = isJoker ? "joker" : isReco ? "reco" : "livre";
 
     useEffect(() => {
-        if (!visible) setSelectedBingoId(null);
-    }, [visible]);
+        if (!visible) {
+            setSelectedBingoId(null);
+            return;
+        }
+        if (onlyBingoId) setSelectedBingoId(onlyBingoId);
+    }, [visible, onlyBingoId]);
 
     const selectedBingo = bingos?.find((b) => b.id === selectedBingoId);
-    const availableCells = (selectedBingo?.cells ?? []).filter(
-        (cell) => !cell.completed,
+    const availableCells = (selectedBingo?.cells ?? []).filter((cell) =>
+        isCellAvailable(cell, isReco),
     );
 
     const noBingosAvailable = !selectedBingo && bingos?.length === 0;
 
+    const subheadingText = getSubheadingText(selectedBingo, itemLabel, isReco);
+
     return (
         <ModalSheet visible={visible} onClose={onClose}>
-            {!noBingosAvailable ? (
-                <View style={styles.header}>
-                    <Text style={styles.heading}>
-                        {selectedBingo
-                            ? selectedBingo.title
-                            : "Choisir une grille"}
-                    </Text>
-                    <Text style={styles.subheading}>
-                        {selectedBingo
-                            ? `Dans quelle case veux-tu placer ce\u00A0${itemLabel}\u00A0?`
-                            : `Dans quelle grille veux-tu placer ce\u00A0${itemLabel}\u00A0?`}
-                    </Text>
-                </View>
-            ) : null}
-
-            {selectedBingo ? (
-                <TouchableOpacity
-                    style={styles.backButton}
-                    onPress={() => setSelectedBingoId(null)}
-                    accessibilityRole="button"
-                    accessibilityLabel="Revenir au choix de la grille"
-                >
-                    <Ionicons
-                        name="chevron-back"
-                        size={14}
-                        color={Colors.inkMuted}
-                    />
-                    <Text style={styles.backButtonText}>Choisir la grille</Text>
-                </TouchableOpacity>
-            ) : null}
+            {renderHeader(noBingosAvailable, subheadingText)}
+            {renderBackButton(selectedBingo, bingos, setSelectedBingoId)}
 
             <ScrollView
                 style={styles.list}
                 contentContainerStyle={styles.listContent}
                 showsVerticalScrollIndicator={false}
             >
-                {noBingosAvailable ? (
-                    <Text style={styles.emptyText}>
-                        Ce livre ne peut être placé dans aucune grille en cours
-                        en raison de sa date de lecture antérieure.
-                    </Text>
-                ) : null}
-
-                {!selectedBingo &&
-                    (bingos ?? []).map((bingo) => (
-                        <TouchableOpacity
-                            key={bingo.id}
-                            style={styles.row}
-                            onPress={() => setSelectedBingoId(bingo.id)}
-                            accessibilityRole="button"
-                            accessibilityLabel={`Choisir la grille ${bingo.title}`}
-                        >
-                            <Text style={styles.rowTitle}>{bingo.title}</Text>
-                            <Ionicons
-                                name="chevron-forward"
-                                size={16}
-                                color={Colors.inkFaint}
-                            />
-                        </TouchableOpacity>
-                    ))}
-
-                {selectedBingo && availableCells.length === 0 ? (
-                    <Text style={styles.emptyText}>
-                        Aucune case libre dans cette grille.
-                    </Text>
-                ) : null}
-
-                {selectedBingo &&
-                    availableCells.map((cell) => (
-                        <TouchableOpacity
-                            key={cell.id}
-                            style={styles.row}
-                            onPress={() => onSelectCell(cell)}
-                            disabled={isBusy}
-                            accessibilityRole="button"
-                            accessibilityLabel={`Placer le ${itemLabel} sur la case ${
-                                cell.themes?.label ?? ""
-                            }`}
-                            accessibilityState={{ disabled: isBusy }}
-                        >
-                            <View
-                                style={[
-                                    styles.dot,
-                                    {
-                                        backgroundColor: cell.themes?.category
-                                            ? CategoryBlock[
-                                                  cell.themes.category
-                                              ]
-                                            : Colors.hairline,
-                                    },
-                                ]}
-                            />
-                            <Text style={styles.rowTitle}>
-                                {cell.themes?.label ?? "Case"}
-                            </Text>
-                        </TouchableOpacity>
-                    ))}
+                {renderEmptyMessage(noBingosAvailable)}
+                {renderBingoList(selectedBingo, bingos, setSelectedBingoId)}
+                {renderNoCellsMessage(selectedBingo, availableCells, isReco)}
+                {renderCellList(
+                    selectedBingo,
+                    availableCells,
+                    itemLabel,
+                    isReco,
+                    isBusy,
+                    onSelectCell,
+                )}
             </ScrollView>
 
-            {isBusy ? (
-                <View style={styles.loaderOverlay}>
-                    <ActivityIndicator color={Colors.primary} />
-                </View>
-            ) : null}
+            {renderLoader(isBusy)}
         </ModalSheet>
+    );
+}
+
+function isCellAvailable(cell: BingoCell, isReco: boolean): boolean {
+    if (cell.completed) return false;
+    if (isReco) {
+        return (
+            !cell.suggested_book_title && !!cell.themes?.recommended_book_title
+        );
+    }
+    return true;
+}
+
+function getSubheadingText(
+    selectedBingo: any,
+    itemLabel: string,
+    isReco: boolean,
+): string {
+    if (isReco) {
+        return selectedBingo
+            ? "Pour quel thème souhaites-tu une recommandation\u00A0?"
+            : "Dans quelle grille veux-tu une recommandation\u00A0?";
+    }
+    return selectedBingo
+        ? `Dans quelle case veux-tu placer ce\u00A0${itemLabel}\u00A0?`
+        : `Dans quelle grille veux-tu placer ce\u00A0${itemLabel}\u00A0?`;
+}
+
+function renderHeader(noBingosAvailable: boolean, subheadingText: string) {
+    if (noBingosAvailable) return null;
+    return (
+        <View style={styles.header}>
+            <Text style={styles.subheading}>{subheadingText}</Text>
+        </View>
+    );
+}
+
+function renderBackButton(
+    selectedBingo: any,
+    bingos: any,
+    setSelectedBingoId: any,
+) {
+    if (!selectedBingo) return null;
+    // Nothing to go back to when there's only one grid
+    // The picker skipped straight to it,
+    // so there's no grid list behind this screen.
+    if ((bingos?.length ?? 0) <= 1) return null;
+    return (
+        <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => setSelectedBingoId(null)}
+            accessibilityRole="button"
+            accessibilityLabel="Revenir au choix de la grille"
+        >
+            <Ionicons name="chevron-back" size={14} color={Colors.inkMuted} />
+            <Text style={styles.backButtonText}>Choisir la grille</Text>
+        </TouchableOpacity>
+    );
+}
+
+function renderEmptyMessage(noBingosAvailable: boolean) {
+    if (!noBingosAvailable) return null;
+    return (
+        <Text style={styles.emptyText}>
+            Ce livre ne peut être placé dans aucune grille en cours en raison de
+            sa date de lecture antérieure.
+        </Text>
+    );
+}
+
+function renderBingoList(
+    selectedBingo: any,
+    bingos: any,
+    setSelectedBingoId: any,
+) {
+    if (selectedBingo) return null;
+    return (bingos ?? []).map((bingo: any) => (
+        <TouchableOpacity
+            key={bingo.id}
+            style={styles.row}
+            onPress={() => setSelectedBingoId(bingo.id)}
+            accessibilityRole="button"
+            accessibilityLabel={`Choisir la grille ${bingo.title}`}
+        >
+            <Text style={styles.rowTitle}>{bingo.title}</Text>
+            <Ionicons
+                name="chevron-forward"
+                size={16}
+                color={Colors.inkFaint}
+            />
+        </TouchableOpacity>
+    ));
+}
+
+function renderNoCellsMessage(
+    selectedBingo: any,
+    availableCells: BingoCell[],
+    isReco: boolean,
+) {
+    if (!selectedBingo || availableCells.length > 0) return null;
+    const message = isReco
+        ? "Aucune case de cette grille ne propose de recommandation pour l'instant."
+        : "Aucune case libre dans cette grille.";
+    return <Text style={styles.emptyText}>{message}</Text>;
+}
+
+function renderCellList(
+    selectedBingo: any,
+    availableCells: BingoCell[],
+    itemLabel: string,
+    isReco: boolean,
+    isBusy: boolean,
+    onSelectCell: (cell: BingoCell) => void,
+) {
+    if (!selectedBingo) return null;
+    return availableCells.map((cell) => (
+        <TouchableOpacity
+            key={cell.id}
+            style={styles.row}
+            onPress={() => onSelectCell(cell)}
+            disabled={isBusy}
+            accessibilityRole="button"
+            accessibilityLabel={getCellAccessibilityLabel(
+                cell,
+                itemLabel,
+                isReco,
+            )}
+            accessibilityState={{ disabled: isBusy }}
+        >
+            <View
+                style={[
+                    styles.dot,
+                    {
+                        backgroundColor: cell.themes?.category
+                            ? CategoryBlock[cell.themes.category]
+                            : Colors.hairline,
+                    },
+                ]}
+            />
+            <Text style={styles.rowTitle}>{cell.themes?.label ?? "Case"}</Text>
+        </TouchableOpacity>
+    ));
+}
+
+function getCellAccessibilityLabel(
+    cell: BingoCell,
+    itemLabel: string,
+    isReco: boolean,
+): string {
+    const cellLabel = cell.themes?.label ?? "";
+    if (isReco) {
+        return `Obtenir une recommandation pour la case "${cellLabel}"`;
+    }
+    return `Placer le ${itemLabel} sur la case "${cellLabel}"`;
+}
+
+function renderLoader(isBusy: boolean) {
+    if (!isBusy) return null;
+    return (
+        <View style={styles.loaderOverlay}>
+            <ActivityIndicator color={Colors.primary} />
+        </View>
     );
 }
 
@@ -178,19 +271,15 @@ const styles = StyleSheet.create({
         paddingBottom: Spacing.sm,
         gap: Spacing.sm,
     },
-    heading: {
-        fontSize: FontSize.headline,
-        fontWeight: FontWeight.bold,
-        color: Colors.ink,
-        textAlign: "center",
-    },
     subheading: {
         fontFamily: FontFamily.mono,
-        fontSize: FontSize.caption,
+        fontSize: FontSize.bodyXs,
         color: Colors.inkFaint,
-        letterSpacing: 0.3,
+        letterSpacing: 0.4,
         textTransform: "uppercase",
         textAlign: "center",
+        paddingTop: Spacing.xs,
+        paddingBottom: Spacing.sm,
     },
     backButton: {
         flexDirection: "row",
@@ -201,11 +290,8 @@ const styles = StyleSheet.create({
         gap: 3,
     },
     backButtonText: {
-        fontFamily: FontFamily.mono,
-        fontSize: FontSize.caption,
+        fontSize: FontSize.bodyXs,
         color: Colors.inkMuted,
-        textTransform: "uppercase",
-        letterSpacing: 0.4,
     },
     list: {
         maxHeight: 420,

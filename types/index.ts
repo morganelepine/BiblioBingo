@@ -171,10 +171,37 @@ export type CardType = {
     icon?: string;
 };
 
+/** What a used "reco" card revealed.
+ * Read live from `themes` via used_on_theme_id. */
+export type UsedOnTheme = {
+    label: string;
+    recommended_book_title?: string;
+    recommended_book_author?: string;
+};
+
+/** What a used "joker" card completed.
+ * Read live via used_on_user_bingo_cell_id. */
+export type UsedOnCell = {
+    position: number;
+    theme_label?: string;
+    bingo_title: string;
+};
+
 export type UserCard = {
     id: string;
     status: CardStatus;
     used_at?: string;
     used_on_user_bingo_cell_id?: string;
+    used_on_cell?: UsedOnCell;
+    used_on_theme_id?: string;
+    used_on_theme?: UsedOnTheme;
     card_type: CardType;
+};
+
+/** Result of spending a Reco card (use_reco_card RPC) — the theme's
+ * recommendation, read fresh at the moment the card is used. */
+export type ThemeRecommendation = {
+    theme_label: string;
+    recommended_book_title: string;
+    recommended_book_author?: string;
 };

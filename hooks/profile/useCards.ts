@@ -4,31 +4,97 @@ import { pick } from "../../lib/pick";
 import { reportError } from "../../lib/reportError";
 import { supabase } from "../../lib/supabase";
 import { BINGO_QUERY_KEY } from "../bingos/useBingos";
-import { Bingo, BingoCell, CardStatus, CardType, UserCard } from "../../types";
+import {
+    Bingo,
+    BingoCell,
+    CardStatus,
+    CardType,
+    ThemeRecommendation,
+    UserCard,
+} from "../../types";
 
 export const CARDS_QUERY_KEY = ["cards"] as const;
 
 const USER_CARDS_SELECT =
-    "id, status, used_at, used_on_user_bingo_cell_id, card_types(id, code, label, description, icon)";
+    "id, status, used_at, used_on_user_bingo_cell_id, used_on_theme_id, " +
+    "card_types(id, code, label, description, icon), " +
+    "used_on_theme:themes!used_on_theme_id(label, recommended_book_title, recommended_book_author), " +
+    "used_on_cell:user_bingo_cells!used_on_user_bingo_cell_id(position, themes(label), user_bingos(title))";
 
 type RawCardType = CardType | CardType[] | null;
+
+type RawUsedOnTheme =
+    | {
+          label: string;
+          recommended_book_title: string | null;
+          recommended_book_author: string | null;
+      }
+    | Array<{
+          label: string;
+          recommended_book_title: string | null;
+          recommended_book_author: string | null;
+      }>
+    | null;
+
+type RawThemeLabel = { label: string } | { label: string }[] | null;
+type RawBingoTitle = { title: string } | { title: string }[] | null;
+
+type RawUsedOnCell =
+    | {
+          position: number;
+          themes: RawThemeLabel;
+          user_bingos: RawBingoTitle;
+      }
+    | Array<{
+          position: number;
+          themes: RawThemeLabel;
+          user_bingos: RawBingoTitle;
+      }>
+    | null;
 
 type RawUserCardRow = {
     id: string;
     status: CardStatus;
     used_at?: string;
     used_on_user_bingo_cell_id?: string;
+    used_on_theme_id?: string;
     card_types: RawCardType;
+    used_on_theme: RawUsedOnTheme;
+    used_on_cell: RawUsedOnCell;
 };
 
 function mapUserCardRow(row: RawUserCardRow): UserCard | undefined {
     const card_type = pick(row.card_types);
     if (!card_type) return undefined;
+
+    const theme = pick(row.used_on_theme);
+    const cell = pick(row.used_on_cell);
+    const cellTheme = cell ? pick(cell.themes) : undefined;
+    const cellBingo = cell ? pick(cell.user_bingos) : undefined;
+
     return {
         id: row.id,
         status: row.status,
         used_at: row.used_at,
         used_on_user_bingo_cell_id: row.used_on_user_bingo_cell_id,
+        used_on_theme_id: row.used_on_theme_id,
+        used_on_theme: theme
+            ? {
+                  label: theme.label,
+                  recommended_book_title:
+                      theme.recommended_book_title ?? undefined,
+                  recommended_book_author:
+                      theme.recommended_book_author ?? undefined,
+              }
+            : undefined,
+        used_on_cell:
+            cell && cellBingo
+                ? {
+                      position: cell.position,
+                      theme_label: cellTheme?.label,
+                      bingo_title: cellBingo.title,
+                  }
+                : undefined,
         card_type,
     };
 }
@@ -92,6 +158,31 @@ export function useAvailableJokerCount(): number {
 export function useJokerCardType(): CardType | undefined {
     const { data: cards } = useCardsQuery();
     return cards?.find((c) => c.card_type.code === "joker")?.card_type;
+}
+
+type UseRecoCardInput = {
+    themeId: string;
+};
+
+/**
+ * Spends one available Reco card to reveal a theme's book recommendation.
+ * Unlike the Joker, this never touches the grid and the cell stays open
+ */
+export function useUseRecoCard() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: async ({ themeId }: UseRecoCardInput) => {
+            const { data, error } = await supabase
+                .rpc("use_reco_card", { p_theme_id: themeId })
+                .single();
+            if (error) throw error;
+            return data as ThemeRecommendation;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: CARDS_QUERY_KEY });
+        },
+    });
 }
 
 type UseJokerCardInput = {

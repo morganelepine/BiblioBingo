@@ -2,7 +2,7 @@ import { assertEquals } from "jsr:@std/assert@1";
 import { grantStartingCards } from "./grantStartingCards.ts";
 import { withTestUser } from "./testSupport.ts";
 
-Deno.test("grants exactly one joker to a fresh user", () =>
+Deno.test("grants a joker card and a reco card to a fresh user", () =>
     withTestUser(async (db, userId) => {
         await grantStartingCards(db, userId);
 
@@ -12,15 +12,18 @@ Deno.test("grants exactly one joker to a fresh user", () =>
             .eq("user_id", userId);
         if (error) throw error;
 
-        assertEquals(data?.length, 1);
+        const codes = (data ?? [])
+            .map((row) => (row.card_types as unknown as { code: string }).code)
+            .sort();
+        assertEquals(codes, ["joker", "reco"]);
         assertEquals(
-            (data![0].card_types as unknown as { code: string }).code,
-            "joker",
+            data?.every((row) => row.status === "available"),
+            true,
         );
-        assertEquals(data![0].status, "available");
-    }));
+    }),
+);
 
-Deno.test("does not grant a second card on a repeated call", () =>
+Deno.test("does not grant extra cards on a repeated call", () =>
     withTestUser(async (db, userId) => {
         await grantStartingCards(db, userId);
         await grantStartingCards(db, userId);
@@ -31,5 +34,6 @@ Deno.test("does not grant a second card on a repeated call", () =>
             .eq("user_id", userId);
         if (error) throw error;
 
-        assertEquals(data?.length, 1);
-    }));
+        assertEquals(data?.length, 2);
+    }),
+);

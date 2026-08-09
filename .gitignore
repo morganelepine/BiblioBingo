@@ -44,6 +44,7 @@ supabase/.branches/
 # DB schema/migrations kept out of the public portfolio repo
 supabase/schema.sql
 supabase/migrations/
+seed.sql
 
 # generated native folders
 /ios

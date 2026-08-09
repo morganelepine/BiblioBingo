@@ -11,7 +11,7 @@ import {
 } from "../../../constants/theme";
 import { ThematicTemplate } from "../../../types";
 
-export type TemplateStatus = "valid" | "coming_soon";
+export type TemplateStatus = "valid" | "coming_soon" | "expired";
 
 function formatShortDate(dateStr: string): string {
     const parts = dateStr.split("-");

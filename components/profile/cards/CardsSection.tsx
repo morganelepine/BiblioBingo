@@ -7,29 +7,42 @@ import {
     useCardsQuery,
 } from "../../../hooks/profile/useCards";
 import { PlayJokerModal } from "./PlayJokerModal";
+import { PlayRecoModal } from "./PlayRecoModal";
+import { UsedCardModal } from "./UsedCardModal";
+import { UserCard } from "../../../types";
 
 /** Profile "Cartes" tab: one section per card type in the catalogue
  * (Joker, Recommandations, Grilles thématiques),
- * each showing up to DISPLAY_SLOTS copies,
- * greyed out for the ones the user hasn't acquired yet */
+ * each showing every card the user owns of that type
+ * - available : tap to play
+ * - already used : tap to revisit what it was used on */
 export function CardsSection() {
     const { data: cardTypes, isLoading: isLoadingTypes } =
         useAllCardTypesQuery();
     const { data: cards, isLoading: isLoadingCards } = useCardsQuery();
     const [showPlayJoker, setShowPlayJoker] = useState(false);
+    const [showPlayReco, setShowPlayReco] = useState(false);
+    const [viewedCard, setViewedCard] = useState<UserCard | null>(null);
 
     if (isLoadingTypes || isLoadingCards) {
         return <ActivityIndicator color={Colors.primary} />;
     }
 
-    const availableCountByCode = new Map<string, number>();
+    const cardsByCode = new Map<string, UserCard[]>();
     for (const card of cards ?? []) {
-        if (card.status !== "available") continue;
-        availableCountByCode.set(
-            card.card_type.code,
-            (availableCountByCode.get(card.card_type.code) ?? 0) + 1,
-        );
+        const list = cardsByCode.get(card.card_type.code) ?? [];
+        list.push(card);
+        cardsByCode.set(card.card_type.code, list);
     }
+
+    const getOnPlayHandler = (cardTypeCode: string) => {
+        if (cardTypeCode === "joker") return () => setShowPlayJoker(true);
+        if (cardTypeCode === "reco") return () => setShowPlayReco(true);
+
+        // @TODO "grid" (avant-première) has no spend/view logic yet,
+        // so it stays inert until it gets its own.
+        return undefined;
+    };
 
     return (
         <>
@@ -37,17 +50,10 @@ export function CardsSection() {
                 <CardTypeSection
                     key={cardType.id}
                     cardType={cardType}
-                    availableCount={
-                        availableCountByCode.get(cardType.code) ?? 0
-                    }
-                    // @TODO Only the Joker is playable today
-                    // use_joker_card is the only spend RPC wired up,
-                    // so Recommandations and Grilles thématiques show their slots
-                    // but stay inert until they get their own.
-                    onPlay={
-                        cardType.code === "joker"
-                            ? () => setShowPlayJoker(true)
-                            : undefined
+                    cards={cardsByCode.get(cardType.code) ?? []}
+                    onPlay={getOnPlayHandler(cardType.code)}
+                    onViewUsed={
+                        cardType.code === "grid" ? undefined : setViewedCard
                     }
                 />
             ))}
@@ -55,6 +61,14 @@ export function CardsSection() {
             <PlayJokerModal
                 visible={showPlayJoker}
                 onClose={() => setShowPlayJoker(false)}
+            />
+            <PlayRecoModal
+                visible={showPlayReco}
+                onClose={() => setShowPlayReco(false)}
+            />
+            <UsedCardModal
+                card={viewedCard}
+                onClose={() => setViewedCard(null)}
             />
         </>
     );
