@@ -5,6 +5,7 @@ export function describeGrantReason(reason: string | null | undefined): string {
     if (!reason) return "Première connexion";
     if (reason === "main_grid_tier") return "Grille agrandie";
     if (reason === "thematic_bingo") return "Grille thématique ajoutée";
+    if (reason === "review_prompt") return "Avis sur l'app";
 
     const milestoneMatch = /^(?:joker|reco)_books_(\d+)$/.exec(reason);
     if (milestoneMatch) return `${milestoneMatch[1]} livres lus`;

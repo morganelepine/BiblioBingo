@@ -20,7 +20,7 @@ type UserBooksSubTab = Exclude<MineSubTab, "withCell">;
 
 const EMPTY_MESSAGE: Record<UserBooksSubTab, string> = {
     withoutCell:
-        "Ajoute un livre déjà lu cette année mais qui ne rentre pour l'instant dans aucune case",
+        "Ajoute un livre lu cette année mais qui ne rentre dans aucune case",
     ideas: "Note des idées de lecture qui pourraient correspondre à des cases de ta grille",
 };
 

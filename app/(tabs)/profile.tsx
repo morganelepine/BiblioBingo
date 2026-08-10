@@ -1,10 +1,5 @@
 import { useState } from "react";
-import {
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    StyleSheet,
-} from "react-native";
+import { KeyboardAvoidingView, ScrollView, StyleSheet } from "react-native";
 import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ProfileStats } from "../../components/profile/ProfileStats";
@@ -84,10 +79,7 @@ export default function ProfileScreen() {
 
     return (
         <SafeAreaView style={styles.safe} edges={["top"]}>
-            <KeyboardAvoidingView
-                style={styles.flex}
-                behavior={Platform.OS === "ios" ? "padding" : "height"}
-            >
+            <KeyboardAvoidingView style={styles.flex} behavior="padding">
                 <ScrollView
                     contentContainerStyle={styles.container}
                     keyboardShouldPersistTaps="handled"

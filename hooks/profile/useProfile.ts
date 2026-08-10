@@ -17,7 +17,7 @@ export function useProfileQuery() {
             const { data, error } = await supabase
                 .from("profiles")
                 .select(
-                    "id, username, is_admin, main_grid_size, main_user_bingo_id, favorite_book_title, favorite_book_author, notifications_enabled, show_book_covers",
+                    "id, username, is_admin, main_grid_size, main_user_bingo_id, favorite_book_title, favorite_book_author, notifications_enabled, show_book_covers, review_prompt_responded_at, review_prompt_liked",
                 )
                 .eq("id", user.id)
                 .single();

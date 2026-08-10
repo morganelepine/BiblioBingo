@@ -8,6 +8,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AppAlertHost } from "../components/ui/AppAlertHost";
 import { CelebrationHost } from "../components/ui/CelebrationHost";
 import { ErrorBoundary } from "../components/ui/ErrorBoundary";
+import { ReviewPromptHost } from "../components/ui/ReviewPromptHost";
 import { ToastHost } from "../components/ui/ToastHost";
 import { UpdateGateHost } from "../components/ui/UpdateGateHost";
 import { Colors } from "../constants/theme";
@@ -148,6 +149,7 @@ function RootLayout() {
                     <AppAlertHost />
                     <ToastHost />
                     <CelebrationHost />
+                    <ReviewPromptHost />
                     <UpdateGateHost />
                 </QueryClientProvider>
             </ErrorBoundary>

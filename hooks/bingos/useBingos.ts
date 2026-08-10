@@ -7,6 +7,8 @@ import { pick } from "../../lib/pick";
 import { reportError } from "../../lib/reportError";
 import { seededShuffle, uuidToSeed } from "../../lib/shuffle";
 import { supabase } from "../../lib/supabase";
+import { showReviewPrompt } from "../../lib/reviewPrompt";
+import { useShouldShowReviewPrompt } from "../profile/useReviewPrompt";
 import { BADGES_QUERY_KEY } from "../profile/useBadges";
 import { useProfileQuery } from "../profile/useProfile";
 import { BOOKS_QUERY_KEY } from "../books/useBooks";
@@ -23,6 +25,10 @@ import {
 } from "../../types";
 
 export const BINGO_QUERY_KEY = ["bingos"] as const;
+
+// Gives LogCellModal's closing animation time to finish before the review
+// prompt fades in over it, rather than the two visually colliding.
+const REVIEW_PROMPT_DELAY_MS = 600;
 
 type RawTemplate =
     | {
@@ -204,6 +210,7 @@ const UPDATE_CELL_SELECT =
 
 export function useUpdateCell() {
     const queryClient = useQueryClient();
+    const shouldShowReviewPrompt = useShouldShowReviewPrompt();
 
     return useMutation({
         mutationFn: async ({ cell, ...rest }: UpdateCellInput) => {
@@ -279,45 +286,52 @@ export function useUpdateCell() {
                 );
             }
 
-            queryClient.setQueryData<Bingo[]>(BINGO_QUERY_KEY, (current) =>
-                current?.map((bingo) => {
-                    if (bingo.id !== cell.user_bingo_id) return bingo;
-                    const wasComplete = isBingoComplete(bingo);
-                    const updated: Bingo = {
-                        ...bingo,
-                        cells: bingo.cells.map((c) =>
-                            c.position === cell.position
-                                ? {
-                                      ...c,
-                                      id: data.id,
-                                      completed: data.completed,
-                                      completion_source:
-                                          data.completion_source ?? undefined,
-                                      book_title: data.book_title ?? undefined,
-                                      book_author:
-                                          data.book_author ?? undefined,
-                                      book_rating:
-                                          data.book_rating ?? undefined,
-                                      cover_url: data.cover_url ?? undefined,
-                                      read_at: data.read_at ?? undefined,
-                                      suggested_book_title:
-                                          data.suggested_book_title ??
-                                          undefined,
-                                      suggested_book_author:
-                                          data.suggested_book_author ??
-                                          undefined,
-                                      suggested_cover_url:
-                                          data.suggested_cover_url ?? undefined,
-                                      updated_at: data.updated_at ?? undefined,
-                                  }
-                                : c,
-                        ),
-                    };
-                    if (!wasComplete && isBingoComplete(updated)) {
-                        justCompletedBingo = updated;
-                    }
-                    return updated;
-                }),
+            const updatedBingos = queryClient.setQueryData<Bingo[]>(
+                BINGO_QUERY_KEY,
+                (current) =>
+                    current?.map((bingo) => {
+                        if (bingo.id !== cell.user_bingo_id) return bingo;
+                        const wasComplete = isBingoComplete(bingo);
+                        const updated: Bingo = {
+                            ...bingo,
+                            cells: bingo.cells.map((c) =>
+                                c.position === cell.position
+                                    ? {
+                                          ...c,
+                                          id: data.id,
+                                          completed: data.completed,
+                                          completion_source:
+                                              data.completion_source ??
+                                              undefined,
+                                          book_title:
+                                              data.book_title ?? undefined,
+                                          book_author:
+                                              data.book_author ?? undefined,
+                                          book_rating:
+                                              data.book_rating ?? undefined,
+                                          cover_url:
+                                              data.cover_url ?? undefined,
+                                          read_at: data.read_at ?? undefined,
+                                          suggested_book_title:
+                                              data.suggested_book_title ??
+                                              undefined,
+                                          suggested_book_author:
+                                              data.suggested_book_author ??
+                                              undefined,
+                                          suggested_cover_url:
+                                              data.suggested_cover_url ??
+                                              undefined,
+                                          updated_at:
+                                              data.updated_at ?? undefined,
+                                      }
+                                    : c,
+                            ),
+                        };
+                        if (!wasComplete && isBingoComplete(updated)) {
+                            justCompletedBingo = updated;
+                        }
+                        return updated;
+                    }),
             );
 
             queryClient.setQueryData<BookEntry[]>(
@@ -356,6 +370,21 @@ export function useUpdateCell() {
                     );
                 },
             );
+
+            // The 2nd logged book (across all grids) is the earliest reliable
+            // "this person is actually using the app" signal.
+            if (shouldShowReviewPrompt) {
+                const totalLoggedBooks = (updatedBingos ?? []).reduce(
+                    (count, bingo) =>
+                        count +
+                        bingo.cells.filter((c) => c.completed && c.book_title)
+                            .length,
+                    0,
+                );
+                if (totalLoggedBooks >= 2) {
+                    setTimeout(showReviewPrompt, REVIEW_PROMPT_DELAY_MS);
+                }
+            }
 
             if (data.completed) {
                 // Fire-and-forget: don't make the user wait on this extra

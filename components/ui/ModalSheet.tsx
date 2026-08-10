@@ -22,6 +22,7 @@ type Props = {
     children: ReactNode;
     footer?: ReactNode;
     testID?: string;
+    addCloseButton?: boolean;
 };
 
 export function ModalSheet({
@@ -30,6 +31,7 @@ export function ModalSheet({
     children,
     footer,
     testID,
+    addCloseButton = true,
 }: Readonly<Props>) {
     const insets = useSafeAreaInsets();
 
@@ -52,22 +54,24 @@ export function ModalSheet({
                 />
                 <View style={styles.sheet}>
                     {children}
-                    <View
-                        style={[
-                            styles.footerContainer,
-                            { paddingBottom: Spacing.xs + insets.bottom },
-                        ]}
-                    >
-                        {footer}
-                        <TouchableOpacity
-                            style={styles.closeButton}
-                            onPress={onClose}
-                            accessibilityRole="button"
-                            accessibilityLabel="Fermer"
+                    {addCloseButton && (
+                        <View
+                            style={[
+                                styles.footerContainer,
+                                { paddingBottom: Spacing.xs + insets.bottom },
+                            ]}
                         >
-                            <Text style={styles.closeText}>Fermer</Text>
-                        </TouchableOpacity>
-                    </View>
+                            {footer}
+                            <TouchableOpacity
+                                style={styles.closeButton}
+                                onPress={onClose}
+                                accessibilityRole="button"
+                                accessibilityLabel="Fermer"
+                            >
+                                <Text style={styles.closeText}>Fermer</Text>
+                            </TouchableOpacity>
+                        </View>
+                    )}
                 </View>
             </View>
         </Modal>
