@@ -23,17 +23,18 @@ type RespondToReviewPromptInput = {
 
 /**
  * Records the user's answer to the review prompt.
- * Liked=true also grants a Joker server-side (see respond_to_review_prompt).
+ * Liked=true also grants a Joker server-side (see the respond-to-review-prompt
+ * Edge Function / _shared/respondToReviewPrompt.ts).
  */
 export function useRespondToReviewPrompt() {
     const queryClient = useQueryClient();
 
     return useMutation({
         mutationFn: async ({ liked, feedback }: RespondToReviewPromptInput) => {
-            const { error } = await supabase.rpc("respond_to_review_prompt", {
-                p_liked: liked,
-                p_feedback: feedback ?? null,
-            });
+            const { error } = await supabase.functions.invoke(
+                "respond-to-review-prompt",
+                { body: { liked, feedback: feedback ?? null } },
+            );
             if (error) throw error;
         },
         onSuccess: (_data, { liked }) => {
