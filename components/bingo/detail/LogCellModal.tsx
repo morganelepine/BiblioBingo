@@ -64,7 +64,6 @@ export function LogCellModal({
     const [readAt, setReadAt] = useState(new Date());
     const [showPicker, setShowPicker] = useState(false);
     const [showManual, setShowManual] = useState(false);
-    const [manualUnlocked, setManualUnlocked] = useState(false);
 
     useEffect(() => {
         if (cell) {
@@ -76,7 +75,6 @@ export function LogCellModal({
             setReadAt(cell.read_at ? new Date(cell.read_at) : new Date());
             setShowPicker(false);
             setShowManual(!!title);
-            setManualUnlocked(!!title);
         }
     }, [cell?.id]);
 
@@ -118,6 +116,20 @@ export function LogCellModal({
             onClose={onClose}
             footer={
                 <View style={styles.footer}>
+                    <TouchableOpacity
+                        style={styles.submitButton}
+                        onPress={handleSubmit}
+                        disabled={updateCell.isPending}
+                        accessibilityRole="button"
+                        accessibilityLabel="Valider la lecture"
+                        accessibilityState={{ disabled: updateCell.isPending }}
+                    >
+                        {updateCell.isPending ? (
+                            <ActivityIndicator color={Colors.onPrimary} />
+                        ) : (
+                            <Text style={styles.submitText}>Valider</Text>
+                        )}
+                    </TouchableOpacity>
                     {jokerCount > 0 && (
                         <TouchableOpacity
                             style={styles.jokerButton}
@@ -134,20 +146,6 @@ export function LogCellModal({
                             </Text>
                         </TouchableOpacity>
                     )}
-                    <TouchableOpacity
-                        style={styles.submitButton}
-                        onPress={handleSubmit}
-                        disabled={updateCell.isPending}
-                        accessibilityRole="button"
-                        accessibilityLabel="Valider la lecture"
-                        accessibilityState={{ disabled: updateCell.isPending }}
-                    >
-                        {updateCell.isPending ? (
-                            <ActivityIndicator color={Colors.onPrimary} />
-                        ) : (
-                            <Text style={styles.submitText}>Valider</Text>
-                        )}
-                    </TouchableOpacity>
                 </View>
             }
         >
@@ -166,38 +164,33 @@ export function LogCellModal({
                         setBookAuthor(author);
                         setCoverUrl(coverUrl);
                         setShowManual(true);
-                        setManualUnlocked(true);
                     }}
                     onNoResults={(query) => {
                         setBookTitle((prev) => prev || query);
                         setShowManual(true);
-                        setManualUnlocked(true);
                     }}
                     onScanNotFound={() => {
                         setShowManual(true);
-                        setManualUnlocked(true);
                     }}
                 />
 
-                {manualUnlocked && (
-                    <TouchableOpacity
-                        onPress={() => setShowManual((v) => !v)}
-                        accessibilityRole="button"
-                        accessibilityLabel={
-                            showManual
-                                ? "Masquer les champs"
-                                : "Renseigner le livre manuellement"
-                        }
-                        accessibilityState={{ expanded: showManual }}
-                        style={styles.toggleManual}
-                    >
-                        <Text style={styles.toggleManualText}>
-                            {showManual
-                                ? "— Masquer les champs"
-                                : "+ Renseigner le livre manuellement"}
-                        </Text>
-                    </TouchableOpacity>
-                )}
+                <TouchableOpacity
+                    onPress={() => setShowManual((v) => !v)}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                        showManual
+                            ? "Masquer les champs"
+                            : "Renseigner le livre manuellement"
+                    }
+                    accessibilityState={{ expanded: showManual }}
+                    style={styles.toggleManual}
+                >
+                    <Text style={styles.toggleManualText}>
+                        {showManual
+                            ? "— Masquer les champs"
+                            : "+ Renseigner le livre manuellement"}
+                    </Text>
+                </TouchableOpacity>
 
                 {showManual && (
                     <>

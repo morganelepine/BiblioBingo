@@ -9,14 +9,10 @@ import {
     Spacing,
     pickBlockColor,
 } from "../../../constants/theme";
+import { formatShortDate } from "../../../lib/date";
 import { ThematicTemplate } from "../../../types";
 
 export type TemplateStatus = "valid" | "coming_soon" | "expired";
-
-function formatShortDate(dateStr: string): string {
-    const parts = dateStr.split("-");
-    return `${parts[2]}/${parts[1]}`;
-}
 
 type Props = {
     template: ThematicTemplate;

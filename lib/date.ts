@@ -59,6 +59,12 @@ export function getDaysSince(isoString: string): number {
     return Math.round((today.getTime() - start.getTime()) / 86_400_000);
 }
 
+/** `dateStr` (YYYY-MM-DD) formatted as `DD/MM` for compact display. */
+export function formatShortDate(dateStr: string): string {
+    const parts = dateStr.split("-");
+    return `${parts[2]}/${parts[1]}`;
+}
+
 /** Calendar year of an ISO date/timestamp string, or undefined if missing/invalid. */
 export function getDateYear(dateStr?: string): number | undefined {
     if (!dateStr) return undefined;

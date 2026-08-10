@@ -41,7 +41,7 @@ function formatDate(date: Date): string {
 
 const HEADING: Record<UserBookStatus, { create: string; edit: string }> = {
     read: {
-        create: "Livre lu mais qui ne rentre pour le moment dans aucune grille",
+        create: "Livre lu mais qui ne rentre pas dans une grille",
         edit: "Modifier le livre",
     },
     idea: { create: "Idée de lecture", edit: "Modifier l'idée" },
@@ -72,7 +72,6 @@ export function AddUserBookModal({
     const [readAt, setReadAt] = useState(new Date());
     const [showPicker, setShowPicker] = useState(false);
     const [showManual, setShowManual] = useState(false);
-    const [manualUnlocked, setManualUnlocked] = useState(false);
 
     const status = config?.status ?? "read";
     const userBook = config?.userBook ?? null;
@@ -86,8 +85,7 @@ export function AddUserBookModal({
         setRating(userBook?.book_rating ?? 0);
         setReadAt(userBook?.read_at ? new Date(userBook.read_at) : new Date());
         setShowPicker(false);
-        setShowManual(!!userBook?.book_title);
-        setManualUnlocked(!!userBook?.book_title);
+        setShowManual(status === "idea" || !!userBook?.book_title);
     }, [config, userBook]);
 
     async function handleSubmit(assignAfter: boolean) {
@@ -185,38 +183,33 @@ export function AddUserBookModal({
                         setBookAuthor(author);
                         setCoverUrl(cover);
                         setShowManual(true);
-                        setManualUnlocked(true);
                     }}
                     onNoResults={(query) => {
                         setBookTitle((prev) => prev || query);
                         setShowManual(true);
-                        setManualUnlocked(true);
                     }}
                     onScanNotFound={() => {
                         setShowManual(true);
-                        setManualUnlocked(true);
                     }}
                 />
 
-                {manualUnlocked && (
-                    <TouchableOpacity
-                        onPress={() => setShowManual((v) => !v)}
-                        accessibilityRole="button"
-                        accessibilityLabel={
-                            showManual
-                                ? "Masquer les champs"
-                                : "Renseigner le livre manuellement"
-                        }
-                        accessibilityState={{ expanded: showManual }}
-                        style={styles.toggleManual}
-                    >
-                        <Text style={styles.toggleManualText}>
-                            {showManual
-                                ? "— Masquer les champs"
-                                : "+ Renseigner le livre manuellement"}
-                        </Text>
-                    </TouchableOpacity>
-                )}
+                <TouchableOpacity
+                    onPress={() => setShowManual((v) => !v)}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                        showManual
+                            ? "Masquer les champs"
+                            : "Renseigner le livre manuellement"
+                    }
+                    accessibilityState={{ expanded: showManual }}
+                    style={styles.toggleManual}
+                >
+                    <Text style={styles.toggleManualText}>
+                        {showManual
+                            ? "— Masquer les champs"
+                            : "+ Renseigner le livre manuellement"}
+                    </Text>
+                </TouchableOpacity>
 
                 {showManual && (
                     <>

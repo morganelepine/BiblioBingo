@@ -55,9 +55,9 @@ export const ONBOARDING_SLIDES: OnboardingSlideContent[] = [
         icon: "sparkles-outline",
         color: Colors.blockPink,
         title: "Relève des défis",
-        body: "En plus de ta grille annuelle, tu peux ajouter des grilles thématiques bonus pour les saisons ou les fêtes.\n\nPlus tu lis, plus tu as de chance de gagner des badges : retrouve-les dans ton profil !",
+        body: "En plus de ta grille annuelle, tu peux ajouter des grilles thématiques bonus pour les saisons ou les fêtes.\n\nPlus tu lis, plus tu as de chance de gagner des badges et des cartes à jouer : retrouve-les dans ton profil !",
         detailedBody:
-            'En plus de ta grille annuelle, tu peux rejoindre des grilles thématiques ponctuelles (3 à 9 cases) pour les saisons ou les fêtes.\n\nUne fois leur date de validité dépassée, elles restent consultables mais ne peuvent plus être modifiées.\n\nPlus tu lis, plus tu as de chance de gagner des badges : compléter une grille, cocher 15 cases de thème "couverture", avoir 12 auteur·ice·s différent·e·s dans une grille...\n\nRetrouve les 15 badges dans l\'onglet Badges de ton profil !',
+            'En plus de ta grille annuelle, tu peux rejoindre des grilles thématiques ponctuelles (3 à 9 cases) pour les saisons ou les fêtes.\n\nUne fois leur date de validité dépassée, elles restent consultables mais ne peuvent plus être modifiées.\n\nPlus tu lis, plus tu as de chance de gagner des badges et des cartes à jouer : compléter une grille, cocher 15 cases de thème "couverture", avoir 12 auteur·ice·s différent·e·s dans une grille...\n\nRetrouve les 15 badges dans l\'onglet Badges de ton profil !',
     },
     {
         icon: "people-outline",
