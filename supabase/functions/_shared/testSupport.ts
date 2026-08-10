@@ -66,8 +66,19 @@ export async function withTestUser(
 export async function createTestBingo(
     db: SupabaseClient,
     userId: string,
-    options: { gridSize?: number; isMain?: boolean; createdAt?: string } = {},
-): Promise<{ userBingoId: string; cleanup: () => Promise<void> }> {
+    options: {
+        gridSize?: number;
+        isMain?: boolean;
+        createdAt?: string;
+        // "thematic" for tests exercising grant_thematic_bingo_joker's kind check;
+        // every other test wants the default "constant".
+        kind?: "constant" | "thematic";
+    } = {},
+): Promise<{
+    userBingoId: string;
+    templateId: string;
+    cleanup: () => Promise<void>;
+}> {
     const gridSize = options.gridSize ?? 12;
 
     const { data: template, error: templateError } = await db
@@ -75,7 +86,7 @@ export async function createTestBingo(
         .insert({
             title: `test-template-${crypto.randomUUID()}`,
             grid_size: gridSize,
-            kind: "constant",
+            kind: options.kind ?? "constant",
             valid_from: "2000-01-01",
             valid_until: "2999-12-31",
         })
@@ -99,6 +110,7 @@ export async function createTestBingo(
 
     return {
         userBingoId: bingo.id as string,
+        templateId: template.id as string,
         cleanup: async () => {
             // Deleted explicitly (not left to the test user's cascade delete)
             // so the template — `on delete restrict` —

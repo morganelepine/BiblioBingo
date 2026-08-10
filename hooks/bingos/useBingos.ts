@@ -740,9 +740,9 @@ export function useUpgradeMainBingo() {
 
             // Tops up cards for the new size tier:
             // 1 Joker at 24+, 1 Joker & 1 Reco at 48+.
-            // See grant_main_grid_tier_cards.
-            const { error: grantError } = await supabase.rpc(
-                "grant_main_grid_tier_cards",
+            // See _shared/grantMainGridTierCards.ts.
+            const { error: grantError } = await supabase.functions.invoke(
+                "grant-main-grid-tier-cards",
             );
             if (grantError) throw grantError;
         },
@@ -811,9 +811,9 @@ export function useAddThematicBingo() {
             if (!bingo) throw new Error("Failed to create bingo");
 
             // One-shot Joker for this new thematic grid (6-cell grid min)
-            const { error: grantError } = await supabase.rpc(
-                "grant_thematic_bingo_joker",
-                { p_user_bingo_id: bingo.id },
+            const { error: grantError } = await supabase.functions.invoke(
+                "grant-thematic-bingo-joker",
+                { body: { userBingoId: bingo.id } },
             );
             if (grantError) throw grantError;
 
