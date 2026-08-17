@@ -7,7 +7,9 @@ declare const process: { env: Record<string, string | undefined> };
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
 const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_KEY ?? "";
 
-if (__DEV__ && (!supabaseUrl || !supabaseAnonKey)) {
+export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+
+if (__DEV__ && !isSupabaseConfigured) {
     console.warn(
         "[BiblioBingo] Missing Supabase env vars.\n" +
             "Copy .env.example to .env and fill in EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_KEY.",

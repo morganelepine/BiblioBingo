@@ -36,13 +36,14 @@ const styles = StyleSheet.create({
         paddingVertical: Spacing.sm,
         marginBottom: Spacing.sm,
         flexDirection: "row",
+        flexWrap: "wrap",
         alignItems: "center",
-        gap: Spacing.sm,
         backgroundColor: `${Colors.blockBlue}66`,
     },
     title: {
         fontSize: FontSize.bodySm,
         fontWeight: FontWeight.medium,
+        marginRight: Spacing.sm,
     },
     author: {
         fontFamily: FontFamily.mono,

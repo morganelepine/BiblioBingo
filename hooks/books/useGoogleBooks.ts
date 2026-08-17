@@ -57,9 +57,26 @@ async function searchGoogleBooks(query: string): Promise<GoogleBook[]> {
     return (data.items ?? []).map(mapVolume);
 }
 
+async function fetchCoverByTitle(
+    book: GoogleBook,
+): Promise<string | undefined> {
+    if (!book.title) return undefined;
+    const query = [book.title, ...book.authors].join(" ");
+    try {
+        const candidates = await searchGoogleBooks(query);
+        return candidates.find((c) => c.thumbnail)?.thumbnail;
+    } catch {
+        return undefined;
+    }
+}
+
 async function fetchBookByIsbn(isbn: string): Promise<GoogleBook | null> {
     const books = await searchGoogleBooks(`isbn:${isbn}`);
-    return books[0] ?? null;
+    const book = books[0] ?? null;
+    if (!book || book.thumbnail) return book;
+
+    const cover = await fetchCoverByTitle(book);
+    return cover ? { ...book, thumbnail: cover } : book;
 }
 
 // 429/403 (quota, restrictions) won't succeed on retry — back off.

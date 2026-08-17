@@ -18,6 +18,7 @@ import { hasSeenOnboarding } from "../lib/onboardingSeen";
 import { preloadImages } from "../lib/preloadImages";
 import { BADGE_IMAGES } from "../lib/badgeImages";
 import { READER_STATUS_IMAGES } from "../lib/readerStatus";
+import { isSupabaseConfigured } from "../lib/supabase";
 import { queryClient } from "../query/queryClient";
 
 SplashScreen.preventAutoHideAsync();
@@ -34,6 +35,13 @@ Sentry.init({
     // We recommend adjusting this value in production, or using tracesSampler for finer control
     tracesSampleRate: 0,
 });
+
+if (!isSupabaseConfigured) {
+    Sentry.captureMessage(
+        "Missing Supabase env vars (EXPO_PUBLIC_SUPABASE_URL/EXPO_PUBLIC_SUPABASE_KEY) — every Supabase call will fail.",
+        "fatal",
+    );
+}
 
 function AuthGuard() {
     const { session, loading } = useAuth();
