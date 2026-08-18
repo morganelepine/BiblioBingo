@@ -29,8 +29,6 @@ export function useUserBooksQuery() {
     });
 }
 
-/** A friend's "read" user books only — ideas stay private
- * (RLS also enforces this: friends can only select status = 'read' rows). */
 export function useFriendUserBooksQuery(friendId: string | undefined) {
     return useQuery({
         queryKey: ["user_books", "friend", friendId],
@@ -40,7 +38,6 @@ export function useFriendUserBooksQuery(friendId: string | undefined) {
                 .from("user_books")
                 .select(USER_BOOKS_SELECT)
                 .eq("user_id", friendId as string)
-                .eq("status", "read")
                 .order("created_at", { ascending: false });
 
             if (error) throw error;

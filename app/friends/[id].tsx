@@ -35,6 +35,7 @@ import { isBingoExpired } from "../../lib/date";
 import { Bingo } from "../../types";
 
 type Tab = "bingos" | "books" | "badges";
+type BooksSubTab = "read" | "ideas";
 
 export default function FriendDetailScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
@@ -42,6 +43,7 @@ export default function FriendDetailScreen() {
     const navigation = useNavigation();
 
     const [activeTab, setActiveTab] = useState<Tab>("bingos");
+    const [booksSubTab, setBooksSubTab] = useState<BooksSubTab>("read");
 
     const {
         data: profile,
@@ -90,9 +92,13 @@ export default function FriendDetailScreen() {
         );
     }
 
+    const ideaBooks = (readUserBooks ?? []).filter((b) => b.status === "idea");
+
     const combinedBooks: { key: string; item: BookCardItem }[] = [
         ...(books ?? []).map((b) => ({ key: b.user_bingo_cell_id, item: b })),
-        ...(readUserBooks ?? []).map((b) => ({ key: b.id, item: b })),
+        ...(readUserBooks ?? [])
+            .filter((b) => b.status === "read")
+            .map((b) => ({ key: b.id, item: b })),
     ].sort((a, b) =>
         (b.item.read_at ?? "").localeCompare(a.item.read_at ?? ""),
     );
@@ -166,31 +172,58 @@ export default function FriendDetailScreen() {
 
                 {activeTab === "books" && (
                     <>
-                        {!!profile?.favorite_book_title && (
-                            <View style={styles.favoriteBookSection}>
-                                <View style={styles.favoriteEyebrow}>
-                                    <Text style={styles.favoriteEyebrowText}>
-                                        Coup de coeur
-                                    </Text>
-                                </View>
-                                <Text style={styles.favoriteTitle}>
-                                    {profile.favorite_book_title}
-                                </Text>
-                                {!!profile.favorite_book_author && (
-                                    <Text style={styles.favoriteAuthor}>
-                                        de {profile.favorite_book_author}
-                                    </Text>
-                                )}
-                            </View>
-                        )}
+                        <TabSwitcher
+                            active={booksSubTab}
+                            onChange={setBooksSubTab}
+                            tabs={[
+                                { key: "read", label: "Lus" },
+                                { key: "ideas", label: "À lire" },
+                            ]}
+                            style={{ marginBottom: Spacing.md }}
+                        />
 
-                        {combinedBooks.length === 0 ? (
-                            <EmptyState message="Cette personne n'a pas encore enregistré de lecture" />
-                        ) : (
-                            combinedBooks.map(({ key, item }) => (
-                                <BookCard key={key} item={item} />
-                            ))
-                        )}
+                        {!!profile?.favorite_book_title &&
+                            booksSubTab === "read" && (
+                                <View style={styles.favoriteBookSection}>
+                                    <View style={styles.favoriteEyebrow}>
+                                        <Text
+                                            style={styles.favoriteEyebrowText}
+                                        >
+                                            Coup de coeur
+                                        </Text>
+                                    </View>
+                                    <Text style={styles.favoriteTitle}>
+                                        {profile.favorite_book_title}
+                                    </Text>
+                                    {!!profile.favorite_book_author && (
+                                        <Text style={styles.favoriteAuthor}>
+                                            de {profile.favorite_book_author}
+                                        </Text>
+                                    )}
+                                </View>
+                            )}
+
+                        {booksSubTab === "read" &&
+                            (combinedBooks.length === 0 ? (
+                                <EmptyState
+                                    message={`${profile?.username} n'a pas encore enregistré de lecture`}
+                                />
+                            ) : (
+                                combinedBooks.map(({ key, item }) => (
+                                    <BookCard key={key} item={item} />
+                                ))
+                            ))}
+
+                        {booksSubTab === "ideas" &&
+                            (ideaBooks.length === 0 ? (
+                                <EmptyState
+                                    message={`${profile?.username} n'a pas encore ajouté d'idée de lecture`}
+                                />
+                            ) : (
+                                ideaBooks.map((item) => (
+                                    <BookCard key={item.id} item={item} />
+                                ))
+                            ))}
                     </>
                 )}
 

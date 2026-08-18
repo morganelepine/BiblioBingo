@@ -229,6 +229,7 @@ export default function BingoDetailScreen() {
                             gridSize={bingo.grid_size}
                             completed={completed}
                             accent={accent}
+                            readOnly={readOnly}
                         />
                         <BingoGrid
                             bingo={bingo}
@@ -244,6 +245,7 @@ export default function BingoDetailScreen() {
                             gridSize={bingo.grid_size}
                             completed={completed}
                             accent={accent}
+                            readOnly={readOnly}
                         />
                         <BingoGrid
                             bingo={bingo}

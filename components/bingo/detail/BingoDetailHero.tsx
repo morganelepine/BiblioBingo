@@ -18,12 +18,14 @@ interface BingoDetailHeroProps {
     gridSize: number;
     completed: number;
     accent: string;
+    readOnly: boolean;
 }
 
 export function BingoDetailHero({
     gridSize,
     completed,
     accent,
+    readOnly,
 }: Readonly<BingoDetailHeroProps>) {
     const jokerCount = useAvailableJokerCount();
     const jokerCardType = useJokerCardType();
@@ -39,7 +41,7 @@ export function BingoDetailHero({
 
     return (
         <View style={[styles.hero, { backgroundColor: accent }]}>
-            {jokerCount > 0 && (
+            {!readOnly && jokerCount > 0 && (
                 <TouchableOpacity
                     style={styles.jokerBadge}
                     onPress={() => setShowJokerInfo(true)}
@@ -50,7 +52,9 @@ export function BingoDetailHero({
                 </TouchableOpacity>
             )}
             <CardInfoModal
-                cardType={showJokerInfo ? (jokerCardType ?? null) : null}
+                cardType={
+                    !readOnly && showJokerInfo ? (jokerCardType ?? null) : null
+                }
                 count={jokerCount}
                 onClose={() => setShowJokerInfo(false)}
             />
