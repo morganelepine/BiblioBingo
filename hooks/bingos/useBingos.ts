@@ -763,6 +763,42 @@ export function useRemoveBingo() {
 
     return useMutation({
         mutationFn: async ({ bingoId }: { bingoId: string }) => {
+            const {
+                data: { user },
+            } = await supabase.auth.getUser();
+            if (!user) throw new Error("Not authenticated");
+
+            // Move the completed cells to user_books before deleting the bingo,
+            // so the user doesn't lose any logged books.
+            const { data: cellsWithBooks, error: cellsError } = await supabase
+                .from("user_bingo_cells")
+                .select(
+                    "book_title, book_author, book_rating, cover_url, read_at",
+                )
+                .eq("user_bingo_id", bingoId)
+                .eq("completed", true)
+                .not("book_title", "is", null);
+
+            if (cellsError) throw cellsError;
+
+            if (cellsWithBooks && cellsWithBooks.length > 0) {
+                const { error: insertError } = await supabase
+                    .from("user_books")
+                    .insert(
+                        cellsWithBooks.map((cell) => ({
+                            user_id: user.id,
+                            status: "read" as const,
+                            book_title: cell.book_title as string,
+                            book_author: cell.book_author,
+                            book_rating: cell.book_rating,
+                            cover_url: cell.cover_url,
+                            read_at: cell.read_at,
+                        })),
+                    );
+
+                if (insertError) throw insertError;
+            }
+
             const { error } = await supabase
                 .from("user_bingos")
                 .delete()
@@ -770,8 +806,10 @@ export function useRemoveBingo() {
 
             if (error) throw error;
         },
-        onSuccess: () =>
-            queryClient.invalidateQueries({ queryKey: BINGO_QUERY_KEY }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: BINGO_QUERY_KEY });
+            queryClient.invalidateQueries({ queryKey: USER_BOOKS_QUERY_KEY });
+        },
     });
 }
 
