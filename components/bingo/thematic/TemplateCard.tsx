@@ -95,7 +95,6 @@ const styles = StyleSheet.create({
     eyebrow: {
         fontFamily: FontFamily.mono,
         fontSize: 10,
-        fontWeight: FontWeight.bold,
         letterSpacing: 1,
         textTransform: "uppercase",
         paddingVertical: Spacing.xxs,

@@ -62,7 +62,6 @@ const styles = StyleSheet.create({
         fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkMuted,
-        fontWeight: FontWeight.medium,
         textTransform: "uppercase",
         letterSpacing: 0.5,
         textAlign: "center",

@@ -222,7 +222,6 @@ const styles = StyleSheet.create({
     title: {
         fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXs,
-        fontWeight: FontWeight.semibold,
         color: Colors.ink,
         textTransform: "uppercase",
     },

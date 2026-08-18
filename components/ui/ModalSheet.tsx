@@ -93,7 +93,6 @@ const styles = StyleSheet.create({
     },
     footerContainer: {
         padding: Spacing.lg,
-        paddingBottom: Spacing.xs,
         borderTopWidth: 1,
         borderTopColor: Colors.hairline,
         gap: Spacing.sm,

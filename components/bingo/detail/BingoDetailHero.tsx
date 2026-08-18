@@ -48,7 +48,7 @@ export function BingoDetailHero({
                     accessibilityRole="button"
                     accessibilityLabel={`${jokerCount} joker${jokerCount > 1 ? "s" : ""} disponible${jokerCount > 1 ? "s" : ""}. Voir le détail`}
                 >
-                    <Text style={styles.jokerBadgeText}>🃏</Text>
+                    <Text>🃏</Text>
                 </TouchableOpacity>
             )}
             <CardInfoModal
@@ -92,12 +92,6 @@ const styles = StyleSheet.create({
         backgroundColor: "rgba(255,255,255,0.55)",
         borderRadius: BorderRadius.pill,
         padding: Spacing.sm,
-    },
-    jokerBadgeText: {
-        fontFamily: FontFamily.mono,
-        fontSize: FontSize.caption,
-        fontWeight: FontWeight.semibold,
-        color: Colors.ink,
     },
     percent: {
         fontSize: FontSize.displaySm,

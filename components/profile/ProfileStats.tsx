@@ -19,26 +19,28 @@ export function ProfileStats({
         <View style={styles.row}>
             <StatTile
                 color={Colors.blockBlue}
-                value={completedBingoCount > 0 ? completedBingoCount : bingoCount}
+                value={
+                    completedBingoCount > 0 ? completedBingoCount : bingoCount
+                }
                 label={
                     completedBingoCount > 0
                         ? completedBingoCount < 2
-                            ? "Bingo completé"
-                            : "Bingos completés"
+                            ? "Bingo\ncompleté"
+                            : "Bingos\ncompletés"
                         : bingoCount < 2
-                          ? "Bingo en cours"
-                          : "Bingos en cours"
+                          ? "Bingo\nen cours"
+                          : "Bingos\nen cours"
                 }
             />
             <StatTile
                 color={Colors.blockPink}
                 value={bookCount}
-                label={bookCount < 2 ? "Livre dévoré" : "Livres dévorés"}
+                label={bookCount < 2 ? "Livre\ndévoré" : "Livres\ndévorés"}
             />
             <StatTile
                 color={Colors.blockOrange}
                 value={badgeCount}
-                label={badgeCount < 2 ? "Badge gagné" : "Badges gagnés"}
+                label={badgeCount < 2 ? "Badge\ngagné" : "Badges\ngagnés"}
             />
         </View>
     );

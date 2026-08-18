@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Alert } from "react-native";
 import {
     useClearCellSuggestion,
     useSuggestCell,
@@ -8,7 +9,6 @@ import {
     useDeleteUserBook,
     useLinkUserBook,
 } from "../../../hooks/books/useUserBooks";
-import { AppAlert } from "../../../lib/appAlert";
 import { reportError } from "../../../lib/reportError";
 import { BingoCell, UserBook } from "../../../types";
 import { CellPickerModal } from "./CellPickerModal";
@@ -34,7 +34,7 @@ export function ApplyUserBookModal({ userBook, onClose }: Readonly<Props>) {
                 ? "\nCette case sera marquée comme complétée dans la grille"
                 : "\nCe livre n'a pas encore été lu\u00A0: il sera juste suggéré sur cette case, qui restera à compléter";
 
-        AppAlert.alert("Choisir cette case", `${consequence}`, [
+        Alert.alert("Choisir cette case", `${consequence}`, [
             {
                 text: "Confirmer",
                 onPress: async () => {
@@ -87,7 +87,7 @@ export function ApplyUserBookModal({ userBook, onClose }: Readonly<Props>) {
                             "Error applying user book to a cell:",
                             error,
                         );
-                        AppAlert.alert(
+                        Alert.alert(
                             "Erreur",
                             "Impossible d'appliquer ce livre à une case.",
                         );

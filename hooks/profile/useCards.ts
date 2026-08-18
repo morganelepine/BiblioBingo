@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AppAlert } from "../../lib/appAlert";
+import { Alert } from "react-native";
 import { pick } from "../../lib/pick";
 import { reportError } from "../../lib/reportError";
 import { supabase } from "../../lib/supabase";
@@ -259,7 +259,7 @@ export function useConfirmUseJokerCard() {
                 : "C'est ton dernier joker."
         }`;
 
-        AppAlert.alert("Utiliser un Joker ?", message, [
+        Alert.alert("Utiliser un Joker ?", message, [
             {
                 text: "Utiliser",
                 onPress: async () => {
@@ -268,7 +268,7 @@ export function useConfirmUseJokerCard() {
                         onSuccess();
                     } catch (error) {
                         reportError("Error using joker card:", error);
-                        AppAlert.alert(
+                        Alert.alert(
                             "Erreur",
                             "Impossible d'utiliser le joker.",
                         );

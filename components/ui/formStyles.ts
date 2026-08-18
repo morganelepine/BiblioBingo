@@ -12,7 +12,6 @@ export const formStyles = StyleSheet.create({
     fieldLabel: {
         fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXs,
-        fontWeight: FontWeight.medium,
         color: Colors.ink,
         textTransform: "uppercase",
         letterSpacing: 0.6,

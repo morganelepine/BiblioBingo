@@ -1,7 +1,7 @@
 import { useState } from "react";
+import { Alert } from "react-native";
 import { useUpdateCell, useDeleteCell } from "../../../hooks/bingos/useBingos";
 import { useMoveJokerCard } from "../../../hooks/profile/useCards";
-import { AppAlert } from "../../../lib/appAlert";
 import { reportError } from "../../../lib/reportError";
 import { BingoCell } from "../../../types";
 import { CellPickerModal } from "./CellPickerModal";
@@ -22,7 +22,7 @@ export function MoveBookModal({ sourceCell, onClose }: Readonly<Props>) {
         if (!sourceCell) return;
         const targetLabel = targetCell.themes?.label ?? "cette case";
 
-        AppAlert.alert(
+        Alert.alert(
             "Changer de case",
             isJoker
                 ? `Déplacer le joker vers "${targetLabel}" ?`
@@ -55,7 +55,7 @@ export function MoveBookModal({ sourceCell, onClose }: Readonly<Props>) {
                             onClose();
                         } catch (error) {
                             reportError("Error moving book:", error);
-                            AppAlert.alert(
+                            Alert.alert(
                                 "Erreur",
                                 isJoker
                                     ? "Impossible de déplacer ce joker."

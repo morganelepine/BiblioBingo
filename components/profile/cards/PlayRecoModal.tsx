@@ -1,6 +1,6 @@
 import { useState } from "react";
+import { Alert } from "react-native";
 import { useUseRecoCard } from "../../../hooks/profile/useCards";
-import { AppAlert } from "../../../lib/appAlert";
 import { reportError } from "../../../lib/reportError";
 import { BingoCell, ThemeRecommendation } from "../../../types";
 import { CellPickerModal } from "../../books/modals/CellPickerModal";
@@ -27,7 +27,7 @@ export function PlayRecoModal({ visible, onClose }: Readonly<Props>) {
             setReco(result);
         } catch (error) {
             reportError("Error using reco card:", error);
-            AppAlert.alert(
+            Alert.alert(
                 "Erreur",
                 "Impossible d'obtenir une recommandation pour cette case.",
             );

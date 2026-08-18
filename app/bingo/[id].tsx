@@ -3,6 +3,7 @@ import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
     ActivityIndicator,
+    Alert,
     ScrollView,
     StyleSheet,
     Text,
@@ -79,7 +80,7 @@ export default function BingoDetailScreen() {
     const handleRemoveBingo = useCallback(() => {
         AppAlert.alert(
             "Retirer la grille",
-            "Cette grille et toutes ses cases cochées seront supprimées définitivement",
+            'Cette grille sera supprimée mais tu pourras la rajouter plus tard. Les livres déjà casés seront déplacés dans l\'onglet "À caser" de ta bibliothèque.',
             [
                 {
                     text: "Retirer",
@@ -159,7 +160,7 @@ export default function BingoDetailScreen() {
         const cell = modalState.cell;
         // Joker completions have no book attached — nothing to preserve.
         const hasBook = !!cell.book_title;
-        AppAlert.alert(
+        Alert.alert(
             "Supprimer l'entrée",
             hasBook
                 ? 'La case sera décochée et le livre déplacé dans l\'onglet "À caser" de ta bibli'
@@ -185,7 +186,7 @@ export default function BingoDetailScreen() {
                             closeModal();
                         } catch (error) {
                             reportError("Error deleting cell entry:", error);
-                            AppAlert.alert(
+                            Alert.alert(
                                 "Erreur",
                                 "Impossible de supprimer l'entrée.",
                             );

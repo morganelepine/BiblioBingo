@@ -106,7 +106,7 @@ import { Platform } from "react-native";
 
 export const FontFamily = {
     sans: undefined as string | undefined,
-    mono: Platform.select({ ios: "Courier", android: "monospace" }) as string,
+    mono: Platform.select({ ios: "Menlo", android: "monospace" }) as string,
 } as const;
 
 // ─── Spacing (8px base) ──────────────────────────────────────────────────────

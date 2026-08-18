@@ -87,6 +87,7 @@ const styles = StyleSheet.create({
         borderRadius: BorderRadius.pill,
         paddingVertical: Spacing.xs,
         alignItems: "center",
+        justifyContent: "center",
         backgroundColor: `${Colors.ink}0D`,
     },
     tabButtonActive: {

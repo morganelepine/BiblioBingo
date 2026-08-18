@@ -1,5 +1,6 @@
 import {
     ActivityIndicator,
+    Alert,
     ScrollView,
     StyleSheet,
     Text,
@@ -19,7 +20,6 @@ import {
     Spacing,
 } from "../../../constants/theme";
 import { reportError } from "../../../lib/reportError";
-import { AppAlert } from "../../../lib/appAlert";
 import { getLocalToday } from "../../../lib/date";
 import { ModalSheet } from "../../ui/ModalSheet";
 import { TemplateCard, TemplateStatus } from "./TemplateCard";
@@ -65,10 +65,7 @@ export function AddGridModal({ visible, onClose }: Readonly<Props>) {
                 onSuccess: onClose,
                 onError: (error) => {
                     reportError("Error adding thematic bingo:", error);
-                    AppAlert.alert(
-                        "Erreur",
-                        "Impossible d'ajouter cette grille",
-                    );
+                    Alert.alert("Erreur", "Impossible d'ajouter cette grille");
                 },
             },
         );

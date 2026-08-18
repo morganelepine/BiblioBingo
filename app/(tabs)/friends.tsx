@@ -149,7 +149,7 @@ export default function FriendsScreen() {
                                     })
                                 }
                                 declineAccessibilityLabel={`Refuser la demande de @${request.profile.username}`}
-                                color={Colors.blockYellow}
+                                color={Colors.blockBlue}
                             />
                         ))}
                     </View>

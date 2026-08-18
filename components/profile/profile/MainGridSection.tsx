@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { Alert, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { GRID_LEVELS, SizePickerModal } from "../../bingo/SizePickerModal";
 import { useUpgradeMainBingo } from "../../../hooks/bingos/useBingos";
@@ -53,7 +53,7 @@ export function MainGridSection({ mainBingo }: Readonly<Props>) {
 
             if (lostCount > 0) {
                 const plural = lostCount > 1;
-                AppAlert.alert(
+                Alert.alert(
                     "Attention 👀",
                     `${lostCount} livre${plural ? "s" : ""} ajouté${plural ? "s" : ""} à ta grille actuelle ${plural ? "seront déplacés" : "sera déplacé"} dans l'onglet "À caser" de ta bibliothèque car ${plural ? "ces thèmes n'existent" : "ce thème n'existe"} pas dans la grille plus petite. Cette action est irréversible.`,
                     [

@@ -6,6 +6,7 @@ import { BooksByMonthChart } from "../../components/stats/BooksByMonthChart";
 import { RatingDistributionChart } from "../../components/stats/RatingDistributionChart";
 import { StatsOverview } from "../../components/stats/StatsOverview";
 import { TopAuthorHighlight } from "../../components/stats/TopAuthorHighlight";
+import { EmptyState } from "../../components/ui/EmptyState";
 import { ErrorState } from "../../components/ui/ErrorState";
 import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
 import { PageHero } from "../../components/ui/PageHero";
@@ -92,27 +93,35 @@ export default function statsScreen() {
                     earnedBadgeCount={badges?.length ?? 0}
                 />
 
-                <BooksByMonthChart
-                    year={selectedYear}
-                    counts={countBooksByMonth(readBooks, selectedYear)}
-                    onYearChange={setSelectedYear}
-                    canGoToPreviousYear={selectedYear > oldestReadYear}
-                    canGoToNextYear={selectedYear < currentYear}
-                />
+                {readBooks.length === 0 ? (
+                    <EmptyState message="Complète des cases de bingo pour retrouver tes statistiques !" />
+                ) : (
+                    <>
+                        <BooksByMonthChart
+                            year={selectedYear}
+                            counts={countBooksByMonth(readBooks, selectedYear)}
+                            onYearChange={setSelectedYear}
+                            canGoToPreviousYear={
+                                selectedYear > oldestReadYear
+                            }
+                            canGoToNextYear={selectedYear < currentYear}
+                        />
 
-                <BooksByCategoryChart
-                    categories={countBooksByCategory(books)}
-                />
+                        <BooksByCategoryChart
+                            categories={countBooksByCategory(books)}
+                        />
 
-                <RatingDistributionChart
-                    ratings={countBooksByRating(readBooks)}
-                />
+                        <RatingDistributionChart
+                            ratings={countBooksByRating(readBooks)}
+                        />
 
-                {topAuthor && (
-                    <TopAuthorHighlight
-                        author={topAuthor.author}
-                        count={topAuthor.count}
-                    />
+                        {topAuthor && (
+                            <TopAuthorHighlight
+                                author={topAuthor.author}
+                                count={topAuthor.count}
+                            />
+                        )}
+                    </>
                 )}
             </ScrollView>
         </SafeAreaView>

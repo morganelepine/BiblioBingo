@@ -4,6 +4,7 @@ import DateTimePicker, {
 import { useEffect, useState } from "react";
 import {
     ActivityIndicator,
+    Alert,
     Platform,
     ScrollView,
     StyleSheet,
@@ -24,7 +25,6 @@ import {
     useAddUserBook,
     useUpdateUserBook,
 } from "../../../hooks/books/useUserBooks";
-import { AppAlert } from "../../../lib/appAlert";
 import { reportError } from "../../../lib/reportError";
 import { UserBook, UserBookStatus } from "../../../types";
 import { StarPicker } from "../../bingo/detail/StarPicker";
@@ -91,10 +91,7 @@ export function AddUserBookModal({
     async function handleSubmit(assignAfter: boolean) {
         if (!config) return;
         if (!bookTitle.trim()) {
-            AppAlert.alert(
-                "Titre requis",
-                "Renseigne au moins le titre du livre",
-            );
+            Alert.alert("Titre requis", "Renseigne au moins le titre du livre");
             return;
         }
 
@@ -127,7 +124,7 @@ export function AddUserBookModal({
             }
         } catch (error) {
             reportError("Error saving user book:", error);
-            AppAlert.alert("Erreur", "Impossible d'enregistrer le livre.");
+            Alert.alert("Erreur", "Impossible d'enregistrer le livre.");
         }
     }
 
@@ -310,7 +307,6 @@ const styles = StyleSheet.create({
     fieldLabel: {
         fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXs,
-        fontWeight: FontWeight.medium,
         color: Colors.ink,
         textTransform: "uppercase",
         letterSpacing: 0.6,

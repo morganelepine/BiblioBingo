@@ -34,7 +34,11 @@ export function StarPicker({
             style={styles.stars}
             accessibilityRole="adjustable"
             accessibilityLabel="Note du livre"
-            accessibilityValue={{ min: 0.5, max: 5, now: value || 0.5 }}
+            accessibilityValue={{
+                min: 1,
+                max: 10,
+                now: Math.round((value || 0.5) * 2),
+            }}
             accessibilityActions={[
                 { name: "increment", label: "Augmenter la note" },
                 { name: "decrement", label: "Diminuer la note" },

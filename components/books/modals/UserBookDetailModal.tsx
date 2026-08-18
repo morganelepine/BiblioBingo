@@ -1,4 +1,5 @@
 import {
+    Alert,
     ScrollView,
     StyleSheet,
     Text,
@@ -17,7 +18,6 @@ import {
     BorderRadius,
 } from "../../../constants/theme";
 import { useDeleteUserBook } from "../../../hooks/books/useUserBooks";
-import { AppAlert } from "../../../lib/appAlert";
 import { reportError } from "../../../lib/reportError";
 import { UserBook } from "../../../types";
 
@@ -52,7 +52,7 @@ export function UserBookDetailModal({
 
     async function handleDelete() {
         if (!userBook) return;
-        AppAlert.alert("Supprimer", `Supprimer « ${userBook.book_title} » ?`, [
+        Alert.alert("Supprimer", `Supprimer « ${userBook.book_title} » ?`, [
             {
                 text: "Supprimer",
                 onPress: async () => {
@@ -63,7 +63,7 @@ export function UserBookDetailModal({
                         onClose();
                     } catch (error) {
                         reportError("Error deleting user book:", error);
-                        AppAlert.alert(
+                        Alert.alert(
                             "Erreur",
                             "Impossible de supprimer ce livre.",
                         );

@@ -40,7 +40,6 @@ const styles = StyleSheet.create({
     caption: {
         fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
-        fontWeight: FontWeight.regular,
         textTransform: "uppercase",
         letterSpacing: 0.5,
     },

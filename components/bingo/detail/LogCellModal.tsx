@@ -4,6 +4,7 @@ import DateTimePicker, {
 import { useEffect, useState } from "react";
 import {
     ActivityIndicator,
+    Alert,
     Platform,
     ScrollView,
     StyleSheet,
@@ -26,7 +27,6 @@ import {
     useAvailableJokerCount,
     useConfirmUseJokerCard,
 } from "../../../hooks/profile/useCards";
-import { AppAlert } from "../../../lib/appAlert";
 import { getGridDateBounds } from "../../../lib/date";
 import { reportError } from "../../../lib/reportError";
 import { Bingo, BingoCell } from "../../../types";
@@ -86,10 +86,7 @@ export function LogCellModal({
     async function handleSubmit() {
         if (!cell) return;
         if (!bookTitle.trim()) {
-            AppAlert.alert(
-                "Titre requis",
-                "Renseigne au moins le titre du livre",
-            );
+            Alert.alert("Titre requis", "Renseigne au moins le titre du livre");
             return;
         }
 
@@ -106,7 +103,7 @@ export function LogCellModal({
             onClose();
         } catch (error) {
             reportError("Error saving book entry:", error);
-            AppAlert.alert("Erreur", "Impossible d'enregistrer le livre.");
+            Alert.alert("Erreur", "Impossible d'enregistrer le livre.");
         }
     }
 
@@ -141,9 +138,7 @@ export function LogCellModal({
                                 disabled: useJokerCard.isPending,
                             }}
                         >
-                            <Text style={styles.jokerButtonText}>
-                                🃏 Utiliser un joker
-                            </Text>
+                            <Text>🃏</Text>
                         </TouchableOpacity>
                     )}
                 </View>
@@ -241,6 +236,13 @@ export function LogCellModal({
                         value={readAt}
                         mode="date"
                         display={Platform.OS === "ios" ? "spinner" : "default"}
+                        style={
+                            Platform.OS === "ios" ? styles.picker : undefined
+                        }
+                        textColor={
+                            Platform.OS === "ios" ? Colors.ink : undefined
+                        }
+                        themeVariant="light"
                         onChange={(_: DateTimePickerEvent, date?: Date) => {
                             if (Platform.OS === "android") setShowPicker(false);
                             if (date) setReadAt(date);
@@ -280,7 +282,6 @@ const styles = StyleSheet.create({
     fieldLabel: {
         fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXs,
-        fontWeight: FontWeight.medium,
         color: Colors.ink,
         textTransform: "uppercase",
         letterSpacing: 0.6,
@@ -308,26 +309,27 @@ const styles = StyleSheet.create({
         fontSize: FontSize.body,
         color: Colors.ink,
     },
+    picker: {
+        height: 180,
+        marginTop: Spacing.xs,
+    },
     footer: {
         gap: Spacing.sm,
+        flexDirection: "row",
     },
     jokerButton: {
         borderWidth: 1,
         borderColor: Colors.hairline,
         borderRadius: BorderRadius.pill,
-        paddingVertical: Spacing.sm,
+        padding: Spacing.sm,
         alignItems: "center",
-    },
-    jokerButtonText: {
-        fontSize: FontSize.bodySm,
-        fontWeight: FontWeight.medium,
-        color: Colors.ink,
     },
     submitButton: {
         backgroundColor: Colors.primary,
         borderRadius: BorderRadius.pill,
         paddingVertical: Spacing.sm,
         alignItems: "center",
+        flex: 1,
     },
     submitText: {
         color: Colors.onPrimary,
