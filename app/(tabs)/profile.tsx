@@ -2,7 +2,6 @@ import { useState } from "react";
 import { KeyboardAvoidingView, ScrollView, StyleSheet } from "react-native";
 import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ProfileStats } from "../../components/profile/ProfileStats";
 import { AppVersionLabel } from "../../components/profile/settings/AppVersionLabel";
 import { BookCoverDisplaySection } from "../../components/profile/settings/BookCoverDisplaySection";
 import { RulesSection } from "../../components/profile/settings/RulesSection";
@@ -21,12 +20,11 @@ import { TabSwitcher } from "../../components/ui/TabSwitcher";
 import { Colors, Spacing } from "../../constants/theme";
 import { useAuth } from "../../hooks/useAuth";
 import { useBadgesQuery } from "../../hooks/profile/useBadges";
-import { useBingosQuery, useMainBingo } from "../../hooks/bingos/useBingos";
+import { useMainBingo } from "../../hooks/bingos/useBingos";
 import { useBooksQuery } from "../../hooks/books/useBooks";
 import { useProfileQuery } from "../../hooks/profile/useProfile";
 import { useUserBooksQuery } from "../../hooks/books/useUserBooks";
-import { isBingoComplete } from "../../lib/bingo";
-import { getDateYear, isBingoExpired, getCurrentYear } from "../../lib/date";
+import { normalizeReadBooks } from "../../lib/stats";
 import { NotificationsSection } from "@/components/profile/settings/NotificationsSection";
 
 type Tab = "profile" | "badges" | "cards" | "settings";
@@ -34,7 +32,6 @@ type Tab = "profile" | "badges" | "cards" | "settings";
 export default function ProfileScreen() {
     const [activeTab, setActiveTab] = useState<Tab>("profile");
     const { user } = useAuth();
-    const { data: bingos } = useBingosQuery();
     const { mainBingo } = useMainBingo();
     const { data: books } = useBooksQuery();
     const { data: userBooks } = useUserBooksQuery();
@@ -50,21 +47,7 @@ export default function ProfileScreen() {
         return <LoadingIndicator />;
     }
 
-    // Lifetime count feeds the reader status ladder.
-    // The profile's "Livres dévorés" tile, on the other hand,
-    // only counts books read during the main grid's challenge year.
-    const lifetimeBookCount =
-        (books?.length ?? 0) +
-        (userBooks?.filter((b) => b.status === "read").length ?? 0);
-
-    const currentYear = getCurrentYear();
-    const isInMainYear = (readAt?: string) =>
-        (getDateYear(readAt) ?? currentYear) === currentYear;
-    const yearBookCount =
-        (books?.filter((b) => isInMainYear(b.read_at)).length ?? 0) +
-        (userBooks?.filter(
-            (b) => b.status === "read" && isInMainYear(b.read_at),
-        ).length ?? 0);
+    const readBooks = normalizeReadBooks(books, userBooks);
 
     if (isProfileError) {
         return (
@@ -88,22 +71,6 @@ export default function ProfileScreen() {
                         color={Colors.blockGreen}
                         eyebrow={user?.email}
                         title={"Mon profil"}
-                    />
-
-                    <ProfileStats
-                        completedBingoCount={
-                            bingos?.filter((b) => isBingoComplete(b)).length ??
-                            0
-                        }
-                        bingoCount={
-                            bingos?.filter(
-                                (b) =>
-                                    !isBingoExpired(b.valid_until) &&
-                                    !isBingoComplete(b),
-                            ).length ?? 0
-                        }
-                        bookCount={yearBookCount}
-                        badgeCount={badges?.length ?? 0}
                     />
 
                     <TabSwitcher
@@ -130,11 +97,12 @@ export default function ProfileScreen() {
 
                     {activeTab === "profile" && (
                         <>
-                            <ReaderStatusBanner bookCount={lifetimeBookCount} />
+                            <ReaderStatusBanner bookCount={readBooks.length} />
 
                             <UsernameSection username={profile?.username} />
 
                             <MainGridSection mainBingo={mainBingo} />
+
                             <FavoriteBookSection
                                 title={profile?.favorite_book_title}
                                 author={profile?.favorite_book_author}

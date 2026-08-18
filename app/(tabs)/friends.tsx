@@ -105,7 +105,7 @@ export default function FriendsScreen() {
         <SafeAreaView style={styles.safe} edges={["top"]}>
             <ScrollView contentContainerStyle={styles.scroll}>
                 <PageHero
-                    color={Colors.blockOrange}
+                    color={Colors.blockMauve}
                     eyebrow="BiblioBingo"
                     title="Ma commu"
                 />

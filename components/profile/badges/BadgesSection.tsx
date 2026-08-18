@@ -67,12 +67,13 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         flexWrap: "wrap",
         justifyContent: "center",
-        gap: Spacing.sm,
+        gap: Spacing.md,
     },
     badge: {
         width: "30%",
         alignItems: "center",
-        padding: Spacing.xs,
+        paddingHorizontal: Spacing.xs,
+        paddingVertical: Spacing.xxs,
         gap: Spacing.micro,
     },
     badgeLocked: {

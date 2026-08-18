@@ -6,7 +6,6 @@ import {
     BorderRadius,
     Colors,
     FontFamily,
-    FontSize,
     Spacing,
 } from "../../constants/theme";
 import { useFriendshipsQuery } from "../../hooks/friends/useFriends";
@@ -52,11 +51,28 @@ function FriendsIcon({ focused }: Readonly<{ focused: boolean }>) {
         <View
             style={[
                 styles.pill,
-                focused && { backgroundColor: Colors.blockOrange },
+                focused && { backgroundColor: Colors.blockMauve },
             ]}
         >
             <Feather
                 name="heart"
+                size={ICON_SIZE}
+                color={focused ? Colors.ink : `${Colors.ink}44`}
+            />
+        </View>
+    );
+}
+
+function StatsIcon({ focused }: Readonly<{ focused: boolean }>) {
+    return (
+        <View
+            style={[
+                styles.pill,
+                focused && { backgroundColor: Colors.blockOrange },
+            ]}
+        >
+            <Feather
+                name="activity"
                 size={ICON_SIZE}
                 color={focused ? Colors.ink : `${Colors.ink}44`}
             />
@@ -103,7 +119,7 @@ export default function TabLayout() {
                 },
                 tabBarLabelStyle: {
                     fontFamily: FontFamily.mono,
-                    fontSize: FontSize.caption - 1,
+                    fontSize: 10,
                     textTransform: "uppercase",
                     letterSpacing: 0.4,
                 },
@@ -127,12 +143,19 @@ export default function TabLayout() {
             <Tabs.Screen
                 name="friends"
                 options={{
-                    tabBarLabel: "Communauté",
+                    tabBarLabel: "Social",
                     tabBarIcon: FriendsIcon,
                     tabBarBadge:
                         pendingRequestCount > 0
                             ? pendingRequestCount
                             : undefined,
+                }}
+            />
+            <Tabs.Screen
+                name="stats"
+                options={{
+                    tabBarLabel: "Stats",
+                    tabBarIcon: StatsIcon,
                 }}
             />
             <Tabs.Screen

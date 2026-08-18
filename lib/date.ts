@@ -72,6 +72,14 @@ export function getDateYear(dateStr?: string): number | undefined {
     return Number.isNaN(year) ? undefined : year;
 }
 
+/** Calendar month (0-indexed, January = 0) of an ISO date/timestamp string,
+ * or undefined if missing/invalid. */
+export function getDateMonth(dateStr?: string): number | undefined {
+    if (!dateStr) return undefined;
+    const date = new Date(dateStr);
+    return Number.isNaN(date.getTime()) ? undefined : date.getMonth();
+}
+
 /**
  * Date-picker bounds for logging a book onto a grid:
  * its own `[validFrom, validUntil]` window (YYYY-MM-DD each), capped at today
