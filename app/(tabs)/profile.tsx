@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { AppVersionLabel } from "../../components/profile/settings/AppVersionLabel";
 import { BookCoverDisplaySection } from "../../components/profile/settings/BookCoverDisplaySection";
 import { RulesSection } from "../../components/profile/settings/RulesSection";
+import { RateAppSection } from "../../components/profile/settings/RateAppSection";
 import { PrivacyPolicySection } from "../../components/profile/settings/PrivacyPolicySection";
 import { SignOutButton } from "../../components/profile/settings/SignOutButton";
 import { DeleteAccountButton } from "../../components/profile/settings/DeleteAccountButton";
@@ -139,6 +140,8 @@ function ProfileScreenContent() {
 
                     {activeTab === "settings" && (
                         <>
+                            <RateAppSection />
+
                             <NotificationsSection
                                 enabled={profile?.notifications_enabled}
                             />
