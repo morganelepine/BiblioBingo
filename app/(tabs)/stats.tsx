@@ -8,9 +8,11 @@ import { StatsOverview } from "../../components/stats/StatsOverview";
 import { TopAuthorHighlight } from "../../components/stats/TopAuthorHighlight";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { ErrorState } from "../../components/ui/ErrorState";
+import { GuestGate } from "../../components/ui/GuestGate";
 import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
 import { PageHero } from "../../components/ui/PageHero";
 import { Colors, Spacing } from "../../constants/theme";
+import { useAuth } from "../../hooks/useAuth";
 import { useBingosQuery } from "../../hooks/bingos/useBingos";
 import { useBooksQuery } from "../../hooks/books/useBooks";
 import { useUserBooksQuery } from "../../hooks/books/useUserBooks";
@@ -28,6 +30,26 @@ import {
 } from "../../lib/stats";
 
 export default function statsScreen() {
+    const { session, loading: authLoading } = useAuth();
+
+    if (authLoading) {
+        return <LoadingIndicator />;
+    }
+
+    if (!session) {
+        return (
+            <GuestGate
+                color={Colors.blockOrange}
+                title="Mes stats"
+                message="Connecte-toi pour voir tes statistiques de lecture."
+            />
+        );
+    }
+
+    return <StatsScreenContent />;
+}
+
+function StatsScreenContent() {
     const currentYear = getCurrentYear();
     const [selectedYear, setSelectedYear] = useState(currentYear);
 

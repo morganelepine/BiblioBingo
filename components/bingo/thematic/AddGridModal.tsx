@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
     ActivityIndicator,
     Alert,
@@ -11,6 +12,7 @@ import {
     useBingosQuery,
     useThematicTemplates,
 } from "../../../hooks/bingos/useBingos";
+import { useAuth } from "../../../hooks/useAuth";
 import { ThematicTemplate } from "../../../types";
 import {
     Colors,
@@ -21,6 +23,7 @@ import {
 } from "../../../constants/theme";
 import { reportError } from "../../../lib/reportError";
 import { getLocalToday } from "../../../lib/date";
+import { AuthPromptModal } from "../../ui/AuthPromptModal";
 import { ModalSheet } from "../../ui/ModalSheet";
 import { TemplateCard, TemplateStatus } from "./TemplateCard";
 
@@ -36,9 +39,12 @@ type Props = {
 };
 
 export function AddGridModal({ visible, onClose }: Readonly<Props>) {
+    const { session } = useAuth();
+    const isGuest = !session;
     const { data: templates, isLoading } = useThematicTemplates();
     const { data: bingos } = useBingosQuery();
     const addThematic = useAddThematicBingo();
+    const [showAuthPrompt, setShowAuthPrompt] = useState(false);
 
     const addedTemplateIds = new Set(
         (bingos ?? [])
@@ -59,6 +65,10 @@ export function AddGridModal({ visible, onClose }: Readonly<Props>) {
     );
 
     function handleAdd(template: ThematicTemplate) {
+        if (isGuest) {
+            setShowAuthPrompt(true);
+            return;
+        }
         addThematic.mutate(
             { templateId: template.id },
             {
@@ -111,6 +121,12 @@ export function AddGridModal({ visible, onClose }: Readonly<Props>) {
                     ))}
                 </ScrollView>
             )}
+
+            <AuthPromptModal
+                visible={showAuthPrompt}
+                onClose={() => setShowAuthPrompt(false)}
+                message="Connecte-toi pour ajouter une grille."
+            />
         </ModalSheet>
     );
 }

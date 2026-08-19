@@ -1,22 +1,24 @@
 import { AppAlert } from "../../lib/appAlert";
 import { registerForPushNotificationsAsync } from "../../lib/notifications";
+import { savePendingPushToken } from "../../lib/pendingPushToken";
+import { useAuth } from "../useAuth";
 import { useUpdateNotificationsEnabled } from "./useProfile";
 
-/**
- * Requests OS push permission and, if granted, saves the token and flips
- * notifications_enabled on the profile. Shared between the profile toggle
- * and the onboarding CTA so the denied/unsupported messaging stays in sync.
- */
 export function useEnableNotifications() {
+    const { session } = useAuth();
     const updateNotificationsEnabled = useUpdateNotificationsEnabled();
 
     async function enable(): Promise<boolean> {
         const result = await registerForPushNotificationsAsync();
         if (result.status === "granted") {
-            await updateNotificationsEnabled.mutateAsync({
-                enabled: true,
-                expoPushToken: result.token,
-            });
+            if (session) {
+                await updateNotificationsEnabled.mutateAsync({
+                    enabled: true,
+                    expoPushToken: result.token,
+                });
+            } else {
+                await savePendingPushToken(result.token);
+            }
             return true;
         }
 

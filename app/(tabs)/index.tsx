@@ -1,35 +1,42 @@
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { AddGridButton } from "../../components/bingo/home/AddGridButton";
 import { AddGridModal } from "../../components/bingo/thematic/AddGridModal";
 import { BingoCard } from "../../components/bingo/home/BingoCard";
 import { ExpiredBingosSection } from "../../components/bingo/home/ExpiredBingosSection";
 import { GlobalBingoCard } from "../../components/bingo/home/GlobalBingoCard";
+import { GuestBingoScreen } from "../../components/bingo/home/GuestBingoScreen";
 import { ErrorState } from "../../components/ui/ErrorState";
 import { PageHero } from "../../components/ui/PageHero";
 import {
     assignBlockColorsByOrder,
-    BorderRadius,
     Colors,
-    FontFamily,
-    FontSize,
     Spacing,
 } from "../../constants/theme";
+import { useAuth } from "../../hooks/useAuth";
 import { useMainBingo } from "../../hooks/bingos/useBingos";
 import { useThematicExpiryAlerts } from "../../hooks/bingos/useThematicExpiryAlerts";
 import { isBingoExpired } from "../../lib/date";
 import { Bingo } from "../../types";
 
 export default function HomeScreen() {
+    const { session, loading: authLoading } = useAuth();
+
+    if (authLoading) {
+        return <LoadingIndicator />;
+    }
+
+    if (!session) {
+        return <GuestBingoScreen />;
+    }
+
+    return <AuthenticatedHomeScreen />;
+}
+
+function AuthenticatedHomeScreen() {
     const {
         data: bingos,
         mainBingo,
@@ -110,20 +117,7 @@ export default function HomeScreen() {
                     ))}
                 </View>
 
-                <TouchableOpacity
-                    style={styles.addButton}
-                    onPress={() => setShowAddGrid(true)}
-                    activeOpacity={0.7}
-                    accessibilityRole="button"
-                    accessibilityLabel="Ajouter une grille thématique"
-                >
-                    <Ionicons
-                        name="add-outline"
-                        size={18}
-                        color={Colors.inkMuted}
-                    />
-                    <Text style={styles.addButtonText}>Ajouter une grille</Text>
-                </TouchableOpacity>
+                <AddGridButton onPress={() => setShowAddGrid(true)} />
 
                 <ExpiredBingosSection
                     bingos={expiredThematicBingos}
@@ -148,24 +142,4 @@ const styles = StyleSheet.create({
     },
     center: { flex: 1, alignItems: "center", justifyContent: "center" },
     bingosView: { gap: Spacing.xs, flexGrow: 1 },
-    addButton: {
-        display: "flex",
-        flexDirection: "row",
-        gap: Spacing.xs,
-        borderStyle: "dashed",
-        borderWidth: 2,
-        borderColor: Colors.hairline,
-        borderRadius: BorderRadius.lg,
-        padding: Spacing.md,
-        marginTop: Spacing.xs,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    addButtonText: {
-        fontSize: FontSize.button,
-        fontFamily: FontFamily.mono,
-        color: Colors.inkMuted,
-        letterSpacing: 0.5,
-        textTransform: "uppercase",
-    },
 });

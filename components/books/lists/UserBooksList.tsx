@@ -2,8 +2,10 @@ import { useState } from "react";
 import { FlatList } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useBingosQuery } from "../../../hooks/bingos/useBingos";
+import { useAuth } from "../../../hooks/useAuth";
 import { splitByYear } from "../../../lib/bookYears";
 import { UserBook } from "../../../types";
+import { AuthPromptModal } from "../../ui/AuthPromptModal";
 import { EmptyState } from "../../ui/EmptyState";
 import {
     AddUserBookConfig,
@@ -29,6 +31,11 @@ const ADD_LABEL: Record<UserBooksSubTab, string> = {
     ideas: "Ajouter une idée de lecture",
 };
 
+const AUTH_PROMPT_MESSAGE: Record<UserBooksSubTab, string> = {
+    withoutCell: "Connecte-toi pour ajouter une lecture.",
+    ideas: "Connecte-toi pour noter une idée de lecture.",
+};
+
 type Props = {
     activeTab: Tab;
     onActiveTabChange: (tab: Tab) => void;
@@ -46,6 +53,8 @@ export function UserBooksList({
     data,
     currentYear,
 }: Readonly<Props>) {
+    const { session } = useAuth();
+    const isGuest = !session;
     const [selectedUserBook, setSelectedUserBook] = useState<UserBook | null>(
         null,
     );
@@ -54,6 +63,7 @@ export function UserBooksList({
     const [applyingUserBook, setApplyingUserBook] = useState<UserBook | null>(
         null,
     );
+    const [showAuthPrompt, setShowAuthPrompt] = useState(false);
     const { data: bingos } = useBingosQuery();
 
     // Ideas have no read date yet — only "already read but unfiled" books
@@ -79,12 +89,16 @@ export function UserBooksList({
             mineSubTab={mineSubTab}
             onMineSubTabChange={onMineSubTabChange}
             addLabel={ADD_LABEL[mineSubTab]}
-            onAddPress={() =>
+            onAddPress={() => {
+                if (isGuest) {
+                    setShowAuthPrompt(true);
+                    return;
+                }
                 setAddUserBookConfig({
                     status: mineSubTab === "withoutCell" ? "read" : "idea",
                     userBook: null,
-                })
-            }
+                });
+            }}
         />
     );
 
@@ -150,6 +164,11 @@ export function UserBooksList({
             <ApplyUserBookModal
                 userBook={applyingUserBook}
                 onClose={() => setApplyingUserBook(null)}
+            />
+            <AuthPromptModal
+                visible={showAuthPrompt}
+                onClose={() => setShowAuthPrompt(false)}
+                message={AUTH_PROMPT_MESSAGE[mineSubTab]}
             />
         </SafeAreaView>
     );

@@ -63,8 +63,8 @@ export const ONBOARDING_SLIDES: OnboardingSlideContent[] = [
         icon: "people-outline",
         color: Colors.blockOrange,
         title: "Partage tes lectures",
-        body: "Ajoute tes ami·e·s pour suivre leurs lectures et trouver de l'inspiration pour tes propres grilles.",
+        body: "Ajoute tes proches pour suivre leurs lectures et trouver de l'inspiration pour tes propres grilles.",
         detailedBody:
-            "Recherche tes ami·e·s via leur pseudo dans l'onglet Communauté pour suivre leur avancement dans les grilles et trouver de l'inspiration pour les tiennes !\n\nTu gagneras un badge en ajoutant ton·a premier·ère ami·e.\n\nUne case de bingo demande de lire l'un des coups de cœur de la communauté : renseigne le tien dans ton profil, tu gagneras même un badge en l'ajoutant !",
+            "Recherche tes proches via leur pseudo dans l'onglet Communauté pour suivre leur avancement dans les grilles et trouver de l'inspiration pour les tiennes !\n\nTu gagneras un badge en ajoutant ton·a premier·ère ami·e.\n\nUne case de bingo demande de lire l'un des coups de cœur de la communauté : renseigne le tien dans ton profil, tu gagneras même un badge en l'ajoutant !",
     },
 ];

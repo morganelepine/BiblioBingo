@@ -1,6 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
 import { reportError } from "../../lib/reportError";
+import {
+    clearPendingPushToken,
+    getPendingPushToken,
+} from "../../lib/pendingPushToken";
+import { queryClient as globalQueryClient } from "../../query/queryClient";
 import { BADGES_QUERY_KEY } from "./useBadges";
 import { Badge } from "../../types";
 
@@ -132,31 +137,48 @@ export function useDeleteAccount() {
     });
 }
 
+async function updateNotificationsProfile({
+    enabled,
+    expoPushToken,
+}: {
+    enabled: boolean;
+    expoPushToken?: string;
+}): Promise<void> {
+    const {
+        data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) throw new Error("Not authenticated");
+    const { error } = await supabase
+        .from("profiles")
+        .update({
+            notifications_enabled: enabled,
+            ...(expoPushToken && { expo_push_token: expoPushToken }),
+        })
+        .eq("id", user.id);
+    if (error) throw error;
+}
+
 export function useUpdateNotificationsEnabled() {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: async ({
-            enabled,
-            expoPushToken,
-        }: {
-            enabled: boolean;
-            expoPushToken?: string;
-        }) => {
-            const {
-                data: { user },
-            } = await supabase.auth.getUser();
-            if (!user) throw new Error("Not authenticated");
-            const { error } = await supabase
-                .from("profiles")
-                .update({
-                    notifications_enabled: enabled,
-                    ...(expoPushToken && { expo_push_token: expoPushToken }),
-                })
-                .eq("id", user.id);
-            if (error) throw error;
-        },
+        mutationFn: updateNotificationsProfile,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: PROFILE_KEY });
         },
     });
+}
+
+export async function applyPendingPushToken(): Promise<void> {
+    const token = await getPendingPushToken();
+    if (!token) return;
+    try {
+        await updateNotificationsProfile({
+            enabled: true,
+            expoPushToken: token,
+        });
+        await clearPendingPushToken();
+        globalQueryClient.invalidateQueries({ queryKey: PROFILE_KEY });
+    } catch (error) {
+        reportError("Error applying pending push token:", error);
+    }
 }

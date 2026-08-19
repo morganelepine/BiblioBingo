@@ -15,8 +15,10 @@ import {
     Spacing,
 } from "../../constants/theme";
 import { useEnableNotifications } from "../../hooks/profile/useEnableNotifications";
+import { useAuth } from "../../hooks/useAuth";
 
 export function NotificationOnboardingCta() {
+    const { session } = useAuth();
     const enableNotifications = useEnableNotifications();
     const [granted, setGranted] = useState(false);
 
@@ -28,17 +30,18 @@ export function NotificationOnboardingCta() {
     }
 
     if (granted) {
+        const doneLabel = session
+            ? "Rappels activés"
+            : "Rappels activés dès la création de ton compte";
+
         return (
-            <View
-                style={styles.done}
-                accessibilityLabel="Rappels de lecture activés"
-            >
+            <View style={styles.done} accessibilityLabel={doneLabel}>
                 <Ionicons
                     name="checkmark-circle"
                     size={20}
                     color={Colors.ink}
                 />
-                <Text style={styles.doneText}>Rappels activés</Text>
+                <Text style={styles.doneText}>{doneLabel}</Text>
             </View>
         );
     }

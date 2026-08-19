@@ -13,12 +13,10 @@ import {
     FontWeight,
     Spacing,
 } from "../constants/theme";
-import { useAuth } from "../hooks/useAuth";
 import { markOnboardingSeen } from "../lib/onboardingSeen";
 
 export default function OnboardingScreen() {
     const router = useRouter();
-    const { user } = useAuth();
     const { detailed } = useLocalSearchParams<{ detailed?: string }>();
     const isReview = detailed === "1";
     const [index, setIndex] = useState(0);
@@ -32,7 +30,7 @@ export default function OnboardingScreen() {
             router.back();
             return;
         }
-        if (user) await markOnboardingSeen(user.id);
+        await markOnboardingSeen();
         router.replace("/(tabs)");
     }
 

@@ -62,9 +62,9 @@ export function pickBlockDarkColor(id: string): string {
 // Category → block color for bingo cells
 export const CategoryBlock: Record<string, string> = {
     author: Colors.blockMauve,
-    title: Colors.blockPink,
+    title: Colors.blockOrange,
     cover: Colors.blockGreen,
-    genre: Colors.blockOrange,
+    genre: Colors.blockPink,
     theme: Colors.blockBlue,
     reading: Colors.blockYellow,
 };

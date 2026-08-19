@@ -24,7 +24,7 @@ export function DeleteAccountButton() {
     function handleDeleteAccount() {
         AppAlert.alert(
             "Supprimer mon compte",
-            "Cette action est définitive : ton compte et toutes tes données (bingos, livres, badges) seront supprimés. Veux-tu continuer ?",
+            "Cette action est définitive : ton compte et toutes tes données (bingos, livres, badges, cartes) seront supprimés. Veux-tu continuer ?",
             [
                 {
                     text: "Supprimer mon compte",

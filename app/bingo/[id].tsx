@@ -16,6 +16,7 @@ import { BingoGrid } from "../../components/bingo/detail/BingoGrid";
 import { CellDetailModal } from "../../components/bingo/detail/CellDetailModal";
 import { LogCellModal } from "../../components/bingo/detail/LogCellModal";
 import { MoveBookModal } from "../../components/books/modals/MoveBookModal";
+import { AuthPromptModal } from "../../components/ui/AuthPromptModal";
 import { ErrorBoundary } from "../../components/ui/ErrorBoundary";
 import {
     assignBlockColorsByOrder,
@@ -31,8 +32,10 @@ import {
     useFriendBingosQuery,
     useRemoveBingo,
 } from "../../hooks/bingos/useBingos";
+import { useGuestBingoTemplate } from "../../hooks/bingos/useGuestBingo";
 import { useProfileQuery } from "../../hooks/profile/useProfile";
 import { useAddUserBook } from "../../hooks/books/useUserBooks";
+import { useAuth } from "../../hooks/useAuth";
 import { AppAlert } from "../../lib/appAlert";
 import { isPastDate } from "../../lib/date";
 import { reportError } from "../../lib/reportError";
@@ -49,20 +52,40 @@ export default function BingoDetailScreen() {
         id: string;
         friendId?: string;
     }>();
+    const { session } = useAuth();
+    const isGuest = !session;
     const readOnly = !!friendId;
     const navigation = useNavigation();
     const router = useRouter();
+
     const { data: ownBingos, isLoading: isOwnLoading } = useBingosQuery();
     const { data: friendBingos, isLoading: isFriendLoading } =
         useFriendBingosQuery(friendId);
-    const bingos = readOnly ? friendBingos : ownBingos;
-    const isLoading = readOnly ? isFriendLoading : isOwnLoading;
     const { data: profile } = useProfileQuery();
+    const { data: guestBingo, isLoading: isGuestLoading } =
+        useGuestBingoTemplate();
+
+    let bingos;
+    if (isGuest) {
+        bingos = guestBingo ? [guestBingo] : [];
+    } else if (readOnly) {
+        bingos = friendBingos;
+    } else {
+        bingos = ownBingos;
+    }
+
+    const isLoading = isGuest
+        ? isGuestLoading
+        : readOnly
+          ? isFriendLoading
+          : isOwnLoading;
+
     const deleteCell = useDeleteCell();
     const addUserBook = useAddUserBook();
     const removeBingo = useRemoveBingo();
 
     const [modalState, setModalState] = useState<CellModalState>(null);
+    const [showAuthPrompt, setShowAuthPrompt] = useState(false);
 
     const bingo = bingos?.find((b) => b.id === id);
     // Same creation-order coloring as the home/friend grid list (see
@@ -107,7 +130,7 @@ export default function BingoDetailScreen() {
         navigation.setOptions({
             title: bingo.title,
             headerRight:
-                !readOnly && bingo.kind === "thematic"
+                !readOnly && !isGuest && bingo.kind === "thematic"
                     ? () => (
                           <TouchableOpacity
                               onPress={handleRemoveBingo}
@@ -125,7 +148,7 @@ export default function BingoDetailScreen() {
                       )
                     : undefined,
         });
-    }, [bingo, navigation, handleRemoveBingo, readOnly]);
+    }, [bingo, navigation, handleRemoveBingo, readOnly, isGuest]);
 
     const isExpired = bingo?.valid_until
         ? isPastDate(bingo.valid_until)
@@ -133,6 +156,10 @@ export default function BingoDetailScreen() {
 
     const handleCellPress = useCallback(
         (cell: BingoCell) => {
+            if (isGuest) {
+                setShowAuthPrompt(true);
+                return;
+            }
             if (cell.completed) {
                 setModalState({ mode: "view", cell });
                 return;
@@ -147,7 +174,7 @@ export default function BingoDetailScreen() {
             }
             setModalState({ mode: "log", cell });
         },
-        [isExpired, readOnly],
+        [isGuest, isExpired, readOnly],
     );
 
     function handleMoveCell() {
@@ -230,7 +257,7 @@ export default function BingoDetailScreen() {
                             gridSize={bingo.grid_size}
                             completed={completed}
                             accent={accent}
-                            readOnly={readOnly}
+                            readOnly={readOnly || isGuest}
                         />
                         <BingoGrid
                             bingo={bingo}
@@ -246,7 +273,7 @@ export default function BingoDetailScreen() {
                             gridSize={bingo.grid_size}
                             completed={completed}
                             accent={accent}
-                            readOnly={readOnly}
+                            readOnly={readOnly || isGuest}
                         />
                         <BingoGrid
                             bingo={bingo}
@@ -277,6 +304,12 @@ export default function BingoDetailScreen() {
                     modalState?.mode === "move" ? modalState.cell : null
                 }
                 onClose={closeModal}
+            />
+
+            <AuthPromptModal
+                visible={showAuthPrompt}
+                onClose={() => setShowAuthPrompt(false)}
+                message="Connecte-toi pour cocher cette case et suivre ta progression."
             />
         </SafeAreaView>
     );

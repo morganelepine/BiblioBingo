@@ -1,8 +1,16 @@
 import { Session, User } from "@supabase/supabase-js";
-import { useEffect, useState } from "react";
+import {
+    createContext,
+    ReactNode,
+    useContext,
+    useEffect,
+    useMemo,
+    useState,
+} from "react";
 import { signOut as authSignOut } from "../lib/auth";
 import { supabase } from "../lib/supabase";
 import { queryClient } from "../query/queryClient";
+import { applyPendingPushToken } from "./profile/useProfile";
 
 type AuthState = {
     session: Session | null;
@@ -11,7 +19,9 @@ type AuthState = {
     signOut: () => Promise<void>;
 };
 
-export function useAuth(): AuthState {
+const AuthContext = createContext<AuthState | null>(null);
+
+export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     const [session, setSession] = useState<Session | null>(null);
     const [loading, setLoading] = useState(true);
 
@@ -31,6 +41,7 @@ export function useAuth(): AuthState {
                     // so it's safe to call on every sign-in
                     // rather than only wiring it into the registration flow.
                     void supabase.functions.invoke("grant-starting-cards");
+                    void applyPendingPushToken();
                 }
                 setSession(newSession);
             },
@@ -39,10 +50,25 @@ export function useAuth(): AuthState {
         return () => listener.subscription.unsubscribe();
     }, []);
 
-    return {
-        session,
-        user: session?.user ?? null,
-        loading,
-        signOut: authSignOut,
-    };
+    const value: AuthState = useMemo(
+        () => ({
+            session,
+            user: session?.user ?? null,
+            loading,
+            signOut: authSignOut,
+        }),
+        [session, loading],
+    );
+
+    return (
+        <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+    );
+}
+
+export function useAuth(): AuthState {
+    const context = useContext(AuthContext);
+    if (!context) {
+        throw new Error("useAuth must be used within an AuthProvider");
+    }
+    return context;
 }

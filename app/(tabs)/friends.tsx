@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { useState } from "react";
 import {
     ScrollView,
     StyleSheet,
@@ -11,6 +12,7 @@ import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { FriendCard } from "../../components/friends/FriendCard";
 import { FriendRequestCard } from "../../components/friends/FriendRequestCard";
+import { AuthPromptModal } from "../../components/ui/AuthPromptModal";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { ErrorState } from "../../components/ui/ErrorState";
 import { PageHero } from "../../components/ui/PageHero";
@@ -21,6 +23,7 @@ import {
     FontSize,
     Spacing,
 } from "../../constants/theme";
+import { useAuth } from "../../hooks/useAuth";
 import {
     useFriendshipsQuery,
     useRemoveFriendship,
@@ -31,7 +34,19 @@ import { AppAlert } from "../../lib/appAlert";
 import { PublicProfile } from "../../types";
 
 export default function FriendsScreen() {
+    const { loading: authLoading } = useAuth();
+
+    if (authLoading) {
+        return <LoadingIndicator />;
+    }
+
+    return <FriendsScreenContent />;
+}
+
+function FriendsScreenContent() {
     const router = useRouter();
+    const { session } = useAuth();
+    const isGuest = !session;
     const { data: profile } = useProfileQuery();
     const {
         data: friendships,
@@ -41,8 +56,13 @@ export default function FriendsScreen() {
     } = useFriendshipsQuery();
     const respondToRequest = useRespondToFriendRequest();
     const removeFriendship = useRemoveFriendship();
+    const [showAuthPrompt, setShowAuthPrompt] = useState(false);
 
     function handleSearchPress() {
+        if (isGuest) {
+            setShowAuthPrompt(true);
+            return;
+        }
         if (!profile?.username) {
             AppAlert.alert(
                 "Choisis un pseudo",
@@ -122,7 +142,9 @@ export default function FriendsScreen() {
                         size={18}
                         color={Colors.inkMuted}
                     />
-                    <Text style={styles.addButtonText}>Ajouter un·e ami·e</Text>
+                    <Text style={styles.addButtonText}>
+                        Ajouter un·e proche
+                    </Text>
                 </TouchableOpacity>
 
                 {incoming.length > 0 && (
@@ -183,7 +205,7 @@ export default function FriendsScreen() {
                     {friends.length === 0 &&
                         incoming.length === 0 &&
                         outgoing.length === 0 && (
-                            <EmptyState message="Ajoute tes ami·e·s pour construire ta communauté&nbsp;!" />
+                            <EmptyState message="Ajoute tes proches pour construire ta communauté&nbsp;!" />
                         )}
 
                     {friends.length > 0 && (
@@ -210,6 +232,12 @@ export default function FriendsScreen() {
                     )}
                 </View>
             </ScrollView>
+
+            <AuthPromptModal
+                visible={showAuthPrompt}
+                onClose={() => setShowAuthPrompt(false)}
+                message="Connecte-toi pour ajouter un·e proche."
+            />
         </SafeAreaView>
     );
 }

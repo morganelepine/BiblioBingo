@@ -50,7 +50,7 @@ export const formStyles = StyleSheet.create({
     },
     link: {
         alignItems: "center" as const,
-        paddingVertical: Spacing.sm,
+        paddingTop: Spacing.sm,
     },
     linkText: {
         fontFamily: FontFamily.mono,
@@ -58,6 +58,7 @@ export const formStyles = StyleSheet.create({
         color: Colors.inkSubtle,
         textTransform: "uppercase" as const,
         letterSpacing: 0.4,
+        textAlign: "center" as const,
     },
     formError: {
         fontFamily: FontFamily.mono,

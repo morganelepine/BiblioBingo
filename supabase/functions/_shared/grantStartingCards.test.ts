@@ -37,3 +37,23 @@ Deno.test("does not grant extra cards on a repeated call", () =>
         assertEquals(data?.length, 2);
     }),
 );
+
+Deno.test("does not grant extra cards when called concurrently", () =>
+    withTestUser(async (db, userId) => {
+        await Promise.all([
+            grantStartingCards(db, userId),
+            grantStartingCards(db, userId),
+            grantStartingCards(db, userId),
+            grantStartingCards(db, userId),
+            grantStartingCards(db, userId),
+        ]);
+
+        const { data, error } = await db
+            .from("user_cards")
+            .select("id")
+            .eq("user_id", userId);
+        if (error) throw error;
+
+        assertEquals(data?.length, 2);
+    }),
+);

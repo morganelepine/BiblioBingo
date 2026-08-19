@@ -12,7 +12,7 @@ import { ReviewPromptHost } from "../components/ui/ReviewPromptHost";
 import { ToastHost } from "../components/ui/ToastHost";
 import { UpdateGateHost } from "../components/ui/UpdateGateHost";
 import { Colors } from "../constants/theme";
-import { useAuth } from "../hooks/useAuth";
+import { AuthProvider, useAuth } from "../hooks/useAuth";
 import { configureNotificationHandler } from "../lib/notifications";
 import { hasSeenOnboarding } from "../lib/onboardingSeen";
 import { preloadImages } from "../lib/preloadImages";
@@ -57,17 +57,20 @@ function AuthGuard() {
             const inResetPassword = segments.at(1) === "reset-password";
             const inOnboarding = segments[0] === "onboarding";
 
-            if (!session) {
-                if (!inAuthGroup) router.replace("/(auth)/login");
+            if (!session && segments[0] === "friends") {
+                router.replace("/(auth)/login");
                 return;
             }
 
-            const seen = await hasSeenOnboarding(session.user.id);
+            const seen = await hasSeenOnboarding();
             if (cancelled) return;
 
             if (!seen && !inOnboarding) {
                 router.replace("/onboarding");
-            } else if (seen && inAuthGroup && !inResetPassword) {
+                return;
+            }
+
+            if (session && seen && inAuthGroup && !inResetPassword) {
                 router.replace("/(tabs)");
             }
         })();
@@ -153,12 +156,14 @@ function RootLayout() {
             <StatusBar style="dark" translucent backgroundColor="transparent" />
             <ErrorBoundary>
                 <QueryClientProvider client={queryClient}>
-                    <AuthGuard />
-                    <AppAlertHost />
-                    <ToastHost />
-                    <CelebrationHost />
-                    <ReviewPromptHost />
-                    <UpdateGateHost />
+                    <AuthProvider>
+                        <AuthGuard />
+                        <AppAlertHost />
+                        <ToastHost />
+                        <CelebrationHost />
+                        <ReviewPromptHost />
+                        <UpdateGateHost />
+                    </AuthProvider>
                 </QueryClientProvider>
             </ErrorBoundary>
         </SafeAreaProvider>

@@ -15,6 +15,7 @@ import { UsernameSection } from "../../components/profile/profile/UsernameSectio
 import { BadgesSection } from "../../components/profile/badges/BadgesSection";
 import { CardsSection } from "../../components/profile/cards/CardsSection";
 import { ErrorState } from "../../components/ui/ErrorState";
+import { GuestGate } from "../../components/ui/GuestGate";
 import { PageHero } from "../../components/ui/PageHero";
 import { TabSwitcher } from "../../components/ui/TabSwitcher";
 import { Colors, Spacing } from "../../constants/theme";
@@ -30,6 +31,26 @@ import { NotificationsSection } from "@/components/profile/settings/Notification
 type Tab = "profile" | "badges" | "cards" | "settings";
 
 export default function ProfileScreen() {
+    const { session, loading: authLoading } = useAuth();
+
+    if (authLoading) {
+        return <LoadingIndicator />;
+    }
+
+    if (!session) {
+        return (
+            <GuestGate
+                color={Colors.blockGreen}
+                title="Mon profil"
+                message="Connecte-toi pour accéder à ton profil, tes badges et tes cartes."
+            />
+        );
+    }
+
+    return <ProfileScreenContent />;
+}
+
+function ProfileScreenContent() {
     const [activeTab, setActiveTab] = useState<Tab>("profile");
     const { user } = useAuth();
     const { mainBingo } = useMainBingo();

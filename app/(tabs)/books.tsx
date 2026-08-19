@@ -6,6 +6,7 @@ import { MyGridBooksList } from "../../components/books/lists/MyGridBooksList";
 import { UserBooksList } from "../../components/books/lists/UserBooksList";
 import { ErrorState } from "../../components/ui/ErrorState";
 import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
+import { useAuth } from "../../hooks/useAuth";
 import { useBingosQuery } from "../../hooks/bingos/useBingos";
 import { useBooksQuery } from "../../hooks/books/useBooks";
 import { useFavoriteBooksQuery } from "../../hooks/books/useFavoriteBooks";
@@ -13,6 +14,16 @@ import { useUserBooksQuery } from "../../hooks/books/useUserBooks";
 import { getCurrentYear } from "../../lib/date";
 
 export default function BooksScreen() {
+    const { loading: authLoading } = useAuth();
+
+    if (authLoading) {
+        return <LoadingIndicator />;
+    }
+
+    return <BooksScreenContent />;
+}
+
+function BooksScreenContent() {
     const [activeTab, setActiveTab] = useState<Tab>("mine");
     const [mineSubTab, setMineSubTab] = useState<MineSubTab>("withCell");
 
