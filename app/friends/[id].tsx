@@ -11,8 +11,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { BingoCard } from "../../components/bingo/home/BingoCard";
 import { ExpiredBingosSection } from "../../components/bingo/home/ExpiredBingosSection";
 import { BookCard, BookCardItem } from "../../components/books/BookCard";
-import { ProfileStats } from "../../components/profile/ProfileStats";
 import { BadgesSection } from "../../components/profile/badges/BadgesSection";
+import { BooksByCategoryChart } from "../../components/stats/BooksByCategoryChart";
+import { BooksByMonthChart } from "../../components/stats/BooksByMonthChart";
+import { RatingDistributionChart } from "../../components/stats/RatingDistributionChart";
+import { StatsOverview } from "../../components/stats/StatsOverview";
+import { TopAuthorHighlight } from "../../components/stats/TopAuthorHighlight";
+import { TopAuthorsChart } from "../../components/stats/TopAuthorsChart";
 import { TabSwitcher } from "../../components/ui/TabSwitcher";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { ErrorState } from "../../components/ui/ErrorState";
@@ -31,10 +36,19 @@ import { useFriendBooksQuery } from "../../hooks/books/useBooks";
 import { useFriendProfileQuery } from "../../hooks/friends/useFriends";
 import { useFriendUserBooksQuery } from "../../hooks/books/useUserBooks";
 import { isBingoComplete } from "../../lib/bingo";
-import { isBingoExpired } from "../../lib/date";
+import { getCurrentYear, getDateYear, isBingoExpired } from "../../lib/date";
+import {
+    averageBookRating,
+    countBooksByCategory,
+    countBooksByMonth,
+    countBooksByRating,
+    countBooksInYear,
+    findTopAuthors,
+    normalizeReadBooks,
+} from "../../lib/stats";
 import { Bingo } from "../../types";
 
-type Tab = "bingos" | "books" | "badges";
+type Tab = "bingos" | "books" | "stats" | "badges";
 type BooksSubTab = "read" | "ideas";
 
 export default function FriendDetailScreen() {
@@ -44,6 +58,8 @@ export default function FriendDetailScreen() {
 
     const [activeTab, setActiveTab] = useState<Tab>("bingos");
     const [booksSubTab, setBooksSubTab] = useState<BooksSubTab>("read");
+    const currentYear = getCurrentYear();
+    const [selectedYear, setSelectedYear] = useState(currentYear);
 
     const {
         data: profile,
@@ -117,26 +133,26 @@ export default function FriendDetailScreen() {
     );
     const completedBingoCount =
         bingos?.filter((b) => isBingoComplete(b)).length ?? 0;
-    const inProgressBingoCount = activeBingos.filter(
-        (b) => !isBingoComplete(b),
-    ).length;
+
+    const readBooks = normalizeReadBooks(books, readUserBooks);
+    const readYears = readBooks
+        .map((b) => getDateYear(b.read_at))
+        .filter((y): y is number => y !== undefined);
+    const oldestReadYear = readYears.length
+        ? Math.min(...readYears)
+        : currentYear;
+    const topAuthors = findTopAuthors(readBooks);
 
     return (
         <SafeAreaView style={styles.safe} edges={["bottom"]}>
             <ScrollView contentContainerStyle={styles.scroll}>
-                <ProfileStats
-                    completedBingoCount={completedBingoCount}
-                    bingoCount={inProgressBingoCount}
-                    bookCount={combinedBooks.length}
-                    badgeCount={badges?.length ?? 0}
-                />
-
                 <TabSwitcher
                     active={activeTab}
                     onChange={setActiveTab}
                     tabs={[
                         { key: "bingos", label: "Bingos" },
-                        { key: "books", label: "Lectures" },
+                        { key: "books", label: "Bibli" },
+                        { key: "stats", label: "Stats" },
                         { key: "badges", label: "Badges" },
                     ]}
                     style={{ marginBottom: Spacing.md }}
@@ -226,6 +242,59 @@ export default function FriendDetailScreen() {
                             ))}
                     </>
                 )}
+
+                {activeTab === "stats" &&
+                    (readBooks.length === 0 ? (
+                        <EmptyState
+                            message={`${profile?.username} n'a pas encore complété de cases de bingo`}
+                        />
+                    ) : (
+                        <>
+                            <StatsOverview
+                                totalBookCount={readBooks.length}
+                                yearBookCount={countBooksInYear(
+                                    readBooks,
+                                    currentYear,
+                                )}
+                                gridBookCount={books?.length ?? 0}
+                                completedBingoCount={completedBingoCount}
+                                averageRating={averageBookRating(readBooks)}
+                                earnedBadgeCount={badges?.length ?? 0}
+                            />
+
+                            <BooksByMonthChart
+                                year={selectedYear}
+                                counts={countBooksByMonth(
+                                    readBooks,
+                                    selectedYear,
+                                )}
+                                onYearChange={setSelectedYear}
+                                canGoToPreviousYear={
+                                    selectedYear > oldestReadYear
+                                }
+                                canGoToNextYear={selectedYear < currentYear}
+                            />
+
+                            <BooksByCategoryChart
+                                categories={countBooksByCategory(books)}
+                            />
+
+                            <RatingDistributionChart
+                                ratings={countBooksByRating(readBooks)}
+                            />
+
+                            {topAuthors.length === 1 && (
+                                <TopAuthorHighlight
+                                    author={topAuthors[0].author}
+                                    count={topAuthors[0].count}
+                                />
+                            )}
+
+                            {topAuthors.length > 1 && (
+                                <TopAuthorsChart authors={topAuthors} />
+                            )}
+                        </>
+                    ))}
 
                 {activeTab === "badges" && (
                     <BadgesSection earnedBadges={badges} />
