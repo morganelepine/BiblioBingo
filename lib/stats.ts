@@ -65,24 +65,18 @@ export function countBooksByRating(readBooks: ReadBookLike[]): RatingCount[] {
     );
 }
 
-export type TopAuthor = { author: string; count: number };
+export type AuthorCount = { author: string; count: number };
 
 /** Undefined unless some author was read at least twice. */
-export function findTopAuthor(
-    readBooks: ReadBookLike[],
-): TopAuthor | undefined {
+export function findTopAuthors(readBooks: ReadBookLike[]): AuthorCount[] {
     const counts = new Map<string, number>();
     for (const book of readBooks) {
         if (!book.book_author) continue;
         counts.set(book.book_author, (counts.get(book.book_author) ?? 0) + 1);
     }
-    let top: TopAuthor | undefined;
-    for (const [author, count] of counts) {
-        if (count >= 2 && (!top || count > top.count)) {
-            top = { author, count };
-        }
-    }
-    return top;
+    return Array.from(counts, ([author, count]) => ({ author, count }))
+        .filter((a) => a.count >= 2)
+        .sort((a, b) => b.count - a.count);
 }
 
 export type CategoryCount = { category: ThemeCategory; count: number };

@@ -50,3 +50,6 @@ seed.sql
 # generated native folders
 /ios
 /android
+
+# scripts
+backfill_user_cards.sql

@@ -6,6 +6,7 @@ import { BooksByMonthChart } from "../../components/stats/BooksByMonthChart";
 import { RatingDistributionChart } from "../../components/stats/RatingDistributionChart";
 import { StatsOverview } from "../../components/stats/StatsOverview";
 import { TopAuthorHighlight } from "../../components/stats/TopAuthorHighlight";
+import { TopAuthorsChart } from "../../components/stats/TopAuthorsChart";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { ErrorState } from "../../components/ui/ErrorState";
 import { GuestGate } from "../../components/ui/GuestGate";
@@ -25,7 +26,7 @@ import {
     countBooksByMonth,
     countBooksByRating,
     countBooksInYear,
-    findTopAuthor,
+    findTopAuthors,
     normalizeReadBooks,
 } from "../../lib/stats";
 
@@ -93,7 +94,7 @@ function StatsScreenContent() {
     const oldestReadYear = readYears.length
         ? Math.min(...readYears)
         : currentYear;
-    const topAuthor = findTopAuthor(readBooks);
+    const topAuthors = findTopAuthors(readBooks);
 
     return (
         <SafeAreaView style={styles.safe} edges={["top"]}>
@@ -137,11 +138,15 @@ function StatsScreenContent() {
                             ratings={countBooksByRating(readBooks)}
                         />
 
-                        {topAuthor && (
+                        {topAuthors.length === 1 && (
                             <TopAuthorHighlight
-                                author={topAuthor.author}
-                                count={topAuthor.count}
+                                author={topAuthors[0].author}
+                                count={topAuthors[0].count}
                             />
+                        )}
+
+                        {topAuthors.length > 1 && (
+                            <TopAuthorsChart authors={topAuthors} />
                         )}
                     </>
                 )}
