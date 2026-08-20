@@ -2,7 +2,7 @@ import { assertEquals } from "jsr:@std/assert@1";
 import { grantStartingCards } from "./grantStartingCards.ts";
 import { withTestUser } from "./testSupport.ts";
 
-Deno.test("grants a joker card and a reco card to a fresh user", () =>
+Deno.test("grants a joker card, a reco card and a grid card to a fresh user", () =>
     withTestUser(async (db, userId) => {
         await grantStartingCards(db, userId);
 
@@ -15,7 +15,7 @@ Deno.test("grants a joker card and a reco card to a fresh user", () =>
         const codes = (data ?? [])
             .map((row) => (row.cards as unknown as { code: string }).code)
             .sort();
-        assertEquals(codes, ["joker", "reco"]);
+        assertEquals(codes, ["grid", "joker", "reco"]);
         assertEquals(
             data?.every((row) => row.status === "available"),
             true,
@@ -34,7 +34,7 @@ Deno.test("does not grant extra cards on a repeated call", () =>
             .eq("user_id", userId);
         if (error) throw error;
 
-        assertEquals(data?.length, 2);
+        assertEquals(data?.length, 3);
     }),
 );
 
@@ -54,6 +54,6 @@ Deno.test("does not grant extra cards when called concurrently", () =>
             .eq("user_id", userId);
         if (error) throw error;
 
-        assertEquals(data?.length, 2);
+        assertEquals(data?.length, 3);
     }),
 );

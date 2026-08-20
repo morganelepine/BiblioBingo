@@ -3,12 +3,13 @@ import { Alert } from "react-native";
 import { pick } from "../../lib/pick";
 import { reportError } from "../../lib/reportError";
 import { supabase } from "../../lib/supabase";
-import { BINGO_QUERY_KEY } from "../bingos/useBingos";
+import { BINGO_QUERY_KEY, useAddThematicBingo } from "../bingos/useBingos";
 import {
     Bingo,
     BingoCell,
     CardStatus,
     CardType,
+    ThematicTemplate,
     ThemeRecommendation,
     UserCard,
 } from "../../types";
@@ -16,10 +17,11 @@ import {
 export const CARDS_QUERY_KEY = ["cards"] as const;
 
 const USER_CARDS_SELECT =
-    "id, status, used_at, used_on_user_bingo_cell_id, used_on_theme_id, granted_reason, " +
+    "id, status, used_at, used_on_user_bingo_cell_id, used_on_theme_id, used_on_grid_id, granted_reason, " +
     "cards(id, code, label, description, icon, coming_soon), " +
     "used_on_theme:themes!used_on_theme_id(label, recommended_book_title, recommended_book_author), " +
-    "used_on_cell:user_bingo_cells!used_on_user_bingo_cell_id(position, themes(label), user_bingos(title))";
+    "used_on_cell:user_bingo_cells!used_on_user_bingo_cell_id(position, themes(label), user_bingos(title)), " +
+    "used_on_grid:bingo_templates!used_on_grid_id(title)";
 
 type RawCardType = CardType | CardType[] | null;
 
@@ -52,16 +54,20 @@ type RawUsedOnCell =
       }>
     | null;
 
+type RawUsedOnGrid = { title: string } | { title: string }[] | null;
+
 type RawUserCardRow = {
     id: string;
     status: CardStatus;
     used_at?: string;
     used_on_user_bingo_cell_id?: string;
     used_on_theme_id?: string;
+    used_on_grid_id?: string;
     granted_reason?: string | null;
     cards: RawCardType;
     used_on_theme: RawUsedOnTheme;
     used_on_cell: RawUsedOnCell;
+    used_on_grid: RawUsedOnGrid;
 };
 
 function mapUserCardRow(row: RawUserCardRow): UserCard | undefined {
@@ -72,6 +78,7 @@ function mapUserCardRow(row: RawUserCardRow): UserCard | undefined {
     const cell = pick(row.used_on_cell);
     const cellTheme = cell ? pick(cell.themes) : undefined;
     const cellBingo = cell ? pick(cell.user_bingos) : undefined;
+    const grid = pick(row.used_on_grid);
 
     return {
         id: row.id,
@@ -96,6 +103,8 @@ function mapUserCardRow(row: RawUserCardRow): UserCard | undefined {
                       bingo_title: cellBingo.title,
                   }
                 : undefined,
+        used_on_grid_id: row.used_on_grid_id,
+        used_on_grid: grid ? { title: grid.title } : undefined,
         granted_reason: row.granted_reason,
         card_type,
     };
@@ -143,12 +152,22 @@ export function useAllCardTypesQuery() {
     });
 }
 
+function countAvailable(cards: UserCard[] | undefined, code: string): number {
+    return (cards ?? []).filter(
+        (c) => c.status === "available" && c.card_type.code === code,
+    ).length;
+}
+
 /** How many Jokers the current user still has available, for the UI badge. */
 export function useAvailableJokerCount(): number {
     const { data: cards } = useCardsQuery();
-    return (cards ?? []).filter(
-        (c) => c.status === "available" && c.card_type.code === "joker",
-    ).length;
+    return countAvailable(cards, "joker");
+}
+
+/** How many "grid" (avant-première) cards the current user still has available. */
+export function useAvailableGridCardCount(): number {
+    const { data: cards } = useCardsQuery();
+    return countAvailable(cards, "grid");
 }
 
 /**
@@ -280,6 +299,44 @@ export function useConfirmUseJokerCard() {
     }
 
     return { confirm, isPending: useJokerCard.isPending };
+}
+
+export function useConfirmUseGridCard() {
+    const addThematic = useAddThematicBingo();
+    const gridCardCount = useAvailableGridCardCount();
+
+    function confirm(template: ThematicTemplate, onSuccess: () => void) {
+        const remaining = gridCardCount - 1;
+        const message = `La grille "${template.title}" sera débloquée avant sa date de sortie.\n${
+            remaining > 0
+                ? `Il te restera encore ${remaining} carte${remaining > 1 ? "s" : ""} "Avant-première".`
+                : "C'est ta dernière carte avant-première."
+        }`;
+
+        Alert.alert("Débloquer la grille en avant-première ?", message, [
+            { text: "Annuler", style: "cancel" },
+            {
+                text: "Débloquer",
+                onPress: async () => {
+                    try {
+                        await addThematic.mutateAsync({
+                            templateId: template.id,
+                            useGridCard: true,
+                        });
+                        onSuccess();
+                    } catch (error) {
+                        reportError("Error using grid card:", error);
+                        Alert.alert(
+                            "Erreur",
+                            "Impossible de débloquer cette grille.",
+                        );
+                    }
+                },
+            },
+        ]);
+    }
+
+    return { confirm, isPending: addThematic.isPending };
 }
 
 type UseMoveJokerCardInput = {

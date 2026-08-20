@@ -1,37 +1,20 @@
 import { useState } from "react";
-import {
-    ActivityIndicator,
-    Alert,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
-} from "react-native";
+import { ActivityIndicator, Alert, ScrollView, Text, View } from "react-native";
 import {
     useAddThematicBingo,
     useBingosQuery,
     useThematicTemplates,
 } from "../../../hooks/bingos/useBingos";
 import { useAuth } from "../../../hooks/useAuth";
-import { ThematicTemplate } from "../../../types";
-import {
-    Colors,
-    FontFamily,
-    FontSize,
-    FontWeight,
-    Spacing,
-} from "../../../constants/theme";
+import { Colors } from "../../../constants/theme";
+import { getThematicTemplateStatus } from "../../../lib/bingo";
 import { reportError } from "../../../lib/reportError";
 import { getLocalToday } from "../../../lib/date";
+import { ThematicTemplate } from "../../../types";
 import { AuthPromptModal } from "../../ui/AuthPromptModal";
 import { ModalSheet } from "../../ui/ModalSheet";
-import { TemplateCard, TemplateStatus } from "./TemplateCard";
-
-function getStatus(template: ThematicTemplate, today: string): TemplateStatus {
-    if (template.valid_until < today) return "expired";
-    if (template.valid_from > today) return "coming_soon";
-    return "valid";
-}
+import { TemplateCard } from "./TemplateCard";
+import { templateListStyles as styles } from "./templateListStyles";
 
 type Props = {
     visible: boolean;
@@ -56,11 +39,13 @@ export function AddGridModal({ visible, onClose }: Readonly<Props>) {
     const all = templates ?? [];
 
     const validTemplates = all.filter(
-        (t) => getStatus(t, today) === "valid" && !addedTemplateIds.has(t.id),
+        (t) =>
+            getThematicTemplateStatus(t, today) === "valid" &&
+            !addedTemplateIds.has(t.id),
     );
     const comingSoonTemplates = all.filter(
         (t) =>
-            getStatus(t, today) === "coming_soon" &&
+            getThematicTemplateStatus(t, today) === "coming_soon" &&
             !addedTemplateIds.has(t.id),
     );
 
@@ -117,6 +102,7 @@ export function AddGridModal({ visible, onClose }: Readonly<Props>) {
                             status="coming_soon"
                             onAdd={handleAdd}
                             isPending={addThematic.isPending}
+                            showComingSoonBadge={true}
                         />
                     ))}
                 </ScrollView>
@@ -130,37 +116,3 @@ export function AddGridModal({ visible, onClose }: Readonly<Props>) {
         </ModalSheet>
     );
 }
-
-const styles = StyleSheet.create({
-    header: {
-        paddingHorizontal: Spacing.lg,
-        paddingBottom: Spacing.md,
-        gap: Spacing.sm,
-    },
-    heading: {
-        fontSize: FontSize.headline,
-        fontWeight: FontWeight.bold,
-        color: Colors.ink,
-        textAlign: "center",
-    },
-    subheading: {
-        fontFamily: FontFamily.mono,
-        fontSize: FontSize.caption,
-        color: Colors.inkFaint,
-        letterSpacing: 0.3,
-        textTransform: "uppercase",
-        textAlign: "center",
-    },
-    loader: {
-        paddingVertical: Spacing.xxl,
-        alignItems: "center",
-    },
-    list: {
-        maxHeight: 480,
-    },
-    listContent: {
-        paddingHorizontal: Spacing.lg,
-        paddingBottom: Spacing.lg,
-        gap: Spacing.sm,
-    },
-});

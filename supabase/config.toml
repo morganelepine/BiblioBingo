@@ -29,6 +29,9 @@ verify_jwt = true
 [functions.grant-thematic-bingo-joker]
 verify_jwt = true
 
+[functions.add-thematic-bingo]
+verify_jwt = true
+
 [functions.grant-main-grid-tier-cards]
 verify_jwt = true
 

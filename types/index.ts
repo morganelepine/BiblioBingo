@@ -190,6 +190,12 @@ export type UsedOnCell = {
     bingo_title: string;
 };
 
+/** What a used "grid" (avant-première) card unlocked.
+ * Read live from `bingo_templates` via used_on_grid_id. */
+export type UsedOnGrid = {
+    title: string;
+};
+
 export type UserCard = {
     id: string;
     status: CardStatus;
@@ -198,6 +204,8 @@ export type UserCard = {
     used_on_cell?: UsedOnCell;
     used_on_theme_id?: string;
     used_on_theme?: UsedOnTheme;
+    used_on_grid_id?: string;
+    used_on_grid?: UsedOnGrid;
     /** Why this card was granted — null for the starting grant,
      * see lib/cardGrantReason.ts to turn this into a human-readable label. */
     granted_reason?: string | null;

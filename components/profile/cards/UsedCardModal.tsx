@@ -26,14 +26,11 @@ function formatUsedDate(dateStr?: string): string | undefined {
     });
 }
 
-/** Read-only "what did I do with this card?" popup for an already-used card
- * in the profile's Cards tab, tapped from CardTypeSection. What it shows
- * depends on the card type, since a Joker and a Reco leave a different kind
- * of trace (see the user_cards used_on_theme_id / used_on_user_bingo_cell_id
- * columns) — both read live rather than from a snapshot. */
 export function UsedCardModal({ card, onClose }: Readonly<Props>) {
     const usedDate = formatUsedDate(card?.used_at);
     const isReco = card?.card_type.code === "reco";
+    const isGrid = card?.card_type.code === "grid";
+    const isJoker = card?.card_type.code === "joker";
 
     return (
         <CenteredModal visible={card !== null} onClose={onClose}>
@@ -60,7 +57,14 @@ export function UsedCardModal({ card, onClose }: Readonly<Props>) {
                     </>
                 ) : null}
 
-                {!isReco && card?.used_on_cell ? (
+                {isGrid && card?.used_on_grid ? (
+                    <Text style={styles.theme}>
+                        Carte utilisée pour débloquer la grille "
+                        {card.used_on_grid.title}" en avant-première
+                    </Text>
+                ) : null}
+
+                {isJoker && card?.used_on_cell ? (
                     <>
                         <Text style={styles.theme}>
                             Carte utilisée dans la grille "
@@ -72,7 +76,7 @@ export function UsedCardModal({ card, onClose }: Readonly<Props>) {
                     </>
                 ) : null}
 
-                {!isReco && !card?.used_on_cell ? (
+                {isJoker && !card?.used_on_cell ? (
                     <Text style={styles.author}>
                         Joker utilisé sur une case que tu as finalement
                         supprimée dans ta grille.

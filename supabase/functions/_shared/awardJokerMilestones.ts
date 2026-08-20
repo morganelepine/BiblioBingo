@@ -3,7 +3,7 @@ import { awardMilestoneCards } from "./awardMilestoneCards.ts";
 
 // One Joker per reading milestone
 // On top of the one granted at signup (see grantStartingCards.ts).
-const JOKER_BOOK_MILESTONES = [30, 80, 120, 160, 190] as const;
+const JOKER_BOOK_MILESTONES = [20, 60, 100, 140, 180] as const;
 
 export function awardJokerMilestones(
     db: SupabaseClient,

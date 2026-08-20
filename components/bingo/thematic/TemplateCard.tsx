@@ -19,6 +19,8 @@ type Props = {
     status: TemplateStatus;
     onAdd: (t: ThematicTemplate) => void;
     isPending: boolean;
+    unlockable?: boolean; // avant-première card flow
+    showComingSoonBadge?: boolean;
 };
 
 export function TemplateCard({
@@ -26,8 +28,12 @@ export function TemplateCard({
     status,
     onAdd,
     isPending,
+    unlockable = false,
+    showComingSoonBadge = false,
 }: Readonly<Props>) {
-    const isDisabled = status !== "valid";
+    const isActionable =
+        status === "valid" || (unlockable && status === "coming_soon");
+    const isDisabled = !isActionable;
     const accent = pickBlockColor(template.id);
     const dateRange = `${formatShortDate(template.valid_from)} → ${formatShortDate(template.valid_until)} · ${template.grid_size} cases`;
 
@@ -38,7 +44,7 @@ export function TemplateCard({
                 { backgroundColor: isDisabled ? Colors.surfaceSoft : accent },
             ]}
         >
-            {status === "coming_soon" && (
+            {status === "coming_soon" && showComingSoonBadge && (
                 <Text style={[styles.eyebrow, styles.eyebrowComingSoon]}>
                     À venir
                 </Text>
@@ -64,18 +70,26 @@ export function TemplateCard({
                     </Text>
                 </View>
 
-                {status === "valid" && (
+                {isActionable && (
                     <TouchableOpacity
                         style={styles.addBtn}
                         onPress={() => onAdd(template)}
                         disabled={isPending}
                         activeOpacity={0.7}
                         accessibilityRole="button"
-                        accessibilityLabel={`Ajouter la grille ${template.title}`}
+                        accessibilityLabel={
+                            status === "valid"
+                                ? `Ajouter la grille ${template.title}`
+                                : `Débloquer la grille ${template.title} en avant-première`
+                        }
                         accessibilityState={{ disabled: isPending }}
                     >
                         <Ionicons
-                            name="add-outline"
+                            name={
+                                status === "valid"
+                                    ? "add-outline"
+                                    : "lock-open-outline"
+                            }
                             size={18}
                             color={Colors.inverseInk}
                         />

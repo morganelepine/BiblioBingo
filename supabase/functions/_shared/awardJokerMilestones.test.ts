@@ -23,17 +23,17 @@ async function grantedReasons(
 
 Deno.test("grants nothing below the first milestone", () =>
     withTestUser(async (db, userId) => {
-        await awardJokerMilestones(db, userId, 24);
+        await awardJokerMilestones(db, userId, 19);
         assertEquals(await grantedReasons(db, userId), []);
     }),
 );
 
 Deno.test("grants every milestone crossed, not the ones above it", () =>
     withTestUser(async (db, userId) => {
-        await awardJokerMilestones(db, userId, 100);
+        await awardJokerMilestones(db, userId, 99);
         assertEquals(await grantedReasons(db, userId), [
-            "joker_books_30",
-            "joker_books_80",
+            "joker_books_20",
+            "joker_books_60",
         ]);
     }),
 );
@@ -42,7 +42,7 @@ Deno.test("does not re-grant a milestone already earned", () =>
     withTestUser(async (db, userId) => {
         await awardJokerMilestones(db, userId, 40);
         await awardJokerMilestones(db, userId, 40);
-        assertEquals(await grantedReasons(db, userId), ["joker_books_30"]);
+        assertEquals(await grantedReasons(db, userId), ["joker_books_20"]);
     }),
 );
 
@@ -53,8 +53,8 @@ Deno.test(
             await awardJokerMilestones(db, userId, 50);
             await awardJokerMilestones(db, userId, 90);
             assertEquals(await grantedReasons(db, userId), [
-                "joker_books_30",
-                "joker_books_80",
+                "joker_books_20",
+                "joker_books_60",
             ]);
         }),
 );
@@ -63,11 +63,11 @@ Deno.test("grants all five milestones at 190", () =>
     withTestUser(async (db, userId) => {
         await awardJokerMilestones(db, userId, 190);
         assertEquals(await grantedReasons(db, userId), [
-            "joker_books_30",
-            "joker_books_80",
-            "joker_books_120",
-            "joker_books_160",
-            "joker_books_190",
+            "joker_books_20",
+            "joker_books_60",
+            "joker_books_100",
+            "joker_books_140",
+            "joker_books_180",
         ]);
     }),
 );

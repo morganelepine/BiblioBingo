@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     containerSquare: {
         alignSelf: "center",
         width: "45%",
-        aspectRatio: 1,
+        height: "100%",
     },
     containerCover: {
         padding: 0,

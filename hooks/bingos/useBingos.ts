@@ -813,49 +813,28 @@ export function useRemoveBingo() {
     });
 }
 
+/**
+ * Adds a thematic grid, either the normal way (a currently-valid template)
+ * or via the avant-première "grid" card (useGridCard: true, for a not-yet-valid one).
+ * Both go through the add-thematic-bingo Edge Function rather than a direct insert.
+ */
 export function useAddThematicBingo() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async ({ templateId }: { templateId: string }) => {
-            const {
-                data: { user },
-            } = await supabase.auth.getUser();
-
-            if (!user) throw new Error("Not authenticated");
-
-            const { data: template, error: templateError } = await supabase
-                .from("bingo_templates")
-                .select("id, title, grid_size")
-                .eq("id", templateId)
-                .single();
-
-            if (templateError) throw templateError;
-            if (!template) throw new Error("Template not found");
-
-            const { data: bingo, error: bingoError } = await supabase
-                .from("user_bingos")
-                .insert({
-                    user_id: user.id,
-                    template_id: templateId,
-                    title: String(template.title),
-                    grid_size: template.grid_size,
-                    is_main: false,
-                })
-                .select("id")
-                .single();
-
-            if (bingoError) throw bingoError;
-            if (!bingo) throw new Error("Failed to create bingo");
-
-            // One-shot Joker for this new thematic grid (6-cell grid min)
-            const { error: grantError } = await supabase.functions.invoke(
-                "grant-thematic-bingo-joker",
-                { body: { userBingoId: bingo.id } },
+        mutationFn: async ({
+            templateId,
+            useGridCard = false,
+        }: {
+            templateId: string;
+            useGridCard?: boolean;
+        }) => {
+            const { data, error } = await supabase.functions.invoke(
+                "add-thematic-bingo",
+                { body: { templateId, useGridCard } },
             );
-            if (grantError) throw grantError;
-
-            return bingo;
+            if (error) throw error;
+            return data as { id: string };
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: BINGO_QUERY_KEY });
