@@ -37,6 +37,7 @@ export const expo = {
         predictiveBackGestureEnabled: false,
         googleServicesFile: "./google-services.json",
         package: variant.applicationId,
+        playStoreUrl: `https://play.google.com/store/apps/details?id=${variant.applicationId}`,
     },
     web: {
         favicon: "./assets/favicon.png",

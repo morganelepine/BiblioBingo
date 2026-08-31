@@ -1,3 +1,4 @@
+import { Linking } from "react-native";
 import * as StoreReview from "expo-store-review";
 import { reportError } from "./reportError";
 
@@ -16,5 +17,21 @@ export async function requestStoreReview() {
         }
     } catch (error) {
         reportError("Error requesting store review:", error);
+    }
+}
+
+export async function openStoreListing() {
+    const url = StoreReview.storeUrl();
+    if (!url) {
+        reportError(
+            "Error opening store listing:",
+            new Error("No store URL configured for this platform"),
+        );
+        return;
+    }
+    try {
+        await Linking.openURL(url);
+    } catch (error) {
+        reportError("Error opening store listing:", error);
     }
 }

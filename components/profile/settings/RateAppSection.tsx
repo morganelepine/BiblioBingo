@@ -1,6 +1,6 @@
 import { SectionCard } from "../sections/SectionCard";
 import { TextActionLink } from "../sections/TextActionLink";
-import { requestStoreReview } from "../../../lib/storeReview";
+import { openStoreListing } from "../../../lib/storeReview";
 
 export function RateAppSection() {
     return (
@@ -11,7 +11,7 @@ export function RateAppSection() {
         >
             <TextActionLink
                 label="Noter l'app"
-                onPress={() => void requestStoreReview()}
+                onPress={() => void openStoreListing()}
                 accessibilityLabel="Noter l'app sur le store"
             />
         </SectionCard>
