@@ -59,6 +59,8 @@ export function UserBookDetailModal({
                     try {
                         await deleteUserBook.mutateAsync({
                             id: userBook.id,
+                            status: userBook.status,
+                            linked_cell_id: userBook.linked_cell_id,
                         });
                         onClose();
                     } catch (error) {

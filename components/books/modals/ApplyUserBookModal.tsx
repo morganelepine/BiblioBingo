@@ -54,6 +54,8 @@ export function ApplyUserBookModal({ userBook, onClose }: Readonly<Props>) {
                             });
                             await deleteUserBook.mutateAsync({
                                 id: userBook.id,
+                                status: userBook.status,
+                                linked_cell_id: userBook.linked_cell_id,
                             });
                         } else {
                             // Not read yet: only pin it as a suggestion.

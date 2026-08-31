@@ -159,19 +159,45 @@ export function useDeleteUserBook() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async ({ id }: { id: string }) => {
+        mutationFn: async ({
+            id,
+            status,
+            linked_cell_id,
+        }: {
+            id: string;
+            status: UserBookStatus;
+            linked_cell_id?: string;
+        }) => {
+            const clearedCellId =
+                status === "idea" && linked_cell_id ? linked_cell_id : null;
+
+            if (clearedCellId) {
+                const { error: cellError } = await supabase
+                    .from("user_bingo_cells")
+                    .delete()
+                    .eq("id", clearedCellId);
+
+                if (cellError) throw cellError;
+            }
+
             const { error } = await supabase
                 .from("user_books")
                 .delete()
                 .eq("id", id);
 
             if (error) throw error;
+
+            return { clearedCellId };
         },
-        onSuccess: (_data, { id }) => {
+        onSuccess: ({ clearedCellId }, { id }) => {
             queryClient.setQueryData<UserBook[]>(
                 USER_BOOKS_QUERY_KEY,
                 (current) => current?.filter((book) => book.id !== id),
             );
+
+            if (clearedCellId) {
+                queryClient.invalidateQueries({ queryKey: ["bingos"] });
+            }
         },
     });
 }
