@@ -13,6 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import {
     BorderRadius,
     Colors,
+    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
@@ -106,15 +107,17 @@ const styles = StyleSheet.create({
         height: 100,
     },
     title: {
-        fontSize: FontSize.headline,
+        fontSize: FontSize.body,
         fontWeight: FontWeight.bold,
         color: Colors.ink,
         textAlign: "center",
     },
     message: {
-        fontSize: FontSize.bodySm,
+        fontSize: FontSize.bodyXs,
+        fontFamily: FontFamily.mono,
         color: Colors.inkSubtle,
         textAlign: "center",
+        textTransform: "uppercase",
     },
     actions: {
         gap: Spacing.sm,
