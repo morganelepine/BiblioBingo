@@ -4,8 +4,10 @@ import { UserBook, UserBookStatus } from "../../types";
 
 export const USER_BOOKS_QUERY_KEY = ["user_books"] as const;
 
-const USER_BOOKS_SELECT =
+const USER_BOOKS_FIELDS =
     "id, status, book_title, book_author, book_rating, cover_url, read_at, linked_cell_id, created_at";
+// book_note is a private field, included only for the current user's own books.
+const USER_BOOKS_SELECT = `${USER_BOOKS_FIELDS}, book_note`;
 
 export function useUserBooksQuery() {
     return useQuery({
@@ -36,7 +38,7 @@ export function useFriendUserBooksQuery(friendId: string | undefined) {
         queryFn: async () => {
             const { data, error } = await supabase
                 .from("user_books")
-                .select(USER_BOOKS_SELECT)
+                .select(USER_BOOKS_FIELDS)
                 .eq("user_id", friendId as string)
                 .order("created_at", { ascending: false });
 
@@ -53,6 +55,7 @@ type AddUserBookInput = {
     book_author?: string;
     cover_url?: string;
     book_rating?: number;
+    book_note?: string;
     read_at?: string;
 };
 
@@ -91,6 +94,7 @@ type UpdateUserBookInput = {
     book_author?: string | null;
     cover_url?: string | null;
     book_rating?: number | null;
+    book_note?: string | null;
     read_at?: string | null;
 };
 

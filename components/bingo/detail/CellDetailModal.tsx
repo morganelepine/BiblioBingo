@@ -57,6 +57,11 @@ export function CellDetailModal({
                                 <Hearts rating={cell.book_rating} size="lg" />
                             </View>
                         ) : null}
+                        {cell?.book_note ? (
+                            <Text style={styles.note}>
+                                « {cell.book_note}&nbsp;»
+                            </Text>
+                        ) : null}
                         {cell?.read_at ? (
                             <Text style={styles.date}>
                                 Lu le{" "}
@@ -130,7 +135,7 @@ const styles = StyleSheet.create({
         borderRadius: BorderRadius.lg,
         padding: Spacing.lg,
         width: "100%",
-        gap: Spacing.sm,
+        gap: Spacing.xs,
         alignItems: "center",
     },
     cover: {
@@ -159,6 +164,13 @@ const styles = StyleSheet.create({
     stars: {
         flexDirection: "row",
         gap: Spacing.xxs,
+        marginTop: Spacing.xs,
+    },
+    note: {
+        fontSize: FontSize.bodyXs,
+        fontStyle: "italic",
+        color: Colors.inkSecondary,
+        textAlign: "center",
         marginTop: Spacing.xs,
     },
     date: {

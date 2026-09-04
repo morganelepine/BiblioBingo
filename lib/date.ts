@@ -65,6 +65,16 @@ export function formatShortDate(dateStr: string): string {
     return `${parts[2]}/${parts[1]}`;
 }
 
+/** A Date, or an ISO date/timestamp string, formatted as "3 septembre 2026". */
+export function formatLongDate(input: Date | string): string {
+    const date = typeof input === "string" ? new Date(input) : input;
+    return date.toLocaleDateString("fr-FR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+    });
+}
+
 /** Calendar year of an ISO date/timestamp string, or undefined if missing/invalid. */
 export function getDateYear(dateStr?: string): number | undefined {
     if (!dateStr) return undefined;

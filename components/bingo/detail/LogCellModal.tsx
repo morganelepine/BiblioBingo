@@ -1,15 +1,10 @@
-import DateTimePicker, {
-    DateTimePickerEvent,
-} from "@react-native-community/datetimepicker";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import {
     ActivityIndicator,
     Alert,
-    Platform,
     ScrollView,
     StyleSheet,
     Text,
-    TextInput,
     TouchableOpacity,
     View,
 } from "react-native";
@@ -17,12 +12,12 @@ import { ModalSheet } from "../../ui/ModalSheet";
 import {
     BorderRadius,
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
 } from "../../../constants/theme";
 import { useUpdateCell } from "../../../hooks/bingos/useBingos";
+import { useBookFormFields } from "../../../hooks/books/useBookFormFields";
 import {
     useAvailableJokerCount,
     useConfirmUseJokerCard,
@@ -30,16 +25,8 @@ import {
 import { getGridDateBounds } from "../../../lib/date";
 import { reportError } from "../../../lib/reportError";
 import { Bingo, BingoCell } from "../../../types";
-import { StarPicker } from "./StarPicker";
-import { BookSearchBar } from "../../books/search/BookSearchBar";
-
-function formatDate(date: Date): string {
-    return date.toLocaleDateString("fr-FR", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-    });
-}
+import { BookFormFields } from "../../books/forms/BookFormFields";
+import { bookFormStyles as styles } from "../../books/forms/bookFormLayout";
 
 interface LogCellModalProps {
     cell: BingoCell | null;
@@ -57,25 +44,22 @@ export function LogCellModal({
     const jokerCount = useAvailableJokerCount();
     const useJokerCard = useConfirmUseJokerCard();
     const dateBounds = getGridDateBounds(bingo?.valid_from, bingo?.valid_until);
-    const [bookTitle, setBookTitle] = useState("");
-    const [bookAuthor, setBookAuthor] = useState("");
-    const [coverUrl, setCoverUrl] = useState<string | undefined>(undefined);
-    const [rating, setRating] = useState(0);
-    const [readAt, setReadAt] = useState(new Date());
-    const [showPicker, setShowPicker] = useState(false);
-    const [showManual, setShowManual] = useState(false);
+    const form = useBookFormFields();
 
     useEffect(() => {
-        if (cell) {
-            const title = cell.book_title ?? cell.suggested_book_title ?? "";
-            setBookTitle(title);
-            setBookAuthor(cell.book_author ?? cell.suggested_book_author ?? "");
-            setCoverUrl(cell.cover_url ?? cell.suggested_cover_url);
-            setRating(cell.book_rating ?? 0);
-            setReadAt(cell.read_at ? new Date(cell.read_at) : new Date());
-            setShowPicker(false);
-            setShowManual(!!title);
-        }
+        if (!cell) return;
+        const title = cell.book_title ?? cell.suggested_book_title ?? "";
+        form.reset(
+            {
+                book_title: title,
+                book_author: cell.book_author ?? cell.suggested_book_author,
+                cover_url: cell.cover_url ?? cell.suggested_cover_url,
+                book_rating: cell.book_rating,
+                book_note: cell.book_note,
+                read_at: cell.read_at,
+            },
+            !!title,
+        );
     }, [cell?.id]);
 
     function handleUseJoker() {
@@ -85,7 +69,7 @@ export function LogCellModal({
 
     async function handleSubmit() {
         if (!cell) return;
-        if (!bookTitle.trim()) {
+        if (!form.bookTitle.trim()) {
             Alert.alert("Titre requis", "Renseigne au moins le titre du livre");
             return;
         }
@@ -94,11 +78,14 @@ export function LogCellModal({
             await updateCell.mutateAsync({
                 cell,
                 completed: true,
-                book_title: bookTitle.trim(),
-                book_author: bookAuthor.trim() || undefined,
-                cover_url: coverUrl,
-                book_rating: rating > 0 ? rating : undefined,
-                read_at: readAt.toISOString(),
+                book_title: form.bookTitle.trim(),
+                book_author: form.bookAuthor.trim() || undefined,
+                cover_url: form.coverUrl,
+                book_rating: form.rating > 0 ? form.rating : undefined,
+                // Explicit null (not undefined) so clearing the text on an edit actually clears book_note in the update.
+                // Undefined keys are dropped before the request and would leave the previous value untouched.
+                book_note: form.note.trim() || null,
+                read_at: form.readAt.toISOString(),
             });
             onClose();
         } catch (error) {
@@ -112,9 +99,9 @@ export function LogCellModal({
             visible={cell !== null}
             onClose={onClose}
             footer={
-                <View style={styles.footer}>
+                <View style={localStyles.footer}>
                     <TouchableOpacity
-                        style={styles.submitButton}
+                        style={localStyles.submitButton}
                         onPress={handleSubmit}
                         disabled={updateCell.isPending}
                         accessibilityRole="button"
@@ -124,12 +111,12 @@ export function LogCellModal({
                         {updateCell.isPending ? (
                             <ActivityIndicator color={Colors.onPrimary} />
                         ) : (
-                            <Text style={styles.submitText}>Valider</Text>
+                            <Text style={localStyles.submitText}>Valider</Text>
                         )}
                     </TouchableOpacity>
                     {jokerCount > 0 && (
                         <TouchableOpacity
-                            style={styles.jokerButton}
+                            style={localStyles.jokerButton}
                             onPress={handleUseJoker}
                             disabled={useJokerCard.isPending}
                             accessibilityRole="button"
@@ -152,167 +139,17 @@ export function LogCellModal({
                     {cell?.themes?.label ?? "Case"}
                 </Text>
 
-                <BookSearchBar
-                    key={cell?.id}
-                    onSelect={(title, author, coverUrl) => {
-                        setBookTitle(title);
-                        setBookAuthor(author);
-                        setCoverUrl(coverUrl);
-                        setShowManual(true);
-                    }}
-                    onNoResults={(query) => {
-                        setBookTitle((prev) => prev || query);
-                        setShowManual(true);
-                    }}
-                    onScanNotFound={() => {
-                        setShowManual(true);
-                    }}
+                <BookFormFields
+                    form={form}
+                    searchBarKey={cell?.id}
+                    dateBounds={dateBounds}
                 />
-
-                <TouchableOpacity
-                    onPress={() => setShowManual((v) => !v)}
-                    accessibilityRole="button"
-                    accessibilityLabel={
-                        showManual
-                            ? "Masquer les champs"
-                            : "Renseigner le livre manuellement"
-                    }
-                    accessibilityState={{ expanded: showManual }}
-                    style={styles.toggleManual}
-                >
-                    <Text style={styles.toggleManualText}>
-                        {showManual
-                            ? "— Masquer les champs"
-                            : "+ Renseigner le livre manuellement"}
-                    </Text>
-                </TouchableOpacity>
-
-                {showManual && (
-                    <>
-                        <Text style={styles.fieldLabel}>Titre du livre *</Text>
-                        <TextInput
-                            style={styles.input}
-                            placeholder="Ex : La Nuit des temps"
-                            placeholderTextColor={`${Colors.ink}55`}
-                            value={bookTitle}
-                            onChangeText={(text) => {
-                                setBookTitle(text);
-                                setCoverUrl(undefined);
-                            }}
-                            accessibilityLabel="Titre du livre"
-                        />
-
-                        <Text style={styles.fieldLabel}>Auteur·ice</Text>
-                        <TextInput
-                            style={styles.input}
-                            placeholder="Ex : René Barjavel"
-                            placeholderTextColor={`${Colors.ink}55`}
-                            value={bookAuthor}
-                            onChangeText={(text) => {
-                                setBookAuthor(text);
-                                setCoverUrl(undefined);
-                            }}
-                            accessibilityLabel="Auteur ou autrice"
-                        />
-                    </>
-                )}
-
-                <Text style={styles.fieldLabel}>Ma note</Text>
-                <StarPicker value={rating} onChange={setRating} />
-
-                <Text style={styles.fieldLabel}>Date de lecture</Text>
-                <TouchableOpacity
-                    style={styles.dateButton}
-                    onPress={() => setShowPicker((v) => !v)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Date de lecture : ${formatDate(readAt)}`}
-                >
-                    <Text style={styles.dateButtonText}>
-                        {formatDate(readAt)}
-                    </Text>
-                </TouchableOpacity>
-                {showPicker && (
-                    <DateTimePicker
-                        value={readAt}
-                        mode="date"
-                        display={Platform.OS === "ios" ? "spinner" : "default"}
-                        style={
-                            Platform.OS === "ios" ? styles.picker : undefined
-                        }
-                        textColor={
-                            Platform.OS === "ios" ? Colors.ink : undefined
-                        }
-                        themeVariant="light"
-                        onChange={(_: DateTimePickerEvent, date?: Date) => {
-                            if (Platform.OS === "android") setShowPicker(false);
-                            if (date) setReadAt(date);
-                        }}
-                        minimumDate={dateBounds.minimumDate}
-                        maximumDate={dateBounds.maximumDate}
-                        locale="fr-FR"
-                    />
-                )}
             </ScrollView>
         </ModalSheet>
     );
 }
 
-const styles = StyleSheet.create({
-    content: {
-        paddingHorizontal: Spacing.lg,
-        gap: Spacing.xxs,
-        paddingBottom: Spacing.xl,
-    },
-    title: {
-        fontSize: FontSize.bodyLg,
-        fontWeight: FontWeight.semibold,
-        color: Colors.ink,
-        letterSpacing: -0.16,
-        marginBottom: Spacing.xs,
-    },
-    toggleManual: {
-        alignSelf: "flex-start",
-        marginTop: Spacing.xs,
-    },
-    toggleManualText: {
-        fontFamily: FontFamily.mono,
-        fontSize: FontSize.bodyXs,
-        color: Colors.inkSubtle,
-    },
-    fieldLabel: {
-        fontFamily: FontFamily.mono,
-        fontSize: FontSize.bodyXs,
-        color: Colors.ink,
-        textTransform: "uppercase",
-        letterSpacing: 0.6,
-        marginTop: Spacing.sm,
-    },
-    input: {
-        backgroundColor: Colors.surfaceSoft,
-        borderWidth: 1,
-        borderColor: Colors.hairline,
-        borderRadius: BorderRadius.md,
-        paddingHorizontal: Spacing.md,
-        paddingVertical: Spacing.sm + 2,
-        fontSize: FontSize.body,
-        color: Colors.ink,
-    },
-    dateButton: {
-        backgroundColor: Colors.surfaceSoft,
-        borderWidth: 1,
-        borderColor: Colors.hairline,
-        borderRadius: BorderRadius.md,
-        paddingHorizontal: Spacing.md,
-        paddingVertical: Spacing.sm + 2,
-    },
-    dateButtonText: {
-        fontSize: FontSize.body,
-        color: Colors.ink,
-    },
-    picker: {
-        height: 180,
-        marginTop: Spacing.xs,
-    },
+const localStyles = StyleSheet.create({
     footer: {
         gap: Spacing.sm,
         flexDirection: "row",

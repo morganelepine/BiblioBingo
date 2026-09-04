@@ -45,6 +45,7 @@ export function MoveBookModal({ sourceCell, onClose }: Readonly<Props>) {
                                     book_title: sourceCell.book_title,
                                     book_author: sourceCell.book_author ?? null,
                                     book_rating: sourceCell.book_rating ?? null,
+                                    book_note: sourceCell.book_note ?? null,
                                     cover_url: sourceCell.cover_url ?? null,
                                     read_at: sourceCell.read_at ?? null,
                                 });

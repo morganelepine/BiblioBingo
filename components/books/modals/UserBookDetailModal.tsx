@@ -1,37 +1,14 @@
-import {
-    Alert,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from "react-native";
+import { Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Hearts } from "../../ui/Hearts";
 import { ModalSheet } from "../../ui/ModalSheet";
-import {
-    Colors,
-    FontFamily,
-    FontSize,
-    FontWeight,
-    Spacing,
-    BorderRadius,
-} from "../../../constants/theme";
+import { DetailRow } from "../../ui/DetailRow";
+import { Colors } from "../../../constants/theme";
 import { useDeleteUserBook } from "../../../hooks/books/useUserBooks";
+import { formatLongDate } from "../../../lib/date";
 import { reportError } from "../../../lib/reportError";
 import { UserBook } from "../../../types";
-
-function DetailRow({
-    label,
-    value,
-}: Readonly<{ label: string; value: string }>) {
-    return (
-        <View style={styles.row}>
-            <Text style={styles.rowLabel}>{label}</Text>
-            <Text style={styles.rowValue}>{value}</Text>
-        </View>
-    );
-}
+import { bookDetailStyles as styles } from "./bookDetailLayout";
 
 type Props = {
     userBook: UserBook | null;
@@ -96,17 +73,18 @@ export function UserBookDetailModal({
                     {userBook?.read_at ? (
                         <DetailRow
                             label="Lu le"
-                            value={new Date(
-                                userBook.read_at,
-                            ).toLocaleDateString("fr-FR", {
-                                day: "numeric",
-                                month: "long",
-                                year: "numeric",
-                            })}
+                            value={formatLongDate(userBook.read_at)}
                         />
                     ) : null}
                     {linkedLabel ? (
                         <DetailRow label="Associé à" value={linkedLabel} />
+                    ) : null}
+                    {userBook?.status === "read" && userBook?.book_note ? (
+                        <DetailRow
+                            label="Ma note privée"
+                            value={userBook.book_note}
+                            quote
+                        />
                     ) : null}
 
                     <View style={styles.separator} />
@@ -171,61 +149,3 @@ export function UserBookDetailModal({
         </ModalSheet>
     );
 }
-
-const styles = StyleSheet.create({
-    hero: {
-        backgroundColor: Colors.blockBlue,
-        marginHorizontal: Spacing.lg,
-        padding: Spacing.md,
-        gap: Spacing.sm,
-        borderRadius: BorderRadius.lg,
-        alignItems: "center",
-    },
-    heroTitle: {
-        textAlign: "center",
-        fontSize: FontSize.headline,
-        fontWeight: FontWeight.bold,
-        color: Colors.ink,
-    },
-
-    body: { padding: Spacing.lg, gap: Spacing.md },
-    separator: {
-        height: 1,
-        backgroundColor: Colors.hairline,
-        marginTop: Spacing.xs,
-    },
-    actions: {
-        flexDirection: "row",
-        justifyContent: "center",
-        gap: Spacing.lg,
-    },
-    actionButton: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: Spacing.xxs,
-        opacity: 0.6,
-    },
-    actionButtonText: {
-        fontFamily: FontFamily.mono,
-        fontSize: FontSize.caption,
-        color: Colors.ink,
-        textTransform: "uppercase",
-        letterSpacing: 0.5,
-    },
-    deleteText: {
-        color: Colors.textOrange,
-    },
-    row: { gap: 2 },
-    rowLabel: {
-        fontFamily: FontFamily.mono,
-        fontSize: FontSize.bodyXs,
-        color: Colors.inkFaint,
-        textTransform: "uppercase",
-        letterSpacing: 0.6,
-    },
-    rowValue: {
-        fontSize: FontSize.body,
-        color: Colors.ink,
-        letterSpacing: -0.16,
-    },
-});

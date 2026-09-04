@@ -206,6 +206,7 @@ export default function BingoDetailScreen() {
                                     book_author: cell.book_author,
                                     cover_url: cell.cover_url,
                                     book_rating: cell.book_rating,
+                                    book_note: cell.book_note,
                                     read_at: cell.read_at,
                                 });
                             }

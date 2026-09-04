@@ -49,6 +49,7 @@ export function ApplyUserBookModal({ userBook, onClose }: Readonly<Props>) {
                                 book_title: userBook.book_title,
                                 book_author: userBook.book_author ?? null,
                                 book_rating: userBook.book_rating ?? null,
+                                book_note: userBook.book_note ?? null,
                                 cover_url: userBook.cover_url ?? null,
                                 read_at: userBook.read_at ?? null,
                             });

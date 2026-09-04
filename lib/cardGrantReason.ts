@@ -9,7 +9,7 @@ export function describeGrantReason(reason: string | null | undefined): string {
     if (reason === "review_prompt") return "Avis sur l'app";
 
     const milestoneMatch = /^(?:joker|reco|grid)_books_(\d+)$/.exec(reason);
-    if (milestoneMatch) return `${milestoneMatch[1]} livres lus`;
+    if (milestoneMatch) return `${milestoneMatch[1]} livres casés`;
 
     return "Récompense";
 }

@@ -17,14 +17,17 @@ type RawBookRow = {
     book_title: string;
     book_author?: string;
     book_rating?: number;
+    book_note?: string;
     cover_url?: string;
     read_at?: string;
     user_bingos: RawBingo;
     themes: RawTheme;
 };
 
-const USER_BOOK_CELLS_SELECT =
+const USER_BOOK_CELLS_FIELDS =
     "id, user_bingo_id, book_title, book_author, book_rating, cover_url, read_at, user_bingos!inner(title, user_id), themes(label, category)";
+// book_note is a private field, included only for the current user's own books.
+const USER_BOOK_CELLS_SELECT = `${USER_BOOK_CELLS_FIELDS}, book_note`;
 
 function mapBookRow(row: RawBookRow): BookEntry {
     const bingo = pick(row.user_bingos);
@@ -36,6 +39,7 @@ function mapBookRow(row: RawBookRow): BookEntry {
         book_title: row.book_title,
         book_author: row.book_author,
         book_rating: row.book_rating,
+        book_note: row.book_note,
         cover_url: row.cover_url,
         read_at: row.read_at,
         theme_label: theme?.label,
@@ -74,7 +78,7 @@ export function useFriendBooksQuery(friendId: string | undefined) {
         queryFn: async () => {
             const { data, error } = await supabase
                 .from("user_bingo_cells")
-                .select(USER_BOOK_CELLS_SELECT)
+                .select(USER_BOOK_CELLS_FIELDS)
                 .eq("completed", true)
                 .not("book_title", "is", null)
                 .eq("user_bingos.user_id", friendId as string)

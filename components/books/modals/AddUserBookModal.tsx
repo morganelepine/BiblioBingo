@@ -1,22 +1,16 @@
-import DateTimePicker, {
-    DateTimePickerEvent,
-} from "@react-native-community/datetimepicker";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import {
     ActivityIndicator,
     Alert,
-    Platform,
     ScrollView,
     StyleSheet,
     Text,
-    TextInput,
     TouchableOpacity,
     View,
 } from "react-native";
 import {
     BorderRadius,
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
@@ -25,19 +19,12 @@ import {
     useAddUserBook,
     useUpdateUserBook,
 } from "../../../hooks/books/useUserBooks";
+import { useBookFormFields } from "../../../hooks/books/useBookFormFields";
 import { reportError } from "../../../lib/reportError";
 import { UserBook, UserBookStatus } from "../../../types";
-import { StarPicker } from "../../bingo/detail/StarPicker";
 import { ModalSheet } from "../../ui/ModalSheet";
-import { BookSearchBar } from "../search/BookSearchBar";
-
-function formatDate(date: Date): string {
-    return date.toLocaleDateString("fr-FR", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-    });
-}
+import { BookFormFields } from "../forms/BookFormFields";
+import { bookFormStyles as styles } from "../forms/bookFormLayout";
 
 const HEADING: Record<UserBookStatus, { create: string; edit: string }> = {
     read: {
@@ -65,13 +52,7 @@ export function AddUserBookModal({
 }: Readonly<Props>) {
     const addUserBook = useAddUserBook();
     const updateUserBook = useUpdateUserBook();
-    const [bookTitle, setBookTitle] = useState("");
-    const [bookAuthor, setBookAuthor] = useState("");
-    const [coverUrl, setCoverUrl] = useState<string | undefined>(undefined);
-    const [rating, setRating] = useState(0);
-    const [readAt, setReadAt] = useState(new Date());
-    const [showPicker, setShowPicker] = useState(false);
-    const [showManual, setShowManual] = useState(false);
+    const form = useBookFormFields();
 
     const status = config?.status ?? "read";
     const userBook = config?.userBook ?? null;
@@ -79,18 +60,12 @@ export function AddUserBookModal({
 
     useEffect(() => {
         if (!config) return;
-        setBookTitle(userBook?.book_title ?? "");
-        setBookAuthor(userBook?.book_author ?? "");
-        setCoverUrl(userBook?.cover_url);
-        setRating(userBook?.book_rating ?? 0);
-        setReadAt(userBook?.read_at ? new Date(userBook.read_at) : new Date());
-        setShowPicker(false);
-        setShowManual(status === "idea" || !!userBook?.book_title);
+        form.reset(userBook, status === "idea" || !!userBook?.book_title);
     }, [config, userBook]);
 
     async function handleSubmit(assignAfter: boolean) {
         if (!config) return;
-        if (!bookTitle.trim()) {
+        if (!form.bookTitle.trim()) {
             Alert.alert("Titre requis", "Renseigne au moins le titre du livre");
             return;
         }
@@ -99,22 +74,35 @@ export function AddUserBookModal({
             const saved = userBook
                 ? await updateUserBook.mutateAsync({
                       id: userBook.id,
-                      book_title: bookTitle.trim(),
-                      book_author: bookAuthor.trim() || null,
-                      cover_url: coverUrl ?? null,
+                      book_title: form.bookTitle.trim(),
+                      book_author: form.bookAuthor.trim() || null,
+                      cover_url: form.coverUrl ?? null,
                       book_rating:
-                          status === "read" && rating > 0 ? rating : null,
-                      read_at: status === "read" ? readAt.toISOString() : null,
+                          status === "read" && form.rating > 0
+                              ? form.rating
+                              : null,
+                      book_note:
+                          status === "read" ? form.note.trim() || null : null,
+                      read_at:
+                          status === "read" ? form.readAt.toISOString() : null,
                   })
                 : await addUserBook.mutateAsync({
                       status,
-                      book_title: bookTitle.trim(),
-                      book_author: bookAuthor.trim() || undefined,
-                      cover_url: coverUrl,
+                      book_title: form.bookTitle.trim(),
+                      book_author: form.bookAuthor.trim() || undefined,
+                      cover_url: form.coverUrl,
                       book_rating:
-                          status === "read" && rating > 0 ? rating : undefined,
+                          status === "read" && form.rating > 0
+                              ? form.rating
+                              : undefined,
+                      book_note:
+                          status === "read"
+                              ? form.note.trim() || undefined
+                              : undefined,
                       read_at:
-                          status === "read" ? readAt.toISOString() : undefined,
+                          status === "read"
+                              ? form.readAt.toISOString()
+                              : undefined,
                   });
 
             if (assignAfter) {
@@ -135,23 +123,23 @@ export function AddUserBookModal({
             visible={config !== null}
             onClose={onClose}
             footer={
-                <View style={styles.footer}>
+                <View style={localStyles.footer}>
                     {!userBook && status === "idea" && (
                         <TouchableOpacity
-                            style={styles.secondaryButton}
+                            style={localStyles.secondaryButton}
                             onPress={() => handleSubmit(true)}
                             disabled={isPending}
                             accessibilityRole="button"
                             accessibilityLabel="Enregistrer et assigner à une case"
                             accessibilityState={{ disabled: isPending }}
                         >
-                            <Text style={styles.secondaryButtonText}>
+                            <Text style={localStyles.secondaryButtonText}>
                                 Enregistrer et assigner à une case
                             </Text>
                         </TouchableOpacity>
                     )}
                     <TouchableOpacity
-                        style={styles.submitButton}
+                        style={localStyles.submitButton}
                         onPress={() => handleSubmit(false)}
                         disabled={isPending}
                         accessibilityRole="button"
@@ -161,7 +149,9 @@ export function AddUserBookModal({
                         {isPending ? (
                             <ActivityIndicator color={Colors.onPrimary} />
                         ) : (
-                            <Text style={styles.submitText}>Enregistrer</Text>
+                            <Text style={localStyles.submitText}>
+                                Enregistrer
+                            </Text>
                         )}
                     </TouchableOpacity>
                 </View>
@@ -173,167 +163,21 @@ export function AddUserBookModal({
             >
                 <Text style={styles.title}>{heading}</Text>
 
-                <BookSearchBar
-                    key={userBook?.id ?? status}
-                    onSelect={(title, author, cover) => {
-                        setBookTitle(title);
-                        setBookAuthor(author);
-                        setCoverUrl(cover);
-                        setShowManual(true);
-                    }}
-                    onNoResults={(query) => {
-                        setBookTitle((prev) => prev || query);
-                        setShowManual(true);
-                    }}
-                    onScanNotFound={() => {
-                        setShowManual(true);
-                    }}
-                />
-
-                <TouchableOpacity
-                    onPress={() => setShowManual((v) => !v)}
-                    accessibilityRole="button"
-                    accessibilityLabel={
-                        showManual
-                            ? "Masquer les champs"
-                            : "Renseigner le livre manuellement"
+                <BookFormFields
+                    form={form}
+                    searchBarKey={userBook?.id ?? status}
+                    dateBounds={
+                        status === "read"
+                            ? { maximumDate: new Date() }
+                            : undefined
                     }
-                    accessibilityState={{ expanded: showManual }}
-                    style={styles.toggleManual}
-                >
-                    <Text style={styles.toggleManualText}>
-                        {showManual
-                            ? "— Masquer les champs"
-                            : "+ Renseigner le livre manuellement"}
-                    </Text>
-                </TouchableOpacity>
-
-                {showManual && (
-                    <>
-                        <Text style={styles.fieldLabel}>Titre du livre *</Text>
-                        <TextInput
-                            style={styles.input}
-                            placeholder="Ex : La Nuit des temps"
-                            placeholderTextColor={`${Colors.ink}55`}
-                            value={bookTitle}
-                            onChangeText={(text) => {
-                                setBookTitle(text);
-                                setCoverUrl(undefined);
-                            }}
-                            accessibilityLabel="Titre du livre"
-                        />
-
-                        <Text style={styles.fieldLabel}>Auteur·ice</Text>
-                        <TextInput
-                            style={styles.input}
-                            placeholder="Ex : René Barjavel"
-                            placeholderTextColor={`${Colors.ink}55`}
-                            value={bookAuthor}
-                            onChangeText={(text) => {
-                                setBookAuthor(text);
-                                setCoverUrl(undefined);
-                            }}
-                            accessibilityLabel="Auteur ou autrice"
-                        />
-                    </>
-                )}
-
-                {status === "read" && (
-                    <>
-                        <Text style={styles.fieldLabel}>Ma note</Text>
-                        <StarPicker value={rating} onChange={setRating} />
-
-                        <Text style={styles.fieldLabel}>Date de lecture</Text>
-                        <TouchableOpacity
-                            style={styles.dateButton}
-                            onPress={() => setShowPicker((v) => !v)}
-                            accessibilityRole="button"
-                            accessibilityLabel={`Date de lecture : ${formatDate(readAt)}`}
-                        >
-                            <Text style={styles.dateButtonText}>
-                                {formatDate(readAt)}
-                            </Text>
-                        </TouchableOpacity>
-                        {showPicker && (
-                            <DateTimePicker
-                                value={readAt}
-                                mode="date"
-                                display={
-                                    Platform.OS === "ios"
-                                        ? "spinner"
-                                        : "default"
-                                }
-                                onChange={(
-                                    _: DateTimePickerEvent,
-                                    date?: Date,
-                                ) => {
-                                    if (Platform.OS === "android")
-                                        setShowPicker(false);
-                                    if (date) setReadAt(date);
-                                }}
-                                maximumDate={new Date()}
-                                locale="fr-FR"
-                            />
-                        )}
-                    </>
-                )}
+                />
             </ScrollView>
         </ModalSheet>
     );
 }
 
-const styles = StyleSheet.create({
-    content: {
-        paddingHorizontal: Spacing.lg,
-        gap: Spacing.xxs,
-        paddingBottom: Spacing.xl,
-    },
-    title: {
-        fontSize: FontSize.bodyLg,
-        fontWeight: FontWeight.semibold,
-        color: Colors.ink,
-        letterSpacing: -0.16,
-        marginBottom: Spacing.xs,
-    },
-    toggleManual: {
-        alignSelf: "flex-start",
-        marginTop: Spacing.xs,
-    },
-    toggleManualText: {
-        fontFamily: FontFamily.mono,
-        fontSize: FontSize.bodyXs,
-        color: Colors.inkSubtle,
-    },
-    fieldLabel: {
-        fontFamily: FontFamily.mono,
-        fontSize: FontSize.bodyXs,
-        color: Colors.ink,
-        textTransform: "uppercase",
-        letterSpacing: 0.6,
-        marginTop: Spacing.sm,
-    },
-    input: {
-        backgroundColor: Colors.surfaceSoft,
-        borderWidth: 1,
-        borderColor: Colors.hairline,
-        borderRadius: BorderRadius.md,
-        paddingHorizontal: Spacing.md,
-        paddingVertical: Spacing.sm + 2,
-        fontSize: FontSize.body,
-        color: Colors.ink,
-    },
-    dateButton: {
-        backgroundColor: Colors.surfaceSoft,
-        borderWidth: 1,
-        borderColor: Colors.hairline,
-        borderRadius: BorderRadius.md,
-        paddingHorizontal: Spacing.md,
-        paddingVertical: Spacing.sm + 2,
-    },
-    dateButtonText: {
-        fontSize: FontSize.body,
-        color: Colors.ink,
-    },
+const localStyles = StyleSheet.create({
     footer: {
         gap: Spacing.sm,
     },

@@ -49,6 +49,7 @@ export type BingoCell = {
     book_title?: string;
     book_author?: string;
     book_rating?: number;
+    book_note?: string;
     cover_url?: string;
     read_at?: string;
     suggested_book_title?: string;
@@ -64,6 +65,7 @@ export type BookEntry = {
     book_title: string;
     book_author?: string;
     book_rating?: number;
+    book_note?: string;
     cover_url?: string;
     read_at?: string;
     theme_label?: string;
@@ -78,6 +80,7 @@ export type UserBook = {
     book_title: string;
     book_author?: string;
     book_rating?: number;
+    book_note?: string;
     cover_url?: string;
     read_at?: string;
     linked_cell_id?: string;

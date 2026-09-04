@@ -61,6 +61,7 @@ type RawUserCell = {
     book_title?: string;
     book_author?: string;
     book_rating?: number;
+    book_note?: string;
     cover_url?: string;
     read_at?: string;
     suggested_book_title?: string;
@@ -83,7 +84,15 @@ type RawUserBingoRow = {
 };
 
 const USER_BINGOS_SELECT =
-    "id, user_id, template_id, title, grid_size, created_at, updated_at, user_bingo_cells(id, user_bingo_id, position, theme_id, completed, completion_source, book_title, book_author, book_rating, cover_url, read_at, suggested_book_title, suggested_book_author, suggested_cover_url, updated_at, themes(*)), bingo_templates(kind, valid_from, valid_until, bingo_template_cells(position, theme_id, themes(*)))";
+    "id, user_id, template_id, title, grid_size, created_at, updated_at";
+const USER_BINGO_CELL_FIELDS =
+    "id, user_bingo_id, position, theme_id, completed, completion_source, book_title, book_author, book_rating, cover_url, read_at, suggested_book_title, suggested_book_author, suggested_cover_url, updated_at";
+
+// book_note is a private field, included only for the current user's own grids.
+const USER_BINGOS_SELECT_OWN =
+    `${USER_BINGOS_SELECT}, user_bingo_cells(${USER_BINGO_CELL_FIELDS}, book_note, themes(*)), bingo_templates(kind, valid_from, valid_until, bingo_template_cells(position, theme_id, themes(*)))` as const;
+const USER_BINGOS_SELECT_FRIEND =
+    `${USER_BINGOS_SELECT}, user_bingo_cells(${USER_BINGO_CELL_FIELDS}, themes(*)), bingo_templates(kind, valid_from, valid_until, bingo_template_cells(position, theme_id, themes(*)))` as const;
 
 function mapUserBingoRow(row: RawUserBingoRow): Bingo {
     const template = pick(row.bingo_templates);
@@ -123,6 +132,7 @@ function mapUserBingoRow(row: RawUserBingoRow): Bingo {
                         book_title: userCell?.book_title,
                         book_author: userCell?.book_author,
                         book_rating: userCell?.book_rating,
+                        book_note: userCell?.book_note,
                         cover_url: userCell?.cover_url,
                         read_at: userCell?.read_at,
                         suggested_book_title: userCell?.suggested_book_title,
@@ -147,7 +157,7 @@ export function useBingosQuery() {
 
             const { data, error } = await supabase
                 .from("user_bingos")
-                .select(USER_BINGOS_SELECT)
+                .select(USER_BINGOS_SELECT_OWN)
                 .eq("user_id", user.id)
                 .eq("is_archived", false)
                 .order("created_at", { ascending: true });
@@ -182,7 +192,7 @@ export function useFriendBingosQuery(friendId: string | undefined) {
         queryFn: async () => {
             const { data, error } = await supabase
                 .from("user_bingos")
-                .select(USER_BINGOS_SELECT)
+                .select(USER_BINGOS_SELECT_FRIEND)
                 .eq("user_id", friendId as string)
                 .eq("is_archived", false)
                 .order("created_at", { ascending: true });
@@ -201,12 +211,12 @@ type UpdateCellInput = {
     book_title?: string | null;
     book_author?: string | null;
     book_rating?: number | null;
+    book_note?: string | null;
     cover_url?: string | null;
     read_at?: string | null;
 };
 
-const UPDATE_CELL_SELECT =
-    "id, user_bingo_id, position, theme_id, completed, completion_source, book_title, book_author, book_rating, cover_url, read_at, suggested_book_title, suggested_book_author, suggested_cover_url, updated_at";
+const UPDATE_CELL_SELECT = `${USER_BINGO_CELL_FIELDS}, book_note`;
 
 export function useUpdateCell() {
     const queryClient = useQueryClient();
@@ -309,6 +319,8 @@ export function useUpdateCell() {
                                               data.book_author ?? undefined,
                                           book_rating:
                                               data.book_rating ?? undefined,
+                                          book_note:
+                                              data.book_note ?? undefined,
                                           cover_url:
                                               data.cover_url ?? undefined,
                                           read_at: data.read_at ?? undefined,
@@ -359,6 +371,7 @@ export function useUpdateCell() {
                         book_title: data.book_title,
                         book_author: data.book_author ?? undefined,
                         book_rating: data.book_rating ?? undefined,
+                        book_note: data.book_note ?? undefined,
                         cover_url: data.cover_url ?? undefined,
                         read_at: data.read_at ?? undefined,
                         theme_label: themes?.label,
@@ -555,6 +568,7 @@ export function useDeleteCell() {
                                       book_title: undefined,
                                       book_author: undefined,
                                       book_rating: undefined,
+                                      book_note: undefined,
                                       cover_url: undefined,
                                       read_at: undefined,
                                       suggested_book_title: undefined,
@@ -701,7 +715,7 @@ export function useUpgradeMainBingo() {
                         await supabase
                             .from("user_bingo_cells")
                             .select(
-                                "book_title, book_author, book_rating, cover_url, read_at",
+                                "book_title, book_author, book_rating, book_note, cover_url, read_at",
                             )
                             .eq("user_bingo_id", bingoId)
                             .eq("completed", true)
@@ -720,6 +734,7 @@ export function useUpgradeMainBingo() {
                                     book_title: cell.book_title as string,
                                     book_author: cell.book_author,
                                     book_rating: cell.book_rating,
+                                    book_note: cell.book_note,
                                     cover_url: cell.cover_url,
                                     read_at: cell.read_at,
                                 })),
@@ -773,7 +788,7 @@ export function useRemoveBingo() {
             const { data: cellsWithBooks, error: cellsError } = await supabase
                 .from("user_bingo_cells")
                 .select(
-                    "book_title, book_author, book_rating, cover_url, read_at",
+                    "book_title, book_author, book_rating, book_note, cover_url, read_at",
                 )
                 .eq("user_bingo_id", bingoId)
                 .eq("completed", true)
@@ -791,6 +806,7 @@ export function useRemoveBingo() {
                             book_title: cell.book_title as string,
                             book_author: cell.book_author,
                             book_rating: cell.book_rating,
+                            book_note: cell.book_note,
                             cover_url: cell.cover_url,
                             read_at: cell.read_at,
                         })),
