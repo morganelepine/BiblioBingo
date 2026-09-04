@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import {
+    Animated,
     Modal,
     Pressable,
     StyleSheet,
@@ -15,6 +16,7 @@ import {
     FontSize,
     Spacing,
 } from "../../constants/theme";
+import { useKeyboardHeight } from "../../hooks/useKeyboardHeight";
 
 type Props = {
     visible: boolean;
@@ -34,6 +36,7 @@ export function ModalSheet({
     addCloseButton = true,
 }: Readonly<Props>) {
     const insets = useSafeAreaInsets();
+    const keyboardHeight = useKeyboardHeight();
 
     return (
         <Modal
@@ -52,7 +55,9 @@ export function ModalSheet({
                     accessibilityLabel="Fermer la fenêtre"
                     accessibilityRole="button"
                 />
-                <View style={styles.sheet}>
+                <Animated.View
+                    style={[styles.sheet, { paddingBottom: keyboardHeight }]}
+                >
                     {children}
                     {addCloseButton && (
                         <View
@@ -72,7 +77,7 @@ export function ModalSheet({
                             </TouchableOpacity>
                         </View>
                     )}
-                </View>
+                </Animated.View>
             </View>
         </Modal>
     );

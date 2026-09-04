@@ -1,7 +1,6 @@
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";
 import {
-    KeyboardAvoidingView,
     StyleSheet,
     Text,
     TextInput,
@@ -74,96 +73,94 @@ export function ReviewPromptModal({ visible, onClose }: Readonly<Props>) {
 
     return (
         <ModalSheet visible={visible} onClose={onClose} addCloseButton={false}>
-            <KeyboardAvoidingView behavior="padding">
-                <View
-                    style={[
-                        styles.card,
-                        { paddingBottom: Spacing.xl + insets.bottom },
-                    ]}
-                >
-                    <Image
-                        source={require("../../assets/badges/11-jeu-de-mots.png")}
-                        style={styles.image}
-                        cachePolicy="memory"
-                        accessible={false}
-                    />
-                    {step === "ask" ? (
-                        <>
-                            <Text style={styles.title}>
-                                Tu aimes BiblioBingo ?
-                            </Text>
-                            <Text style={styles.subtitle}>
-                                Ton avis est précieux et nous aidera à
-                                améliorer l'app !
-                            </Text>
-                            <View style={styles.actions}>
-                                <TouchableOpacity
-                                    style={[
-                                        formStyles.button,
-                                        styles.actionButton,
-                                    ]}
-                                    onPress={() => submit(true)}
-                                    accessibilityRole="button"
-                                    accessibilityLabel="Oui, j'aime l'application"
-                                >
-                                    <Text style={formStyles.buttonText}>
-                                        Oui 😍
-                                    </Text>
-                                </TouchableOpacity>
-                                <TouchableOpacity
-                                    style={[
-                                        styles.secondaryButton,
-                                        styles.actionButton,
-                                    ]}
-                                    onPress={() => setStep("feedback")}
-                                    accessibilityRole="button"
-                                    accessibilityLabel="Non, je n'aime pas l'application"
-                                >
-                                    <Text style={styles.secondaryButtonText}>
-                                        Pas trop 🫣
-                                    </Text>
-                                </TouchableOpacity>
-                            </View>
-                        </>
-                    ) : (
-                        <>
-                            <Text style={styles.title}>
-                                Qu'est-ce qui pourrait être amélioré ?
-                            </Text>
-                            <Text style={styles.subtitle}>
-                                Optionnel, mais ça nous aiderait beaucoup !
-                            </Text>
-                            <TextInput
-                                style={[formStyles.input, styles.feedbackInput]}
-                                placeholder="Dis-nous en plus..."
-                                placeholderTextColor={`${Colors.ink}55`}
-                                value={feedback}
-                                onChangeText={setFeedback}
-                                multiline
-                                numberOfLines={4}
-                                textAlignVertical="top"
-                                accessibilityLabel="Ton avis (optionnel)"
-                            />
+            <View
+                style={[
+                    styles.card,
+                    { paddingBottom: Spacing.xl + insets.bottom },
+                ]}
+            >
+                <Image
+                    source={require("../../assets/badges/11-jeu-de-mots.png")}
+                    style={styles.image}
+                    cachePolicy="memory"
+                    accessible={false}
+                />
+                {step === "ask" ? (
+                    <>
+                        <Text style={styles.title}>
+                            Tu aimes BiblioBingo ?
+                        </Text>
+                        <Text style={styles.subtitle}>
+                            Ton avis est précieux et nous aidera à améliorer
+                            l'app !
+                        </Text>
+                        <View style={styles.actions}>
                             <TouchableOpacity
-                                style={[formStyles.button, styles.submitButton]}
-                                onPress={() =>
-                                    submit(false, feedback.trim() || undefined)
-                                }
+                                style={[
+                                    formStyles.button,
+                                    styles.actionButton,
+                                ]}
+                                onPress={() => submit(true)}
                                 accessibilityRole="button"
-                                accessibilityLabel={
-                                    feedback.trim()
-                                        ? "Envoyer mon avis"
-                                        : "Passer, sans laisser d'avis"
-                                }
+                                accessibilityLabel="Oui, j'aime l'application"
                             >
                                 <Text style={formStyles.buttonText}>
-                                    {feedback.trim() ? "Envoyer" : "Passer"}
+                                    Oui 😍
                                 </Text>
                             </TouchableOpacity>
-                        </>
-                    )}
-                </View>
-            </KeyboardAvoidingView>
+                            <TouchableOpacity
+                                style={[
+                                    styles.secondaryButton,
+                                    styles.actionButton,
+                                ]}
+                                onPress={() => setStep("feedback")}
+                                accessibilityRole="button"
+                                accessibilityLabel="Non, je n'aime pas l'application"
+                            >
+                                <Text style={styles.secondaryButtonText}>
+                                    Pas trop 🫣
+                                </Text>
+                            </TouchableOpacity>
+                        </View>
+                    </>
+                ) : (
+                    <>
+                        <Text style={styles.title}>
+                            Qu'est-ce qui pourrait être amélioré ?
+                        </Text>
+                        <Text style={styles.subtitle}>
+                            Optionnel, mais ça nous aiderait beaucoup !
+                        </Text>
+                        <TextInput
+                            style={[formStyles.input, styles.feedbackInput]}
+                            placeholder="Dis-nous en plus..."
+                            placeholderTextColor={`${Colors.ink}55`}
+                            value={feedback}
+                            onChangeText={setFeedback}
+                            multiline
+                            numberOfLines={4}
+                            textAlignVertical="top"
+                            accessibilityLabel="Ton avis (optionnel)"
+                        />
+                        <TouchableOpacity
+                            style={[formStyles.button, styles.submitButton]}
+                            onPress={() =>
+                                submit(false, feedback.trim() || undefined)
+                            }
+                            accessibilityRole="button"
+                            accessibilityLabel={
+                                feedback.trim()
+                                    ? "Envoyer mon avis"
+                                    : "Passer, sans laisser d'avis"
+                            }
+                        >
+                            <Text style={formStyles.buttonText}>
+                                {feedback.trim() ? "Envoyer" : "Passer"}
+                            </Text>
+                        </TouchableOpacity>
+                    </>
+                )}
+            </View>
         </ModalSheet>
     );
 }
