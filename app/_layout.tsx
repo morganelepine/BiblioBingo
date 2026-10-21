@@ -9,6 +9,7 @@ import { AppAlertHost } from "../components/ui/AppAlertHost";
 import { CelebrationHost } from "../components/ui/CelebrationHost";
 import { ErrorBoundary } from "../components/ui/ErrorBoundary";
 import { ReviewPromptHost } from "../components/ui/ReviewPromptHost";
+import { SnowOverlay } from "../components/ui/SnowOverlay";
 import { ToastHost } from "../components/ui/ToastHost";
 import { UpdateGateHost } from "../components/ui/UpdateGateHost";
 import { Colors } from "../constants/theme";
@@ -158,6 +159,7 @@ function RootLayout() {
                 <QueryClientProvider client={queryClient}>
                     <AuthProvider>
                         <AuthGuard />
+                        <SnowOverlay />
                         <AppAlertHost />
                         <ToastHost />
                         <CelebrationHost />
