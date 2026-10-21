@@ -1,12 +1,24 @@
 import { ImageSourcePropType } from "react-native";
+import { withSeasonalOverrides } from "./season";
 
 // Local artwork for cards, keyed by the card's `code` column
 // (the catalogue itself lives in the `cards` table — see AGENTS.md).
 // A card type without a matching entry here just falls back to its `icon` emoji,
 // so a new card type can be added in Supabase without requiring an app release.
-export const CARD_IMAGES: Record<string, ImageSourcePropType> = {
+const BASE_CARD_IMAGES: Record<string, ImageSourcePropType> = {
     joker: require("../assets/cards/joker.png"),
     reco: require("../assets/cards/reco.png"),
     grid: require("../assets/cards/grid.png"),
     swap: require("../assets/cards/swap.png"),
 };
+
+// No Christmas `swap` artwork yet: it keeps its base image during the season.
+const CHRISTMAS_CARD_IMAGES: Record<string, ImageSourcePropType> = {
+    joker: require("../assets/cards/christmas/joker.png"),
+    reco: require("../assets/cards/christmas/reco.png"),
+    grid: require("../assets/cards/christmas/grid.png"),
+};
+
+export const CARD_IMAGES = withSeasonalOverrides(BASE_CARD_IMAGES, {
+    christmas: CHRISTMAS_CARD_IMAGES,
+});

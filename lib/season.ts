@@ -11,3 +11,14 @@ export function getSeason(date: Date = new Date()): Season | null {
     const month = date.getMonth();
     return month === 10 || month === 11 ? "christmas" : null;
 }
+
+/** `base` with the active season's artwork layered on top, by code: entries
+ * without a seasonal version keep their base image. Resolved at module load,
+ * so a season change takes effect on the next app launch. */
+export function withSeasonalOverrides<T>(
+    base: Record<string, T>,
+    overrides: Partial<Record<Season, Record<string, T>>>,
+): Record<string, T> {
+    const season = getSeason();
+    return season ? { ...base, ...overrides[season] } : base;
+}

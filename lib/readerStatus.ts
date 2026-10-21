@@ -1,4 +1,5 @@
 import { ImageSourcePropType } from "react-native";
+import { withSeasonalOverrides } from "./season";
 
 // Reader status ladder, keyed by total number of books read.
 // Purely derived from the count (no persistence): unlike badges, a status isn't "earned and kept"
@@ -7,68 +8,97 @@ const READER_STATUSES = [
     {
         threshold: 0,
         label: "Page blanche",
-        image: require("../assets/reader-status/01-page-blanche.png"),
+        code: "page-blanche",
     },
     {
         threshold: 5,
         label: "Novice des lettres",
-        image: require("../assets/reader-status/02-novice-des-lettres.png"),
+        code: "novice-des-lettres",
     },
     {
         threshold: 20,
         label: "Apprenti·e copiste",
-        image: require("../assets/reader-status/03-apprentie-copiste.png"),
+        code: "apprentie-copiste",
     },
     {
         threshold: 40,
         label: "Scribe",
-        image: require("../assets/reader-status/04-scribe.png"),
+        code: "scribe",
     },
     {
         threshold: 60,
         label: "Curieux·se des mots",
-        image: require("../assets/reader-status/05-curieuse-des-mots.png"),
+        code: "curieuse-des-mots",
     },
     {
         threshold: 80,
         label: "Bibliophile",
-        image: require("../assets/reader-status/06-bibliophile.png"),
+        code: "bibliophile",
     },
     {
         threshold: 100,
         label: "Autorité des pages",
-        image: require("../assets/reader-status/07-autorite-des-pages.png"),
+        code: "autorite-des-pages",
     },
     {
         threshold: 120,
         label: "Rat de bibliothèque",
-        image: require("../assets/reader-status/08-rat-de-bibliotheque.png"),
+        code: "rat-de-bibliotheque",
     },
     {
         threshold: 140,
         label: "Archiviste",
-        image: require("../assets/reader-status/09-archiviste.png"),
+        code: "archiviste",
     },
     {
         threshold: 160,
         label: "Puits de science",
-        image: require("../assets/reader-status/10-puits-de-science.png"),
+        code: "puits-de-science",
     },
     {
         threshold: 180,
         label: "Mémoire des pages",
-        image: require("../assets/reader-status/11-memoire-des-pages.png"),
+        code: "memoire-des-pages",
     },
     {
         threshold: 200,
         label: "Encyclopédie vivante",
-        image: require("../assets/reader-status/12-encyclopedie-vivante.png"),
+        code: "encyclopedie-vivante",
     },
 ] as const;
 
-export const READER_STATUS_IMAGES: ImageSourcePropType[] = READER_STATUSES.map(
-    (status) => status.image,
-);
+const BASE_IMAGES: Record<string, ImageSourcePropType> = {
+    "page-blanche": require("../assets/reader-status/01-page-blanche.png"),
+    "novice-des-lettres": require("../assets/reader-status/02-novice-des-lettres.png"),
+    "apprentie-copiste": require("../assets/reader-status/03-apprentie-copiste.png"),
+    scribe: require("../assets/reader-status/04-scribe.png"),
+    "curieuse-des-mots": require("../assets/reader-status/05-curieuse-des-mots.png"),
+    bibliophile: require("../assets/reader-status/06-bibliophile.png"),
+    "autorite-des-pages": require("../assets/reader-status/07-autorite-des-pages.png"),
+    "rat-de-bibliotheque": require("../assets/reader-status/08-rat-de-bibliotheque.png"),
+    archiviste: require("../assets/reader-status/09-archiviste.png"),
+    "puits-de-science": require("../assets/reader-status/10-puits-de-science.png"),
+    "memoire-des-pages": require("../assets/reader-status/11-memoire-des-pages.png"),
+    "encyclopedie-vivante": require("../assets/reader-status/12-encyclopedie-vivante.png"),
+};
+
+// Statuses without Christmas artwork keep their base image during the season.
+const CHRISTMAS_IMAGES: Record<string, ImageSourcePropType> = {
+    "page-blanche": require("../assets/reader-status/christmas/01-page-blanche.png"),
+    "novice-des-lettres": require("../assets/reader-status/christmas/02-novice-des-lettres.png"),
+    "apprentie-copiste": require("../assets/reader-status/christmas/03-apprentie-copiste.png"),
+    scribe: require("../assets/reader-status/christmas/04-scribe.png"),
+    "curieuse-des-mots": require("../assets/reader-status/christmas/05-curieuse-des-mots.png"),
+    bibliophile: require("../assets/reader-status/christmas/06-bibliophile.png"),
+    "autorite-des-pages": require("../assets/reader-status/christmas/07-autorite-des-pages.png"),
+    "rat-de-bibliotheque": require("../assets/reader-status/christmas/08-rat-de-bibliotheque.png"),
+};
+
+const IMAGES = withSeasonalOverrides(BASE_IMAGES, {
+    christmas: CHRISTMAS_IMAGES,
+});
+
+export const READER_STATUS_IMAGES: ImageSourcePropType[] = Object.values(IMAGES);
 
 export type ReaderStatus = {
     label: string;
@@ -90,7 +120,7 @@ export function getReaderStatus(bookCount: number): ReaderStatus {
     return {
         label: current.label,
         threshold: current.threshold,
-        image: current.image,
+        image: IMAGES[current.code],
         next: next ? { label: next.label, threshold: next.threshold } : null,
         progress: next
             ? (bookCount - current.threshold) /
