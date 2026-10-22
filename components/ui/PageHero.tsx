@@ -9,6 +9,12 @@ import {
     FontWeight,
     Spacing,
 } from "../../constants/theme";
+import { getSeason } from "../../lib/season";
+
+const IS_CHRISTMAS = getSeason() === "christmas";
+const LOGO = IS_CHRISTMAS
+    ? require("../../assets/seasonal/logo-white-christmas.png")
+    : require("../../assets/logo-white.png");
 
 type Props = {
     color: string;
@@ -28,8 +34,8 @@ export function PageHero({
     return (
         <View style={[styles.hero, { backgroundColor: color }]}>
             <Image
-                source={require("../../assets/logo-white.png")}
-                style={styles.logo}
+                source={LOGO}
+                style={IS_CHRISTMAS ? styles.logoChristmas : styles.logo}
                 contentFit="contain"
                 cachePolicy="memory"
                 accessible={false}
@@ -72,5 +78,12 @@ const styles = StyleSheet.create({
         right: Spacing.md,
         width: 36,
         height: 36,
+    },
+    logoChristmas: {
+        position: "absolute",
+        top: Spacing.sm,
+        right: Spacing.xs,
+        width: 46,
+        height: 69,
     },
 });

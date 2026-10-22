@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
     card: {
         borderRadius: BorderRadius.lg,
         padding: Spacing.lg,
-        marginBottom: Spacing.sm,
+        marginBottom: Spacing.xs,
     },
     badge: {
         backgroundColor: "rgba(255,255,255,0.15)",

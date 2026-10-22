@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import {
     BorderRadius,
@@ -7,6 +8,7 @@ import {
     FontWeight,
     Spacing,
 } from "../../../constants/theme";
+import { getSeason } from "../../../lib/season";
 import { Bingo } from "../../../types";
 import { CardHeader } from "./CardHeader";
 import { ProgressBar } from "./ProgressBar";
@@ -35,6 +37,16 @@ export function GlobalBingoCard({ mainBingo, onPress }: Readonly<Props>) {
             accessibilityRole="button"
             accessibilityLabel={a11yLabel}
         >
+            {getSeason() === "christmas" && (
+                <Image
+                    source={require("../../../assets/seasonal/main-card-snow.png")}
+                    style={styles.background}
+                    contentFit="cover"
+                    cachePolicy="memory"
+                    accessible={false}
+                />
+            )}
+
             <View style={styles.badge}>
                 <Text style={styles.badgeText}>Challenge 2026</Text>
             </View>
@@ -67,6 +79,11 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.blockNavy,
         borderRadius: BorderRadius.lg,
         padding: Spacing.lg,
+        marginBottom: Spacing.xs,
+    },
+    background: {
+        ...StyleSheet.absoluteFillObject,
+        borderRadius: BorderRadius.lg,
     },
     badge: {
         backgroundColor: "rgba(255,255,255,0.15)",

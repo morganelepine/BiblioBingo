@@ -41,6 +41,10 @@ export const Colors = {
     semanticSuccess: "#1EA64A",
     semanticError: "#CC0000",
     overlayScrim: "#000000",
+
+    // Christmas
+    christmasGreen: "#086651",
+    christmasRed: "#d71b2d", // "#BF1C31",
 } as const;
 
 function hashPick(id: string, list: readonly string[]): string {

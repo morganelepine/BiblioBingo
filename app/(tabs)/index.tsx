@@ -97,12 +97,10 @@ function AuthenticatedHomeScreen() {
                 />
 
                 <View style={styles.bingosView}>
-                    <View style={{ marginBottom: Spacing.sm }}>
-                        <GlobalBingoCard
-                            mainBingo={mainBingo}
-                            onPress={handleGlobalPress}
-                        />
-                    </View>
+                    <GlobalBingoCard
+                        mainBingo={mainBingo}
+                        onPress={handleGlobalPress}
+                    />
 
                     {validThematicBingos.map((bingo) => (
                         <BingoCard
