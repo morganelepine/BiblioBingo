@@ -17,17 +17,26 @@ import { AuthProvider, useAuth } from "../hooks/useAuth";
 import { configureNotificationHandler } from "../lib/notifications";
 import { hasSeenOnboarding } from "../lib/onboardingSeen";
 import { preloadImages } from "../lib/preloadImages";
-import { BADGE_IMAGES } from "../lib/badgeImages";
-import { READER_STATUS_IMAGES } from "../lib/readerStatus";
+import { getBadgeImages } from "../lib/badgeImages";
+import { getReaderStatusImages } from "../lib/readerStatus";
+import { getSeason, loadSeasonalModePreference } from "../lib/season";
 import { isSupabaseConfigured } from "../lib/supabase";
 import { queryClient } from "../query/queryClient";
 
 SplashScreen.preventAutoHideAsync();
 configureNotificationHandler();
+
 // Fire-and-forget: warms the reader status/badge artwork into expo-image's
 // memory cache while the splash/auth screens are up, so they're ready by the
-// time the user reaches the profile tab (see lib/preloadImages.ts).
-preloadImages([...READER_STATUS_IMAGES, ...Object.values(BADGE_IMAGES)]);
+// time the user reaches the profile tab (see lib/preloadImages.ts). Waits for
+// the seasonal-mode preference so it warms the artwork actually displayed.
+void loadSeasonalModePreference().then(() => {
+    const season = getSeason();
+    preloadImages([
+        ...getReaderStatusImages(season),
+        ...Object.values(getBadgeImages(season)),
+    ]);
+});
 
 Sentry.init({
     dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,

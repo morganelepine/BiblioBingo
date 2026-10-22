@@ -8,7 +8,7 @@ import {
     FontWeight,
     Spacing,
 } from "../../../constants/theme";
-import { getSeason } from "../../../lib/season";
+import { useSeason } from "../../../lib/season";
 import { Bingo } from "../../../types";
 import { CardHeader } from "./CardHeader";
 import { ProgressBar } from "./ProgressBar";
@@ -28,6 +28,7 @@ export function GlobalBingoCard({ mainBingo, onPress }: Readonly<Props>) {
 
     const title = mainBingo ? mainBingo.title : "Le challenge 2026";
     const a11yLabel = `${title}, ${completed} sur ${total} cases complétées`;
+    const season = useSeason();
 
     return (
         <TouchableOpacity
@@ -37,7 +38,7 @@ export function GlobalBingoCard({ mainBingo, onPress }: Readonly<Props>) {
             accessibilityRole="button"
             accessibilityLabel={a11yLabel}
         >
-            {getSeason() === "christmas" && (
+            {season === "christmas" && (
                 <Image
                     source={require("../../../assets/seasonal/main-card-snow.png")}
                     style={styles.background}

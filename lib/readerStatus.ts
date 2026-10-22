@@ -1,5 +1,5 @@
 import { ImageSourcePropType } from "react-native";
-import { withSeasonalOverrides } from "./season";
+import { Season, withSeasonalOverrides } from "./season";
 
 // Reader status ladder, keyed by total number of books read.
 // Purely derived from the count (no persistence): unlike badges, a status isn't "earned and kept"
@@ -94,11 +94,15 @@ const CHRISTMAS_IMAGES: Record<string, ImageSourcePropType> = {
     "rat-de-bibliotheque": require("../assets/reader-status/christmas/08-rat-de-bibliotheque.png"),
 };
 
-const IMAGES = withSeasonalOverrides(BASE_IMAGES, {
+const getImages = withSeasonalOverrides(BASE_IMAGES, {
     christmas: CHRISTMAS_IMAGES,
 });
 
-export const READER_STATUS_IMAGES: ImageSourcePropType[] = Object.values(IMAGES);
+export function getReaderStatusImages(
+    season: Season | null,
+): ImageSourcePropType[] {
+    return Object.values(getImages(season));
+}
 
 export type ReaderStatus = {
     label: string;
@@ -109,7 +113,10 @@ export type ReaderStatus = {
     progress: number;
 };
 
-export function getReaderStatus(bookCount: number): ReaderStatus {
+export function getReaderStatus(
+    bookCount: number,
+    season: Season | null,
+): ReaderStatus {
     let currentIndex = 0;
     for (let i = 0; i < READER_STATUSES.length; i++) {
         if (bookCount >= READER_STATUSES[i].threshold) currentIndex = i;
@@ -120,7 +127,7 @@ export function getReaderStatus(bookCount: number): ReaderStatus {
     return {
         label: current.label,
         threshold: current.threshold,
-        image: IMAGES[current.code],
+        image: getImages(season)[current.code],
         next: next ? { label: next.label, threshold: next.threshold } : null,
         progress: next
             ? (bookCount - current.threshold) /

@@ -1,9 +1,9 @@
-import { Platform, StyleSheet, View, Text } from "react-native";
-import { Colors, FontSize } from "../../../constants/theme";
+import { Platform, View, Text } from "react-native";
 import { useEnableNotifications } from "../../../hooks/profile/useEnableNotifications";
 import { useUpdateNotificationsEnabled } from "../../../hooks/profile/useProfile";
 import { PreferenceSwitch } from "../../ui/PreferenceSwitch";
 import { SectionCard } from "../sections/SectionCard";
+import { preferenceRowStyles } from "./preferenceRowStyles";
 
 interface Props {
     enabled?: boolean;
@@ -29,9 +29,9 @@ export function NotificationsSection({ enabled }: Readonly<Props>) {
             label="Notifications"
             accessibilityLabel="Rappels de complétion de grille"
         >
-            <View style={styles.row}>
+            <View style={preferenceRowStyles.row}>
                 <Text
-                    style={styles.value}
+                    style={preferenceRowStyles.value}
                     accessibilityLabel="Recevoir des rappels pour compléter ma grille"
                 >
                     Recevoir un rappel m'encourageant à&nbsp;compléter ma grille
@@ -50,16 +50,3 @@ export function NotificationsSection({ enabled }: Readonly<Props>) {
         </SectionCard>
     );
 }
-
-const styles = StyleSheet.create({
-    row: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-    },
-    value: {
-        fontSize: FontSize.bodyXs,
-        color: Colors.ink,
-        flex: 1,
-    },
-});

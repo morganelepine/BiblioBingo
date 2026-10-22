@@ -1,27 +1,26 @@
 import { Image } from "expo-image";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { Colors } from "../../constants/theme";
-import { getSeason } from "../../lib/season";
+import { useSeason } from "../../lib/season";
 
-// Resolved once at launch, like the rest of the seasonal artwork.
-const IS_CHRISTMAS = getSeason() === "christmas";
-const LOGO = IS_CHRISTMAS
-    ? require("../../assets/seasonal/logo-white-christmas.png")
-    : require("../../assets/logo_bibliobingo.png");
+const LOGO = require("../../assets/logo_bibliobingo.png");
+const CHRISTMAS_LOGO = require("../../assets/seasonal/logo-white-christmas.png");
 
 export function LoadingIndicator() {
+    const isChristmas = useSeason() === "christmas";
+
     return (
         <View style={styles.center}>
             <Image
-                source={LOGO}
-                style={IS_CHRISTMAS ? styles.logoChristmas : styles.logo}
+                source={isChristmas ? CHRISTMAS_LOGO : LOGO}
+                style={isChristmas ? styles.logoChristmas : styles.logo}
                 contentFit="contain"
                 cachePolicy="memory"
                 accessible={false}
             />
             <ActivityIndicator
                 size="large"
-                color={IS_CHRISTMAS ? Colors.christmasRed : Colors.blockMauve}
+                color={isChristmas ? Colors.christmasRed : Colors.blockMauve}
             />
         </View>
     );

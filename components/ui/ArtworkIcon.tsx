@@ -2,12 +2,9 @@ import { Image } from "expo-image";
 import { ImageSourcePropType, StyleSheet, Text } from "react-native";
 
 type Props = {
-    /** Local artwork keyed by the entity's `code` (e.g. BADGE_IMAGES, CARD_IMAGES). */
     images: Record<string, ImageSourcePropType>;
     code: string;
-    /** Emoji fallback carried by the entity itself, used when no local image matches its code. */
     icon?: string;
-    /** Last-resort fallback when the entity has no `icon` of its own either. */
     fallbackIcon: string;
     size: number;
 };

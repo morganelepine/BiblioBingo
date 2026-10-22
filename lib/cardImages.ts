@@ -19,6 +19,6 @@ const CHRISTMAS_CARD_IMAGES: Record<string, ImageSourcePropType> = {
     grid: require("../assets/cards/christmas/grid.png"),
 };
 
-export const CARD_IMAGES = withSeasonalOverrides(BASE_CARD_IMAGES, {
+export const getCardImages = withSeasonalOverrides(BASE_CARD_IMAGES, {
     christmas: CHRISTMAS_CARD_IMAGES,
 });

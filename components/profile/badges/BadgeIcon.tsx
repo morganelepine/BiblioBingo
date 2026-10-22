@@ -1,4 +1,5 @@
-import { BADGE_IMAGES } from "../../../lib/badgeImages";
+import { getBadgeImages } from "../../../lib/badgeImages";
+import { useSeason } from "../../../lib/season";
 import { Badge } from "../../../types";
 import { ArtworkIcon } from "../../ui/ArtworkIcon";
 
@@ -7,9 +8,11 @@ export function BadgeIcon({
     badge,
     size,
 }: Readonly<{ badge: Badge; size: number }>) {
+    const season = useSeason();
+
     return (
         <ArtworkIcon
-            images={BADGE_IMAGES}
+            images={getBadgeImages(season)}
             code={badge.code}
             icon={badge.icon}
             fallbackIcon="🏅"

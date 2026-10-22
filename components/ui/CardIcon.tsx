@@ -1,4 +1,5 @@
-import { CARD_IMAGES } from "../../lib/cardImages";
+import { getCardImages } from "../../lib/cardImages";
+import { useSeason } from "../../lib/season";
 import { CardType } from "../../types";
 import { ArtworkIcon } from "./ArtworkIcon";
 
@@ -7,9 +8,11 @@ export function CardIcon({
     cardType,
     size,
 }: Readonly<{ cardType: CardType; size: number }>) {
+    const season = useSeason();
+
     return (
         <ArtworkIcon
-            images={CARD_IMAGES}
+            images={getCardImages(season)}
             code={cardType.code}
             icon={cardType.icon}
             fallbackIcon="🂠"

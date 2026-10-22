@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import { Colors } from "../../constants/theme";
 import { useReduceMotion } from "../../hooks/useReduceMotion";
-import { getSeason } from "../../lib/season";
+import { useSeason } from "../../lib/season";
 
 const FLAKE_COUNT = 120;
 
@@ -42,8 +42,9 @@ function makeFlakes(width: number): Flake[] {
 /** Decorative falling snow over the whole app, shown only during the Christmas season. */
 export function SnowOverlay() {
     const reduceMotion = useReduceMotion();
+    const season = useSeason();
 
-    if (getSeason() !== "christmas" || reduceMotion) return null;
+    if (season !== "christmas" || reduceMotion) return null;
 
     return <Snow />;
 }

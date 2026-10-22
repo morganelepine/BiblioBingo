@@ -41,6 +41,6 @@ const CHRISTMAS_BADGE_IMAGES: Record<string, ImageSourcePropType> = {
     decalogie: require("../assets/badges/christmas/15-decalogie.png"),
 };
 
-export const BADGE_IMAGES = withSeasonalOverrides(BASE_BADGE_IMAGES, {
+export const getBadgeImages = withSeasonalOverrides(BASE_BADGE_IMAGES, {
     christmas: CHRISTMAS_BADGE_IMAGES,
 });

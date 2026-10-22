@@ -9,12 +9,10 @@ import {
     FontWeight,
     Spacing,
 } from "../../constants/theme";
-import { getSeason } from "../../lib/season";
+import { useSeason } from "../../lib/season";
 
-const IS_CHRISTMAS = getSeason() === "christmas";
-const LOGO = IS_CHRISTMAS
-    ? require("../../assets/seasonal/logo-white-christmas.png")
-    : require("../../assets/logo-white.png");
+const LOGO = require("../../assets/logo-white.png");
+const CHRISTMAS_LOGO = require("../../assets/seasonal/logo-white-christmas.png");
 
 type Props = {
     color: string;
@@ -31,11 +29,13 @@ export function PageHero({
     children,
     footer,
 }: Readonly<Props>) {
+    const isChristmas = useSeason() === "christmas";
+
     return (
         <View style={[styles.hero, { backgroundColor: color }]}>
             <Image
-                source={LOGO}
-                style={IS_CHRISTMAS ? styles.logoChristmas : styles.logo}
+                source={isChristmas ? CHRISTMAS_LOGO : LOGO}
+                style={isChristmas ? styles.logoChristmas : styles.logo}
                 contentFit="contain"
                 cachePolicy="memory"
                 accessible={false}

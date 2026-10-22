@@ -9,13 +9,14 @@ import {
     Spacing,
 } from "../../../constants/theme";
 import { getReaderStatus } from "../../../lib/readerStatus";
+import { useSeason } from "../../../lib/season";
 import { ProgressBar } from "../../bingo/home/ProgressBar";
 import { SectionCard } from "../sections/SectionCard";
 
 export function ReaderStatusBanner({
     bookCount,
 }: Readonly<{ bookCount: number }>) {
-    const status = getReaderStatus(bookCount);
+    const status = getReaderStatus(bookCount, useSeason());
 
     return (
         <SectionCard
