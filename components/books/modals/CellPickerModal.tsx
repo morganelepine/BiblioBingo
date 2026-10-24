@@ -17,7 +17,10 @@ import {
     Spacing,
 } from "../../../constants/theme";
 import { useBingosQuery } from "../../../hooks/bingos/useBingos";
-import { isBingoEligibleForBookDate } from "../../../lib/bingo";
+import {
+    isBingoEligibleForBookDate,
+    isFlashbackTarget,
+} from "../../../lib/bingo";
 import { isBingoExpired } from "../../../lib/date";
 import { BingoCell } from "../../../types";
 import { ModalSheet } from "../../ui/ModalSheet";
@@ -37,9 +40,12 @@ type Props = {
     /** The book's reading date, if already known — constant grids for a
      * different reading year are hidden from the picker when set. */
     bookReadAt?: string;
+    /** True when placing a book with a "flashback" card — lists only the
+     * current grids whose dates DON'T cover `bookReadAt`, instead of those that do. */
+    isFlashback?: boolean;
 };
 
-/** Grid → empty case picker shared by MoveBookModal, ApplyUserBookModal and PlayRecoModal. */
+/** Grid → empty case picker shared by MoveBookModal, ApplyUserBookModal, PlayRecoModal and PlayFlashbackCardModal. */
 export function CellPickerModal({
     visible,
     onClose,
@@ -48,11 +54,14 @@ export function CellPickerModal({
     isJoker = false,
     isReco = false,
     bookReadAt,
+    isFlashback = false,
 }: Readonly<Props>) {
     const { data: allBingos } = useBingosQuery();
-    const bingos = allBingos
-        ?.filter((b) => !isBingoExpired(b.valid_until))
-        .filter((b) => isBingoEligibleForBookDate(b, bookReadAt));
+    const bingos = isFlashback
+        ? allBingos?.filter((b) => isFlashbackTarget(b, bookReadAt))
+        : allBingos
+              ?.filter((b) => !isBingoExpired(b.valid_until))
+              .filter((b) => isBingoEligibleForBookDate(b, bookReadAt));
     const [selectedBingoId, setSelectedBingoId] = useState<string | null>(null);
     // Skips the grid-selection step entirely when there's only one to pick from
     const onlyBingoId = bingos?.length === 1 ? bingos[0].id : undefined;

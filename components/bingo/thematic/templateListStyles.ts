@@ -7,8 +7,7 @@ import {
     Spacing,
 } from "../../../constants/theme";
 
-// Shared by AddGridModal (all thematic templates), PlayLateCardModal (expired grids, reopened via a "late" card),
-// and PlayGridCardModal (coming_soon templates only, unlocked via a "grid" card).
+// Shared by card modals.
 export const templateListStyles = StyleSheet.create({
     header: {
         paddingHorizontal: Spacing.lg,

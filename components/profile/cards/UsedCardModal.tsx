@@ -32,6 +32,7 @@ export function UsedCardModal({ card, onClose }: Readonly<Props>) {
     const isGrid = card?.card_type.code === "grid";
     const isJoker = card?.card_type.code === "joker";
     const isLate = card?.card_type.code === "late";
+    const isFlashback = card?.card_type.code === "flashback";
 
     return (
         <CenteredModal visible={card !== null} onClose={onClose}>
@@ -70,6 +71,19 @@ export function UsedCardModal({ card, onClose }: Readonly<Props>) {
                         Carte utilisée pour rouvrir la grille "
                         {card.used_on_grid.title}" pendant 1 mois
                     </Text>
+                ) : null}
+
+                {isFlashback && card?.used_on_cell ? (
+                    <>
+                        <Text style={styles.theme}>
+                            Carte utilisée pour placer un livre lu hors des
+                            dates de la grille "{card.used_on_cell.bingo_title}"
+                            sur la case :
+                        </Text>
+                        <Text style={styles.book}>
+                            {card.used_on_cell.theme_label ?? "Case"}
+                        </Text>
+                    </>
                 ) : null}
 
                 {isJoker && card?.used_on_cell ? (
@@ -143,6 +157,7 @@ const styles = StyleSheet.create({
         fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkFaint,
+        textAlign: "center",
     },
     infoContainer: {
         marginTop: Spacing.xs,

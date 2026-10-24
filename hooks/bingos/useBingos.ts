@@ -221,8 +221,7 @@ type UpdateCellInput = {
 const UPDATE_CELL_SELECT = `${USER_BINGO_CELL_FIELDS}, book_note`;
 
 export function useUpdateCell() {
-    const queryClient = useQueryClient();
-    const shouldShowReviewPrompt = useShouldShowReviewPrompt();
+    const onCellSaved = useOnCellSaved();
 
     return useMutation({
         mutationFn: async ({ cell, ...rest }: UpdateCellInput) => {
@@ -285,168 +284,197 @@ export function useUpdateCell() {
 
             return data;
         },
-        onSuccess: (data, { cell }) => {
-            let justCompletedBingo: Bingo | undefined;
-
-            if (data.completed) {
-                queryClient.setQueryData<UserBook[]>(
-                    USER_BOOKS_QUERY_KEY,
-                    (current) =>
-                        current?.filter(
-                            (book) => book.linked_cell_id !== data.id,
-                        ),
-                );
-            }
-
-            const updatedBingos = queryClient.setQueryData<Bingo[]>(
-                BINGO_QUERY_KEY,
-                (current) =>
-                    current?.map((bingo) => {
-                        if (bingo.id !== cell.user_bingo_id) return bingo;
-                        const wasComplete = isBingoComplete(bingo);
-                        const updated: Bingo = {
-                            ...bingo,
-                            cells: bingo.cells.map((c) =>
-                                c.position === cell.position
-                                    ? {
-                                          ...c,
-                                          id: data.id,
-                                          completed: data.completed,
-                                          completion_source:
-                                              data.completion_source ??
-                                              undefined,
-                                          book_title:
-                                              data.book_title ?? undefined,
-                                          book_author:
-                                              data.book_author ?? undefined,
-                                          book_rating:
-                                              data.book_rating ?? undefined,
-                                          book_note:
-                                              data.book_note ?? undefined,
-                                          cover_url:
-                                              data.cover_url ?? undefined,
-                                          read_at: data.read_at ?? undefined,
-                                          suggested_book_title:
-                                              data.suggested_book_title ??
-                                              undefined,
-                                          suggested_book_author:
-                                              data.suggested_book_author ??
-                                              undefined,
-                                          suggested_cover_url:
-                                              data.suggested_cover_url ??
-                                              undefined,
-                                          updated_at:
-                                              data.updated_at ?? undefined,
-                                      }
-                                    : c,
-                            ),
-                        };
-                        if (!wasComplete && isBingoComplete(updated)) {
-                            justCompletedBingo = updated;
-                        }
-                        return updated;
-                    }),
-            );
-
-            queryClient.setQueryData<BookEntry[]>(
-                BOOKS_QUERY_KEY,
-                (current) => {
-                    if (!current) return current;
-                    const withoutEntry = current.filter(
-                        (entry) => entry.user_bingo_cell_id !== data.id,
-                    );
-                    if (!data.completed || !data.book_title) {
-                        return withoutEntry;
-                    }
-
-                    const bingo = queryClient
-                        .getQueryData<Bingo[]>(BINGO_QUERY_KEY)
-                        ?.find((b) => b.id === cell.user_bingo_id);
-                    const themes = bingo?.cells.find(
-                        (c) => c.position === cell.position,
-                    )?.themes;
-
-                    const entry: BookEntry = {
-                        user_bingo_cell_id: data.id,
-                        user_bingo_id: data.user_bingo_id,
-                        user_bingo_title: bingo?.title ?? "",
-                        book_title: data.book_title,
-                        book_author: data.book_author ?? undefined,
-                        book_rating: data.book_rating ?? undefined,
-                        book_note: data.book_note ?? undefined,
-                        cover_url: data.cover_url ?? undefined,
-                        read_at: data.read_at ?? undefined,
-                        theme_label: themes?.label,
-                        theme_category: themes?.category,
-                    };
-
-                    return [entry, ...withoutEntry].sort((a, b) =>
-                        (b.read_at ?? "").localeCompare(a.read_at ?? ""),
-                    );
-                },
-            );
-
-            // The 2nd logged book (across all grids) is the earliest reliable
-            // "this person is actually using the app" signal.
-            if (shouldShowReviewPrompt) {
-                const totalLoggedBooks = (updatedBingos ?? []).reduce(
-                    (count, bingo) =>
-                        count +
-                        bingo.cells.filter((c) => c.completed && c.book_title)
-                            .length,
-                    0,
-                );
-                if (totalLoggedBooks >= 2) {
-                    setTimeout(showReviewPrompt, REVIEW_PROMPT_DELAY_MS);
-                }
-            }
-
-            if (data.completed) {
-                // Fire-and-forget: don't make the user wait on this extra
-                // round-trip, the cell update itself already succeeded.
-                // Resolves after LogCellModal has already closed in
-                // practice, which is what surfaces the toast on the
-                // grid screen rather than over the closing modal.
-                void (async () => {
-                    try {
-                        const { data: newBadges, error } =
-                            await supabase.functions.invoke(
-                                "evaluate-cell-badges",
-                                { body: { cellId: data.id } },
-                            );
-                        if (error) throw error;
-                        const badges = (newBadges ?? []) as Badge[];
-                        if (badges.length) {
-                            queryClient.invalidateQueries({
-                                queryKey: BADGES_QUERY_KEY,
-                            });
-                        }
-                        // evaluateCellBadges also silently grants Joker/Reco milestones as a side effect
-                        // (see awardJokerMilestones/awardRecoMilestones)
-                        // without reporting them back here, so unlike badges above
-                        // there's no `if` guard to skip an empty grant
-                        queryClient.invalidateQueries({
-                            queryKey: ["cards"],
-                        });
-
-                        if (justCompletedBingo) {
-                            showCelebration({
-                                bingoTitle: justCompletedBingo.title,
-                                days: getDaysSince(
-                                    justCompletedBingo.created_at,
-                                ),
-                                badges,
-                            });
-                        } else if (badges.length) {
-                            showBadgeToasts(badges);
-                        }
-                    } catch (error) {
-                        reportError("Error evaluating cell badges:", error);
-                    }
-                })();
-            }
-        },
+        onSuccess: (data, { cell }) => onCellSaved(data, cell),
     });
+}
+
+type SavedCellRow = {
+    id: string;
+    user_bingo_id: string;
+    completed: boolean;
+    completion_source?: CellCompletionSource | null;
+    book_title?: string | null;
+    book_author?: string | null;
+    book_rating?: number | null;
+    book_note?: string | null;
+    cover_url?: string | null;
+    read_at?: string | null;
+    suggested_book_title?: string | null;
+    suggested_book_author?: string | null;
+    suggested_cover_url?: string | null;
+    updated_at?: string | null;
+};
+
+/** Cache updates and follow-ups (review prompt, badges, celebration) once a
+ * cell row has been saved — shared by useUpdateCell and usePlayFlashbackCard. */
+function useOnCellSaved() {
+    const queryClient = useQueryClient();
+    const shouldShowReviewPrompt = useShouldShowReviewPrompt();
+
+    return (
+        data: SavedCellRow,
+        cell: Pick<BingoCell, "user_bingo_id" | "position">,
+    ) => {
+        let justCompletedBingo: Bingo | undefined;
+
+        if (data.completed) {
+            queryClient.setQueryData<UserBook[]>(
+                USER_BOOKS_QUERY_KEY,
+                (current) =>
+                    current?.filter(
+                        (book) => book.linked_cell_id !== data.id,
+                    ),
+            );
+        }
+
+        const updatedBingos = queryClient.setQueryData<Bingo[]>(
+            BINGO_QUERY_KEY,
+            (current) =>
+                current?.map((bingo) => {
+                    if (bingo.id !== cell.user_bingo_id) return bingo;
+                    const wasComplete = isBingoComplete(bingo);
+                    const updated: Bingo = {
+                        ...bingo,
+                        cells: bingo.cells.map((c) =>
+                            c.position === cell.position
+                                ? {
+                                      ...c,
+                                      id: data.id,
+                                      completed: data.completed,
+                                      completion_source:
+                                          data.completion_source ??
+                                          undefined,
+                                      book_title:
+                                          data.book_title ?? undefined,
+                                      book_author:
+                                          data.book_author ?? undefined,
+                                      book_rating:
+                                          data.book_rating ?? undefined,
+                                      book_note:
+                                          data.book_note ?? undefined,
+                                      cover_url:
+                                          data.cover_url ?? undefined,
+                                      read_at: data.read_at ?? undefined,
+                                      suggested_book_title:
+                                          data.suggested_book_title ??
+                                          undefined,
+                                      suggested_book_author:
+                                          data.suggested_book_author ??
+                                          undefined,
+                                      suggested_cover_url:
+                                          data.suggested_cover_url ??
+                                          undefined,
+                                      updated_at:
+                                          data.updated_at ?? undefined,
+                                  }
+                                : c,
+                        ),
+                    };
+                    if (!wasComplete && isBingoComplete(updated)) {
+                        justCompletedBingo = updated;
+                    }
+                    return updated;
+                }),
+        );
+
+        queryClient.setQueryData<BookEntry[]>(
+            BOOKS_QUERY_KEY,
+            (current) => {
+                if (!current) return current;
+                const withoutEntry = current.filter(
+                    (entry) => entry.user_bingo_cell_id !== data.id,
+                );
+                if (!data.completed || !data.book_title) {
+                    return withoutEntry;
+                }
+
+                const bingo = queryClient
+                    .getQueryData<Bingo[]>(BINGO_QUERY_KEY)
+                    ?.find((b) => b.id === cell.user_bingo_id);
+                const themes = bingo?.cells.find(
+                    (c) => c.position === cell.position,
+                )?.themes;
+
+                const entry: BookEntry = {
+                    user_bingo_cell_id: data.id,
+                    user_bingo_id: data.user_bingo_id,
+                    user_bingo_title: bingo?.title ?? "",
+                    book_title: data.book_title,
+                    book_author: data.book_author ?? undefined,
+                    book_rating: data.book_rating ?? undefined,
+                    book_note: data.book_note ?? undefined,
+                    cover_url: data.cover_url ?? undefined,
+                    read_at: data.read_at ?? undefined,
+                    theme_label: themes?.label,
+                    theme_category: themes?.category,
+                };
+
+                return [entry, ...withoutEntry].sort((a, b) =>
+                    (b.read_at ?? "").localeCompare(a.read_at ?? ""),
+                );
+            },
+        );
+
+        // The 2nd logged book (across all grids) is the earliest reliable
+        // "this person is actually using the app" signal.
+        if (shouldShowReviewPrompt) {
+            const totalLoggedBooks = (updatedBingos ?? []).reduce(
+                (count, bingo) =>
+                    count +
+                    bingo.cells.filter((c) => c.completed && c.book_title)
+                        .length,
+                0,
+            );
+            if (totalLoggedBooks >= 2) {
+                setTimeout(showReviewPrompt, REVIEW_PROMPT_DELAY_MS);
+            }
+        }
+
+        if (data.completed) {
+            // Fire-and-forget: don't make the user wait on this extra
+            // round-trip, the cell update itself already succeeded.
+            // Resolves after LogCellModal has already closed in
+            // practice, which is what surfaces the toast on the
+            // grid screen rather than over the closing modal.
+            void (async () => {
+                try {
+                    const { data: newBadges, error } =
+                        await supabase.functions.invoke(
+                            "evaluate-cell-badges",
+                            { body: { cellId: data.id } },
+                        );
+                    if (error) throw error;
+                    const badges = (newBadges ?? []) as Badge[];
+                    if (badges.length) {
+                        queryClient.invalidateQueries({
+                            queryKey: BADGES_QUERY_KEY,
+                        });
+                    }
+                    // evaluateCellBadges also silently grants Joker/Reco milestones as a side effect
+                    // (see awardJokerMilestones/awardRecoMilestones)
+                    // without reporting them back here, so unlike badges above
+                    // there's no `if` guard to skip an empty grant
+                    queryClient.invalidateQueries({
+                        queryKey: ["cards"],
+                    });
+
+                    if (justCompletedBingo) {
+                        showCelebration({
+                            bingoTitle: justCompletedBingo.title,
+                            days: getDaysSince(
+                                justCompletedBingo.created_at,
+                            ),
+                            badges,
+                        });
+                    } else if (badges.length) {
+                        showBadgeToasts(badges);
+                    }
+                } catch (error) {
+                    reportError("Error evaluating cell badges:", error);
+                }
+            })();
+        }
+    };
 }
 
 type SuggestCellInput = {
@@ -879,6 +907,51 @@ export function useExtendExpiredBingo() {
             queryClient.invalidateQueries({ queryKey: BINGO_QUERY_KEY });
             // See the comment on the same call in useUpgradeMainBingo above.
             queryClient.invalidateQueries({ queryKey: ["cards"] });
+        },
+    });
+}
+
+/** Spends a "flashback" card to place a read book onto a case of a grid whose dates don't cover its read_at. */
+export function usePlayFlashbackCard() {
+    const queryClient = useQueryClient();
+    const onCellSaved = useOnCellSaved();
+
+    return useMutation({
+        mutationFn: async ({
+            userBook,
+            cell,
+        }: {
+            userBook: Pick<UserBook, "id">;
+            cell: Pick<BingoCell, "user_bingo_id" | "position">;
+        }) => {
+            const { data, error } = await supabase.functions.invoke(
+                "play-flashback-card",
+                {
+                    body: {
+                        userBookId: userBook.id,
+                        userBingoId: cell.user_bingo_id,
+                        position: cell.position,
+                    },
+                },
+            );
+            if (error) throw error;
+
+            const { data: savedCell, error: savedCellError } = await supabase
+                .from("user_bingo_cells")
+                .select(UPDATE_CELL_SELECT)
+                .eq("id", (data as { cellId: string }).cellId)
+                .single();
+            if (savedCellError) throw savedCellError;
+            return savedCell as SavedCellRow;
+        },
+        onSuccess: (savedCell, { userBook, cell }) => {
+            queryClient.setQueryData<UserBook[]>(
+                USER_BOOKS_QUERY_KEY,
+                (current) => current?.filter((book) => book.id !== userBook.id),
+            );
+            // See the comment on the same call in useUpgradeMainBingo above.
+            queryClient.invalidateQueries({ queryKey: ["cards"] });
+            onCellSaved(savedCell, cell);
         },
     });
 }

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { awardBadgesForMetric } from "./awardBadgesForMetric.ts";
+import { awardFlashbackMilestones } from "./awardFlashbackMilestones.ts";
 import { awardGridMilestones } from "./awardGridMilestones.ts";
 import { awardJokerMilestones } from "./awardJokerMilestones.ts";
 import { awardLateMilestones } from "./awardLateMilestones.ts";
@@ -193,6 +194,7 @@ export async function evaluateCellBadges(
         awardRecoMilestones(db, userId, bookCounts.booksReadCount),
         awardGridMilestones(db, userId, bookCounts.booksReadCount),
         awardLateMilestones(db, userId, bookCounts.booksReadCount),
+        awardFlashbackMilestones(db, userId, bookCounts.booksReadCount),
     ]);
 
     const awards = await Promise.all([

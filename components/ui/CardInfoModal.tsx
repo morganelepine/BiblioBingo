@@ -38,7 +38,7 @@ export function CardInfoModal({ cardType, count, onClose }: Readonly<Props>) {
             inset={Spacing.xxl}
         >
             <View style={styles.card}>
-                {cardType && <CardIcon cardType={cardType} size={80} />}
+                {cardType && <CardIcon cardType={cardType} size={72} />}
                 <Text style={styles.title}>{cardType?.label}</Text>
                 <Text style={styles.description}>{cardType?.description}</Text>
                 <Text style={styles.count}>{getCountMessage()}</Text>

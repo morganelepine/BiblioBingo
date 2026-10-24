@@ -78,7 +78,7 @@ function CardSlot({
                     !isAvailable && styles.slotUsed,
                 ]}
             >
-                <CardIcon cardType={cardType} size={72} />
+                <CardIcon cardType={cardType} size={65} />
                 <Text style={styles.grantLabel} numberOfLines={3}>
                     {grantLabel}
                 </Text>

@@ -7,6 +7,7 @@ import {
     BINGO_QUERY_KEY,
     useAddThematicBingo,
     useExtendExpiredBingo,
+    usePlayFlashbackCard,
 } from "../bingos/useBingos";
 import {
     Bingo,
@@ -15,6 +16,7 @@ import {
     CardType,
     ThematicTemplate,
     ThemeRecommendation,
+    UserBook,
     UserCard,
 } from "../../types";
 
@@ -178,6 +180,12 @@ export function useAvailableGridCardCount(): number {
 export function useAvailableLateCardCount(): number {
     const { data: cards } = useCardsQuery();
     return countAvailable(cards, "late");
+}
+
+/** How many "flashback" cards the current user still has available. */
+export function useAvailableFlashbackCardCount(): number {
+    const { data: cards } = useCardsQuery();
+    return countAvailable(cards, "flashback");
 }
 
 /**
@@ -388,6 +396,47 @@ ${
     }
 
     return { confirm, isPending: extendBingo.isPending };
+}
+
+export function useConfirmUseFlashbackCard() {
+    const playFlashback = usePlayFlashbackCard();
+    const flashbackCardCount = useAvailableFlashbackCardCount();
+
+    function confirm(
+        userBook: Pick<UserBook, "id" | "book_title">,
+        cell: Pick<BingoCell, "user_bingo_id" | "position" | "themes">,
+        onSuccess: () => void,
+    ) {
+        const remaining = flashbackCardCount - 1;
+        const label = cell.themes?.label ?? "Case";
+        const message = `"${userBook.book_title}" sera placé sur la case "${label}".
+${
+    remaining > 0
+        ? `Il te restera encore ${remaining} carte${remaining > 1 ? "s" : ""} "Flashback".`
+        : 'C\'est ta dernière carte "Flashback".'
+}`;
+
+        Alert.alert("Utiliser un Flashback ?", message, [
+            { text: "Annuler", style: "cancel" },
+            {
+                text: "Placer",
+                onPress: async () => {
+                    try {
+                        await playFlashback.mutateAsync({ userBook, cell });
+                        onSuccess();
+                    } catch (error) {
+                        reportError("Error using flashback card:", error);
+                        Alert.alert(
+                            "Erreur",
+                            "Impossible de placer ce livre sur cette case.",
+                        );
+                    }
+                },
+            },
+        ]);
+    }
+
+    return { confirm, isPending: playFlashback.isPending };
 }
 
 type UseMoveJokerCardInput = {

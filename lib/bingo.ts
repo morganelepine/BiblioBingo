@@ -1,5 +1,5 @@
 import { Bingo, ThematicTemplate } from "../types";
-import { isDateWithinRange } from "./date";
+import { isBingoExpired, isDateWithinRange } from "./date";
 
 export function isBingoComplete(bingo: Bingo): boolean {
     return bingo.cells.filter((c) => c.completed).length === bingo.grid_size;
@@ -25,4 +25,20 @@ export function isBingoEligibleForBookDate(
     readAt?: string,
 ): boolean {
     return isDateWithinRange(readAt, bingo.valid_from, bingo.valid_until);
+}
+
+/**
+ * True when a book read on `readAt` needs a "flashback" card to go onto `bingo`:
+ * a current grid whose dates don't cover it, with a free case left.
+ */
+export function isFlashbackTarget(
+    bingo: Pick<Bingo, "valid_from" | "valid_until" | "cells">,
+    readAt?: string,
+): boolean {
+    return (
+        !!readAt &&
+        !isBingoExpired(bingo.valid_until) &&
+        !isBingoEligibleForBookDate(bingo, readAt) &&
+        bingo.cells.some((cell) => !cell.completed)
+    );
 }
