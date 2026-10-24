@@ -1,11 +1,12 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 // Grants the starting cards a new user begins with:
-// one Joker, one Reco, and one Grid.
+// one Joker, one Reco, one Grid and one Late.
 const STARTING_CARDS = [
     { code: "joker", reason: "starting_joker" },
     { code: "reco", reason: "starting_reco" },
     { code: "grid", reason: "starting_grid" },
+    { code: "late", reason: "starting_late" },
 ] as const;
 
 const POSTGRES_UNIQUE_VIOLATION = "23505";

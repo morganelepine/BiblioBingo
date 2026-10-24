@@ -31,6 +31,7 @@ export function UsedCardModal({ card, onClose }: Readonly<Props>) {
     const isReco = card?.card_type.code === "reco";
     const isGrid = card?.card_type.code === "grid";
     const isJoker = card?.card_type.code === "joker";
+    const isLate = card?.card_type.code === "late";
 
     return (
         <CenteredModal visible={card !== null} onClose={onClose}>
@@ -61,6 +62,13 @@ export function UsedCardModal({ card, onClose }: Readonly<Props>) {
                     <Text style={styles.theme}>
                         Carte utilisée pour débloquer la grille "
                         {card.used_on_grid.title}" en avant-première
+                    </Text>
+                ) : null}
+
+                {isLate && card?.used_on_grid ? (
+                    <Text style={styles.theme}>
+                        Carte utilisée pour rouvrir la grille "
+                        {card.used_on_grid.title}" pendant 1 mois
                     </Text>
                 ) : null}
 

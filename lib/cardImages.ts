@@ -10,6 +10,7 @@ const BASE_CARD_IMAGES: Record<string, ImageSourcePropType> = {
     reco: require("../assets/cards/reco.png"),
     grid: require("../assets/cards/grid.png"),
     swap: require("../assets/cards/swap.png"),
+    late: require("../assets/cards/late.png"),
 };
 
 // No Christmas `swap` artwork yet: it keeps its base image during the season.
@@ -17,6 +18,7 @@ const CHRISTMAS_CARD_IMAGES: Record<string, ImageSourcePropType> = {
     joker: require("../assets/cards/christmas/joker.png"),
     reco: require("../assets/cards/christmas/reco.png"),
     grid: require("../assets/cards/christmas/grid.png"),
+    late: require("../assets/cards/christmas/late.png"),
 };
 
 export const getCardImages = withSeasonalOverrides(BASE_CARD_IMAGES, {

@@ -32,18 +32,18 @@ Deno.test("grants nothing below the first milestone", () =>
 
 Deno.test("grants every milestone crossed, not the ones above it", () =>
     withTestUser(async (db, userId) => {
-        await awardRecoMilestones(db, userId, 100);
+        await awardRecoMilestones(db, userId, 169);
         assertEquals(await grantedReasons(db, userId), [
             "reco_books_30",
-            "reco_books_70",
+            "reco_books_110",
         ]);
     }),
 );
 
 Deno.test("does not re-grant a milestone already earned", () =>
     withTestUser(async (db, userId) => {
-        await awardRecoMilestones(db, userId, 50);
-        await awardRecoMilestones(db, userId, 50);
+        await awardRecoMilestones(db, userId, 30);
+        await awardRecoMilestones(db, userId, 30);
         assertEquals(await grantedReasons(db, userId), ["reco_books_30"]);
     }),
 );
@@ -52,24 +52,23 @@ Deno.test(
     "grants newly crossed milestones on a later call without duplicating earlier ones",
     () =>
         withTestUser(async (db, userId) => {
-            await awardRecoMilestones(db, userId, 60);
-            await awardRecoMilestones(db, userId, 95);
+            await awardRecoMilestones(db, userId, 30);
+            await awardRecoMilestones(db, userId, 110);
             assertEquals(await grantedReasons(db, userId), [
                 "reco_books_30",
-                "reco_books_70",
+                "reco_books_110",
             ]);
         }),
 );
 
-Deno.test("grants all five milestones at 200", () =>
+Deno.test("grants all four milestones at 240", () =>
     withTestUser(async (db, userId) => {
-        await awardRecoMilestones(db, userId, 200);
+        await awardRecoMilestones(db, userId, 240);
         assertEquals(await grantedReasons(db, userId), [
             "reco_books_30",
-            "reco_books_70",
             "reco_books_110",
-            "reco_books_150",
-            "reco_books_190",
+            "reco_books_170",
+            "reco_books_240",
         ]);
     }),
 );

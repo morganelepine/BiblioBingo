@@ -23,16 +23,16 @@ async function grantedReasons(
 
 Deno.test("grants nothing below the first milestone", () =>
     withTestUser(async (db, userId) => {
-        await awardJokerMilestones(db, userId, 19);
+        await awardJokerMilestones(db, userId, 9);
         assertEquals(await grantedReasons(db, userId), []);
     }),
 );
 
 Deno.test("grants every milestone crossed, not the ones above it", () =>
     withTestUser(async (db, userId) => {
-        await awardJokerMilestones(db, userId, 99);
+        await awardJokerMilestones(db, userId, 129);
         assertEquals(await grantedReasons(db, userId), [
-            "joker_books_20",
+            "joker_books_10",
             "joker_books_60",
         ]);
     }),
@@ -40,9 +40,9 @@ Deno.test("grants every milestone crossed, not the ones above it", () =>
 
 Deno.test("does not re-grant a milestone already earned", () =>
     withTestUser(async (db, userId) => {
-        await awardJokerMilestones(db, userId, 40);
-        await awardJokerMilestones(db, userId, 40);
-        assertEquals(await grantedReasons(db, userId), ["joker_books_20"]);
+        await awardJokerMilestones(db, userId, 10);
+        await awardJokerMilestones(db, userId, 10);
+        assertEquals(await grantedReasons(db, userId), ["joker_books_10"]);
     }),
 );
 
@@ -50,24 +50,24 @@ Deno.test(
     "grants newly crossed milestones on a later call without duplicating earlier ones",
     () =>
         withTestUser(async (db, userId) => {
-            await awardJokerMilestones(db, userId, 50);
-            await awardJokerMilestones(db, userId, 90);
+            await awardJokerMilestones(db, userId, 10);
+            await awardJokerMilestones(db, userId, 60);
             assertEquals(await grantedReasons(db, userId), [
-                "joker_books_20",
+                "joker_books_10",
                 "joker_books_60",
             ]);
         }),
 );
 
-Deno.test("grants all five milestones at 190", () =>
+Deno.test("grants all five milestones at 260", () =>
     withTestUser(async (db, userId) => {
-        await awardJokerMilestones(db, userId, 190);
+        await awardJokerMilestones(db, userId, 260);
         assertEquals(await grantedReasons(db, userId), [
-            "joker_books_20",
+            "joker_books_10",
             "joker_books_60",
-            "joker_books_100",
-            "joker_books_140",
-            "joker_books_180",
+            "joker_books_130",
+            "joker_books_190",
+            "joker_books_260",
         ]);
     }),
 );

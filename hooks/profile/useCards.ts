@@ -3,7 +3,11 @@ import { Alert } from "react-native";
 import { pick } from "../../lib/pick";
 import { reportError } from "../../lib/reportError";
 import { supabase } from "../../lib/supabase";
-import { BINGO_QUERY_KEY, useAddThematicBingo } from "../bingos/useBingos";
+import {
+    BINGO_QUERY_KEY,
+    useAddThematicBingo,
+    useExtendExpiredBingo,
+} from "../bingos/useBingos";
 import {
     Bingo,
     BingoCell,
@@ -170,6 +174,12 @@ export function useAvailableGridCardCount(): number {
     return countAvailable(cards, "grid");
 }
 
+/** How many "late" (retardataire) cards the current user still has available. */
+export function useAvailableLateCardCount(): number {
+    const { data: cards } = useCardsQuery();
+    return countAvailable(cards, "late");
+}
+
 /**
  * The Joker card type's catalogue info (label, description, icon), for the
  * "what's this?" explainer — e.g. tapping the joker badge in the bingo
@@ -275,7 +285,7 @@ export function useConfirmUseJokerCard() {
         const message = `La case "${label}" sera cochée sans lecture associée.\n${
             remaining > 0
                 ? `Il te restera encore ${remaining} joker${remaining > 1 ? "s" : ""}.`
-                : "C'est ton dernier joker."
+                : 'C\'est ton dernier "Joker".'
         }`;
 
         Alert.alert("Utiliser un Joker ?", message, [
@@ -310,7 +320,7 @@ export function useConfirmUseGridCard() {
         const message = `La grille "${template.title}" sera débloquée avant sa date de sortie.\n${
             remaining > 0
                 ? `Il te restera encore ${remaining} carte${remaining > 1 ? "s" : ""} "Avant-première".`
-                : "C'est ta dernière carte avant-première."
+                : 'C\'est ta dernière carte "Avant-première".'
         }`;
 
         Alert.alert("Débloquer la grille en avant-première ?", message, [
@@ -337,6 +347,47 @@ export function useConfirmUseGridCard() {
     }
 
     return { confirm, isPending: addThematic.isPending };
+}
+
+export function useConfirmUseLateCard() {
+    const extendBingo = useExtendExpiredBingo();
+    const lateCardCount = useAvailableLateCardCount();
+
+    function confirm(
+        bingo: Pick<Bingo, "id" | "title">,
+        onSuccess: () => void,
+    ) {
+        const remaining = lateCardCount - 1;
+        const message = `La grille "${bingo.title}" sera rouverte pendant 1 mois.
+${
+    remaining > 0
+        ? `Il te restera encore ${remaining} carte${remaining > 1 ? "s" : ""} "Retardataire".`
+        : 'C\'est ta dernière carte "Retardataire".'
+}`;
+
+        Alert.alert("Rouvrir la grille ?", message, [
+            { text: "Annuler", style: "cancel" },
+            {
+                text: "Rouvrir",
+                onPress: async () => {
+                    try {
+                        await extendBingo.mutateAsync({
+                            userBingoId: bingo.id,
+                        });
+                        onSuccess();
+                    } catch (error) {
+                        reportError("Error using late card:", error);
+                        Alert.alert(
+                            "Erreur",
+                            "Impossible de rouvrir cette grille.",
+                        );
+                    }
+                },
+            },
+        ]);
+    }
+
+    return { confirm, isPending: extendBingo.isPending };
 }
 
 type UseMoveJokerCardInput = {

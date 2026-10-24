@@ -3,7 +3,7 @@ import { awardMilestoneCards } from "./awardMilestoneCards.ts";
 
 // One Reco per reading milestone.
 // On top of the one granted at signup (see grantStartingCards.ts).
-const RECO_BOOK_MILESTONES = [30, 70, 110, 150, 190] as const;
+const RECO_BOOK_MILESTONES = [30, 110, 170, 240] as const;
 
 export function awardRecoMilestones(
     db: SupabaseClient,

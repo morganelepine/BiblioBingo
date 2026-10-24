@@ -8,6 +8,7 @@ import {
 } from "../../../hooks/profile/useCards";
 import { PlayGridCardModal } from "./PlayGridCardModal";
 import { PlayJokerModal } from "./PlayJokerModal";
+import { PlayLateCardModal } from "./PlayLateCardModal";
 import { PlayRecoModal } from "./PlayRecoModal";
 import { UsedCardModal } from "./UsedCardModal";
 import { UserCard } from "../../../types";
@@ -19,6 +20,7 @@ export function CardsSection() {
     const [showPlayJoker, setShowPlayJoker] = useState(false);
     const [showPlayReco, setShowPlayReco] = useState(false);
     const [showPlayGrid, setShowPlayGrid] = useState(false);
+    const [showPlayLate, setShowPlayLate] = useState(false);
     const [viewedCard, setViewedCard] = useState<UserCard | null>(null);
 
     if (isLoadingTypes || isLoadingCards) {
@@ -36,6 +38,7 @@ export function CardsSection() {
         if (cardTypeCode === "joker") return () => setShowPlayJoker(true);
         if (cardTypeCode === "reco") return () => setShowPlayReco(true);
         if (cardTypeCode === "grid") return () => setShowPlayGrid(true);
+        if (cardTypeCode === "late") return () => setShowPlayLate(true);
         return undefined;
     };
 
@@ -64,6 +67,10 @@ export function CardsSection() {
             <PlayGridCardModal
                 visible={showPlayGrid}
                 onClose={() => setShowPlayGrid(false)}
+            />
+            <PlayLateCardModal
+                visible={showPlayLate}
+                onClose={() => setShowPlayLate(false)}
             />
             <UsedCardModal
                 card={viewedCard}

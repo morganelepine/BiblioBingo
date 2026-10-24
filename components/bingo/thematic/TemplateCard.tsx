@@ -20,6 +20,7 @@ type Props = {
     onAdd: (t: ThematicTemplate) => void;
     isPending: boolean;
     unlockable?: boolean; // avant-première card flow
+    reopenable?: boolean; // retardataire card flow
     showComingSoonBadge?: boolean;
 };
 
@@ -29,10 +30,13 @@ export function TemplateCard({
     onAdd,
     isPending,
     unlockable = false,
+    reopenable = false,
     showComingSoonBadge = false,
 }: Readonly<Props>) {
     const isActionable =
-        status === "valid" || (unlockable && status === "coming_soon");
+        status === "valid" ||
+        (unlockable && status === "coming_soon") ||
+        (reopenable && status === "expired");
     const isDisabled = !isActionable;
     const accent = pickBlockColor(template.id);
     const dateRange = `${formatShortDate(template.valid_from)} → ${formatShortDate(template.valid_until)} · ${template.grid_size} cases`;
@@ -77,19 +81,13 @@ export function TemplateCard({
                         disabled={isPending}
                         activeOpacity={0.7}
                         accessibilityRole="button"
-                        accessibilityLabel={
-                            status === "valid"
-                                ? `Ajouter la grille ${template.title}`
-                                : `Débloquer la grille ${template.title} en avant-première`
-                        }
+                        accessibilityLabel={ACTIONS[status].label(
+                            template.title,
+                        )}
                         accessibilityState={{ disabled: isPending }}
                     >
                         <Ionicons
-                            name={
-                                status === "valid"
-                                    ? "add-outline"
-                                    : "lock-open-outline"
-                            }
+                            name={ACTIONS[status].icon}
                             size={18}
                             color={Colors.inverseInk}
                         />
@@ -99,6 +97,21 @@ export function TemplateCard({
         </View>
     );
 }
+
+const ACTIONS: Record<
+    TemplateStatus,
+    { label: (title: string) => string; icon: keyof typeof Ionicons.glyphMap }
+> = {
+    valid: { label: (t) => `Ajouter la grille ${t}`, icon: "add-outline" },
+    coming_soon: {
+        label: (t) => `Débloquer la grille ${t} en avant-première`,
+        icon: "lock-open-outline",
+    },
+    expired: {
+        label: (t) => `Rouvrir la grille ${t} pendant 1 mois`,
+        icon: "time-outline",
+    },
+};
 
 const styles = StyleSheet.create({
     card: {

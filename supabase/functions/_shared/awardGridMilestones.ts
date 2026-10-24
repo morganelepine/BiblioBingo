@@ -3,7 +3,7 @@ import { awardMilestoneCards } from "./awardMilestoneCards.ts";
 
 // One "grid" (avant-première) card per reading milestone.
 // On top of the one granted at signup (see grantStartingCards.ts).
-const GRID_BOOK_MILESTONES = [10, 50, 90, 130, 170] as const;
+const GRID_BOOK_MILESTONES = [5, 40, 120, 180, 250] as const;
 
 export function awardGridMilestones(
     db: SupabaseClient,

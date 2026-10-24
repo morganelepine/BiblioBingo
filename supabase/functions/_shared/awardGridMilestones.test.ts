@@ -22,26 +22,26 @@ async function grantedReasons(
 
 Deno.test("grants nothing below the first milestone", () =>
     withTestUser(async (db, userId) => {
-        await awardGridMilestones(db, userId, 9);
+        await awardGridMilestones(db, userId, 4);
         assertEquals(await grantedReasons(db, userId), []);
     }),
 );
 
 Deno.test("grants every milestone crossed, not the ones above it", () =>
     withTestUser(async (db, userId) => {
-        await awardGridMilestones(db, userId, 89);
+        await awardGridMilestones(db, userId, 119);
         assertEquals(await grantedReasons(db, userId), [
-            "grid_books_10",
-            "grid_books_50",
+            "grid_books_5",
+            "grid_books_40",
         ]);
     }),
 );
 
 Deno.test("does not re-grant a milestone already earned", () =>
     withTestUser(async (db, userId) => {
-        await awardGridMilestones(db, userId, 20);
-        await awardGridMilestones(db, userId, 20);
-        assertEquals(await grantedReasons(db, userId), ["grid_books_10"]);
+        await awardGridMilestones(db, userId, 5);
+        await awardGridMilestones(db, userId, 5);
+        assertEquals(await grantedReasons(db, userId), ["grid_books_5"]);
     }),
 );
 
@@ -49,24 +49,24 @@ Deno.test(
     "grants newly crossed milestones on a later call without duplicating earlier ones",
     () =>
         withTestUser(async (db, userId) => {
-            await awardGridMilestones(db, userId, 30);
-            await awardGridMilestones(db, userId, 70);
+            await awardGridMilestones(db, userId, 5);
+            await awardGridMilestones(db, userId, 40);
             assertEquals(await grantedReasons(db, userId), [
-                "grid_books_10",
-                "grid_books_50",
+                "grid_books_5",
+                "grid_books_40",
             ]);
         }),
 );
 
-Deno.test("grants all five milestones at 170", () =>
+Deno.test("grants all five milestones at 250", () =>
     withTestUser(async (db, userId) => {
-        await awardGridMilestones(db, userId, 170);
+        await awardGridMilestones(db, userId, 250);
         assertEquals(await grantedReasons(db, userId), [
-            "grid_books_10",
-            "grid_books_50",
-            "grid_books_90",
-            "grid_books_130",
-            "grid_books_170",
+            "grid_books_5",
+            "grid_books_40",
+            "grid_books_120",
+            "grid_books_180",
+            "grid_books_250",
         ]);
     }),
 );

@@ -32,6 +32,7 @@ export type Bingo = {
     cells: BingoCell[];
     valid_from?: string;
     valid_until?: string;
+    extended_until?: string;
     created_at: string;
     updated_at?: string;
 };

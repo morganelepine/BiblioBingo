@@ -77,6 +77,7 @@ type RawUserBingoRow = {
     template_id?: string;
     title: string;
     grid_size: 3 | 6 | 9 | 12 | 24 | 36 | 48 | 60;
+    extended_until?: string | null;
     created_at: string;
     updated_at?: string;
     user_bingo_cells: RawUserCell[];
@@ -84,7 +85,7 @@ type RawUserBingoRow = {
 };
 
 const USER_BINGOS_SELECT =
-    "id, user_id, template_id, title, grid_size, created_at, updated_at";
+    "id, user_id, template_id, title, grid_size, extended_until, created_at, updated_at";
 const USER_BINGO_CELL_FIELDS =
     "id, user_bingo_id, position, theme_id, completed, completion_source, book_title, book_author, book_rating, cover_url, read_at, suggested_book_title, suggested_book_author, suggested_cover_url, updated_at";
 
@@ -112,7 +113,8 @@ function mapUserBingoRow(row: RawUserBingoRow): Bingo {
         grid_size: row.grid_size,
         kind,
         valid_from: template?.valid_from ?? undefined,
-        valid_until: template?.valid_until ?? undefined,
+        valid_until: row.extended_until ?? template?.valid_until ?? undefined,
+        extended_until: row.extended_until ?? undefined,
         created_at: row.created_at,
         updated_at: row.updated_at,
         cells: seededShuffle(
@@ -851,6 +853,27 @@ export function useAddThematicBingo() {
             );
             if (error) throw error;
             return data as { id: string };
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: BINGO_QUERY_KEY });
+            // See the comment on the same call in useUpgradeMainBingo above.
+            queryClient.invalidateQueries({ queryKey: ["cards"] });
+        },
+    });
+}
+
+/** Spends a "late" (retardataire) card to reopen an expired thematic grid for one month. */
+export function useExtendExpiredBingo() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: async ({ userBingoId }: { userBingoId: string }) => {
+            const { data, error } = await supabase.functions.invoke(
+                "extend-expired-bingo",
+                { body: { userBingoId } },
+            );
+            if (error) throw error;
+            return data as { extendedUntil: string };
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: BINGO_QUERY_KEY });
