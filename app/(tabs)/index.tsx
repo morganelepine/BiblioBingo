@@ -19,6 +19,7 @@ import {
 import { useAuth } from "../../hooks/useAuth";
 import { useMainBingo } from "../../hooks/bingos/useBingos";
 import { useThematicExpiryAlerts } from "../../hooks/bingos/useThematicExpiryAlerts";
+import { isBingoComplete } from "../../lib/bingo";
 import { isBingoExpired } from "../../lib/date";
 import { Bingo } from "../../types";
 
@@ -50,9 +51,11 @@ function AuthenticatedHomeScreen() {
     const [showAddGrid, setShowAddGrid] = useState(false);
 
     const thematicBingos = bingos?.filter((b) => b.kind !== "constant") ?? [];
-    const validThematicBingos = thematicBingos.filter(
-        (b) => !isBingoExpired(b.valid_until),
-    );
+    const validThematicBingos = thematicBingos
+        .filter((b) => !isBingoExpired(b.valid_until))
+        .sort(
+            (a, b) => Number(isBingoComplete(a)) - Number(isBingoComplete(b)),
+        );
     const expiredThematicBingos = thematicBingos.filter((b) =>
         isBingoExpired(b.valid_until),
     );
@@ -138,6 +141,5 @@ const styles = StyleSheet.create({
         padding: Spacing.md,
         flexGrow: 1,
     },
-    center: { flex: 1, alignItems: "center", justifyContent: "center" },
     bingosView: { gap: Spacing.xs, flexGrow: 1 },
 });
