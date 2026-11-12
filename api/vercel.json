@@ -1,0 +1,7 @@
+{
+  "regions": ["fra1"],
+  "crons": [
+    { "path": "/cron/renew-constant-bingo", "schedule": "0 3 * * *" },
+    { "path": "/cron/send-inactivity-reminders", "schedule": "0 9 * * *" }
+  ]
+}
