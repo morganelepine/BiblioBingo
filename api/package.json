@@ -1,0 +1,27 @@
+{
+  "name": "bibliobingo-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "prisma:generate": "prisma generate",
+    "prisma:validate": "prisma validate"
+  },
+  "dependencies": {
+    "@better-auth/expo": "1.7.22",
+    "@neondatabase/serverless": "1.2.0",
+    "@prisma/adapter-neon": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "bcryptjs": "3.0.3",
+    "better-auth": "1.7.22"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "prisma": "7.10.1",
+    "typescript": "7.0.2"
+  }
+}

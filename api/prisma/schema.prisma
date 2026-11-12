@@ -1,0 +1,393 @@
+// Public file: never put real data, secrets or e-mail addresses here.
+// Constraints Prisma can't express (CHECKs, partial/expression indexes,
+// updated_at triggers) live as raw SQL in prisma/migrations/.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================
+// Better Auth (model/field names are what its Prisma adapter expects)
+// ============================================================
+
+model User {
+  id            String    @id @db.Uuid
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false) @map("email_verified")
+  image         String?
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  sessions      Session[]
+  accounts      Account[]
+
+  profile             Profile?
+  user_bingos         UserBingo[]
+  user_books          UserBook[]
+  user_badges         UserBadge[]
+  user_cards          UserCard[]
+  created_templates   BingoTemplate[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @db.Uuid
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  token     String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id @db.Uuid
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  userId                String    @map("user_id") @db.Uuid
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(6)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(6)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+// Shared by Better Auth (rateLimit.storage = "database") and the API's own
+// limiter, so limits survive serverless cold starts.
+model RateLimit {
+  id          String @id @db.Uuid
+  key         String @unique
+  count       Int
+  lastRequest BigInt @map("last_request")
+
+  @@map("rate_limits")
+}
+
+// ============================================================
+// Enums
+// ============================================================
+
+enum BingoTemplateKind {
+  constant
+  thematic
+
+  @@map("bingo_template_kind")
+}
+
+enum ThemeCategory {
+  author
+  title
+  cover
+  genre
+  theme
+  reading
+
+  @@map("theme_category")
+}
+
+enum ThemePeriod {
+  printemps
+  ete       @map("été")
+  automne
+  hiver
+
+  @@map("theme_period")
+}
+
+enum UserBookStatus {
+  read
+  idea
+
+  @@map("user_book_status")
+}
+
+enum CardStatus {
+  available
+  used
+
+  @@map("card_status")
+}
+
+// ============================================================
+// Catalogues (admin-managed)
+// ============================================================
+
+// Single-row config read at app launch to gate outdated clients.
+model AppVersionRequirement {
+  id                    Int      @id @default(1) @db.SmallInt
+  min_supported_version String
+  latest_version        String
+  update_message        String?
+  store_url_ios         String?
+  store_url_android     String?
+  updated_at            DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("app_version_requirements")
+}
+
+model Badge {
+  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code        String      @unique
+  label       String
+  description String
+  icon        String?
+  // {"metric": "...", "threshold"?: N}
+  criteria    Json
+  created_at  DateTime    @default(now()) @db.Timestamptz(6)
+  user_badges UserBadge[]
+
+  @@map("badges")
+}
+
+model Card {
+  id               String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code             String     @unique
+  label            String
+  description      String
+  icon             String?
+  acquisition_rule Json?
+  // Seeded ahead of its acquisition/spend logic: the app shows a placeholder.
+  coming_soon      Boolean    @default(false)
+  created_at       DateTime   @default(now()) @db.Timestamptz(6)
+  user_cards       UserCard[]
+
+  @@map("cards")
+}
+
+model Theme {
+  id                      String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  label                   String
+  category                ThemeCategory
+  periods                 ThemePeriod[]        @default([])
+  recommended_book_title  String?
+  recommended_book_author String?
+  created_at              DateTime             @default(now()) @db.Timestamptz(6)
+  template_cells          BingoTemplateCell[]
+  user_bingo_cells        UserBingoCell[]
+  reco_cards_used         UserCard[]
+
+  @@map("themes")
+}
+
+model BingoTemplate {
+  id              String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title           String
+  grid_size       Int                 @db.SmallInt
+  kind            BingoTemplateKind
+  valid_from      DateTime            @db.Date
+  valid_until     DateTime            @db.Date
+  created_by      String?             @db.Uuid
+  creator         User?               @relation(fields: [created_by], references: [id], onDelete: SetNull)
+  created_at      DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime            @default(now()) @db.Timestamptz(6)
+  archived_at     DateTime?           @db.Timestamptz(6)
+  cells           BingoTemplateCell[]
+  user_bingos     UserBingo[]
+  grid_cards_used UserCard[]
+
+  @@index([kind, valid_from, valid_until], map: "idx_bingo_templates_kind_active")
+  @@map("bingo_templates")
+}
+
+model BingoTemplateCell {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  template_id String        @db.Uuid
+  template    BingoTemplate @relation(fields: [template_id], references: [id], onDelete: Cascade)
+  position    Int           @db.SmallInt
+  theme_id    String        @db.Uuid
+  theme       Theme         @relation(fields: [theme_id], references: [id], onDelete: Restrict)
+  created_at  DateTime      @default(now()) @db.Timestamptz(6)
+
+  @@unique([template_id, position])
+  @@map("bingo_template_cells")
+}
+
+// ============================================================
+// Per-user data
+// ============================================================
+
+model Profile {
+  id                         String     @id @db.Uuid
+  user                       User       @relation(fields: [id], references: [id], onDelete: Cascade)
+  username                   String?    @unique
+  is_admin                   Boolean    @default(false)
+  main_grid_size             Int?       @db.SmallInt
+  main_user_bingo_id         String?    @unique @db.Uuid
+  main_user_bingo            UserBingo? @relation("MainBingo", fields: [main_user_bingo_id], references: [id], onDelete: SetNull)
+  favorite_book_title        String?
+  favorite_book_author       String?
+  expo_push_token            String?
+  notifications_enabled      Boolean    @default(false)
+  last_reminder_sent_at      DateTime?  @db.Timestamptz(6)
+  show_book_covers           Boolean    @default(false)
+  review_prompt_responded_at DateTime?  @db.Timestamptz(6)
+  review_prompt_liked        Boolean?
+  review_prompt_feedback     String?
+  created_at                 DateTime   @default(now()) @db.Timestamptz(6)
+
+  sent_friendships     Friendship[] @relation("Requester")
+  received_friendships Friendship[] @relation("Addressee")
+
+  @@map("profiles")
+}
+
+model UserBingo {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id        String          @db.Uuid
+  user           User            @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  template_id    String          @db.Uuid
+  template       BingoTemplate   @relation(fields: [template_id], references: [id], onDelete: Restrict)
+  title          String
+  grid_size      Int             @db.SmallInt
+  is_main        Boolean         @default(false)
+  is_archived    Boolean         @default(false)
+  archived_at    DateTime?       @db.Timestamptz(6)
+  // Set once a "late" card reopened this expired thematic grid; overrides
+  // the template's valid_until for this user only.
+  extended_until DateTime?       @db.Date
+  created_at     DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime        @default(now()) @db.Timestamptz(6)
+  cells          UserBingoCell[]
+  main_of        Profile?        @relation("MainBingo")
+
+  @@index([user_id, is_archived, created_at(sort: Desc)], map: "idx_user_bingos_user_active_created")
+  @@map("user_bingos")
+}
+
+// Created lazily: a template cell has no row until it's completed or
+// gets a suggestion.
+model UserBingoCell {
+  id                    String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_bingo_id         String     @db.Uuid
+  user_bingo            UserBingo  @relation(fields: [user_bingo_id], references: [id], onDelete: Cascade)
+  position              Int        @db.SmallInt
+  theme_id              String     @db.Uuid
+  theme                 Theme      @relation(fields: [theme_id], references: [id], onDelete: Restrict)
+  completed             Boolean    @default(false)
+  // null = completed with a real book; 'joker' = completed by spending a card.
+  completion_source     String?
+  book_title            String?
+  book_author           String?
+  book_rating           Decimal?   @db.Decimal(2, 1)
+  // Private: never returned by friend-facing routes.
+  book_note             String?
+  cover_url             String?
+  read_at               DateTime?  @db.Timestamptz(6)
+  suggested_book_title  String?
+  suggested_book_author String?
+  suggested_cover_url   String?
+  created_at            DateTime   @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime   @default(now()) @db.Timestamptz(6)
+  linked_user_books     UserBook[]
+  jokers_used           UserCard[]
+
+  @@unique([user_bingo_id, position])
+  @@index([theme_id], map: "idx_user_bingo_cells_theme_id")
+  @@map("user_bingo_cells")
+}
+
+// A read book not (yet) placed on a cell, or a reading idea — optionally
+// pinned to a cell as a suggestion via linked_cell_id.
+model UserBook {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id        String         @db.Uuid
+  user           User           @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  status         UserBookStatus
+  book_title     String
+  book_author    String?
+  book_rating    Decimal?       @db.Decimal(2, 1)
+  // Private: never returned by friend-facing routes.
+  book_note      String?
+  cover_url      String?
+  read_at        DateTime?      @db.Timestamptz(6)
+  linked_cell_id String?        @db.Uuid
+  linked_cell    UserBingoCell? @relation(fields: [linked_cell_id], references: [id], onDelete: SetNull)
+  created_at     DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime       @default(now()) @db.Timestamptz(6)
+
+  @@map("user_books")
+}
+
+model UserBadge {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id   String   @db.Uuid
+  user      User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  badge_id  String   @db.Uuid
+  badge     Badge    @relation(fields: [badge_id], references: [id], onDelete: Cascade)
+  earned_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([user_id, badge_id])
+  @@map("user_badges")
+}
+
+// One row per card instance; spending marks it used and records its target.
+model UserCard {
+  id                         String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                    String         @db.Uuid
+  user                       User           @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  card_type_id               String         @db.Uuid
+  card                       Card           @relation(fields: [card_type_id], references: [id], onDelete: Cascade)
+  status                     CardStatus     @default(available)
+  used_at                    DateTime?      @db.Timestamptz(6)
+  used_on_user_bingo_cell_id String?        @db.Uuid
+  used_on_user_bingo_cell    UserBingoCell? @relation(fields: [used_on_user_bingo_cell_id], references: [id], onDelete: SetNull)
+  used_on_theme_id           String?        @db.Uuid
+  used_on_theme              Theme?         @relation(fields: [used_on_theme_id], references: [id], onDelete: SetNull)
+  used_on_grid_id            String?        @db.Uuid
+  used_on_grid               BingoTemplate? @relation(fields: [used_on_grid_id], references: [id], onDelete: SetNull)
+  // Provenance; every automated grant sets one so the unique index below
+  // catches concurrent double-grants. null = manual grant.
+  granted_reason             String?
+  created_at                 DateTime       @default(now()) @db.Timestamptz(6)
+
+  @@unique([user_id, granted_reason, card_type_id], map: "user_cards_user_id_granted_reason_card_type_key")
+  @@index([user_id, status], map: "user_cards_user_id_status_idx")
+  @@map("user_cards")
+}
+
+model Friendship {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  requester_id String   @db.Uuid
+  requester    Profile  @relation("Requester", fields: [requester_id], references: [id], onDelete: Cascade)
+  addressee_id String   @db.Uuid
+  addressee    Profile  @relation("Addressee", fields: [addressee_id], references: [id], onDelete: Cascade)
+  // 'pending' | 'accepted' | 'rejected' (CHECK in SQL)
+  status       String   @default("pending")
+  created_at   DateTime @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([addressee_id, status], map: "idx_friendships_addressee")
+  @@index([requester_id, status], map: "idx_friendships_requester")
+  @@map("friendships")
+}
