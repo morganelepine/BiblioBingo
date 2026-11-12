@@ -53,3 +53,6 @@ seed.sql
 
 # scripts
 backfill_user_cards.sql
+
+# Migration audit (describes the old Supabase schema/RLS)
+MIGRATION_PLAN.md
