@@ -1,4 +1,5 @@
 import type { Db } from "../db/prisma.js";
+import type { Prisma } from "../generated/prisma/client.js";
 
 // Mirrors BadgeCriteria in the app's types/index.ts.
 export type BadgeCriteria =
@@ -22,6 +23,16 @@ export type Badge = {
     criteria: BadgeCriteria;
 };
 
+// A badge as the app displays it.
+export const BADGE_SELECT = {
+    id: true,
+    code: true,
+    label: true,
+    description: true,
+    icon: true,
+    criteria: true,
+} as const satisfies Prisma.BadgeSelect;
+
 // Current value of each metric being evaluated. A metric left out is not evaluated;
 // a threshold-less badge is earned as soon as its metric is passed.
 export type MetricValues = Partial<Record<BadgeMetric, number>>;
@@ -41,16 +52,7 @@ export async function awardBadges(
     userId: string,
     values: MetricValues,
 ): Promise<Badge[]> {
-    const catalogue = (await db.badge.findMany({
-        select: {
-            id: true,
-            code: true,
-            label: true,
-            description: true,
-            icon: true,
-            criteria: true,
-        },
-    })) as Badge[];
+    const catalogue = (await db.badge.findMany({ select: BADGE_SELECT })) as Badge[];
     const earned = catalogue.filter((badge) =>
         isEarned(badge.criteria, values),
     );

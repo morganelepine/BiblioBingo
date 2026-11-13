@@ -12,6 +12,7 @@ import {
     verificationEmail,
 } from "./lib/email.js";
 import { createProfileForNewUser } from "./services/createProfileForNewUser.js";
+import { grantStartingCards } from "./services/startingCards.js";
 
 // Accounts migrated from Supabase keep their bcrypt hash ("$2a$…"),
 // so they can sign in with their current password; anything else is Better Auth's scrypt.
@@ -69,6 +70,7 @@ export const auth = betterAuth({
             create: {
                 after: async (user) => {
                     await createProfileForNewUser(prisma, user.id);
+                    await grantStartingCards(prisma, user.id);
                 },
             },
         },
