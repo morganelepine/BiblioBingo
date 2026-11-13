@@ -5,34 +5,13 @@ import { app } from "../src/app.js";
 import { prisma } from "../src/db/prisma.js";
 import {
     createSignedInUser,
-    createTestBingo,
     createTestCell,
     createTestFriendship,
-    createTestTemplate,
-    createTestTheme,
+    createTestGrid as createGrid,
     createTestUser,
 } from "./fixtures.js";
 
 const DAY = 24 * 60 * 60 * 1000;
-
-// A grid whose template has one theme per position.
-async function createGrid(
-    userId: string,
-    options: { positions?: number; validUntil?: Date; validFrom?: Date } = {},
-) {
-    const themeIds = await Promise.all(
-        Array.from({ length: options.positions ?? 3 }, () => createTestTheme()),
-    );
-    const template = await createTestTemplate({
-        themeIds,
-        validFrom: options.validFrom,
-        validUntil: options.validUntil,
-    });
-    const { userBingoId } = await createTestBingo(userId, {
-        templateId: template.id,
-    });
-    return { bingoId: userBingoId, themeIds };
-}
 
 const BOOK = {
     book_title: "Titre",

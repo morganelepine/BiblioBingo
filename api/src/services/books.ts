@@ -1,0 +1,160 @@
+import type { Db } from "../db/prisma.js";
+import type { Prisma, UserBookStatus } from "../generated/prisma/client.js";
+import { HttpError } from "../lib/httpError.js";
+import {
+    type Book,
+    bookOf,
+    removeSuggestion,
+    writeBook,
+    writeSuggestion,
+} from "./cells.js";
+
+type Viewer = "owner" | "friend";
+
+// Books logged on the user's grids, newest read first, shaped as the library
+// lists them. Friends never get book_note (private).
+export async function listGridBooks(db: Db, userId: string, viewer: Viewer) {
+    const cells = await db.userBingoCell.findMany({
+        where: {
+            completed: true,
+            book_title: { not: null },
+            user_bingo: { user_id: userId },
+        },
+        orderBy: { read_at: "desc" },
+        select: {
+            id: true,
+            user_bingo_id: true,
+            book_title: true,
+            book_author: true,
+            book_rating: true,
+            book_note: viewer === "owner",
+            cover_url: true,
+            read_at: true,
+            user_bingo: { select: { title: true } },
+            theme: { select: { label: true, category: true } },
+        },
+    });
+    return cells.map(({ id, user_bingo, theme, ...book }) => ({
+        ...book,
+        user_bingo_cell_id: id,
+        user_bingo_title: user_bingo.title,
+        theme_label: theme.label,
+        theme_category: theme.category,
+    }));
+}
+
+const userBookSelect = (viewer: Viewer) =>
+    ({
+        id: true,
+        status: true,
+        book_title: true,
+        book_author: true,
+        book_rating: true,
+        book_note: viewer === "owner",
+        cover_url: true,
+        read_at: true,
+        linked_cell_id: true,
+        created_at: true,
+    }) satisfies Prisma.UserBookSelect;
+
+const OWN_USER_BOOK_SELECT = userBookSelect("owner");
+
+// Read books not yet placed and reading ideas, newest first.
+export function listUserBooks(db: Db, userId: string, viewer: Viewer) {
+    return db.userBook.findMany({
+        where: { user_id: userId },
+        orderBy: { created_at: "desc" },
+        select: userBookSelect(viewer),
+    });
+}
+
+// The database CHECK, as a 400: an idea has no rating nor read date yet.
+function assertConsistent(status: UserBookStatus, book: Partial<Book>): void {
+    if (status === "idea" && (book.book_rating != null || book.read_at != null)) {
+        throw new HttpError(400, "An idea has no rating nor read date");
+    }
+}
+
+export function addUserBook(
+    db: Db,
+    userId: string,
+    status: UserBookStatus,
+    book: Book,
+) {
+    assertConsistent(status, book);
+    return db.userBook.create({
+        data: { ...book, status, user_id: userId },
+        select: OWN_USER_BOOK_SELECT,
+    });
+}
+
+async function ownUserBook(tx: Prisma.TransactionClient, userId: string, id: string) {
+    const userBook = await tx.userBook.findFirst({ where: { id, user_id: userId } });
+    if (!userBook) throw new HttpError(404, "Not found");
+    return userBook;
+}
+
+// Edits the book itself; its status and cell link change only through apply.
+export function updateUserBook(db: Db, userId: string, id: string, book: Book) {
+    return db.$transaction(async (tx) => {
+        const { status } = await ownUserBook(tx, userId, id);
+        assertConsistent(status, book);
+        return tx.userBook.update({
+            where: { id },
+            data: book,
+            select: OWN_USER_BOOK_SELECT,
+        });
+    });
+}
+
+// Deleting an idea also unpins it from the cell it was suggested on.
+export function deleteUserBook(db: Db, userId: string, id: string) {
+    return db.$transaction(async (tx) => {
+        const userBook = await ownUserBook(tx, userId, id);
+        const clearedCellId =
+            userBook.status === "idea" ? userBook.linked_cell_id : null;
+        if (clearedCellId) await removeSuggestion(tx, userId, clearedCellId);
+        await tx.userBook.delete({ where: { id } });
+        return { cleared_cell_id: clearedCellId };
+    });
+}
+
+// Puts a library book on a cell, in one go:
+// - a read book completes the cell and leaves the library;
+// - an idea is suggested on the cell (and unpinned from its previous one),
+//   staying in the library until that cell is completed.
+export function applyUserBook(
+    db: Db,
+    userId: string,
+    id: string,
+    target: { bingoId: string; position: number },
+) {
+    return db.$transaction(async (tx) => {
+        const userBook = await ownUserBook(tx, userId, id);
+
+        if (userBook.status === "read") {
+            await tx.userBook.delete({ where: { id } });
+            const cell = await writeBook(tx, userId, target.bingoId, target.position, {
+                ...bookOf(userBook),
+                book_title: userBook.book_title,
+            });
+            return { cell, user_book: null };
+        }
+
+        const cell = await writeSuggestion(tx, userId, target.bingoId, target.position, {
+            suggested_book_title: userBook.book_title,
+            suggested_book_author: userBook.book_author,
+            suggested_cover_url: userBook.cover_url,
+        });
+        const previousCellId = userBook.linked_cell_id;
+        if (previousCellId && previousCellId !== cell.id) {
+            await removeSuggestion(tx, userId, previousCellId);
+        }
+        const linked = await tx.userBook.update({
+            where: { id },
+            data: { linked_cell_id: cell.id },
+            select: OWN_USER_BOOK_SELECT,
+        });
+        return { cell, user_book: linked };
+    });
+}

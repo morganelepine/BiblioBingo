@@ -161,6 +161,25 @@ export async function createTestBingo(
     return { userBingoId: bingo.id, templateId };
 }
 
+// A grid on its own template, with one new theme per position.
+export async function createTestGrid(
+    userId: string,
+    options: { positions?: number; validUntil?: Date; validFrom?: Date } = {},
+): Promise<{ bingoId: string; themeIds: string[] }> {
+    const themeIds = await Promise.all(
+        Array.from({ length: options.positions ?? 3 }, () => createTestTheme()),
+    );
+    const template = await createTestTemplate({
+        themeIds,
+        validFrom: options.validFrom,
+        validUntil: options.validUntil,
+    });
+    const { userBingoId } = await createTestBingo(userId, {
+        templateId: template.id,
+    });
+    return { bingoId: userBingoId, themeIds };
+}
+
 export async function createTestCell(
     userBingoId: string,
     themeId: string,

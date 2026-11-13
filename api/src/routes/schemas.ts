@@ -15,3 +15,11 @@ export const bookFields = {
 };
 
 export const uuidParam = z.object({ id: z.uuid() });
+
+// A cell position: 0 up to the largest grid size (60) minus one.
+export const cellPosition = z.coerce.number().int().min(0).max(59);
+
+// Where to put a book: a position on one of the caller's grids.
+export const cellTarget = z
+    .object({ user_bingo_id: z.uuid(), position: cellPosition })
+    .strict();

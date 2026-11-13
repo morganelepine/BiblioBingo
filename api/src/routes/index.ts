@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { bingoRoutes } from "./bingos.js";
+import { bookRoutes } from "./books.js";
 import { catalogueRoutes } from "./catalogue.js";
 import { cellRoutes } from "./cells.js";
 import { friendRoutes } from "./friends.js";
@@ -13,3 +14,4 @@ routes.use(cellRoutes);
 routes.use(meRoutes);
 routes.use(friendRoutes);
 routes.use(bingoRoutes);
+routes.use(bookRoutes);

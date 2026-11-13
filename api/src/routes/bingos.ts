@@ -17,14 +17,11 @@ import {
     removeBingo,
     resizeMainBingo,
 } from "../services/gridLifecycle.js";
-import { bookFields, uuidParam } from "./schemas.js";
+import { bookFields, cellPosition, cellTarget, uuidParam } from "./schemas.js";
 
 export const bingoRoutes = Router();
 
-const cellParams = z.object({
-    id: z.uuid(),
-    position: z.coerce.number().int().min(0).max(59),
-});
+const cellParams = z.object({ id: z.uuid(), position: cellPosition });
 
 bingoRoutes.get("/bingos", requireAuth, async (req, res) => {
     res.json(await listBingos(prisma, currentUser(req).id, "owner"));
@@ -89,13 +86,9 @@ bingoRoutes.put(
     },
 );
 
-const moveTarget = z
-    .object({ user_bingo_id: z.uuid(), position: cellParams.shape.position })
-    .strict();
-
 bingoRoutes.post("/cells/:id/move", requireAuth, async (req, res) => {
     const { id } = uuidParam.parse(req.params);
-    const target = moveTarget.parse(req.body);
+    const target = cellTarget.parse(req.body);
     const cell = await moveBook(prisma, currentUser(req).id, id, {
         bingoId: target.user_bingo_id,
         position: target.position,

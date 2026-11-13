@@ -73,7 +73,7 @@ async function openPosition(
 
 // Completes an empty cell with a book: never a joker (completion_source stays null;
 // jokers go through the card routes). Ideas pinned to the cell are used up.
-async function writeBook(
+export async function writeBook(
     tx: Tx,
     userId: string,
     bingoId: string,
@@ -127,6 +127,36 @@ export function logBook(
 }
 
 // Pins a reading idea on an empty cell, without completing it.
+export async function writeSuggestion(
+    tx: Tx,
+    userId: string,
+    bingoId: string,
+    position: number,
+    suggestion: Suggestion,
+) {
+    const { themeId, existingId } = await openPosition(
+        tx,
+        userId,
+        bingoId,
+        position,
+    );
+    return existingId
+        ? tx.userBingoCell.update({
+              where: { id: existingId },
+              data: { ...NO_SUGGESTION, ...suggestion },
+              select: OWN_CELL_SELECT,
+          })
+        : tx.userBingoCell.create({
+              data: {
+                  ...suggestion,
+                  user_bingo_id: bingoId,
+                  position,
+                  theme_id: themeId,
+              },
+              select: OWN_CELL_SELECT,
+          });
+}
+
 export function suggestBook(
     db: Db,
     userId: string,
@@ -134,33 +164,13 @@ export function suggestBook(
     position: number,
     suggestion: Suggestion,
 ) {
-    return db.$transaction(async (tx) => {
-        const { themeId, existingId } = await openPosition(
-            tx,
-            userId,
-            bingoId,
-            position,
-        );
-        return existingId
-            ? tx.userBingoCell.update({
-                  where: { id: existingId },
-                  data: { ...NO_SUGGESTION, ...suggestion },
-                  select: OWN_CELL_SELECT,
-              })
-            : tx.userBingoCell.create({
-                  data: {
-                      ...suggestion,
-                      user_bingo_id: bingoId,
-                      position,
-                      theme_id: themeId,
-                  },
-                  select: OWN_CELL_SELECT,
-              });
-    });
+    return db.$transaction((tx) =>
+        writeSuggestion(tx, userId, bingoId, position, suggestion),
+    );
 }
 
-// The book fields of a cell row; callers set book_title, known non-null there.
-const bookOf = (cell: Omit<Book, "book_title">) => ({
+// The book fields of a cell or library row; callers set book_title, known non-null there.
+export const bookOf = (cell: Omit<Book, "book_title">) => ({
     book_author: cell.book_author,
     book_rating: cell.book_rating,
     book_note: cell.book_note,
@@ -242,25 +252,31 @@ export function moveBook(
 }
 
 // Unpins a reading idea from a cell (the idea itself stays in the library).
+export async function removeSuggestion(
+    tx: Tx,
+    userId: string,
+    cellId: string,
+): Promise<void> {
+    const cell = await tx.userBingoCell.findFirst({
+        where: { id: cellId, user_bingo: { user_id: userId } },
+        select: { completed: true },
+    });
+    if (!cell) throw new HttpError(404, "Not found");
+    // A suggestion-only row has nothing else to keep.
+    if (cell.completed) {
+        await tx.userBingoCell.update({
+            where: { id: cellId },
+            data: NO_SUGGESTION,
+        });
+    } else {
+        await tx.userBingoCell.delete({ where: { id: cellId } });
+    }
+}
+
 export async function clearSuggestion(
     db: Db,
     userId: string,
     cellId: string,
 ): Promise<void> {
-    await db.$transaction(async (tx) => {
-        const cell = await tx.userBingoCell.findFirst({
-            where: { id: cellId, user_bingo: { user_id: userId } },
-            select: { completed: true },
-        });
-        if (!cell) throw new HttpError(404, "Not found");
-        // A suggestion-only row has nothing else to keep.
-        if (cell.completed) {
-            await tx.userBingoCell.update({
-                where: { id: cellId },
-                data: NO_SUGGESTION,
-            });
-        } else {
-            await tx.userBingoCell.delete({ where: { id: cellId } });
-        }
-    });
+    await db.$transaction((tx) => removeSuggestion(tx, userId, cellId));
 }
