@@ -5,7 +5,6 @@ import { app } from "../src/app.js";
 import { prisma } from "../src/db/prisma.js";
 import { addOneMonth } from "../src/services/gridLifecycle.js";
 import {
-    type CardCode,
     createSignedInUser,
     createTestBingo,
     createTestCell,
@@ -13,17 +12,11 @@ import {
     createTestTheme,
     createTestUser,
     ensureCardCatalogue,
+    giveTestCard,
 } from "./fixtures.js";
 
 const DAY = 24 * 60 * 60 * 1000;
 const daysFromNow = (days: number) => new Date(Date.now() + days * DAY);
-
-async function giveCard(userId: string, code: CardCode) {
-    const cards = await ensureCardCatalogue();
-    return prisma.userCard.create({
-        data: { user_id: userId, card_type_id: cards[code] },
-    });
-}
 
 async function grantedCards(userId: string) {
     const cards = await prisma.userCard.findMany({
@@ -114,7 +107,7 @@ describe("POST /bingos/thematic", () => {
     it("unlocks an upcoming template with a grid card, and spends it", async () => {
         const user = await createSignedInUser();
         const template = await thematic({ from: 10, until: 40 });
-        const card = await giveCard(user.id, "grid");
+        const card = await giveTestCard(user.id, "grid");
 
         await user.agent
             .post("/bingos/thematic")
@@ -135,7 +128,7 @@ describe("POST /bingos/thematic", () => {
         ["an expired template", { from: -40, until: -1 }, false],
     ] as const)("refuses %s", async (_label, dates, useGridCard) => {
         const user = await createSignedInUser();
-        await giveCard(user.id, "grid");
+        await giveTestCard(user.id, "grid");
         const template = await thematic(dates);
 
         await user.agent
@@ -385,7 +378,7 @@ describe("POST /bingos/:id/extend", () => {
     it("reopens an expired thematic grid for a month, spending a late card", async () => {
         const user = await createSignedInUser();
         const { userBingoId, templateId } = await expiredThematic(user.id);
-        const card = await giveCard(user.id, "late");
+        const card = await giveTestCard(user.id, "late");
 
         const res = await user.agent
             .post(`/bingos/${userBingoId}/extend`)
@@ -405,7 +398,7 @@ describe("POST /bingos/:id/extend", () => {
 
     it("refuses a grid that hasn't expired, or a constant one", async () => {
         const user = await createSignedInUser();
-        await giveCard(user.id, "late");
+        await giveTestCard(user.id, "late");
         const current = await createTestBingo(user.id, {
             templateId: (await thematic()).id,
         });
@@ -422,8 +415,8 @@ describe("POST /bingos/:id/extend", () => {
     it("reopens a grid only once, even twice at once", async () => {
         const user = await createSignedInUser();
         const { userBingoId } = await expiredThematic(user.id);
-        await giveCard(user.id, "late");
-        await giveCard(user.id, "late");
+        await giveTestCard(user.id, "late");
+        await giveTestCard(user.id, "late");
 
         const results = await Promise.all(
             [1, 2].map(() => user.agent.post(`/bingos/${userBingoId}/extend`)),
@@ -449,7 +442,7 @@ describe("POST /bingos/:id/extend", () => {
 
     it("refuses another user's grid", async () => {
         const user = await createSignedInUser();
-        await giveCard(user.id, "late");
+        await giveTestCard(user.id, "late");
         const { userBingoId } = await expiredThematic(
             (await createTestUser()).id,
         );

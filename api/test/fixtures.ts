@@ -253,3 +253,11 @@ export async function ensureCardCatalogue(): Promise<Record<CardCode, string>> {
         cards.map((card) => [card.code, card.id]),
     ) as Record<CardCode, string>;
 }
+
+// An available card of this type, as if granted by hand.
+export async function giveTestCard(userId: string, code: CardCode) {
+    const cards = await ensureCardCatalogue();
+    return prisma.userCard.create({
+        data: { user_id: userId, card_type_id: cards[code] },
+    });
+}

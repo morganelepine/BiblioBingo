@@ -5,7 +5,7 @@ import {
     type Book,
     bookOf,
     removeSuggestion,
-    writeBook,
+    completeCell,
     writeSuggestion,
 } from "./cells.js";
 
@@ -134,7 +134,7 @@ export function applyUserBook(
 
         if (userBook.status === "read") {
             await tx.userBook.delete({ where: { id } });
-            const cell = await writeBook(tx, userId, target.bingoId, target.position, {
+            const cell = await completeCell(tx, userId, target.bingoId, target.position, {
                 ...bookOf(userBook),
                 book_title: userBook.book_title,
             });

@@ -71,14 +71,24 @@ async function openPosition(
     return { themeId: templateCell.theme_id, existingId: existing?.id };
 }
 
-// Completes an empty cell with a book: never a joker (completion_source stays null;
-// jokers go through the card routes). Ideas pinned to the cell are used up.
-export async function writeBook(
+const NO_BOOK = {
+    book_title: null,
+    book_author: null,
+    book_rating: null,
+    book_note: null,
+    cover_url: null,
+    read_at: null,
+};
+
+// Completes an empty cell of an open grid, with a book or with a joker
+// (completion_source is only ever set here, never by the client).
+// Ideas pinned to the cell as a suggestion are used up.
+export async function completeCell(
     tx: Tx,
     userId: string,
     bingoId: string,
     position: number,
-    book: Book,
+    content: Book | "joker",
 ) {
     const { themeId, existingId } = await openPosition(
         tx,
@@ -87,10 +97,11 @@ export async function writeBook(
         position,
     );
     const data = {
-        ...book,
+        ...(content === "joker"
+            ? { ...NO_BOOK, completion_source: "joker" }
+            : { ...content, completion_source: null }),
         ...NO_SUGGESTION,
         completed: true,
-        completion_source: null,
     };
 
     const cell = existingId
@@ -122,7 +133,7 @@ export function logBook(
     book: Book,
 ) {
     return db.$transaction((tx) =>
-        writeBook(tx, userId, bingoId, position, book),
+        completeCell(tx, userId, bingoId, position, book),
     );
 }
 
@@ -244,7 +255,7 @@ export function moveBook(
             throw new HttpError(409, "No book to move");
 
         await tx.userBingoCell.delete({ where: { id: source.id } });
-        return writeBook(tx, userId, target.bingoId, target.position, {
+        return completeCell(tx, userId, target.bingoId, target.position, {
             ...bookOf(source),
             book_title: source.book_title,
         });
