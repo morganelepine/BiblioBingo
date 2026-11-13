@@ -18,8 +18,13 @@ export function signUp(email: string) {
         .send({ email, password: PASSWORD, name: "Test" });
 }
 
-export function signIn(email: string, password = PASSWORD) {
-    return request(app)
+// `client` can be a request.agent(app), which then keeps the session cookie.
+export function signIn(
+    email: string,
+    password = PASSWORD,
+    client: { post(url: string): request.Test } = request(app),
+) {
+    return client
         .post("/api/auth/sign-in/email")
         .set("Origin", ORIGIN)
         .send({ email, password });

@@ -1,0 +1,209 @@
+import { randomUUID } from "node:crypto";
+import { hashPassword } from "better-auth/crypto";
+import request from "supertest";
+import { app } from "../src/app.js";
+import { prisma } from "../src/db/prisma.js";
+import type {
+    BingoTemplateKind,
+    Prisma,
+    ThemeCategory,
+} from "../src/generated/prisma/client.js";
+import { PASSWORD, signIn } from "./support.js";
+
+// Port of supabase/functions/_shared/testSupport.ts. Every row created here is
+// deleted after each test by cleanupFixtures (registered in test/setupFixtures.ts),
+// so fixtures belong in the test itself, not in beforeAll.
+// The test database has no seeded catalogue: themes, templates and badges are
+// created per test; cards, looked up by code, by ensureCardCatalogue.
+
+const created = {
+    users: [] as string[],
+    templates: [] as string[],
+    themes: [] as string[],
+    badges: [] as string[],
+};
+
+// Users first: their cascade removes the grids that block template deletion
+// (ON DELETE RESTRICT), then templates, which block their themes.
+// Skips empty lists: most tests create few kinds of rows, and each query is a round trip.
+export async function cleanupFixtures(): Promise<void> {
+    const ids = (list: string[]) => ({ where: { id: { in: list.splice(0) } } });
+    if (created.users.length) await prisma.user.deleteMany(ids(created.users));
+    if (created.templates.length) await prisma.bingoTemplate.deleteMany(ids(created.templates));
+    if (created.themes.length) await prisma.theme.deleteMany(ids(created.themes));
+    if (created.badges.length) await prisma.badge.deleteMany(ids(created.badges));
+}
+
+// A user and a bare profile, as the Supabase trigger used to create them
+// (no main grid). `profile: false` leaves the profile to the code under test.
+export async function createTestUser(
+    options: { profile?: boolean } = {},
+): Promise<{ id: string; email: string }> {
+    const id = randomUUID();
+    const email = `test-${id}@example.com`;
+    await prisma.user.create({
+        data: { id, email, name: "", emailVerified: true },
+    });
+    created.users.push(id);
+    if (options.profile ?? true) await prisma.profile.create({ data: { id } });
+    return { id, email };
+}
+
+// Hashing is deliberately slow: done once for every signed-in test user.
+let passwordHash: Promise<string> | undefined;
+
+// A user with a password, already signed in: `agent` sends the session cookie.
+export async function createSignedInUser(): Promise<{
+    id: string;
+    agent: ReturnType<typeof request.agent>;
+}> {
+    const user = await createTestUser();
+    passwordHash ??= hashPassword(PASSWORD);
+    await prisma.account.create({
+        data: {
+            id: randomUUID(),
+            accountId: user.id,
+            providerId: "credential",
+            userId: user.id,
+            password: await passwordHash,
+        },
+    });
+    const agent = request.agent(app);
+    await signIn(user.email, PASSWORD, agent).expect(200);
+    return { id: user.id, agent };
+}
+
+export async function createTestTheme(
+    category: ThemeCategory = "genre",
+    data: Partial<Prisma.ThemeCreateInput> = {},
+): Promise<string> {
+    const theme = await prisma.theme.create({
+        data: { label: `[test] ${randomUUID()}`, category, ...data },
+    });
+    created.themes.push(theme.id);
+    return theme.id;
+}
+
+const DAY = 24 * 60 * 60 * 1000;
+
+export async function createTestTemplate(
+    options: {
+        kind?: BingoTemplateKind;
+        gridSize?: number;
+        validFrom?: Date;
+        validUntil?: Date;
+        // Template cells, by position.
+        themeIds?: string[];
+    } = {},
+): Promise<{ id: string; title: string }> {
+    const template = await prisma.bingoTemplate.create({
+        data: {
+            title: `[test] ${randomUUID()}`,
+            kind: options.kind ?? "constant",
+            grid_size: options.gridSize ?? 12,
+            valid_from: options.validFrom ?? new Date(Date.now() - 30 * DAY),
+            valid_until: options.validUntil ?? new Date(Date.now() + 300 * DAY),
+            cells: {
+                create: (options.themeIds ?? []).map((theme_id, position) => ({
+                    position,
+                    theme_id,
+                })),
+            },
+        },
+        select: { id: true, title: true },
+    });
+    created.templates.push(template.id);
+    return template;
+}
+
+// A grid on its own new template. `isMain` also makes it the profile's main grid,
+// which the old sync_main_bingo_is_main trigger kept consistent.
+export async function createTestBingo(
+    userId: string,
+    options: {
+        gridSize?: number;
+        isMain?: boolean;
+        createdAt?: Date;
+        kind?: BingoTemplateKind;
+        templateId?: string;
+    } = {},
+): Promise<{ userBingoId: string; templateId: string }> {
+    const gridSize = options.gridSize ?? 12;
+    const templateId =
+        options.templateId ??
+        (await createTestTemplate({ kind: options.kind, gridSize })).id;
+
+    const bingo = await prisma.userBingo.create({
+        data: {
+            user_id: userId,
+            template_id: templateId,
+            title: `[test] ${randomUUID()}`,
+            grid_size: gridSize,
+            is_main: options.isMain ?? false,
+            created_at: options.createdAt,
+        },
+        select: { id: true },
+    });
+    if (options.isMain) {
+        await prisma.profile.update({
+            where: { id: userId },
+            data: { main_user_bingo_id: bingo.id, main_grid_size: gridSize },
+        });
+    }
+    return { userBingoId: bingo.id, templateId };
+}
+
+export async function createTestCell(
+    userBingoId: string,
+    themeId: string,
+    position: number,
+    data: Partial<Prisma.UserBingoCellUncheckedCreateInput> = {},
+): Promise<string> {
+    const cell = await prisma.userBingoCell.create({
+        data: {
+            user_bingo_id: userBingoId,
+            theme_id: themeId,
+            position,
+            ...data,
+        },
+        select: { id: true },
+    });
+    return cell.id;
+}
+
+// A disposable badge, for criteria the real catalogue makes impractical to reach.
+export async function createTestBadge(
+    criteria: Prisma.InputJsonValue,
+): Promise<{ id: string; code: string }> {
+    const code = `test-badge-${randomUUID()}`;
+    const badge = await prisma.badge.create({
+        data: { code, label: code, description: code, criteria },
+        select: { id: true, code: true },
+    });
+    created.badges.push(badge.id);
+    return badge;
+}
+
+const CARD_CODES = ["joker", "reco", "grid", "late", "flashback", "swap"] as const;
+export type CardCode = (typeof CARD_CODES)[number];
+
+// Services find card types by code, so these rows are shared and never deleted.
+export async function ensureCardCatalogue(): Promise<Record<CardCode, string>> {
+    await prisma.card.createMany({
+        data: CARD_CODES.map((code) => ({
+            code,
+            label: code,
+            description: code,
+            coming_soon: code === "swap",
+        })),
+        skipDuplicates: true,
+    });
+    const cards = await prisma.card.findMany({
+        where: { code: { in: [...CARD_CODES] } },
+        select: { id: true, code: true },
+    });
+    return Object.fromEntries(cards.map((card) => [card.code, card.id])) as Record<
+        CardCode,
+        string
+    >;
+}
