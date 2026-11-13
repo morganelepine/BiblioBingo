@@ -1,4 +1,5 @@
 import type { Db } from "../db/prisma.js";
+import { currentConstantEdition } from "./templates.js";
 
 const STARTER_GRID_SIZE = 12;
 
@@ -8,8 +9,6 @@ export async function createProfileForNewUser(
     db: Db,
     userId: string,
 ): Promise<void> {
-    const today = new Date();
-
     await db.$transaction(async (tx) => {
         const profile = await tx.profile.upsert({
             where: { id: userId },
@@ -20,14 +19,7 @@ export async function createProfileForNewUser(
         if (profile.main_user_bingo_id) return;
 
         const template = await tx.bingoTemplate.findFirst({
-            where: {
-                kind: "constant",
-                grid_size: STARTER_GRID_SIZE,
-                archived_at: null,
-                valid_from: { lte: today },
-                valid_until: { gte: today },
-            },
-            orderBy: { valid_from: "desc" },
+            ...currentConstantEdition(STARTER_GRID_SIZE),
             select: { id: true, title: true },
         });
         if (!template) return;

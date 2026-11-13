@@ -7,6 +7,7 @@ import { env } from "./env.js";
 import { jsonReplacer } from "./lib/json.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 import { requestLogger } from "./middleware/requestLogger.js";
+import { routes } from "./routes/index.js";
 
 Sentry.init({
     dsn: env.SENTRY_DSN,
@@ -32,6 +33,8 @@ app.use(express.json({ limit: "100kb" }));
 app.get("/health", (_req, res) => {
     res.json({ ok: true });
 });
+
+app.use(routes);
 
 app.use(notFound);
 app.use(errorHandler);

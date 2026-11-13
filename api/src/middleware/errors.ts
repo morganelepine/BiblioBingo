@@ -28,6 +28,8 @@ export async function errorHandler(
     // A Vercel function can be frozen as soon as it responds: flush first,
     // like the Edge Functions did. Only costs time on this rare 500 path.
     await Sentry.flush(2000);
+    // A publicly cacheable route must not get a transient failure cached.
+    res.set("Cache-Control", "no-store");
     res.status(500).json({ error: "Internal error" });
 }
 
