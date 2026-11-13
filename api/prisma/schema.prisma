@@ -117,10 +117,10 @@ enum ThemeCategory {
 }
 
 enum ThemePeriod {
-  printemps
-  ete       @map("été")
-  automne
-  hiver
+  spring
+  summer
+  autumn
+  winter
 
   @@map("theme_period")
 }
