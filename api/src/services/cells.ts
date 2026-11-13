@@ -168,8 +168,27 @@ const bookOf = (cell: Omit<Book, "book_title">) => ({
     read_at: cell.read_at,
 });
 
-// Unchecks a cell. Its book isn't lost: it goes back to the library as a read
-// book not yet placed (returned, for the app's cache). A joker is lost.
+// Copies the books of the matching cells to the library, as read books not yet placed,
+// before those cells go away. Jokers carry no book and are lost.
+export async function returnBooksToLibrary(
+    tx: Tx,
+    userId: string,
+    cells: Prisma.UserBingoCellWhereInput,
+) {
+    const withBooks = await tx.userBingoCell.findMany({
+        where: { ...cells, completed: true, book_title: { not: null } },
+    });
+    return tx.userBook.createManyAndReturn({
+        data: withBooks.map((cell) => ({
+            ...bookOf(cell),
+            book_title: cell.book_title!,
+            user_id: userId,
+            status: "read" as const,
+        })),
+    });
+}
+
+// Unchecks a cell. Its book goes back to the library (returned, for the app's cache).
 export function clearCell(
     db: Db,
     userId: string,
@@ -183,22 +202,15 @@ export function clearCell(
                 position,
                 user_bingo: { user_id: userId },
             },
+            select: { id: true },
         });
         if (!cell) throw new HttpError(404, "Not found");
 
-        const userBook =
-            cell.completed && cell.book_title
-                ? await tx.userBook.create({
-                      data: {
-                          ...bookOf(cell),
-                          book_title: cell.book_title,
-                          user_id: userId,
-                          status: "read",
-                      },
-                  })
-                : null;
+        const [userBook] = await returnBooksToLibrary(tx, userId, {
+            id: cell.id,
+        });
         await tx.userBingoCell.delete({ where: { id: cell.id } });
-        return { user_book: userBook };
+        return { user_book: userBook ?? null };
     });
 }
 

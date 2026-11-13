@@ -61,7 +61,13 @@ export async function evaluateCellBadges(
     const cell = await db.userBingoCell.findUnique({
         where: { id: cellId },
         select: {
-            user_bingo: { select: { id: true, user_id: true, is_main: true } },
+            user_bingo: {
+                select: {
+                    id: true,
+                    user_id: true,
+                    main_of: { select: { id: true } },
+                },
+            },
         },
     });
     if (cell?.user_bingo.user_id !== callerId) {
@@ -76,7 +82,7 @@ export async function evaluateCellBadges(
     const [badges] = await Promise.all([
         awardBadges(db, callerId, {
             ...values,
-            ...(bingo.is_main && { grid_categories_covered }),
+            ...(bingo.main_of && { grid_categories_covered }),
         }),
         awardMilestoneCards(db, callerId, counters.books_read_count),
     ]);

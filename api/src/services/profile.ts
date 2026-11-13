@@ -2,6 +2,7 @@ import type { Db } from "../db/prisma.js";
 import { Prisma } from "../generated/prisma/client.js";
 import { HttpError } from "../lib/httpError.js";
 import { awardBadges, type Badge } from "./badges.js";
+import { grantCardsOnce } from "./cardInventory.js";
 
 // What the app reads of its own profile.
 // Never the reminder/feedback bookkeeping.
@@ -84,16 +85,6 @@ export async function respondToReviewPrompt(
         });
         if (count === 0 || !liked) return;
 
-        const joker = await tx.card.findUniqueOrThrow({
-            where: { code: "joker" },
-            select: { id: true },
-        });
-        await tx.userCard.create({
-            data: {
-                user_id: userId,
-                card_type_id: joker.id,
-                granted_reason: "review_prompt",
-            },
-        });
+        await grantCardsOnce(tx, userId, ["joker"], "review_prompt");
     });
 }

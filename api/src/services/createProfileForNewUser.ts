@@ -30,7 +30,6 @@ export async function createProfileForNewUser(
                 template_id: template.id,
                 title: template.title,
                 grid_size: STARTER_GRID_SIZE,
-                is_main: true,
             },
             select: { id: true },
         });

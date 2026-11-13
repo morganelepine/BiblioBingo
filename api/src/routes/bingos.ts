@@ -11,6 +11,12 @@ import {
     suggestBook,
 } from "../services/cells.js";
 import { assertFriendship } from "../services/friends.js";
+import {
+    addThematicBingo,
+    extendExpiredBingo,
+    removeBingo,
+    resizeMainBingo,
+} from "../services/gridLifecycle.js";
 import { bookFields, uuidParam } from "./schemas.js";
 
 export const bingoRoutes = Router();
@@ -101,4 +107,36 @@ bingoRoutes.delete("/cells/:id/suggestion", requireAuth, async (req, res) => {
     const { id } = uuidParam.parse(req.params);
     await clearSuggestion(prisma, currentUser(req).id, id);
     res.status(204).end();
+});
+
+// Returns the books put back in the library.
+bingoRoutes.delete("/bingos/:id", requireAuth, async (req, res) => {
+    const { id } = uuidParam.parse(req.params);
+    res.json(await removeBingo(prisma, currentUser(req).id, id));
+});
+
+const mainSize = z
+    .object({ grid_size: z.union([6, 12, 24, 36, 48, 60].map((size) => z.literal(size))) })
+    .strict();
+
+bingoRoutes.patch("/bingos/main", requireAuth, async (req, res) => {
+    const { grid_size } = mainSize.parse(req.body);
+    await resizeMainBingo(prisma, currentUser(req).id, grid_size);
+    res.status(204).end();
+});
+
+const thematicGrid = z
+    .object({ template_id: z.uuid(), use_grid_card: z.boolean().default(false) })
+    .strict();
+
+bingoRoutes.post("/bingos/thematic", requireAuth, async (req, res) => {
+    const { template_id, use_grid_card } = thematicGrid.parse(req.body);
+    res.status(201).json(
+        await addThematicBingo(prisma, currentUser(req).id, template_id, use_grid_card),
+    );
+});
+
+bingoRoutes.post("/bingos/:id/extend", requireAuth, async (req, res) => {
+    const { id } = uuidParam.parse(req.params);
+    res.json(await extendExpiredBingo(prisma, currentUser(req).id, id));
 });

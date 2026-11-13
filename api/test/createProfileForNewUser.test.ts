@@ -28,7 +28,6 @@ describe("createProfileForNewUser", () => {
         expect(profile.main_user_bingo).toMatchObject({
             template_id: current.id,
             grid_size: 12,
-            is_main: true,
         });
     });
 

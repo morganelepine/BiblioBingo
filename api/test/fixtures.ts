@@ -29,9 +29,12 @@ const created = {
 export async function cleanupFixtures(): Promise<void> {
     const ids = (list: string[]) => ({ where: { id: { in: list.splice(0) } } });
     if (created.users.length) await prisma.user.deleteMany(ids(created.users));
-    if (created.templates.length) await prisma.bingoTemplate.deleteMany(ids(created.templates));
-    if (created.themes.length) await prisma.theme.deleteMany(ids(created.themes));
-    if (created.badges.length) await prisma.badge.deleteMany(ids(created.badges));
+    if (created.templates.length)
+        await prisma.bingoTemplate.deleteMany(ids(created.templates));
+    if (created.themes.length)
+        await prisma.theme.deleteMany(ids(created.themes));
+    if (created.badges.length)
+        await prisma.badge.deleteMany(ids(created.badges));
 }
 
 // A user and a bare profile, as the Supabase trigger used to create them
@@ -46,7 +49,9 @@ export async function createTestUser(
     });
     created.users.push(id);
     if (options.profile ?? true) {
-        await prisma.profile.create({ data: { id, username: options.username } });
+        await prisma.profile.create({
+            data: { id, username: options.username },
+        });
     }
     return { id, email };
 }
@@ -120,8 +125,8 @@ export async function createTestTemplate(
     return template;
 }
 
-// A grid on its own new template. `isMain` also makes it the profile's main grid,
-// which the old sync_main_bingo_is_main trigger kept consistent.
+// A grid on its own new template (or `templateId`'s).
+// `isMain` makes it the profile's main grid.
 export async function createTestBingo(
     userId: string,
     options: {
@@ -143,7 +148,6 @@ export async function createTestBingo(
             template_id: templateId,
             title: `[test] ${randomUUID()}`,
             grid_size: gridSize,
-            is_main: options.isMain ?? false,
             created_at: options.createdAt,
         },
         select: { id: true },
@@ -201,7 +205,14 @@ export async function createTestBadge(
     return badge;
 }
 
-const CARD_CODES = ["joker", "reco", "grid", "late", "flashback", "swap"] as const;
+const CARD_CODES = [
+    "joker",
+    "reco",
+    "grid",
+    "late",
+    "flashback",
+    "swap",
+] as const;
 export type CardCode = (typeof CARD_CODES)[number];
 
 // Services find card types by code, so these rows are shared and never deleted.
@@ -219,8 +230,7 @@ export async function ensureCardCatalogue(): Promise<Record<CardCode, string>> {
         where: { code: { in: [...CARD_CODES] } },
         select: { id: true, code: true },
     });
-    return Object.fromEntries(cards.map((card) => [card.code, card.id])) as Record<
-        CardCode,
-        string
-    >;
+    return Object.fromEntries(
+        cards.map((card) => [card.code, card.id]),
+    ) as Record<CardCode, string>;
 }
