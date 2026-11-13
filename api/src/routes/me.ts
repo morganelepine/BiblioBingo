@@ -9,7 +9,7 @@ import {
     respondToReviewPrompt,
     updateOwnProfile,
 } from "../services/profile.js";
-import { BADGE_SELECT } from "../services/badges.js";
+import { USER_BADGE_SELECT } from "../services/badges.js";
 
 export const meRoutes = Router();
 meRoutes.use("/me", requireAuth);
@@ -69,11 +69,7 @@ meRoutes.get("/me/badges", async (req, res) => {
     const badges = await prisma.userBadge.findMany({
         where: { user_id: currentUser(req).id },
         orderBy: { earned_at: "desc" },
-        select: {
-            id: true,
-            earned_at: true,
-            badge: { select: BADGE_SELECT },
-        },
+        select: USER_BADGE_SELECT,
     });
     res.json(badges);
 });

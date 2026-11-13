@@ -33,6 +33,13 @@ export const BADGE_SELECT = {
     criteria: true,
 } as const satisfies Prisma.BadgeSelect;
 
+// A badge someone earned, as the profile screens list it.
+export const USER_BADGE_SELECT = {
+    id: true,
+    earned_at: true,
+    badge: { select: BADGE_SELECT },
+} as const satisfies Prisma.UserBadgeSelect;
+
 // Current value of each metric being evaluated. A metric left out is not evaluated;
 // a threshold-less badge is earned as soon as its metric is passed.
 export type MetricValues = Partial<Record<BadgeMetric, number>>;

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { catalogueRoutes } from "./catalogue.js";
 import { cellRoutes } from "./cells.js";
+import { friendRoutes } from "./friends.js";
 import { meRoutes } from "./me.js";
 import { publicRoutes } from "./public.js";
 
@@ -9,3 +10,4 @@ routes.use(publicRoutes);
 routes.use(catalogueRoutes);
 routes.use(cellRoutes);
 routes.use(meRoutes);
+routes.use(friendRoutes);

@@ -37,7 +37,7 @@ export async function cleanupFixtures(): Promise<void> {
 // A user and a bare profile, as the Supabase trigger used to create them
 // (no main grid). `profile: false` leaves the profile to the code under test.
 export async function createTestUser(
-    options: { profile?: boolean } = {},
+    options: { profile?: boolean; username?: string } = {},
 ): Promise<{ id: string; email: string }> {
     const id = randomUUID();
     const email = `test-${id}@example.com`;
@@ -45,7 +45,9 @@ export async function createTestUser(
         data: { id, email, name: "", emailVerified: true },
     });
     created.users.push(id);
-    if (options.profile ?? true) await prisma.profile.create({ data: { id } });
+    if (options.profile ?? true) {
+        await prisma.profile.create({ data: { id, username: options.username } });
+    }
     return { id, email };
 }
 
@@ -53,11 +55,13 @@ export async function createTestUser(
 let passwordHash: Promise<string> | undefined;
 
 // A user with a password, already signed in: `agent` sends the session cookie.
-export async function createSignedInUser(): Promise<{
+export async function createSignedInUser(
+    options: { username?: string } = {},
+): Promise<{
     id: string;
     agent: ReturnType<typeof request.agent>;
 }> {
-    const user = await createTestUser();
+    const user = await createTestUser(options);
     passwordHash ??= hashPassword(PASSWORD);
     await prisma.account.create({
         data: {
@@ -169,6 +173,19 @@ export async function createTestCell(
         select: { id: true },
     });
     return cell.id;
+}
+
+// Deleted with either user (cascade through their profile).
+export async function createTestFriendship(
+    requesterId: string,
+    addresseeId: string,
+    status: "pending" | "accepted" = "accepted",
+): Promise<string> {
+    const friendship = await prisma.friendship.create({
+        data: { requester_id: requesterId, addressee_id: addresseeId, status },
+        select: { id: true },
+    });
+    return friendship.id;
 }
 
 // A disposable badge, for criteria the real catalogue makes impractical to reach.
