@@ -13,10 +13,9 @@ import {
     searchProfiles,
     sendFriendRequest,
 } from "../services/friends.js";
+import { uuidParam } from "./schemas.js";
 
 export const friendRoutes = Router();
-
-const idParams = z.object({ id: z.uuid() });
 
 friendRoutes.get("/friendships", requireAuth, async (req, res) => {
     res.json(await listFriendships(prisma, currentUser(req).id));
@@ -30,19 +29,19 @@ friendRoutes.post("/friendships", requireAuth, async (req, res) => {
 });
 
 friendRoutes.post("/friendships/:id/accept", requireAuth, async (req, res) => {
-    const { id } = idParams.parse(req.params);
+    const { id } = uuidParam.parse(req.params);
     await acceptFriendRequest(prisma, id, currentUser(req).id);
     res.status(204).end();
 });
 
 friendRoutes.delete("/friendships/:id", requireAuth, async (req, res) => {
-    const { id } = idParams.parse(req.params);
+    const { id } = uuidParam.parse(req.params);
     await deleteFriendship(prisma, id, currentUser(req).id);
     res.status(204).end();
 });
 
 friendRoutes.post("/friendships/:id/evaluate-badges", requireAuth, async (req, res) => {
-    const { id } = idParams.parse(req.params);
+    const { id } = uuidParam.parse(req.params);
     res.json(await evaluateFriendshipBadge(prisma, id, currentUser(req).id));
 });
 
@@ -61,7 +60,7 @@ friendRoutes.get(
 
 // Readable once a request exists either way, so a pending request shows who it's from.
 friendRoutes.get("/friends/:id/profile", requireAuth, async (req, res) => {
-    const { id } = idParams.parse(req.params);
+    const { id } = uuidParam.parse(req.params);
     await assertFriendship(prisma, currentUser(req).id, id, ["pending", "accepted"]);
     res.json(
         await prisma.profile.findUniqueOrThrow({
@@ -77,7 +76,7 @@ friendRoutes.get("/friends/:id/profile", requireAuth, async (req, res) => {
 });
 
 friendRoutes.get("/friends/:id/badges", requireAuth, async (req, res) => {
-    const { id } = idParams.parse(req.params);
+    const { id } = uuidParam.parse(req.params);
     await assertFriendship(prisma, currentUser(req).id, id);
     res.json(
         await prisma.userBadge.findMany({

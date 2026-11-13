@@ -1,0 +1,254 @@
+import type { Db } from "../db/prisma.js";
+import type { Prisma } from "../generated/prisma/client.js";
+import { HttpError } from "../lib/httpError.js";
+import { isExpired, OWN_CELL_SELECT } from "./bingos.js";
+
+type Tx = Prisma.TransactionClient;
+
+export type Book = {
+    book_title: string;
+    book_author?: string | null;
+    book_rating?: number | Prisma.Decimal | null;
+    book_note?: string | null;
+    cover_url?: string | null;
+    read_at?: Date | null;
+};
+
+export type Suggestion = {
+    suggested_book_title: string;
+    suggested_book_author?: string | null;
+    suggested_cover_url?: string | null;
+};
+
+const NO_SUGGESTION = {
+    suggested_book_title: null,
+    suggested_book_author: null,
+    suggested_cover_url: null,
+};
+
+// The caller's grid, still open, and the theme of one of its positions.
+// The theme comes from the template, never from the client: it decides which
+// category badges a book counts towards.
+async function openPosition(
+    tx: Tx,
+    userId: string,
+    bingoId: string,
+    position: number,
+) {
+    const bingo = await tx.userBingo.findFirst({
+        where: { id: bingoId, user_id: userId },
+        select: {
+            id: true,
+            grid_size: true,
+            template_id: true,
+            extended_until: true,
+            template: { select: { valid_until: true } },
+        },
+    });
+    if (!bingo) throw new HttpError(404, "Not found");
+    if (isExpired(bingo)) throw new HttpError(409, "Grid expired");
+
+    const templateCell =
+        position < bingo.grid_size
+            ? await tx.bingoTemplateCell.findUnique({
+                  where: {
+                      template_id_position: {
+                          template_id: bingo.template_id,
+                          position,
+                      },
+                  },
+                  select: { theme_id: true },
+              })
+            : null;
+    if (!templateCell) throw new HttpError(404, "Not found");
+
+    const existing = await tx.userBingoCell.findUnique({
+        where: { user_bingo_id_position: { user_bingo_id: bingoId, position } },
+        select: { id: true, completed: true },
+    });
+    if (existing?.completed) throw new HttpError(409, "Cell already completed");
+
+    return { themeId: templateCell.theme_id, existingId: existing?.id };
+}
+
+// Completes an empty cell with a book: never a joker (completion_source stays null;
+// jokers go through the card routes). Ideas pinned to the cell are used up.
+async function writeBook(
+    tx: Tx,
+    userId: string,
+    bingoId: string,
+    position: number,
+    book: Book,
+) {
+    const { themeId, existingId } = await openPosition(
+        tx,
+        userId,
+        bingoId,
+        position,
+    );
+    const data = {
+        ...book,
+        ...NO_SUGGESTION,
+        completed: true,
+        completion_source: null,
+    };
+
+    const cell = existingId
+        ? await tx.userBingoCell.update({
+              where: { id: existingId },
+              data,
+              select: OWN_CELL_SELECT,
+          })
+        : await tx.userBingoCell.create({
+              data: {
+                  ...data,
+                  user_bingo_id: bingoId,
+                  position,
+                  theme_id: themeId,
+              },
+              select: OWN_CELL_SELECT,
+          });
+    await tx.userBook.deleteMany({
+        where: { user_id: userId, linked_cell_id: cell.id },
+    });
+    return cell;
+}
+
+export function logBook(
+    db: Db,
+    userId: string,
+    bingoId: string,
+    position: number,
+    book: Book,
+) {
+    return db.$transaction((tx) =>
+        writeBook(tx, userId, bingoId, position, book),
+    );
+}
+
+// Pins a reading idea on an empty cell, without completing it.
+export function suggestBook(
+    db: Db,
+    userId: string,
+    bingoId: string,
+    position: number,
+    suggestion: Suggestion,
+) {
+    return db.$transaction(async (tx) => {
+        const { themeId, existingId } = await openPosition(
+            tx,
+            userId,
+            bingoId,
+            position,
+        );
+        return existingId
+            ? tx.userBingoCell.update({
+                  where: { id: existingId },
+                  data: { ...NO_SUGGESTION, ...suggestion },
+                  select: OWN_CELL_SELECT,
+              })
+            : tx.userBingoCell.create({
+                  data: {
+                      ...suggestion,
+                      user_bingo_id: bingoId,
+                      position,
+                      theme_id: themeId,
+                  },
+                  select: OWN_CELL_SELECT,
+              });
+    });
+}
+
+// The book fields of a cell row; callers set book_title, known non-null there.
+const bookOf = (cell: Omit<Book, "book_title">) => ({
+    book_author: cell.book_author,
+    book_rating: cell.book_rating,
+    book_note: cell.book_note,
+    cover_url: cell.cover_url,
+    read_at: cell.read_at,
+});
+
+// Unchecks a cell. Its book isn't lost: it goes back to the library as a read
+// book not yet placed (returned, for the app's cache). A joker is lost.
+export function clearCell(
+    db: Db,
+    userId: string,
+    bingoId: string,
+    position: number,
+) {
+    return db.$transaction(async (tx) => {
+        const cell = await tx.userBingoCell.findFirst({
+            where: {
+                user_bingo_id: bingoId,
+                position,
+                user_bingo: { user_id: userId },
+            },
+        });
+        if (!cell) throw new HttpError(404, "Not found");
+
+        const userBook =
+            cell.completed && cell.book_title
+                ? await tx.userBook.create({
+                      data: {
+                          ...bookOf(cell),
+                          book_title: cell.book_title,
+                          user_id: userId,
+                          status: "read",
+                      },
+                  })
+                : null;
+        await tx.userBingoCell.delete({ where: { id: cell.id } });
+        return { user_book: userBook };
+    });
+}
+
+// Moves a logged book to another open cell, in any of the caller's grids.
+// Jokers move through the card route (its audit trail follows the cell).
+export function moveBook(
+    db: Db,
+    userId: string,
+    cellId: string,
+    target: { bingoId: string; position: number },
+) {
+    return db.$transaction(async (tx) => {
+        const source = await tx.userBingoCell.findFirst({
+            where: { id: cellId, user_bingo: { user_id: userId } },
+        });
+        if (!source) throw new HttpError(404, "Not found");
+        if (source.completion_source === "joker") {
+            throw new HttpError(409, "Jokers move with the joker card");
+        }
+        if (!source.completed || !source.book_title)
+            throw new HttpError(409, "No book to move");
+
+        await tx.userBingoCell.delete({ where: { id: source.id } });
+        return writeBook(tx, userId, target.bingoId, target.position, {
+            ...bookOf(source),
+            book_title: source.book_title,
+        });
+    });
+}
+
+// Unpins a reading idea from a cell (the idea itself stays in the library).
+export async function clearSuggestion(
+    db: Db,
+    userId: string,
+    cellId: string,
+): Promise<void> {
+    await db.$transaction(async (tx) => {
+        const cell = await tx.userBingoCell.findFirst({
+            where: { id: cellId, user_bingo: { user_id: userId } },
+            select: { completed: true },
+        });
+        if (!cell) throw new HttpError(404, "Not found");
+        // A suggestion-only row has nothing else to keep.
+        if (cell.completed) {
+            await tx.userBingoCell.update({
+                where: { id: cellId },
+                data: NO_SUGGESTION,
+            });
+        } else {
+            await tx.userBingoCell.delete({ where: { id: cellId } });
+        }
+    });
+}
