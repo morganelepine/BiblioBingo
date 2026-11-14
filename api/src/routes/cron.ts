@@ -9,20 +9,23 @@ import { renewConstantBingos, sendInactivityReminders } from "../services/cron.j
 export const cronRoutes = Router();
 cronRoutes.use("/cron", requireCron);
 
-// Partial failures don't fail the run: they're reported to Sentry instead,
-// since nothing reads the response.
-function reportFailures(job: string, failed: number): void {
-    if (failed > 0) Sentry.captureMessage(`${job}: ${failed} failed`, "warning");
+// Nothing reads a schedule's response: every run logs its summary (empty
+// runs included), and partial failures go to Sentry without failing the run.
+function report(job: string, result: { failed: number }): void {
+    console.log(`${job}: ${JSON.stringify(result)}`);
+    if (result.failed > 0) {
+        Sentry.captureMessage(`${job}: ${result.failed} failed`, "warning");
+    }
 }
 
 cronRoutes.get("/cron/renew-constant-bingo", async (_req, res) => {
     const result = await renewConstantBingos(prisma);
-    reportFailures("renew-constant-bingo", result.failed);
+    report("renew-constant-bingo", result);
     res.json(result);
 });
 
 cronRoutes.get("/cron/send-inactivity-reminders", async (_req, res) => {
     const result = await sendInactivityReminders(prisma, sendExpoPush);
-    reportFailures("send-inactivity-reminders", result.failed);
+    report("send-inactivity-reminders", result);
     res.json(result);
 });

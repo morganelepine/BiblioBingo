@@ -59,15 +59,10 @@ export async function renewConstantBingos(
     const results = await Promise.allSettled(renewals);
     const failures = results.filter((result) => result.status === "rejected");
     for (const failure of failures) console.error(failure.reason);
-    // Logged so the summary shows in Vercel's logs: nothing reads the schedule's response.
-    const outcome = {
+    return {
         renewed: results.length - failures.length,
         failed: failures.length,
     };
-    console.log(
-        `renew-constant-bingo: ${outcome.renewed} renewed, ${outcome.failed} failed`,
-    );
-    return outcome;
 }
 
 const REMINDER = {
@@ -127,12 +122,5 @@ export async function sendInactivityReminders(
             : [`push failed for user ${due[index]!.id}: ${result.error}`],
     );
     for (const failure of failures) console.error(failure);
-    const outcome = {
-        sent: due.length - failures.length,
-        failed: failures.length,
-    };
-    console.log(
-        `send-inactivity-reminders: ${outcome.sent} sent, ${outcome.failed} failed`,
-    );
-    return outcome;
+    return { sent: due.length - failures.length, failed: failures.length };
 }
