@@ -206,6 +206,18 @@ describe("sendInactivityReminders", () => {
         expect(push.sent).toEqual([]);
     });
 
+    it("reminds a user once even when the run happens twice at once", async () => {
+        await idleUser(40);
+        const push = fakePush();
+
+        await Promise.all([
+            sendInactivityReminders(prisma, push.sender),
+            sendInactivityReminders(prisma, push.sender),
+        ]);
+
+        expect(push.sent).toHaveLength(1);
+    });
+
     it("counts failed pushes, still stamping them so they're retried next month", async () => {
         const ok = await idleUser(40);
         const broken = await idleUser(40);

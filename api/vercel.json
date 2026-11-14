@@ -1,8 +1,16 @@
 {
   "framework": "express",
   "regions": ["fra1"],
-  "crons": [
-    { "path": "/cron/renew-constant-bingo", "schedule": "0 3 * * *" },
-    { "path": "/cron/send-inactivity-reminders", "schedule": "0 9 * * *" }
-  ]
+  "schedules": {
+    "renew-constant-bingo": {
+      "schedule": "0 3 * * *",
+      "path": "/cron/renew-constant-bingo",
+      "requestMethod": "GET"
+    },
+    "send-inactivity-reminders": {
+      "schedule": "0 9 * * *",
+      "path": "/cron/send-inactivity-reminders",
+      "requestMethod": "GET"
+    }
+  }
 }

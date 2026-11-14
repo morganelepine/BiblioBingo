@@ -25,7 +25,7 @@ const schema = z.object({
     // Unset in tests: e-mails then go to an in-memory outbox (see lib/email.ts).
     RESEND_API_KEY: z.string().optional(),
     EMAIL_FROM: z.string().min(1),
-    // Sent by Vercel Cron as "Authorization: Bearer <CRON_SECRET>".
+    // Sent by Vercel Schedules as "Authorization: Bearer <CRON_SECRET>".
     CRON_SECRET: z.string().min(16),
     SENTRY_DSN: z.string().optional(),
 });

@@ -59,7 +59,7 @@ export async function renewConstantBingos(
     const results = await Promise.allSettled(renewals);
     const failures = results.filter((result) => result.status === "rejected");
     for (const failure of failures) console.error(failure.reason);
-    // Logged so the summary shows in Vercel's logs: nothing reads the cron's response.
+    // Logged so the summary shows in Vercel's logs: nothing reads the schedule's response.
     const outcome = {
         renewed: results.length - failures.length,
         failed: failures.length,
@@ -75,10 +75,13 @@ const REMINDER = {
     body: "Ça fait (déjà !) un mois que tu n'as pas coché de case dans ton bingo. Tes prochaines lectures t'attendent !",
 };
 
-// Users opted in, inactive for 30 days and not reminded in the last 30 days.
-// Last activity = latest completed cell, or creation, of their unfinished grids
-// (a finished grid isn't waiting for anything). One query.
-export function findDueReminders(db: Db, now = new Date()) {
+// Claims the users due a reminder: opted in, inactive for 30 days and not
+// reminded in the last 30 days. Last activity = latest completed cell, or
+// creation, of their unfinished grids (a finished grid isn't waiting for anything).
+// Claiming stamps last_reminder_sent_at in the same statement: a run executed
+// twice at once (schedules may retry) gets each user only once, because the
+// second UPDATE re-checks the stamp once the first one has committed.
+export function claimDueReminders(db: Db, now = new Date()) {
     const monthAgo = new Date(now.getTime() - 30 * DAY);
     return db.$queryRaw<{ id: string; expo_push_token: string }[]>`
         WITH grids AS (
@@ -89,30 +92,31 @@ export function findDueReminders(db: Db, now = new Date()) {
             WHERE NOT b.is_archived
             GROUP BY b.id
             HAVING count(c.id) FILTER (WHERE c.completed) < b.grid_size
+        ),
+        inactive AS (
+            SELECT user_id FROM grids
+            GROUP BY user_id
+            HAVING max(last_activity) < ${monthAgo}
         )
-        SELECT p.id, p.expo_push_token
-        FROM profiles p
-        JOIN grids g ON g.user_id = p.id
-        WHERE p.notifications_enabled
+        UPDATE profiles p
+        SET last_reminder_sent_at = ${now}
+        FROM inactive
+        WHERE p.id = inactive.user_id
+          AND p.notifications_enabled
           AND p.expo_push_token IS NOT NULL
           AND (p.last_reminder_sent_at IS NULL OR p.last_reminder_sent_at < ${monthAgo})
-        GROUP BY p.id, p.expo_push_token
-        HAVING max(g.last_activity) < ${monthAgo}`;
+        RETURNING p.id, p.expo_push_token`;
 }
 
-// One push per due user. The reminder date is stamped first, in one update,
-// whatever the push outcome: a failing token is retried next month, not daily.
+// One push per claimed user. Already stamped, whatever the push outcome:
+// a failing token is retried next month, not daily.
 export async function sendInactivityReminders(
     db: Db,
     sendPush: PushSender,
 ): Promise<{ sent: number; failed: number }> {
-    const due = await findDueReminders(db);
+    const due = await claimDueReminders(db);
     if (due.length === 0) return { sent: 0, failed: 0 };
 
-    await db.profile.updateMany({
-        where: { id: { in: due.map((user) => user.id) } },
-        data: { last_reminder_sent_at: new Date() },
-    });
     const results = await sendPush(
         due.map((user) => ({ to: user.expo_push_token, ...REMINDER })),
     );

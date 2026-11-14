@@ -5,7 +5,7 @@ import { sendExpoPush } from "../lib/expoPush.js";
 import { requireCron } from "../middleware/auth.js";
 import { renewConstantBingos, sendInactivityReminders } from "../services/cron.js";
 
-// Called by Vercel Cron (vercel.json), with the CRON_SECRET bearer.
+// Called by Vercel Schedules (vercel.json), with the CRON_SECRET bearer.
 export const cronRoutes = Router();
 cronRoutes.use("/cron", requireCron);
 
