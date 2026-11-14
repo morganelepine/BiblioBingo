@@ -38,3 +38,6 @@ app.use(routes);
 
 app.use(notFound);
 app.use(errorHandler);
+
+// Vercel's Express preset serves the default export of src/app.ts.
+export default app;

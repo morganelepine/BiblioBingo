@@ -1,4 +1,4 @@
-// Local server only (`npm run dev`); Vercel uses src/index.ts.
+// Local server only (`npm run dev`); Vercel serves src/app.ts's default export.
 // .env is loaded before importing the app, which validates env on import.
 process.loadEnvFile();
 
