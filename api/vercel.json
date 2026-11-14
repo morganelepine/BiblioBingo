@@ -1,4 +1,5 @@
 {
+  "framework": "express",
   "regions": ["fra1"],
   "crons": [
     { "path": "/cron/renew-constant-bingo", "schedule": "0 3 * * *" },
