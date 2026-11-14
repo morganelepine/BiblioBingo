@@ -3,6 +3,7 @@ import { hashPassword } from "better-auth/crypto";
 import request from "supertest";
 import { app } from "../src/app.js";
 import { prisma } from "../src/db/prisma.js";
+import { CARD_CODES, type CardCode } from "../src/lib/cardCodes.js";
 import type {
     BingoTemplateKind,
     Prisma,
@@ -223,16 +224,6 @@ export async function createTestBadge(
     created.badges.push(badge.id);
     return badge;
 }
-
-const CARD_CODES = [
-    "joker",
-    "reco",
-    "grid",
-    "late",
-    "flashback",
-    "swap",
-] as const;
-export type CardCode = (typeof CARD_CODES)[number];
 
 // Services find card types by code, so these rows are shared and never deleted.
 export async function ensureCardCatalogue(): Promise<Record<CardCode, string>> {
