@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "../db/prisma.js";
 import { HttpError } from "../lib/httpError.js";
 import { currentUser, requireAuth } from "../middleware/auth.js";
+import { deleteAccount } from "../services/account.js";
 import {
     evaluateFavoriteBookBadge,
     OWN_PROFILE_SELECT,
@@ -13,6 +14,12 @@ import { USER_BADGE_SELECT } from "../services/badges.js";
 
 export const meRoutes = Router();
 meRoutes.use("/me", requireAuth);
+
+// Deletes the account and all its data, for good.
+meRoutes.delete("/me", async (req, res) => {
+    await deleteAccount(prisma, currentUser(req).id);
+    res.status(204).end();
+});
 
 meRoutes.get("/me", async (req, res) => {
     const profile = await prisma.profile.findUnique({

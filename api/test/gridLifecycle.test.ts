@@ -3,7 +3,7 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { app } from "../src/app.js";
 import { prisma } from "../src/db/prisma.js";
-import { addOneMonth } from "../src/services/gridLifecycle.js";
+import { addOneMonth, mainGridTierReason } from "../src/services/gridLifecycle.js";
 import {
     createSignedInUser,
     createTestBingo,
@@ -305,35 +305,54 @@ describe("PATCH /bingos/main", () => {
         expect(books).toMatchObject([{ book_title: "Retiré", status: "read" }]);
     });
 
-    it("grants the size tier cards once: a Joker at 24, a Flashback at 48", async () => {
+    it("grants the size tier cards once per edition: a Joker at 24, a Flashback at 48", async () => {
         await ensureCardCatalogue();
         const user = await createSignedInUser();
         await mainGrid(user.id, 12);
-        await createTestTemplate({ gridSize: 24 });
+        const edition24 = await createTestTemplate({ gridSize: 24 });
         await createTestTemplate({ gridSize: 48 });
+        const { valid_from } = await prisma.bingoTemplate.findUniqueOrThrow({
+            where: { id: edition24.id },
+        });
+        const reason = mainGridTierReason(valid_from);
+        expect(reason).toBe(`main_grid_tier:${valid_from.getUTCFullYear()}`);
 
-        await user.agent
-            .patch("/bingos/main")
-            .send({ grid_size: 24 })
-            .expect(204);
-        expect(await grantedCards(user.id)).toEqual(["joker:main_grid_tier"]);
+        const resize = (grid_size: number) =>
+            user.agent.patch("/bingos/main").send({ grid_size }).expect(204);
+        await resize(24);
+        expect(await grantedCards(user.id)).toEqual([`joker:${reason}`]);
 
-        await user.agent
-            .patch("/bingos/main")
-            .send({ grid_size: 48 })
-            .expect(204);
-        await user.agent
-            .patch("/bingos/main")
-            .send({ grid_size: 24 })
-            .expect(204);
-        await user.agent
-            .patch("/bingos/main")
-            .send({ grid_size: 48 })
-            .expect(204);
+        await resize(48);
+        await resize(24);
+        await resize(48);
         expect(await grantedCards(user.id)).toEqual([
-            "flashback:main_grid_tier",
-            "joker:main_grid_tier",
+            `flashback:${reason}`,
+            `joker:${reason}`,
         ]);
+    });
+
+    it("grants the tier cards again on a later edition", async () => {
+        await ensureCardCatalogue();
+        const user = await createSignedInUser();
+        await mainGrid(user.id, 12);
+        const thisEdition = await createTestTemplate({ gridSize: 24 });
+        await user.agent.patch("/bingos/main").send({ grid_size: 24 }).expect(204);
+
+        // Another edition, started in another year, becomes the current one.
+        await prisma.bingoTemplate.update({
+            where: { id: thisEdition.id },
+            data: { archived_at: new Date() },
+        });
+        await createTestTemplate({
+            gridSize: 24,
+            validFrom: new Date(Date.now() - 400 * 24 * 60 * 60 * 1000),
+        });
+        await user.agent.patch("/bingos/main").send({ grid_size: 24 }).expect(204);
+
+        const jokers = (await grantedCards(user.id)).filter((card) =>
+            card.startsWith("joker:main_grid_tier:"),
+        );
+        expect(new Set(jokers).size).toBe(2);
     });
 
     it("refuses a size without a current edition", async () => {

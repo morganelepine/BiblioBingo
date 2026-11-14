@@ -1,7 +1,5 @@
 import type { Db } from "../db/prisma.js";
-import { currentConstantEdition } from "./templates.js";
-
-const STARTER_GRID_SIZE = 12;
+import { currentConstantEdition, STARTING_GRID_SIZE } from "./templates.js";
 
 // Every new account gets a profile plus a 12-cell main grid on the current constant edition.
 // Idempotent, so it can safely be re-run for an account whose first attempt failed.
@@ -19,7 +17,7 @@ export async function createProfileForNewUser(
         if (profile.main_user_bingo_id) return;
 
         const template = await tx.bingoTemplate.findFirst({
-            ...currentConstantEdition(STARTER_GRID_SIZE),
+            ...currentConstantEdition(STARTING_GRID_SIZE),
             select: { id: true, title: true },
         });
         if (!template) return;
@@ -29,14 +27,14 @@ export async function createProfileForNewUser(
                 user_id: userId,
                 template_id: template.id,
                 title: template.title,
-                grid_size: STARTER_GRID_SIZE,
+                grid_size: STARTING_GRID_SIZE,
             },
             select: { id: true },
         });
         await tx.profile.update({
             where: { id: userId },
             data: {
-                main_grid_size: STARTER_GRID_SIZE,
+                main_grid_size: STARTING_GRID_SIZE,
                 main_user_bingo_id: bingo.id,
             },
         });

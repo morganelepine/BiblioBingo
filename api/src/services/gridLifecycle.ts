@@ -1,18 +1,10 @@
 import type { Db } from "../db/prisma.js";
-import type { Prisma } from "../generated/prisma/client.js";
 import { HttpError } from "../lib/httpError.js";
 import { startOfTodayUtc } from "./bingos.js";
 import { grantCardsOnce, spendCard } from "./cardInventory.js";
 import { returnBooksToLibrary } from "./cells.js";
+import { lockProfile } from "./locks.js";
 import { currentConstantEdition } from "./templates.js";
-
-type Tx = Prisma.TransactionClient;
-
-// Serialises one user's grid changes: the profile row lock makes a concurrent
-// second request wait, then see the first one's result (e.g. "already added").
-async function lockUser(tx: Tx, userId: string): Promise<void> {
-    await tx.$queryRaw`SELECT id FROM profiles WHERE id = ${userId}::uuid FOR UPDATE`;
-}
 
 // Removes a thematic grid; its books go back to the library.
 // The main grid is constant and can't be removed, only resized.
@@ -35,18 +27,24 @@ export function removeBingo(db: Db, userId: string, bingoId: string) {
     });
 }
 
-// One Joker at 24 cells and up, plus one Flashback at 48 and up;
-// kept after a later downgrade, never granted twice.
+// One Joker at 24 cells and up, plus one Flashback at 48 and up,
+// once per constant edition: the yearly renewal back to 12 cells
+// lets users earn them again. Kept after a later downgrade within the same edition.
 const MAIN_GRID_TIERS = [
     { minSize: 24, code: "joker" },
     { minSize: 48, code: "flashback" },
 ] as const;
 
+// e.g. "main_grid_tier:2026".
+export function mainGridTierReason(editionStart: Date): string {
+    return `main_grid_tier:${editionStart.getUTCFullYear()}`;
+}
+
 // Moves the main grid to the current constant edition of another size.
 // Shrinking drops the cells beyond the new size; their books go back to the library.
 export function resizeMainBingo(db: Db, userId: string, gridSize: number) {
     return db.$transaction(async (tx) => {
-        await lockUser(tx, userId);
+        await lockProfile(tx, userId);
         const profile = await tx.profile.findUniqueOrThrow({
             where: { id: userId },
             select: {
@@ -58,7 +56,7 @@ export function resizeMainBingo(db: Db, userId: string, gridSize: number) {
 
         const template = await tx.bingoTemplate.findFirst({
             ...currentConstantEdition(gridSize),
-            select: { id: true, title: true },
+            select: { id: true, title: true, valid_from: true },
         });
         if (!template) throw new HttpError(409, "No edition of this size");
 
@@ -90,7 +88,7 @@ export function resizeMainBingo(db: Db, userId: string, gridSize: number) {
             tx,
             userId,
             tierCards.map((tier) => tier.code),
-            "main_grid_tier",
+            mainGridTierReason(template.valid_from),
         );
     });
 }
@@ -105,7 +103,7 @@ export function addThematicBingo(
     useGridCard: boolean,
 ) {
     return db.$transaction(async (tx) => {
-        await lockUser(tx, userId);
+        await lockProfile(tx, userId);
         const template = await tx.bingoTemplate.findFirst({
             where: { id: templateId, kind: "thematic", archived_at: null },
             select: {
@@ -181,7 +179,7 @@ export function addOneMonth(date: Date): Date {
 // Reopens an expired thematic grid for one month by spending a "late" card. Once per grid.
 export function extendExpiredBingo(db: Db, userId: string, bingoId: string) {
     return db.$transaction(async (tx) => {
-        await lockUser(tx, userId);
+        await lockProfile(tx, userId);
         const bingo = await tx.userBingo.findFirst({
             where: { id: bingoId, user_id: userId },
             select: {

@@ -3,7 +3,10 @@ import { z } from "zod";
 import { prisma } from "../db/prisma.js";
 import { HttpError } from "../lib/httpError.js";
 import { publicCache } from "../middleware/cache.js";
-import { currentConstantEdition } from "../services/templates.js";
+import {
+    currentConstantEdition,
+    STARTING_GRID_SIZE,
+} from "../services/templates.js";
 
 // Readable without an account: version gate, guest mode, home screen.
 // publicCache is set per route: a router-level .use() would also run
@@ -25,12 +28,10 @@ publicRoutes.get("/app-version", publicCache, async (_req, res) => {
     res.json(requirements);
 });
 
-const GUEST_GRID_SIZE = 12;
-
 // The grid shown to signed-out visitors, or null if no edition is in force.
 publicRoutes.get("/templates/guest", publicCache, async (_req, res) => {
     const template = await prisma.bingoTemplate.findFirst({
-        ...currentConstantEdition(GUEST_GRID_SIZE),
+        ...currentConstantEdition(STARTING_GRID_SIZE),
         select: {
             id: true,
             title: true,
