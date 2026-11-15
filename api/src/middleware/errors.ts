@@ -10,6 +10,9 @@ export async function errorHandler(
     res: Response,
     _next: NextFunction,
 ) {
+    // Overrides publicCache: an error (a 404 before the admin fills a catalogue,
+    // a transient 500) must not stay on the CDN once the data is there.
+    res.set("Cache-Control", "no-store");
     if (error instanceof HttpError) {
         res.status(error.status).json({ error: error.message });
         return;
@@ -28,8 +31,6 @@ export async function errorHandler(
     // A Vercel function can be frozen as soon as it responds: flush first,
     // like the Edge Functions did. Only costs time on this rare 500 path.
     await Sentry.flush(2000);
-    // A publicly cacheable route must not get a transient failure cached.
-    res.set("Cache-Control", "no-store");
     res.status(500).json({ error: "Internal error" });
 }
 

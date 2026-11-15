@@ -36,9 +36,10 @@ describe("GET /app-version", () => {
         expect(res.headers["cache-control"]).toContain("public");
     });
 
-    it("is a 404 when not configured", async () => {
+    it("is an uncached 404 when not configured", async () => {
         await prisma.appVersionRequirement.deleteMany();
-        await request(app).get("/app-version").expect(404);
+        const res = await request(app).get("/app-version").expect(404);
+        expect(res.headers["cache-control"]).toBe("no-store");
     });
 });
 
