@@ -3,6 +3,7 @@ import { showBadgeToasts } from "../../lib/appToast";
 import { isBingoComplete } from "../../lib/bingo";
 import { showCelebration } from "../../lib/celebration";
 import { getDaysSince } from "../../lib/date";
+import { api } from "../../lib/api";
 import { pick } from "../../lib/pick";
 import { reportError } from "../../lib/reportError";
 import { seededShuffle, uuidToSeed } from "../../lib/shuffle";
@@ -668,26 +669,8 @@ const THEMATIC_TEMPLATES_QUERY_KEY = ["thematic_templates"] as const;
 export function useThematicTemplates() {
     return useQuery({
         queryKey: THEMATIC_TEMPLATES_QUERY_KEY,
-        queryFn: async () => {
-            const { data, error } = await supabase
-                .from("bingo_templates")
-                .select("id, title, grid_size, valid_from, valid_until")
-                .eq("kind", "thematic")
-                .is("archived_at", null)
-                .order("valid_from", { ascending: true });
-
-            if (error) throw error;
-
-            return (data ?? []).map(
-                (row): ThematicTemplate => ({
-                    id: String(row.id),
-                    title: String(row.title),
-                    grid_size: row.grid_size as GridSize,
-                    valid_from: String(row.valid_from),
-                    valid_until: String(row.valid_until),
-                }),
-            );
-        },
+        queryFn: () =>
+            api<ThematicTemplate[]>("GET", "/templates?kind=thematic"),
     });
 }
 

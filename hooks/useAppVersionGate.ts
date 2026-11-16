@@ -1,6 +1,6 @@
 import Constants from "expo-constants";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "../lib/supabase";
+import { api, ApiError } from "../lib/api";
 import { isVersionBelow } from "../lib/version";
 import { AppVersionRequirements } from "../types";
 
@@ -15,15 +15,13 @@ export function useAppVersionGate() {
     const { data, isPending } = useQuery({
         queryKey: APP_VERSION_KEY,
         queryFn: async () => {
-            const { data, error } = await supabase
-                .from("app_version_requirements")
-                .select(
-                    "min_supported_version, latest_version, update_message, store_url_ios, store_url_android",
-                )
-                .eq("id", 1)
-                .single();
-            if (error) throw error;
-            return data as AppVersionRequirements;
+            try {
+                return await api<AppVersionRequirements>("GET", "/app-version");
+            } catch (error) {
+                // Not configured yet: no gate.
+                if (error instanceof ApiError && error.status === 404) return null;
+                throw error;
+            }
         },
         staleTime: 1000 * 60 * 15,
     });

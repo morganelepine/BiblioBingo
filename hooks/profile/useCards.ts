@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert } from "react-native";
+import { api } from "../../lib/api";
 import { pick } from "../../lib/pick";
 import { reportError } from "../../lib/reportError";
 import { supabase } from "../../lib/supabase";
@@ -145,16 +146,7 @@ export function useCardsQuery() {
 export function useAllCardTypesQuery() {
     return useQuery({
         queryKey: ["cards", "catalogue"],
-        queryFn: async () => {
-            const { data, error } = await supabase
-                .from("cards")
-                .select("id, code, label, description, icon, coming_soon")
-                .order("created_at", { ascending: true });
-
-            if (error) throw error;
-
-            return data as CardType[];
-        },
+        queryFn: () => api<CardType[]>("GET", "/cards"),
     });
 }
 

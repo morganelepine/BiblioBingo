@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { api } from "../../lib/api";
 import { pick } from "../../lib/pick";
 import { supabase } from "../../lib/supabase";
 import { Badge, UserBadge } from "../../types";
@@ -56,16 +57,7 @@ export function useBadgesQuery() {
 export function useAllBadgesQuery() {
     return useQuery({
         queryKey: ["badges", "catalogue"],
-        queryFn: async () => {
-            const { data, error } = await supabase
-                .from("badges")
-                .select("id, code, label, description, icon, criteria")
-                .order("created_at", { ascending: true });
-
-            if (error) throw error;
-
-            return data as Badge[];
-        },
+        queryFn: () => api<Badge[]>("GET", "/badges"),
     });
 }
 

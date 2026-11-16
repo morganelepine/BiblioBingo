@@ -8,7 +8,7 @@ export type ThemeCategory =
     | "theme"
     | "reading";
 
-export type ThemePeriod = "printemps" | "été" | "automne" | "hiver";
+export type ThemePeriod = "spring" | "summer" | "autumn" | "winter";
 
 export type BingoKind = "constant" | "thematic";
 
