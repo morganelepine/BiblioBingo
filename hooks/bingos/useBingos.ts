@@ -80,7 +80,7 @@ export function useFriendBingosQuery(friendId: string | undefined) {
     });
 }
 
-type CellRef = Pick<BingoCell, "user_bingo_id" | "position">;
+export type CellRef = Pick<BingoCell, "user_bingo_id" | "position">;
 
 const cellPath = (cell: CellRef) =>
     `/bingos/${cell.user_bingo_id}/cells/${cell.position}`;
@@ -110,7 +110,7 @@ export function useUpdateCell() {
     });
 }
 
-type SavedCellRow = {
+export type SavedCellRow = {
     id: string;
     user_bingo_id: string;
     completed: boolean;
@@ -128,8 +128,8 @@ type SavedCellRow = {
 };
 
 /** Cache updates and follow-ups (review prompt, badges, celebration) once a
- * cell row has been saved — shared by useUpdateCell and usePlayFlashbackCard. */
-function useOnCellSaved() {
+ * cell row has been saved — by a book, a flashback or a joker. */
+export function useOnCellSaved() {
     const queryClient = useQueryClient();
     const shouldShowReviewPrompt = useShouldShowReviewPrompt();
 
@@ -345,6 +345,11 @@ function updateCachedCell(
                 : bingo,
         ),
     );
+}
+
+/** A cell whose row the server just removed (unchecked, or moved away). */
+export function emptyCachedCell(queryClient: QueryClient, cell: CellRef) {
+    updateCachedCell(queryClient, cell, emptiedCell);
 }
 
 function forgetGridBook(queryClient: QueryClient, cellId: string | null) {
