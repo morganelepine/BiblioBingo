@@ -41,6 +41,47 @@ describe("sign-up", () => {
         await signIn(email).expect(200);
     });
 
+    it("e-mails a fresh link back to the app on request, without revealing unknown addresses", async () => {
+        const email = newEmail();
+        await signUp(email).expect(200);
+        const firstLink = linkPath(lastEmailTo(email).text);
+        await signIn(email).expect(403);
+
+        // What the app calls after that 403.
+        const resend = (to: string) =>
+            request(app)
+                .post("/api/auth/send-verification-email")
+                .set("Origin", ORIGIN)
+                .send({ email: to, callbackURL: "bibliobingo://login" })
+                .expect(200);
+        await resend(email);
+        const freshLink = linkPath(lastEmailTo(email).text);
+        expect(freshLink).not.toBe(firstLink);
+        expect(freshLink).toContain(encodeURIComponent("bibliobingo://login"));
+
+        const unknown = testEmail();
+        await resend(unknown);
+        expect(() => lastEmailTo(unknown)).toThrow();
+
+        await request(app).get(freshLink);
+        await signIn(email).expect(200);
+    });
+
+    it("answers a taken address like a new one, and e-mails its owner instead", async () => {
+        const email = newEmail();
+        const first = await signUp(email).expect(200);
+        await request(app).get(linkPath(lastEmailTo(email).text));
+
+        const second = await signUp(email).expect(200);
+        expect(Object.keys(second.body).sort()).toEqual(
+            Object.keys(first.body).sort(),
+        );
+        const message = lastEmailTo(email);
+        expect(message.subject).toBe("Tu as déjà un compte BiblioBingo");
+        expect(message.text).toContain("mot de passe habituel");
+        expect(await prisma.user.count({ where: { email } })).toBe(1);
+    });
+
     it("creates the profile on sign-up", async () => {
         const email = newEmail();
         const res = await signUp(email).expect(200);

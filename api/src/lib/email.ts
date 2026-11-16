@@ -36,13 +36,13 @@ function escapeHtml(value: string): string {
 
 const SIGNATURE = "Belles lectures,\nMorgane, pour BiblioBingo";
 
-// One paragraph per entry; the action link sits between `before` and `after`.
+// One paragraph per entry; the action link, if any, sits between `before` and `after`.
 function buildEmail(
     to: string,
     subject: string,
     content: {
         before: string[];
-        action: { label: string; url: string };
+        action?: { label: string; url: string };
         after: string[];
     },
 ): Email {
@@ -56,13 +56,15 @@ function buildEmail(
         subject,
         text: [
             ...before,
-            `${action.label} : ${action.url}`,
+            ...(action ? [`${action.label} : ${action.url}`] : []),
             ...after,
             SIGNATURE,
         ].join("\n\n"),
         html:
             paragraphs(before) +
-            `<p><a href="${escapeHtml(action.url)}">${escapeHtml(action.label)}</a></p>` +
+            (action
+                ? `<p><a href="${escapeHtml(action.url)}">${escapeHtml(action.label)}</a></p>`
+                : "") +
             paragraphs(after) +
             `<p>${signature}</p>`,
     };
@@ -91,6 +93,24 @@ export function resetPasswordEmail(to: string, url: string): Email {
         after: [
             "Ce lien reste valable une heure.",
             "Si tu n'es pas à l'origine de cette demande, tu peux ignorer ce message : ton mot de passe actuel ne change pas.",
+        ],
+    });
+}
+
+// Sent instead of a verification e-mail when someone signs up with an address
+// that already has an account: the app shows the same screen either way, so
+// nobody can learn which addresses are registered.
+export function existingAccountEmail(to: string, verified: boolean): Email {
+    return buildEmail(to, "Tu as déjà un compte BiblioBingo", {
+        before: [
+            "Bonjour,",
+            "Quelqu'un, sans doute toi, vient d'essayer de créer un compte BiblioBingo avec cette adresse, mais tu en as déjà un.",
+            verified
+                ? "Connecte-toi avec ton mot de passe habituel. Si tu l'as oublié, touche « Mot de passe oublié » sur l'écran de connexion de l'app : on t'enverra un lien pour en choisir un nouveau."
+                : "Ton adresse n'est pas encore confirmée : connecte-toi avec le mot de passe choisi à ta première inscription, on t'enverra un nouveau lien de confirmation. Si tu l'as oublié, touche « Mot de passe oublié » sur l'écran de connexion de l'app.",
+        ],
+        after: [
+            "Si tu n'es pas à l'origine de cette demande, tu peux ignorer ce message : ton compte ne change pas.",
         ],
     });
 }

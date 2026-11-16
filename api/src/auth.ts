@@ -7,6 +7,7 @@ import { hashPassword, verifyPassword } from "better-auth/crypto";
 import { prisma } from "./db/prisma.js";
 import { env } from "./env.js";
 import {
+    existingAccountEmail,
     resetPasswordEmail,
     sendEmail,
     verificationEmail,
@@ -50,6 +51,11 @@ export const auth = betterAuth({
         password: { hash: hashPassword, verify: verifyAnyPassword },
         sendResetPassword: async ({ user, url }) => {
             await sendEmail(resetPasswordEmail(user.email, url));
+        },
+        // Sign-up answers "check your e-mails" whether the address is taken or not
+        // (required verification): this e-mail is what the account owner gets.
+        onExistingUserSignUp: async ({ user }) => {
+            await sendEmail(existingAccountEmail(user.email, user.emailVerified));
         },
     },
     emailVerification: {
