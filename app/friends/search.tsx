@@ -13,6 +13,7 @@ import {
     useSearchProfiles,
     useSendFriendRequest,
 } from "../../hooks/friends/useFriends";
+import { ApiError } from "../../lib/api";
 import { AppAlert } from "../../lib/appAlert";
 import { PublicProfile } from "../../types";
 
@@ -33,7 +34,9 @@ export default function FriendSearchScreen() {
     async function handleAdd(profile: PublicProfile) {
         try {
             await sendRequest.mutateAsync(profile.id);
-        } catch {
+        } catch (error) {
+            // Already linked (e.g. they asked meanwhile): the list will show it.
+            if (error instanceof ApiError && error.status === 409) return;
             AppAlert.alert("Erreur", "Impossible d'envoyer la demande");
         }
     }
