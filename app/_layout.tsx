@@ -14,17 +14,23 @@ import { ToastHost } from "../components/ui/ToastHost";
 import { UpdateGateHost } from "../components/ui/UpdateGateHost";
 import { Colors } from "../constants/theme";
 import { AuthProvider, useAuth } from "../hooks/useAuth";
+import { isApiConfigured } from "../lib/api";
+import { clearLegacySupabaseSession } from "../lib/legacySupabaseSession";
 import { configureNotificationHandler } from "../lib/notifications";
 import { hasSeenOnboarding } from "../lib/onboardingSeen";
 import { preloadImages } from "../lib/preloadImages";
 import { getBadgeImages } from "../lib/badgeImages";
 import { getReaderStatusImages } from "../lib/readerStatus";
 import { getSeason, loadSeasonalModePreference } from "../lib/season";
-import { isSupabaseConfigured } from "../lib/supabase";
+import { reportError } from "../lib/reportError";
 import { queryClient } from "../query/queryClient";
 
 SplashScreen.preventAutoHideAsync();
 configureNotificationHandler();
+// Fire-and-forget: local storage only, never blocks the launch.
+void clearLegacySupabaseSession().catch((error) =>
+    reportError("Error clearing the legacy Supabase session:", error),
+);
 
 // Fire-and-forget: warms the reader status/badge artwork into expo-image's
 // memory cache while the splash/auth screens are up, so they're ready by the
@@ -46,9 +52,9 @@ Sentry.init({
     tracesSampleRate: 0,
 });
 
-if (!isSupabaseConfigured) {
+if (!isApiConfigured) {
     Sentry.captureMessage(
-        "Missing Supabase env vars (EXPO_PUBLIC_SUPABASE_URL/EXPO_PUBLIC_SUPABASE_KEY) — every Supabase call will fail.",
+        "Missing EXPO_PUBLIC_API_URL — every API call will fail.",
         "fatal",
     );
 }

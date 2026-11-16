@@ -4,7 +4,7 @@ import { withSeasonalOverrides } from "./season";
 // Local artwork for badges, keyed by the badge's `code` column
 // (the catalogue itself lives in the `badges` table, admin-managed — see AGENTS.md).
 // A badge without a matching entry here just falls back to its `icon` emoji,
-// so new badges can be added in Supabase without requiring an app release.
+// so new badges can be added from the backoffice without requiring an app release.
 const BASE_BADGE_IMAGES: Record<string, ImageSourcePropType> = {
     "premiere-page": require("../assets/badges/01-premiere-page.png"),
     "club-lecture": require("../assets/badges/02-club-lecture.png"),

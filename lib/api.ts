@@ -2,6 +2,8 @@ import { authClient } from "./authClient";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "";
 
+export const isApiConfigured = Boolean(API_URL);
+
 if (__DEV__ && !API_URL) {
     console.warn(
         "[BiblioBingo] Missing EXPO_PUBLIC_API_URL: copy it from .env.example into .env.",

@@ -1,10 +1,7 @@
 import { ImageSourcePropType } from "react-native";
 import { withSeasonalOverrides } from "./season";
 
-// Local artwork for cards, keyed by the card's `code` column
-// (the catalogue itself lives in the `cards` table — see AGENTS.md).
-// A card type without a matching entry here just falls back to its `icon` emoji,
-// so a new card type can be added in Supabase without requiring an app release.
+// Local artwork for cards, keyed by the card's `code` column.
 const BASE_CARD_IMAGES: Record<string, ImageSourcePropType> = {
     joker: require("../assets/cards/joker.png"),
     reco: require("../assets/cards/reco.png"),
