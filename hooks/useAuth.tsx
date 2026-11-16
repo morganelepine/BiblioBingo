@@ -1,20 +1,21 @@
-import { Session, User } from "@supabase/supabase-js";
 import {
     createContext,
     ReactNode,
     useContext,
     useEffect,
     useMemo,
-    useState,
+    useRef,
 } from "react";
 import { signOut as authSignOut } from "../lib/auth";
-import { supabase } from "../lib/supabase";
+import { authClient } from "../lib/authClient";
 import { queryClient } from "../query/queryClient";
 import { applyPendingPushToken } from "./profile/useProfile";
 
+type SessionData = typeof authClient.$Infer.Session;
+
 type AuthState = {
-    session: Session | null;
-    user: User | null;
+    session: SessionData["session"] | null;
+    user: SessionData["user"] | null;
     loading: boolean;
     signOut: () => Promise<void>;
 };
@@ -22,42 +23,30 @@ type AuthState = {
 const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
-    const [session, setSession] = useState<Session | null>(null);
-    const [loading, setLoading] = useState(true);
+    const { data, isPending } = authClient.useSession();
+    const userId = data?.user.id ?? null;
 
+    // undefined until the stored session is restored: that first value is
+    // not a sign-in, only a later change of user is.
+    const previousUserId = useRef<string | null | undefined>(undefined);
     useEffect(() => {
-        supabase.auth.getSession().then(({ data }) => {
-            setSession(data.session);
-            setLoading(false);
-        });
-
-        const { data: listener } = supabase.auth.onAuthStateChange(
-            (event, newSession) => {
-                if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
-                    queryClient.clear();
-                }
-                if (event === "SIGNED_IN") {
-                    // Fire-and-forget: idempotent server-side (no-op past the first login),
-                    // so it's safe to call on every sign-in
-                    // rather than only wiring it into the registration flow.
-                    void supabase.functions.invoke("grant-starting-cards");
-                    void applyPendingPushToken();
-                }
-                setSession(newSession);
-            },
-        );
-
-        return () => listener.subscription.unsubscribe();
-    }, []);
+        if (isPending) return;
+        const previous = previousUserId.current;
+        previousUserId.current = userId;
+        if (previous === undefined || previous === userId) return;
+        // Another account (or none): nothing cached may leak across.
+        queryClient.clear();
+        if (userId) void applyPendingPushToken();
+    }, [isPending, userId]);
 
     const value: AuthState = useMemo(
         () => ({
-            session,
-            user: session?.user ?? null,
-            loading,
+            session: data?.session ?? null,
+            user: data?.user ?? null,
+            loading: isPending,
             signOut: authSignOut,
         }),
-        [session, loading],
+        [data, isPending],
     );
 
     return (

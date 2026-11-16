@@ -1,4 +1,3 @@
-import * as Linking from "expo-linking";
 import { Link } from "expo-router";
 import { useState } from "react";
 import {
@@ -15,7 +14,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { formStyles } from "../../components/ui/formStyles";
 import { Colors, FontSize, Spacing } from "../../constants/theme";
-import { resetPasswordForEmail, translateAuthError } from "../../lib/auth";
+import { requestPasswordReset, translateAuthError } from "../../lib/auth";
 
 export default function ForgotPasswordScreen() {
     const [email, setEmail] = useState("");
@@ -25,16 +24,13 @@ export default function ForgotPasswordScreen() {
 
     async function handleReset() {
         if (!email) {
-            setError("Veuillez saisir votre adresse email.");
+            setError("Indique ton adresse e-mail pour recevoir le lien.");
             return;
         }
         setLoading(true);
         setError(null);
         try {
-            await resetPasswordForEmail(
-                email.trim(),
-                Linking.createURL("reset-password"),
-            );
+            await requestPasswordReset(email.trim());
             setSent(true);
         } catch (e) {
             setError(translateAuthError(e));

@@ -25,7 +25,10 @@ export default function LoginScreen() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const { registered } = useLocalSearchParams<{ registered?: string }>();
+    const { registered, passwordReset } = useLocalSearchParams<{
+        registered?: string;
+        passwordReset?: string;
+    }>();
     const passwordRef = useRef<TextInput>(null);
 
     useFocusEffect(
@@ -46,7 +49,7 @@ export default function LoginScreen() {
 
     async function handleLogin() {
         if (!email || !password) {
-            setError("Veuillez remplir tous les champs.");
+            setError("Il manque un champ : remplis-les tous pour continuer.");
             return;
         }
         setLoading(true);
@@ -73,7 +76,9 @@ export default function LoginScreen() {
             success={
                 registered
                     ? "Inscription réussie ! Vérifie ton email pour confirmer ton compte."
-                    : undefined
+                    : passwordReset
+                      ? "Ton nouveau mot de passe est enregistré : tu peux te connecter."
+                      : undefined
             }
         >
             <TextInput

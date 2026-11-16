@@ -1,4 +1,3 @@
-import * as Linking from "expo-linking";
 import { Link, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import {
@@ -26,7 +25,7 @@ export default function RegisterScreen() {
 
     async function handleRegister() {
         if (!email || !password || !confirm) {
-            setError("Veuillez remplir tous les champs.");
+            setError("Il manque un champ : remplis-les tous pour continuer.");
             return;
         }
         if (password.length < 10) {
@@ -40,11 +39,7 @@ export default function RegisterScreen() {
         setLoading(true);
         setError(null);
         try {
-            await signUpWithEmail(
-                email.trim(),
-                password,
-                Linking.createURL("login"),
-            );
+            await signUpWithEmail(email.trim(), password);
             router.replace({
                 pathname: "/(auth)/login",
                 params: { registered: "1" },

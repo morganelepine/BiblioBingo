@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
     ActivityIndicator,
     KeyboardAvoidingView,
@@ -15,31 +15,24 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { PasswordInput } from "../../components/ui/PasswordInput";
 import { formStyles } from "../../components/ui/formStyles";
 import { Colors, FontSize, Spacing } from "../../constants/theme";
-import { translateAuthError, updatePassword } from "../../lib/auth";
-import { supabase } from "../../lib/supabase";
+import { resetPassword, translateAuthError } from "../../lib/auth";
+import { clearCredentials } from "../../lib/credentials";
+
+const INVALID_LINK = "Ce lien n'est plus valide. Demandes-en un nouveau.";
 
 export default function ResetPasswordScreen() {
-    const { code } = useLocalSearchParams<{ code?: string }>();
+    // The API checked the e-mailed link and redirected here with
+    // ?token=… if it's valid, ?error=INVALID_TOKEN otherwise.
+    const { token } = useLocalSearchParams<{ token?: string }>();
     const router = useRouter();
 
-    const [ready, setReady] = useState(false);
+    const ready = Boolean(token);
     const [password, setPassword] = useState("");
     const [confirm, setConfirm] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
     const confirmRef = useRef<TextInput>(null);
-
-    useEffect(() => {
-        if (!code) {
-            setError("Lien invalide ou expiré.");
-            return;
-        }
-        supabase.auth.exchangeCodeForSession(code).then(({ error: e }) => {
-            if (e) setError(translateAuthError(e));
-            else setReady(true);
-        });
-    }, []);
 
     async function handleUpdate() {
         if (password.length < 10) {
@@ -53,8 +46,14 @@ export default function ResetPasswordScreen() {
         setLoading(true);
         setError(null);
         try {
-            await updatePassword(password);
-            router.replace("/(tabs)");
+            await resetPassword(token!, password);
+            // A remembered password is now the old one.
+            await clearCredentials();
+            // Resetting revokes every session: sign in with the new password.
+            router.replace({
+                pathname: "/(auth)/login",
+                params: { passwordReset: "1" },
+            });
         } catch (e) {
             setError(translateAuthError(e));
         } finally {
@@ -73,16 +72,14 @@ export default function ResetPasswordScreen() {
                     keyboardShouldPersistTaps="handled"
                 >
                     <View style={styles.container}>
-                        {!ready && !error ? (
-                            <ActivityIndicator color={Colors.ink} />
-                        ) : error && !ready ? (
+                        {ready ? null : (
                             <>
                                 <Text
                                     style={formStyles.formError}
                                     accessibilityRole="alert"
                                     accessibilityLiveRegion="assertive"
                                 >
-                                    {error}
+                                    {INVALID_LINK}
                                 </Text>
                                 <TouchableOpacity
                                     style={formStyles.button}
@@ -99,7 +96,8 @@ export default function ResetPasswordScreen() {
                                     </Text>
                                 </TouchableOpacity>
                             </>
-                        ) : (
+                        )}
+                        {ready ? (
                             <>
                                 <Text style={styles.description}>
                                     Choisis un nouveau mot de passe d'au moins
@@ -156,7 +154,7 @@ export default function ResetPasswordScreen() {
                                     )}
                                 </TouchableOpacity>
                             </>
-                        )}
+                        ) : null}
                     </View>
                 </ScrollView>
             </KeyboardAvoidingView>
