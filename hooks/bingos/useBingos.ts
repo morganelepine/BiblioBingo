@@ -11,7 +11,6 @@ import { getDaysSince } from "../../lib/date";
 import { api } from "../../lib/api";
 import { reportError } from "../../lib/reportError";
 import { seededShuffle, uuidToSeed } from "../../lib/shuffle";
-import { supabase } from "../../lib/supabase";
 import { showReviewPrompt } from "../../lib/reviewPrompt";
 import { useShouldShowReviewPrompt } from "../profile/useReviewPrompt";
 import { BADGES_QUERY_KEY } from "../profile/useBadges";
@@ -438,106 +437,15 @@ export function useThematicTemplates() {
     });
 }
 
+/** Resizes the main grid in one server transaction: template of the current
+ * edition, cells beyond the new size dropped (their books back in the library),
+ * size-tier cards granted. */
 export function useUpgradeMainBingo() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async ({
-            bingoId,
-            newSize,
-            currentSize,
-        }: {
-            bingoId: string;
-            newSize: GridSize;
-            currentSize?: GridSize;
-        }) => {
-            const { data: template, error: templateError } = await supabase
-                .from("bingo_templates")
-                .select("id, title")
-                .eq("kind", "constant")
-                .eq("grid_size", newSize)
-                .is("archived_at", null)
-                .single();
-
-            if (templateError) throw templateError;
-
-            const { error } = await supabase
-                .from("user_bingos")
-                .update({
-                    template_id: template.id,
-                    grid_size: newSize,
-                    title: String(template.title),
-                })
-                .eq("id", bingoId);
-
-            if (error) throw error;
-
-            const {
-                data: { user },
-            } = await supabase.auth.getUser();
-
-            if (user) {
-                await supabase
-                    .from("profiles")
-                    .update({ main_grid_size: newSize })
-                    .eq("id", user.id);
-            }
-
-            if (currentSize && newSize < currentSize) {
-                // Shrinking the grid drops every cell beyond the new size —
-                // preserve any completed book on them as an unfiled "read" entry
-                // (see handleDeleteCell) instead of losing it.
-                if (user) {
-                    const { data: droppedCells, error: droppedError } =
-                        await supabase
-                            .from("user_bingo_cells")
-                            .select(
-                                "book_title, book_author, book_rating, book_note, cover_url, read_at",
-                            )
-                            .eq("user_bingo_id", bingoId)
-                            .eq("completed", true)
-                            .not("book_title", "is", null)
-                            .gte("position", newSize);
-
-                    if (droppedError) throw droppedError;
-
-                    if (droppedCells?.length) {
-                        const { error: insertError } = await supabase
-                            .from("user_books")
-                            .insert(
-                                droppedCells.map((cell) => ({
-                                    user_id: user.id,
-                                    status: "read" as const,
-                                    book_title: cell.book_title as string,
-                                    book_author: cell.book_author,
-                                    book_rating: cell.book_rating,
-                                    book_note: cell.book_note,
-                                    cover_url: cell.cover_url,
-                                    read_at: cell.read_at,
-                                })),
-                            );
-
-                        if (insertError) throw insertError;
-                    }
-                }
-
-                const { error: deleteError } = await supabase
-                    .from("user_bingo_cells")
-                    .delete()
-                    .eq("user_bingo_id", bingoId)
-                    .gte("position", newSize);
-
-                if (deleteError) throw deleteError;
-            }
-
-            // Tops up cards for the new size tier:
-            // 1 Joker at 24+, 1 Joker & 1 Reco at 48+.
-            // See _shared/grantMainGridTierCards.ts.
-            const { error: grantError } = await supabase.functions.invoke(
-                "grant-main-grid-tier-cards",
-            );
-            if (grantError) throw grantError;
-        },
+        mutationFn: ({ newSize }: { newSize: GridSize }) =>
+            api<void>("PATCH", "/bingos/main", { grid_size: newSize }),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: BINGO_QUERY_KEY });
             queryClient.invalidateQueries({ queryKey: ["profile"] });
@@ -550,58 +458,26 @@ export function useUpgradeMainBingo() {
     });
 }
 
+/** Removes a thematic grid; its books go back to the library in the same transaction. */
 export function useRemoveBingo() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async ({ bingoId }: { bingoId: string }) => {
-            const {
-                data: { user },
-            } = await supabase.auth.getUser();
-            if (!user) throw new Error("Not authenticated");
-
-            // Move the completed cells to user_books before deleting the bingo,
-            // so the user doesn't lose any logged books.
-            const { data: cellsWithBooks, error: cellsError } = await supabase
-                .from("user_bingo_cells")
-                .select(
-                    "book_title, book_author, book_rating, book_note, cover_url, read_at",
-                )
-                .eq("user_bingo_id", bingoId)
-                .eq("completed", true)
-                .not("book_title", "is", null);
-
-            if (cellsError) throw cellsError;
-
-            if (cellsWithBooks && cellsWithBooks.length > 0) {
-                const { error: insertError } = await supabase
-                    .from("user_books")
-                    .insert(
-                        cellsWithBooks.map((cell) => ({
-                            user_id: user.id,
-                            status: "read" as const,
-                            book_title: cell.book_title as string,
-                            book_author: cell.book_author,
-                            book_rating: cell.book_rating,
-                            book_note: cell.book_note,
-                            cover_url: cell.cover_url,
-                            read_at: cell.read_at,
-                        })),
-                    );
-
-                if (insertError) throw insertError;
+        mutationFn: ({ bingoId }: { bingoId: string }) =>
+            api<{ user_books: UserBook[] }>("DELETE", `/bingos/${bingoId}`),
+        onSuccess: ({ user_books: returnedBooks }, { bingoId }) => {
+            queryClient.setQueryData<Bingo[]>(BINGO_QUERY_KEY, (current) =>
+                current?.filter((bingo) => bingo.id !== bingoId),
+            );
+            queryClient.setQueryData<BookEntry[]>(BOOKS_QUERY_KEY, (current) =>
+                current?.filter((entry) => entry.user_bingo_id !== bingoId),
+            );
+            if (returnedBooks.length) {
+                queryClient.setQueryData<UserBook[]>(
+                    USER_BOOKS_QUERY_KEY,
+                    (current) => current && [...returnedBooks, ...current],
+                );
             }
-
-            const { error } = await supabase
-                .from("user_bingos")
-                .delete()
-                .eq("id", bingoId);
-
-            if (error) throw error;
-        },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: BINGO_QUERY_KEY });
-            queryClient.invalidateQueries({ queryKey: USER_BOOKS_QUERY_KEY });
         },
     });
 }
@@ -609,26 +485,22 @@ export function useRemoveBingo() {
 /**
  * Adds a thematic grid, either the normal way (a currently-valid template)
  * or via the avant-première "grid" card (useGridCard: true, for a not-yet-valid one).
- * Both go through the add-thematic-bingo Edge Function rather than a direct insert.
  */
 export function useAddThematicBingo() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async ({
+        mutationFn: ({
             templateId,
             useGridCard = false,
         }: {
             templateId: string;
             useGridCard?: boolean;
-        }) => {
-            const { data, error } = await supabase.functions.invoke(
-                "add-thematic-bingo",
-                { body: { templateId, useGridCard } },
-            );
-            if (error) throw error;
-            return data as { id: string };
-        },
+        }) =>
+            api<{ id: string }>("POST", "/bingos/thematic", {
+                template_id: templateId,
+                use_grid_card: useGridCard,
+            }),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: BINGO_QUERY_KEY });
             // See the comment on the same call in useUpgradeMainBingo above.
@@ -642,14 +514,11 @@ export function useExtendExpiredBingo() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async ({ userBingoId }: { userBingoId: string }) => {
-            const { data, error } = await supabase.functions.invoke(
-                "extend-expired-bingo",
-                { body: { userBingoId } },
-            );
-            if (error) throw error;
-            return data as { extendedUntil: string };
-        },
+        mutationFn: ({ userBingoId }: { userBingoId: string }) =>
+            api<{ extended_until: string }>(
+                "POST",
+                `/bingos/${userBingoId}/extend`,
+            ),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: BINGO_QUERY_KEY });
             // See the comment on the same call in useUpgradeMainBingo above.

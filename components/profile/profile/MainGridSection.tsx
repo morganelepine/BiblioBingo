@@ -24,15 +24,11 @@ export function MainGridSection({ mainBingo }: Readonly<Props>) {
     function doUpgrade(newSize: GridSize) {
         if (!mainBingo) return;
         upgrade.mutate(
-            {
-                bingoId: mainBingo.id,
-                newSize,
-                currentSize: mainBingo.grid_size,
-            },
+            { newSize },
             {
                 onSuccess: () => router.push(`/bingo/${mainBingo.id}`),
-                onError: () => {
-                    reportError("Error upgrading main bingo:", upgrade.error);
+                onError: (error) => {
+                    reportError("Error upgrading main bingo:", error);
                     AppAlert.alert(
                         "Erreur",
                         "Impossible de modifier la grille annuelle",
