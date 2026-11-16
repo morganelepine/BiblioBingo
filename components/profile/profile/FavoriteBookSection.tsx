@@ -14,6 +14,9 @@ interface Props {
     author?: string;
 }
 
+// Same limit as the API (PATCH /me).
+const FAVORITE_BOOK_MAX_LENGTH = 200;
+
 export function FavoriteBookSection({ title, author }: Readonly<Props>) {
     const updateFavoriteBook = useUpdateFavoriteBook();
     const [editing, setEditing] = useState(false);
@@ -61,6 +64,7 @@ export function FavoriteBookSection({ title, author }: Readonly<Props>) {
                         placeholder="Titre du livre"
                         placeholderTextColor={Colors.ink + "4D"}
                         autoFocus
+                        maxLength={FAVORITE_BOOK_MAX_LENGTH}
                         returnKeyType="next"
                         accessibilityLabel="Titre du livre"
                     />
@@ -70,6 +74,7 @@ export function FavoriteBookSection({ title, author }: Readonly<Props>) {
                         onChangeText={setAuthorInput}
                         placeholder="Auteur·ice"
                         placeholderTextColor={Colors.ink + "4D"}
+                        maxLength={FAVORITE_BOOK_MAX_LENGTH}
                         returnKeyType="done"
                         onSubmitEditing={save}
                         accessibilityLabel="Auteur·ice du livre"

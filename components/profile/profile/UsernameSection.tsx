@@ -2,11 +2,15 @@ import { useState } from "react";
 import { Text, TextInput, View } from "react-native";
 import { Colors } from "../../../constants/theme";
 import { useUpdateUsername } from "../../../hooks/profile/useProfile";
+import { ApiError } from "../../../lib/api";
 import { AppAlert } from "../../../lib/appAlert";
 import { FormActionButtons } from "../sections/FormActionButtons";
 import { formStyles } from "../../ui/formStyles";
 import { SectionCard, sectionRowStyle } from "../sections/SectionCard";
 import { TextActionLink } from "../sections/TextActionLink";
+
+// Same limit as the API (PATCH /me).
+const USERNAME_MAX_LENGTH = 40;
 
 interface Props {
     username?: string;
@@ -34,8 +38,8 @@ export function UsernameSection({ username }: Readonly<Props>) {
         try {
             await updateUsername.mutateAsync(trimmed);
             setEditing(false);
-        } catch (e: any) {
-            if (e?.code === "23505") {
+        } catch (e) {
+            if (e instanceof ApiError && e.status === 409) {
                 AppAlert.alert(
                     "Nom indisponible",
                     "Ce nom d'utilisateur·ice est déjà utilisé",
@@ -64,6 +68,7 @@ export function UsernameSection({ username }: Readonly<Props>) {
                         placeholderTextColor={Colors.ink + "4D"}
                         autoFocus
                         autoCorrect={false}
+                        maxLength={USERNAME_MAX_LENGTH}
                         returnKeyType="done"
                         onSubmitEditing={save}
                         accessibilityLabel="Saisir un nom d'utilisateur·ice"

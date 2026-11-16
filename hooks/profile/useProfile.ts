@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../lib/api";
-import { supabase } from "../../lib/supabase";
 import { reportError } from "../../lib/reportError";
 import {
     clearPendingPushToken,
@@ -22,23 +21,32 @@ export function useProfileQuery() {
     });
 }
 
+// What PATCH /me accepts; anything else (is_admin, main grid…) is refused server-side.
+type ProfileChanges = Partial<
+    Pick<
+        Profile,
+        | "username"
+        | "favorite_book_title"
+        | "favorite_book_author"
+        | "show_book_covers"
+        | "notifications_enabled"
+    >
+> & { expo_push_token?: string };
+
+// Answers with the updated profile, cached as is (no refetch).
+function updateProfile(changes: ProfileChanges): Promise<Profile> {
+    return api<Profile>("PATCH", "/me", changes);
+}
+
+function cacheProfile(profile: Profile) {
+    globalQueryClient.setQueryData(PROFILE_KEY, profile);
+}
+
+/** 409 when the username is taken. */
 export function useUpdateUsername() {
-    const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: async (username: string) => {
-            const {
-                data: { user },
-            } = await supabase.auth.getUser();
-            if (!user) throw new Error("Not authenticated");
-            const { error } = await supabase
-                .from("profiles")
-                .update({ username })
-                .eq("id", user.id);
-            if (error) throw error;
-        },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: PROFILE_KEY });
-        },
+        mutationFn: (username: string) => updateProfile({ username }),
+        onSuccess: cacheProfile,
     });
 }
 
@@ -52,38 +60,28 @@ export function useUpdateFavoriteBook() {
             title: string;
             author: string;
         }): Promise<Badge[]> => {
-            const {
-                data: { user },
-            } = await supabase.auth.getUser();
-            if (!user) throw new Error("Not authenticated");
-            const { error } = await supabase
-                .from("profiles")
-                .update({
+            cacheProfile(
+                await updateProfile({
                     favorite_book_title: title,
                     favorite_book_author: author,
-                })
-                .eq("id", user.id);
-            if (error) throw error;
+                }),
+            );
 
             // Unlike useUpdateCell, this is awaited rather than
             // fire-and-forget: setting a favorite book is a deliberate,
             // low-frequency action (not a hot path), and the caller
-            // needs the result to decide whether to show a badge toast
-            // (FavoriteBookSection does; the welcome screen doesn't) —
-            // see useUpdateFavoriteBook's callers.
-            const { data: newBadges, error: badgeError } =
-                await supabase.functions.invoke("evaluate-favorite-book-badge");
-            if (badgeError) {
-                reportError(
-                    "Error evaluating favorite book badge:",
-                    badgeError,
+            // needs the result to decide whether to show a badge toast.
+            try {
+                return await api<Badge[]>(
+                    "POST",
+                    "/me/favorite-book/evaluate-badges",
                 );
+            } catch (error) {
+                reportError("Error evaluating favorite book badge:", error);
                 return [];
             }
-            return (newBadges as Badge[] | null) ?? [];
         },
         onSuccess: (newBadges) => {
-            queryClient.invalidateQueries({ queryKey: PROFILE_KEY });
             if (newBadges.length) {
                 queryClient.invalidateQueries({
                     queryKey: BADGES_QUERY_KEY,
@@ -94,67 +92,38 @@ export function useUpdateFavoriteBook() {
 }
 
 export function useUpdateShowBookCovers() {
-    const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: async (enabled: boolean) => {
-            const {
-                data: { user },
-            } = await supabase.auth.getUser();
-            if (!user) throw new Error("Not authenticated");
-            const { error } = await supabase
-                .from("profiles")
-                .update({ show_book_covers: enabled })
-                .eq("id", user.id);
-            if (error) throw error;
-        },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: PROFILE_KEY });
-        },
+        mutationFn: (enabled: boolean) =>
+            updateProfile({ show_book_covers: enabled }),
+        onSuccess: cacheProfile,
     });
 }
 
-// Deletes the auth user via the delete-account Edge Function
-// (needs the service-role key, so it can't be done client-side).
-// profiles/user_bingos/user_bingo_cells/user_books/user_badges/friendships
-// all have `on delete cascade` foreign keys onto auth.users,
-// so the rest of the user's data is removed by Postgres, not by this hook.
+// The server deletes the account and everything attached to it; the caller
+// then signs out locally (the session no longer exists server-side).
 export function useDeleteAccount() {
     return useMutation({
-        mutationFn: async () => {
-            const { error } = await supabase.functions.invoke("delete-account");
-            if (error) throw error;
-        },
+        mutationFn: () => api<void>("DELETE", "/me"),
     });
 }
 
-async function updateNotificationsProfile({
+function updateNotificationsProfile({
     enabled,
     expoPushToken,
 }: {
     enabled: boolean;
     expoPushToken?: string;
-}): Promise<void> {
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) throw new Error("Not authenticated");
-    const { error } = await supabase
-        .from("profiles")
-        .update({
-            notifications_enabled: enabled,
-            ...(expoPushToken && { expo_push_token: expoPushToken }),
-        })
-        .eq("id", user.id);
-    if (error) throw error;
+}): Promise<Profile> {
+    return updateProfile({
+        notifications_enabled: enabled,
+        ...(expoPushToken && { expo_push_token: expoPushToken }),
+    });
 }
 
 export function useUpdateNotificationsEnabled() {
-    const queryClient = useQueryClient();
     return useMutation({
         mutationFn: updateNotificationsProfile,
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: PROFILE_KEY });
-        },
+        onSuccess: cacheProfile,
     });
 }
 
@@ -162,12 +131,13 @@ export async function applyPendingPushToken(): Promise<void> {
     const token = await getPendingPushToken();
     if (!token) return;
     try {
-        await updateNotificationsProfile({
-            enabled: true,
-            expoPushToken: token,
-        });
+        cacheProfile(
+            await updateNotificationsProfile({
+                enabled: true,
+                expoPushToken: token,
+            }),
+        );
         await clearPendingPushToken();
-        globalQueryClient.invalidateQueries({ queryKey: PROFILE_KEY });
     } catch (error) {
         reportError("Error applying pending push token:", error);
     }

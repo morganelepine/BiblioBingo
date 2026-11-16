@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "../../lib/supabase";
+import { api } from "../../lib/api";
 import { useProfileQuery } from "./useProfile";
 
 const PROFILE_KEY = ["profile"] as const;
@@ -7,7 +7,6 @@ const PROFILE_KEY = ["profile"] as const;
 /**
  * Whether the "Tu aimes BiblioBingo ?" popup should be shown:
  * only ever once per account, tracked by profiles.review_prompt_responded_at
- * (see supabase/migrations/20260809180000_add_review_prompt.sql).
  * Callers (useUpdateCell) still decide *when* to check this.
  */
 export function useShouldShowReviewPrompt(): boolean {
@@ -23,20 +22,17 @@ type RespondToReviewPromptInput = {
 
 /**
  * Records the user's answer to the review prompt.
- * Liked=true also grants a Joker server-side (see the respond-to-review-prompt
- * Edge Function / _shared/respondToReviewPrompt.ts).
+ * Liked=true also grants a Joker server-side.
  */
 export function useRespondToReviewPrompt() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async ({ liked, feedback }: RespondToReviewPromptInput) => {
-            const { error } = await supabase.functions.invoke(
-                "respond-to-review-prompt",
-                { body: { liked, feedback: feedback ?? null } },
-            );
-            if (error) throw error;
-        },
+        mutationFn: ({ liked, feedback }: RespondToReviewPromptInput) =>
+            api<void>("POST", "/me/review-prompt", {
+                liked,
+                feedback: feedback ?? null,
+            }),
         onSuccess: (_data, { liked }) => {
             queryClient.invalidateQueries({ queryKey: PROFILE_KEY });
             if (liked) {

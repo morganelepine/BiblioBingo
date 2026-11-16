@@ -1,55 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../lib/api";
-import { pick } from "../../lib/pick";
-import { supabase } from "../../lib/supabase";
 import { Badge, UserBadge } from "../../types";
+import { useAuth } from "../useAuth";
 
 export const BADGES_QUERY_KEY = ["badges"] as const;
 
-const USER_BADGES_SELECT =
-    "id, earned_at, badges(id, code, label, description, icon, criteria)";
-
-type RawBadge = Badge | Badge[] | null;
-
-type RawUserBadgeRow = {
-    id: string;
-    earned_at: string;
-    badges: RawBadge;
-};
-
-/** Maps a raw user badge row from the database to a UserBadge object. */
-function mapUserBadgeRow(row: RawUserBadgeRow): UserBadge | undefined {
-    const badge = pick(row.badges);
-    if (!badge) return undefined;
-    return {
-        id: row.id,
-        earned_at: row.earned_at,
-        badge,
-    };
-}
-
-/** Badges earned by the current user (private read, RLS-restricted). */
+/** Badges earned by the current user, most recent first. */
 export function useBadgesQuery() {
+    const { user } = useAuth();
     return useQuery({
         queryKey: BADGES_QUERY_KEY,
-        queryFn: async () => {
-            const {
-                data: { user },
-            } = await supabase.auth.getUser();
-            if (!user) return [];
-
-            const { data, error } = await supabase
-                .from("user_badges")
-                .select(USER_BADGES_SELECT)
-                .eq("user_id", user.id)
-                .order("earned_at", { ascending: false });
-
-            if (error) throw error;
-
-            return (data as unknown as RawUserBadgeRow[])
-                .map(mapUserBadgeRow)
-                .filter((b): b is UserBadge => b !== undefined);
-        },
+        enabled: !!user,
+        queryFn: () => api<UserBadge[]>("GET", "/me/badges"),
     });
 }
 
@@ -61,23 +23,11 @@ export function useAllBadgesQuery() {
     });
 }
 
-/** Badges earned by a friend (public read, RLS-unrestricted). */
+/** Badges earned by a friend (accepted friendship only). */
 export function useFriendBadgesQuery(friendId: string | undefined) {
     return useQuery({
         queryKey: ["badges", "friend", friendId],
         enabled: !!friendId,
-        queryFn: async () => {
-            const { data, error } = await supabase
-                .from("user_badges")
-                .select(USER_BADGES_SELECT)
-                .eq("user_id", friendId as string)
-                .order("earned_at", { ascending: false });
-
-            if (error) throw error;
-
-            return (data as unknown as RawUserBadgeRow[])
-                .map(mapUserBadgeRow)
-                .filter((b): b is UserBadge => b !== undefined);
-        },
+        queryFn: () => api<UserBadge[]>("GET", `/friends/${friendId}/badges`),
     });
 }
