@@ -1,51 +1,27 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "../../lib/supabase";
+import { api } from "../../lib/api";
 import { UserBook, UserBookStatus } from "../../types";
+import { useAuth } from "../useAuth";
 
 export const USER_BOOKS_QUERY_KEY = ["user_books"] as const;
 
-const USER_BOOKS_FIELDS =
-    "id, status, book_title, book_author, book_rating, cover_url, read_at, linked_cell_id, created_at";
-// book_note is a private field, included only for the current user's own books.
-const USER_BOOKS_SELECT = `${USER_BOOKS_FIELDS}, book_note`;
-
+/** Library books not on a grid: read ones still to place ("À caser") and ideas. */
 export function useUserBooksQuery() {
+    const { user } = useAuth();
     return useQuery({
         queryKey: USER_BOOKS_QUERY_KEY,
-        queryFn: async () => {
-            const {
-                data: { user },
-            } = await supabase.auth.getUser();
-            if (!user) return [];
-
-            const { data, error } = await supabase
-                .from("user_books")
-                .select(USER_BOOKS_SELECT)
-                .eq("user_id", user.id)
-                .order("created_at", { ascending: false });
-
-            if (error) throw error;
-
-            return data as UserBook[];
-        },
+        enabled: !!user,
+        queryFn: () => api<UserBook[]>("GET", "/user-books"),
     });
 }
 
+/** Without book_note: private to its owner. */
 export function useFriendUserBooksQuery(friendId: string | undefined) {
     return useQuery({
         queryKey: ["user_books", "friend", friendId],
         enabled: !!friendId,
-        queryFn: async () => {
-            const { data, error } = await supabase
-                .from("user_books")
-                .select(USER_BOOKS_FIELDS)
-                .eq("user_id", friendId as string)
-                .order("created_at", { ascending: false });
-
-            if (error) throw error;
-
-            return data as UserBook[];
-        },
+        queryFn: () =>
+            api<UserBook[]>("GET", `/friends/${friendId}/user-books`),
     });
 }
 
@@ -63,22 +39,8 @@ export function useAddUserBook() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async (input: AddUserBookInput) => {
-            const {
-                data: { user },
-            } = await supabase.auth.getUser();
-            if (!user) throw new Error("Not authenticated");
-
-            const { data, error } = await supabase
-                .from("user_books")
-                .insert({ ...input, user_id: user.id })
-                .select(USER_BOOKS_SELECT)
-                .single();
-
-            if (error) throw error;
-
-            return data as UserBook;
-        },
+        mutationFn: (input: AddUserBookInput) =>
+            api<UserBook>("POST", "/user-books", input),
         onSuccess: (data) => {
             queryClient.setQueryData<UserBook[]>(
                 USER_BOOKS_QUERY_KEY,
@@ -98,22 +60,13 @@ type UpdateUserBookInput = {
     read_at?: string | null;
 };
 
+/** Edits the book only: its status and pinned cell stay as they are. */
 export function useUpdateUserBook() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async ({ id, ...payload }: UpdateUserBookInput) => {
-            const { data, error } = await supabase
-                .from("user_books")
-                .update(payload)
-                .eq("id", id)
-                .select(USER_BOOKS_SELECT)
-                .single();
-
-            if (error) throw error;
-
-            return data as UserBook;
-        },
+        mutationFn: ({ id, ...book }: UpdateUserBookInput) =>
+            api<UserBook>("PATCH", `/user-books/${id}`, book),
         onSuccess: (data) => {
             queryClient.setQueryData<UserBook[]>(
                 USER_BOOKS_QUERY_KEY,
@@ -124,82 +77,22 @@ export function useUpdateUserBook() {
     });
 }
 
-/** Pins an idea to the cell it was just suggested onto, without deleting it
- * It stays visible as "pending" until that cell is actually completed
- * (see useUpdateCell, which deletes it at that point). */
-export function useLinkUserBook() {
-    const queryClient = useQueryClient();
-
-    return useMutation({
-        mutationFn: async ({
-            id,
-            linked_cell_id,
-        }: {
-            id: string;
-            linked_cell_id: string;
-        }) => {
-            const { data, error } = await supabase
-                .from("user_books")
-                .update({ linked_cell_id })
-                .eq("id", id)
-                .select(USER_BOOKS_SELECT)
-                .single();
-
-            if (error) throw error;
-
-            return data as UserBook;
-        },
-        onSuccess: (data) => {
-            queryClient.setQueryData<UserBook[]>(
-                USER_BOOKS_QUERY_KEY,
-                (current) =>
-                    current?.map((book) => (book.id === data.id ? data : book)),
-            );
-        },
-    });
-}
-
+/** Deleting an idea also unpins it from its cell, in the same request. */
 export function useDeleteUserBook() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async ({
-            id,
-            status,
-            linked_cell_id,
-        }: {
-            id: string;
-            status: UserBookStatus;
-            linked_cell_id?: string;
-        }) => {
-            const clearedCellId =
-                status === "idea" && linked_cell_id ? linked_cell_id : null;
-
-            if (clearedCellId) {
-                const { error: cellError } = await supabase
-                    .from("user_bingo_cells")
-                    .delete()
-                    .eq("id", clearedCellId);
-
-                if (cellError) throw cellError;
-            }
-
-            const { error } = await supabase
-                .from("user_books")
-                .delete()
-                .eq("id", id);
-
-            if (error) throw error;
-
-            return { clearedCellId };
-        },
-        onSuccess: ({ clearedCellId }, { id }) => {
+        mutationFn: ({ id }: { id: string }) =>
+            api<{ cleared_cell_id: string | null }>(
+                "DELETE",
+                `/user-books/${id}`,
+            ),
+        onSuccess: ({ cleared_cell_id }, { id }) => {
             queryClient.setQueryData<UserBook[]>(
                 USER_BOOKS_QUERY_KEY,
                 (current) => current?.filter((book) => book.id !== id),
             );
-
-            if (clearedCellId) {
+            if (cleared_cell_id) {
                 queryClient.invalidateQueries({ queryKey: ["bingos"] });
             }
         },

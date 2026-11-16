@@ -37,7 +37,10 @@ const REVIEW_PROMPT_DELAY_MS = 600;
 
 // Fixed per grid, so a cell keeps its place between renders and devices.
 function shuffleCells(bingo: Bingo): Bingo {
-    return { ...bingo, cells: seededShuffle(bingo.cells, uuidToSeed(bingo.id)) };
+    return {
+        ...bingo,
+        cells: seededShuffle(bingo.cells, uuidToSeed(bingo.id)),
+    };
 }
 
 /** Cells come back merged with their template theme, one per position. */
@@ -83,7 +86,7 @@ const cellPath = (cell: CellRef) =>
     `/bingos/${cell.user_bingo_id}/cells/${cell.position}`;
 
 type UpdateCellInput = {
-    cell: CellRef;
+    cell: CellRef & Pick<BingoCell, "id" | "completed">;
     book_title: string;
     book_author?: string | null;
     book_rating?: number | null;
@@ -92,14 +95,17 @@ type UpdateCellInput = {
     read_at?: string | null;
 };
 
-/** Logs a book on an empty cell. The server takes the theme from the template
- * and consumes any idea pinned there; 409 if the grid expired or the cell is taken. */
+/** Logs a book on an empty cell, or edits the one already logged there.
+ * Logging: the server takes the theme from the template and consumes any idea
+ * pinned there; 409 if the grid expired. */
 export function useUpdateCell() {
     const onCellSaved = useOnCellSaved();
 
     return useMutation({
         mutationFn: ({ cell, ...book }: UpdateCellInput) =>
-            api<SavedCellRow>("PUT", cellPath(cell), book),
+            cell.completed && cell.id
+                ? api<SavedCellRow>("PATCH", `/cells/${cell.id}/book`, book)
+                : api<SavedCellRow>("PUT", cellPath(cell), book),
         onSuccess: (data, { cell }) => onCellSaved(data, cell),
     });
 }
@@ -137,9 +143,7 @@ function useOnCellSaved() {
             queryClient.setQueryData<UserBook[]>(
                 USER_BOOKS_QUERY_KEY,
                 (current) =>
-                    current?.filter(
-                        (book) => book.linked_cell_id !== data.id,
-                    ),
+                    current?.filter((book) => book.linked_cell_id !== data.id),
             );
         }
 
@@ -158,18 +162,14 @@ function useOnCellSaved() {
                                       id: data.id,
                                       completed: data.completed,
                                       completion_source:
-                                          data.completion_source ??
-                                          undefined,
-                                      book_title:
-                                          data.book_title ?? undefined,
+                                          data.completion_source ?? undefined,
+                                      book_title: data.book_title ?? undefined,
                                       book_author:
                                           data.book_author ?? undefined,
                                       book_rating:
                                           data.book_rating ?? undefined,
-                                      book_note:
-                                          data.book_note ?? undefined,
-                                      cover_url:
-                                          data.cover_url ?? undefined,
+                                      book_note: data.book_note ?? undefined,
+                                      cover_url: data.cover_url ?? undefined,
                                       read_at: data.read_at ?? undefined,
                                       suggested_book_title:
                                           data.suggested_book_title ??
@@ -178,10 +178,8 @@ function useOnCellSaved() {
                                           data.suggested_book_author ??
                                           undefined,
                                       suggested_cover_url:
-                                          data.suggested_cover_url ??
-                                          undefined,
-                                      updated_at:
-                                          data.updated_at ?? undefined,
+                                          data.suggested_cover_url ?? undefined,
+                                      updated_at: data.updated_at ?? undefined,
                                   }
                                 : c,
                         ),
@@ -193,43 +191,40 @@ function useOnCellSaved() {
                 }),
         );
 
-        queryClient.setQueryData<BookEntry[]>(
-            BOOKS_QUERY_KEY,
-            (current) => {
-                if (!current) return current;
-                const withoutEntry = current.filter(
-                    (entry) => entry.user_bingo_cell_id !== data.id,
-                );
-                if (!data.completed || !data.book_title) {
-                    return withoutEntry;
-                }
+        queryClient.setQueryData<BookEntry[]>(BOOKS_QUERY_KEY, (current) => {
+            if (!current) return current;
+            const withoutEntry = current.filter(
+                (entry) => entry.user_bingo_cell_id !== data.id,
+            );
+            if (!data.completed || !data.book_title) {
+                return withoutEntry;
+            }
 
-                const bingo = queryClient
-                    .getQueryData<Bingo[]>(BINGO_QUERY_KEY)
-                    ?.find((b) => b.id === cell.user_bingo_id);
-                const theme = bingo?.cells.find(
-                    (c) => c.position === cell.position,
-                )?.theme;
+            const bingo = queryClient
+                .getQueryData<Bingo[]>(BINGO_QUERY_KEY)
+                ?.find((b) => b.id === cell.user_bingo_id);
+            const theme = bingo?.cells.find(
+                (c) => c.position === cell.position,
+            )?.theme;
 
-                const entry: BookEntry = {
-                    user_bingo_cell_id: data.id,
-                    user_bingo_id: data.user_bingo_id,
-                    user_bingo_title: bingo?.title ?? "",
-                    book_title: data.book_title,
-                    book_author: data.book_author ?? undefined,
-                    book_rating: data.book_rating ?? undefined,
-                    book_note: data.book_note ?? undefined,
-                    cover_url: data.cover_url ?? undefined,
-                    read_at: data.read_at ?? undefined,
-                    theme_label: theme?.label,
-                    theme_category: theme?.category,
-                };
+            const entry: BookEntry = {
+                user_bingo_cell_id: data.id,
+                user_bingo_id: data.user_bingo_id,
+                user_bingo_title: bingo?.title ?? "",
+                book_title: data.book_title,
+                book_author: data.book_author ?? undefined,
+                book_rating: data.book_rating ?? undefined,
+                book_note: data.book_note ?? undefined,
+                cover_url: data.cover_url ?? undefined,
+                read_at: data.read_at ?? undefined,
+                theme_label: theme?.label,
+                theme_category: theme?.category,
+            };
 
-                return [entry, ...withoutEntry].sort((a, b) =>
-                    (b.read_at ?? "").localeCompare(a.read_at ?? ""),
-                );
-            },
-        );
+            return [entry, ...withoutEntry].sort((a, b) =>
+                (b.read_at ?? "").localeCompare(a.read_at ?? ""),
+            );
+        });
 
         // The 2nd logged book (across all grids) is the earliest reliable
         // "this person is actually using the app" signal.
@@ -274,9 +269,7 @@ function useOnCellSaved() {
                     if (justCompletedBingo) {
                         showCelebration({
                             bingoTitle: justCompletedBingo.title,
-                            days: getDaysSince(
-                                justCompletedBingo.created_at,
-                            ),
+                            days: getDaysSince(justCompletedBingo.created_at),
                             badges,
                         });
                     } else if (badges.length) {
@@ -304,7 +297,11 @@ export function useSuggestCell() {
 
     return useMutation({
         mutationFn: ({ cell, ...suggestion }: SuggestCellInput) =>
-            api<SavedCellRow>("PUT", `${cellPath(cell)}/suggestion`, suggestion),
+            api<SavedCellRow>(
+                "PUT",
+                `${cellPath(cell)}/suggestion`,
+                suggestion,
+            ),
         onSuccess: (data, { cell }) => {
             updateCachedCell(queryClient, cell, (c) => ({
                 ...c,
@@ -383,7 +380,13 @@ export function useMoveBook() {
     const onCellSaved = useOnCellSaved();
 
     return useMutation({
-        mutationFn: ({ source, target }: { source: BingoCell; target: CellRef }) =>
+        mutationFn: ({
+            source,
+            target,
+        }: {
+            source: BingoCell;
+            target: CellRef;
+        }) =>
             api<SavedCellRow>("POST", `/cells/${source.id}/move`, {
                 user_bingo_id: target.user_bingo_id,
                 position: target.position,
@@ -523,6 +526,84 @@ export function useExtendExpiredBingo() {
             queryClient.invalidateQueries({ queryKey: BINGO_QUERY_KEY });
             // See the comment on the same call in useUpgradeMainBingo above.
             queryClient.invalidateQueries({ queryKey: ["cards"] });
+        },
+    });
+}
+
+/**
+ * A read book completes the cell and leaves the library;
+ * an idea is pinned as a suggestion (and unpinned from the cell it was on).
+ * Lives here rather than in useUserBooks for useOnCellSaved, which that file can't import back.
+ */
+export function useApplyUserBook() {
+    const queryClient = useQueryClient();
+    const onCellSaved = useOnCellSaved();
+
+    return useMutation({
+        mutationFn: ({
+            userBook,
+            cell,
+        }: {
+            userBook: UserBook;
+            cell: CellRef;
+        }) =>
+            api<{ cell: SavedCellRow; user_book: UserBook | null }>(
+                "POST",
+                `/user-books/${userBook.id}/apply`,
+                { user_bingo_id: cell.user_bingo_id, position: cell.position },
+            ),
+        onSuccess: ({ cell: saved, user_book }, { userBook, cell }) => {
+            if (!user_book) {
+                queryClient.setQueryData<UserBook[]>(
+                    USER_BOOKS_QUERY_KEY,
+                    (current) =>
+                        current?.filter((book) => book.id !== userBook.id),
+                );
+                onCellSaved(saved, cell);
+                return;
+            }
+
+            queryClient.setQueryData<UserBook[]>(
+                USER_BOOKS_QUERY_KEY,
+                (current) =>
+                    current?.map((book) =>
+                        book.id === user_book.id ? user_book : book,
+                    ),
+            );
+            const previousCellId = userBook.linked_cell_id;
+            queryClient.setQueryData<Bingo[]>(BINGO_QUERY_KEY, (current) =>
+                current?.map((bingo) => ({
+                    ...bingo,
+                    cells: bingo.cells.map((c) => {
+                        if (
+                            c.user_bingo_id === cell.user_bingo_id &&
+                            c.position === cell.position
+                        ) {
+                            return {
+                                ...c,
+                                id: saved.id,
+                                suggested_book_title:
+                                    saved.suggested_book_title ?? undefined,
+                                suggested_book_author:
+                                    saved.suggested_book_author ?? undefined,
+                                suggested_cover_url:
+                                    saved.suggested_cover_url ?? undefined,
+                            };
+                        }
+                        if (previousCellId && c.id === previousCellId) {
+                            return c.completed
+                                ? {
+                                      ...c,
+                                      suggested_book_title: undefined,
+                                      suggested_book_author: undefined,
+                                      suggested_cover_url: undefined,
+                                  }
+                                : emptiedCell(c);
+                        }
+                        return c;
+                    }),
+                })),
+            );
         },
     });
 }
