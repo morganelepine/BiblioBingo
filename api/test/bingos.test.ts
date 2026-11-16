@@ -298,6 +298,82 @@ describe("PUT /bingos/:id/cells/:position/suggestion", () => {
     });
 });
 
+describe("PATCH /cells/:id/book (edit a logged book)", () => {
+    it("edits the book, nothing else, even on an expired grid", async () => {
+        const user = await createSignedInUser();
+        const { bingoId, themeIds } = await createGrid(user.id, {
+            validFrom: new Date(Date.now() - 60 * DAY),
+            validUntil: new Date(Date.now() - 10 * DAY),
+        });
+        const cellId = await createTestCell(bingoId, themeIds[0]!, 0, {
+            completed: true,
+            ...BOOK,
+        });
+
+        const res = await user.agent
+            .patch(`/cells/${cellId}/book`)
+            .send({ ...BOOK, book_note: null, book_rating: 3 })
+            .expect(200);
+
+        expect(res.body).toMatchObject({
+            id: cellId,
+            completed: true,
+            completion_source: null,
+            theme_id: themeIds[0],
+            book_title: "Titre",
+            book_rating: 3,
+            book_note: null,
+        });
+    });
+
+    it("is a 404 on someone else's cell", async () => {
+        const user = await createSignedInUser();
+        const owner = await createTestUser();
+        const { bingoId, themeIds } = await createGrid(owner.id);
+        const cellId = await createTestCell(bingoId, themeIds[0]!, 0, {
+            completed: true,
+            ...BOOK,
+        });
+
+        await user.agent.patch(`/cells/${cellId}/book`).send(BOOK).expect(404);
+        expect(
+            await prisma.userBingoCell.findUnique({ where: { id: cellId } }),
+        ).toMatchObject({ book_note: "Privé" });
+    });
+
+    it("is a 409 on a joker or a suggestion-only cell", async () => {
+        const user = await createSignedInUser();
+        const { bingoId, themeIds } = await createGrid(user.id);
+        const joker = await createTestCell(bingoId, themeIds[0]!, 0, {
+            completed: true,
+            completion_source: "joker",
+        });
+        const suggestion = await createTestCell(bingoId, themeIds[1]!, 1, {
+            suggested_book_title: "Idée",
+        });
+
+        await user.agent.patch(`/cells/${joker}/book`).send(BOOK).expect(409);
+        await user.agent
+            .patch(`/cells/${suggestion}/book`)
+            .send(BOOK)
+            .expect(409);
+    });
+
+    it("refuses completion fields", async () => {
+        const user = await createSignedInUser();
+        const { bingoId, themeIds } = await createGrid(user.id);
+        const cellId = await createTestCell(bingoId, themeIds[0]!, 0, {
+            completed: true,
+            ...BOOK,
+        });
+
+        await user.agent
+            .patch(`/cells/${cellId}/book`)
+            .send({ ...BOOK, completion_source: "joker" })
+            .expect(400);
+    });
+});
+
 describe("DELETE /bingos/:id/cells/:position", () => {
     it("unchecks the cell and puts its book back in the library", async () => {
         const user = await createSignedInUser();

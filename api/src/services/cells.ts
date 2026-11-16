@@ -125,6 +125,29 @@ export async function completeCell(
     return cell;
 }
 
+// Edits the book already logged on a completed cell (note, rating, title…).
+// Its grid, theme and completion stay as they are.
+export async function editBook(
+    db: Db,
+    userId: string,
+    cellId: string,
+    book: Book,
+) {
+    const cell = await db.userBingoCell.findFirst({
+        where: { id: cellId, user_bingo: { user_id: userId } },
+        select: { completed: true, book_title: true },
+    });
+    if (!cell) throw new HttpError(404, "Not found");
+    if (!cell.completed || !cell.book_title) {
+        throw new HttpError(409, "No book to edit");
+    }
+    return db.userBingoCell.update({
+        where: { id: cellId },
+        data: book,
+        select: OWN_CELL_SELECT,
+    });
+}
+
 export function logBook(
     db: Db,
     userId: string,

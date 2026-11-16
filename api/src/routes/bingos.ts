@@ -6,6 +6,7 @@ import { listBingos } from "../services/bingos.js";
 import {
     clearCell,
     clearSuggestion,
+    editBook,
     logBook,
     moveBook,
     suggestBook,
@@ -51,6 +52,13 @@ bingoRoutes.put(
         );
     },
 );
+
+bingoRoutes.patch("/cells/:id/book", requireAuth, async (req, res) => {
+    const { id } = uuidParam.parse(req.params);
+    res.json(
+        await editBook(prisma, currentUser(req).id, id, book.parse(req.body)),
+    );
+});
 
 // Returns the book put back in the library, if the cell had one.
 bingoRoutes.delete(
