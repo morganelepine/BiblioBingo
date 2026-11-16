@@ -1,10 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+    QueryClient,
+    useMutation,
+    useQuery,
+    useQueryClient,
+} from "@tanstack/react-query";
 import { showBadgeToasts } from "../../lib/appToast";
 import { isBingoComplete } from "../../lib/bingo";
 import { showCelebration } from "../../lib/celebration";
 import { getDaysSince } from "../../lib/date";
 import { api } from "../../lib/api";
-import { pick } from "../../lib/pick";
 import { reportError } from "../../lib/reportError";
 import { seededShuffle, uuidToSeed } from "../../lib/shuffle";
 import { supabase } from "../../lib/supabase";
@@ -12,6 +16,7 @@ import { showReviewPrompt } from "../../lib/reviewPrompt";
 import { useShouldShowReviewPrompt } from "../profile/useReviewPrompt";
 import { BADGES_QUERY_KEY } from "../profile/useBadges";
 import { useProfileQuery } from "../profile/useProfile";
+import { useAuth } from "../useAuth";
 import { BOOKS_QUERY_KEY } from "../books/useBooks";
 import { USER_BOOKS_QUERY_KEY } from "../books/useUserBooks";
 import {
@@ -31,151 +36,24 @@ export const BINGO_QUERY_KEY = ["bingos"] as const;
 // prompt fades in over it, rather than the two visually colliding.
 const REVIEW_PROMPT_DELAY_MS = 600;
 
-type RawTemplate =
-    | {
-          kind: "constant" | "thematic";
-          valid_from?: string | null;
-          valid_until?: string | null;
-          bingo_template_cells: RawTemplateCell[];
-      }
-    | {
-          kind: "constant" | "thematic";
-          valid_from?: string | null;
-          valid_until?: string | null;
-          bingo_template_cells: RawTemplateCell[];
-      }[]
-    | null;
-
-type RawTemplateCell = {
-    position: number;
-    theme_id: string;
-    themes?: any;
-};
-
-type RawUserCell = {
-    id: string;
-    user_bingo_id: string;
-    position: number;
-    theme_id: string;
-    completed: boolean;
-    completion_source?: "joker";
-    book_title?: string;
-    book_author?: string;
-    book_rating?: number;
-    book_note?: string;
-    cover_url?: string;
-    read_at?: string;
-    suggested_book_title?: string;
-    suggested_book_author?: string;
-    suggested_cover_url?: string;
-    updated_at?: string;
-    themes?: any;
-};
-
-type RawUserBingoRow = {
-    id: string;
-    user_id: string;
-    template_id?: string;
-    title: string;
-    grid_size: 3 | 6 | 9 | 12 | 24 | 36 | 48 | 60;
-    extended_until?: string | null;
-    created_at: string;
-    updated_at?: string;
-    user_bingo_cells: RawUserCell[];
-    bingo_templates: RawTemplate;
-};
-
-const USER_BINGOS_SELECT =
-    "id, user_id, template_id, title, grid_size, extended_until, created_at, updated_at";
-const USER_BINGO_CELL_FIELDS =
-    "id, user_bingo_id, position, theme_id, completed, completion_source, book_title, book_author, book_rating, cover_url, read_at, suggested_book_title, suggested_book_author, suggested_cover_url, updated_at";
-
-// book_note is a private field, included only for the current user's own grids.
-const USER_BINGOS_SELECT_OWN =
-    `${USER_BINGOS_SELECT}, user_bingo_cells(${USER_BINGO_CELL_FIELDS}, book_note, themes(*)), bingo_templates(kind, valid_from, valid_until, bingo_template_cells(position, theme_id, themes(*)))` as const;
-const USER_BINGOS_SELECT_FRIEND =
-    `${USER_BINGOS_SELECT}, user_bingo_cells(${USER_BINGO_CELL_FIELDS}, themes(*)), bingo_templates(kind, valid_from, valid_until, bingo_template_cells(position, theme_id, themes(*)))` as const;
-
-function mapUserBingoRow(row: RawUserBingoRow): Bingo {
-    const template = pick(row.bingo_templates);
-    const templateCells =
-        template?.bingo_template_cells ?? ([] as RawTemplateCell[]);
-    const completedCells = new Map(
-        row.user_bingo_cells.map((cell) => [cell.position, cell]),
-    );
-    const kind: Bingo["kind"] =
-        template?.kind === "thematic" ? "thematic" : "constant";
-
-    return {
-        id: row.id,
-        user_id: row.user_id,
-        template_id: row.template_id ?? "",
-        title: row.title,
-        grid_size: row.grid_size,
-        kind,
-        valid_from: template?.valid_from ?? undefined,
-        valid_until: row.extended_until ?? template?.valid_until ?? undefined,
-        extended_until: row.extended_until ?? undefined,
-        created_at: row.created_at,
-        updated_at: row.updated_at,
-        cells: seededShuffle(
-            [...templateCells]
-                .sort((a, b) => a.position - b.position)
-                .map((cell): BingoCell => {
-                    const userCell = completedCells.get(cell.position);
-
-                    return {
-                        id: userCell?.id ?? `${row.id}-${cell.position}`,
-                        user_bingo_id: row.id,
-                        position: cell.position,
-                        theme_id: cell.theme_id,
-                        themes: pick(cell.themes),
-                        completed: userCell?.completed ?? false,
-                        completion_source: userCell?.completion_source,
-                        book_title: userCell?.book_title,
-                        book_author: userCell?.book_author,
-                        book_rating: userCell?.book_rating,
-                        book_note: userCell?.book_note,
-                        cover_url: userCell?.cover_url,
-                        read_at: userCell?.read_at,
-                        suggested_book_title: userCell?.suggested_book_title,
-                        suggested_book_author: userCell?.suggested_book_author,
-                        suggested_cover_url: userCell?.suggested_cover_url,
-                        updated_at: userCell?.updated_at,
-                    };
-                }),
-            uuidToSeed(row.id),
-        ),
-    };
+// Fixed per grid, so a cell keeps its place between renders and devices.
+function shuffleCells(bingo: Bingo): Bingo {
+    return { ...bingo, cells: seededShuffle(bingo.cells, uuidToSeed(bingo.id)) };
 }
 
+/** Cells come back merged with their template theme, one per position. */
 export function useBingosQuery() {
+    const { user } = useAuth();
     return useQuery({
         queryKey: BINGO_QUERY_KEY,
-        queryFn: async () => {
-            const {
-                data: { user },
-            } = await supabase.auth.getUser();
-            if (!user) return [];
-
-            const { data, error } = await supabase
-                .from("user_bingos")
-                .select(USER_BINGOS_SELECT_OWN)
-                .eq("user_id", user.id)
-                .eq("is_archived", false)
-                .order("created_at", { ascending: true });
-
-            if (error) throw error;
-
-            return (data as RawUserBingoRow[]).map(mapUserBingoRow);
-        },
+        enabled: !!user,
+        queryFn: async () =>
+            (await api<Bingo[]>("GET", "/bingos")).map(shuffleCells),
     });
 }
 
 /**
- * The user's single active "constant" grid
- * (DB-enforced: at most one is_main + non-archived bingo per user at a time).
- * Looked up by profiles.main_user_bingo_id
+ * The user's single active "constant" grid, looked up by profiles.main_user_bingo_id.
  */
 export function useMainBingo() {
     const bingosQuery = useBingosQuery();
@@ -188,30 +66,26 @@ export function useMainBingo() {
     return { ...bingosQuery, mainBingo };
 }
 
+/** Without book_note: private to its owner. */
 export function useFriendBingosQuery(friendId: string | undefined) {
     return useQuery({
         queryKey: ["bingos", "friend", friendId],
         enabled: !!friendId,
-        queryFn: async () => {
-            const { data, error } = await supabase
-                .from("user_bingos")
-                .select(USER_BINGOS_SELECT_FRIEND)
-                .eq("user_id", friendId as string)
-                .eq("is_archived", false)
-                .order("created_at", { ascending: true });
-
-            if (error) throw error;
-
-            return (data as RawUserBingoRow[]).map(mapUserBingoRow);
-        },
+        queryFn: async () =>
+            (await api<Bingo[]>("GET", `/friends/${friendId}/bingos`)).map(
+                shuffleCells,
+            ),
     });
 }
 
+type CellRef = Pick<BingoCell, "user_bingo_id" | "position">;
+
+const cellPath = (cell: CellRef) =>
+    `/bingos/${cell.user_bingo_id}/cells/${cell.position}`;
+
 type UpdateCellInput = {
-    cell: Pick<BingoCell, "id" | "user_bingo_id" | "position" | "theme_id">;
-    completed: boolean;
-    completion_source?: CellCompletionSource | null;
-    book_title?: string | null;
+    cell: CellRef;
+    book_title: string;
     book_author?: string | null;
     book_rating?: number | null;
     book_note?: string | null;
@@ -219,72 +93,14 @@ type UpdateCellInput = {
     read_at?: string | null;
 };
 
-const UPDATE_CELL_SELECT = `${USER_BINGO_CELL_FIELDS}, book_note`;
-
+/** Logs a book on an empty cell. The server takes the theme from the template
+ * and consumes any idea pinned there; 409 if the grid expired or the cell is taken. */
 export function useUpdateCell() {
     const onCellSaved = useOnCellSaved();
 
     return useMutation({
-        mutationFn: async ({ cell, ...rest }: UpdateCellInput) => {
-            // Completing a cell consumes any pending idea suggestion
-            // It no longer needs to be shown once a real book is logged there
-            const payload = rest.completed
-                ? {
-                      ...rest,
-                      suggested_book_title: null,
-                      suggested_book_author: null,
-                      suggested_cover_url: null,
-                  }
-                : rest;
-            const { data: existingCell, error: existingCellError } =
-                await supabase
-                    .from("user_bingo_cells")
-                    .select(UPDATE_CELL_SELECT)
-                    .eq("user_bingo_id", cell.user_bingo_id)
-                    .eq("position", cell.position)
-                    .maybeSingle();
-
-            if (existingCellError) {
-                throw existingCellError;
-            }
-
-            if (existingCell) {
-                const { data, error } = await supabase
-                    .from("user_bingo_cells")
-                    .update(payload)
-                    .eq("id", existingCell.id)
-                    .select(UPDATE_CELL_SELECT)
-                    .single();
-
-                if (error) throw error;
-
-                if (payload.completed) {
-                    // The case is now officially checked — any idea that
-                    // had been pinned to it as a suggestion is consumed.
-                    await supabase
-                        .from("user_books")
-                        .delete()
-                        .eq("linked_cell_id", data.id);
-                }
-
-                return data;
-            }
-
-            const { data, error } = await supabase
-                .from("user_bingo_cells")
-                .insert({
-                    user_bingo_id: cell.user_bingo_id,
-                    position: cell.position,
-                    theme_id: cell.theme_id,
-                    ...payload,
-                })
-                .select(UPDATE_CELL_SELECT)
-                .single();
-
-            if (error) throw error;
-
-            return data;
-        },
+        mutationFn: ({ cell, ...book }: UpdateCellInput) =>
+            api<SavedCellRow>("PUT", cellPath(cell), book),
         onSuccess: (data, { cell }) => onCellSaved(data, cell),
     });
 }
@@ -392,9 +208,9 @@ function useOnCellSaved() {
                 const bingo = queryClient
                     .getQueryData<Bingo[]>(BINGO_QUERY_KEY)
                     ?.find((b) => b.id === cell.user_bingo_id);
-                const themes = bingo?.cells.find(
+                const theme = bingo?.cells.find(
                     (c) => c.position === cell.position,
-                )?.themes;
+                )?.theme;
 
                 const entry: BookEntry = {
                     user_bingo_cell_id: data.id,
@@ -406,8 +222,8 @@ function useOnCellSaved() {
                     book_note: data.book_note ?? undefined,
                     cover_url: data.cover_url ?? undefined,
                     read_at: data.read_at ?? undefined,
-                    theme_label: themes?.label,
-                    theme_category: themes?.category,
+                    theme_label: theme?.label,
+                    theme_category: theme?.category,
                 };
 
                 return [entry, ...withoutEntry].sort((a, b) =>
@@ -439,13 +255,10 @@ function useOnCellSaved() {
             // grid screen rather than over the closing modal.
             void (async () => {
                 try {
-                    const { data: newBadges, error } =
-                        await supabase.functions.invoke(
-                            "evaluate-cell-badges",
-                            { body: { cellId: data.id } },
-                        );
-                    if (error) throw error;
-                    const badges = (newBadges ?? []) as Badge[];
+                    const badges = await api<Badge[]>(
+                        "POST",
+                        `/cells/${data.id}/evaluate-badges`,
+                    );
                     if (badges.length) {
                         queryClient.invalidateQueries({
                             queryKey: BADGES_QUERY_KEY,
@@ -479,14 +292,11 @@ function useOnCellSaved() {
 }
 
 type SuggestCellInput = {
-    cell: Pick<BingoCell, "id" | "user_bingo_id" | "position" | "theme_id">;
+    cell: CellRef;
     suggested_book_title: string;
     suggested_book_author?: string | null;
     suggested_cover_url?: string | null;
 };
-
-const SUGGEST_CELL_SELECT =
-    "id, user_bingo_id, position, theme_id, completed, suggested_book_title, suggested_book_author, suggested_cover_url, updated_at";
 
 /** Pins a reading idea onto an empty cell as a suggestion, without completing it
  * The cell stays open until the book is actually read. */
@@ -494,170 +304,124 @@ export function useSuggestCell() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async ({ cell, ...payload }: SuggestCellInput) => {
-            const { data: existingCell, error: existingCellError } =
-                await supabase
-                    .from("user_bingo_cells")
-                    .select(SUGGEST_CELL_SELECT)
-                    .eq("user_bingo_id", cell.user_bingo_id)
-                    .eq("position", cell.position)
-                    .maybeSingle();
-
-            if (existingCellError) {
-                throw existingCellError;
-            }
-
-            if (existingCell) {
-                const { data, error } = await supabase
-                    .from("user_bingo_cells")
-                    .update(payload)
-                    .eq("id", existingCell.id)
-                    .select(SUGGEST_CELL_SELECT)
-                    .single();
-
-                if (error) throw error;
-
-                return data;
-            }
-
-            const { data, error } = await supabase
-                .from("user_bingo_cells")
-                .insert({
-                    user_bingo_id: cell.user_bingo_id,
-                    position: cell.position,
-                    theme_id: cell.theme_id,
-                    ...payload,
-                })
-                .select(SUGGEST_CELL_SELECT)
-                .single();
-
-            if (error) throw error;
-
-            return data;
-        },
+        mutationFn: ({ cell, ...suggestion }: SuggestCellInput) =>
+            api<SavedCellRow>("PUT", `${cellPath(cell)}/suggestion`, suggestion),
         onSuccess: (data, { cell }) => {
-            queryClient.setQueryData<Bingo[]>(BINGO_QUERY_KEY, (current) =>
-                current?.map((bingo) => {
-                    if (bingo.id !== cell.user_bingo_id) return bingo;
-                    return {
-                        ...bingo,
-                        cells: bingo.cells.map((c) =>
-                            c.position === cell.position
-                                ? {
-                                      ...c,
-                                      id: data.id,
-                                      completed: data.completed,
-                                      suggested_book_title:
-                                          data.suggested_book_title ??
-                                          undefined,
-                                      suggested_book_author:
-                                          data.suggested_book_author ??
-                                          undefined,
-                                      suggested_cover_url:
-                                          data.suggested_cover_url ?? undefined,
-                                      updated_at: data.updated_at ?? undefined,
-                                  }
-                                : c,
-                        ),
-                    };
-                }),
-            );
+            updateCachedCell(queryClient, cell, (c) => ({
+                ...c,
+                id: data.id,
+                completed: data.completed,
+                suggested_book_title: data.suggested_book_title ?? undefined,
+                suggested_book_author: data.suggested_book_author ?? undefined,
+                suggested_cover_url: data.suggested_cover_url ?? undefined,
+                updated_at: data.updated_at ?? undefined,
+            }));
         },
     });
 }
 
-type DeleteCellInput = {
-    cell: Pick<BingoCell, "id" | "user_bingo_id" | "position">;
-};
+// What a cell looks like once its row is gone: only its template theme is left.
+function emptiedCell(cell: BingoCell): BingoCell {
+    return {
+        id: null,
+        user_bingo_id: cell.user_bingo_id,
+        position: cell.position,
+        theme_id: cell.theme_id,
+        theme: cell.theme,
+        completed: false,
+    };
+}
 
+function updateCachedCell(
+    queryClient: QueryClient,
+    target: CellRef,
+    update: (cell: BingoCell) => BingoCell,
+) {
+    return queryClient.setQueryData<Bingo[]>(BINGO_QUERY_KEY, (current) =>
+        current?.map((bingo) =>
+            bingo.id === target.user_bingo_id
+                ? {
+                      ...bingo,
+                      cells: bingo.cells.map((c) =>
+                          c.position === target.position ? update(c) : c,
+                      ),
+                  }
+                : bingo,
+        ),
+    );
+}
+
+function forgetGridBook(queryClient: QueryClient, cellId: string | null) {
+    queryClient.setQueryData<BookEntry[]>(BOOKS_QUERY_KEY, (current) =>
+        current?.filter((entry) => entry.user_bingo_cell_id !== cellId),
+    );
+}
+
+/** Unchecks a cell. Its book goes back to the library, in the same request. */
 export function useDeleteCell() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async ({ cell }: DeleteCellInput) => {
-            const { error } = await supabase
-                .from("user_bingo_cells")
-                .delete()
-                .eq("user_bingo_id", cell.user_bingo_id)
-                .eq("position", cell.position);
-
-            if (error) throw error;
+        mutationFn: ({ cell }: { cell: BingoCell }) =>
+            api<{ user_book: UserBook | null }>("DELETE", cellPath(cell)),
+        onSuccess: ({ user_book }, { cell }) => {
+            updateCachedCell(queryClient, cell, emptiedCell);
+            forgetGridBook(queryClient, cell.id);
+            if (user_book) {
+                queryClient.setQueryData<UserBook[]>(
+                    USER_BOOKS_QUERY_KEY,
+                    (current) => current && [user_book, ...current],
+                );
+            }
         },
-        onSuccess: (_data, { cell }) => {
-            queryClient.setQueryData<Bingo[]>(BINGO_QUERY_KEY, (current) =>
-                current?.map((bingo) => {
-                    if (bingo.id !== cell.user_bingo_id) return bingo;
-                    return {
-                        ...bingo,
-                        cells: bingo.cells.map((c) =>
-                            c.position === cell.position
-                                ? {
-                                      ...c,
-                                      id: `${bingo.id}-${cell.position}`,
-                                      completed: false,
-                                      completion_source: undefined,
-                                      book_title: undefined,
-                                      book_author: undefined,
-                                      book_rating: undefined,
-                                      book_note: undefined,
-                                      cover_url: undefined,
-                                      read_at: undefined,
-                                      suggested_book_title: undefined,
-                                      suggested_book_author: undefined,
-                                      suggested_cover_url: undefined,
-                                      updated_at: undefined,
-                                  }
-                                : c,
-                        ),
-                    };
-                }),
-            );
+    });
+}
 
-            queryClient.setQueryData<BookEntry[]>(BOOKS_QUERY_KEY, (current) =>
-                current?.filter(
-                    (entry) => entry.user_bingo_cell_id !== cell.id,
-                ),
-            );
+/** Moves a logged book to another cell in one request (a joker moves with
+ * useMoveJokerCard). A refused target leaves the source cell untouched. */
+export function useMoveBook() {
+    const queryClient = useQueryClient();
+    const onCellSaved = useOnCellSaved();
+
+    return useMutation({
+        mutationFn: ({ source, target }: { source: BingoCell; target: CellRef }) =>
+            api<SavedCellRow>("POST", `/cells/${source.id}/move`, {
+                user_bingo_id: target.user_bingo_id,
+                position: target.position,
+            }),
+        onSuccess: (data, { source, target }) => {
+            updateCachedCell(queryClient, source, emptiedCell);
+            forgetGridBook(queryClient, source.id);
+            onCellSaved(data, target);
         },
     });
 }
 
 /**
- * Deletes a pending-suggestion row by id — used when an idea gets re-applied
- * to a different cell (see ApplyUserBookModal), so the cell it used to be
- * pinned to doesn't keep showing it forever. Unlike useDeleteCell this only
- * ever targets suggestion-only rows (never a completed one: completing a
- * cell already deletes the linked user_books row, see useUpdateCell), so
- * matching on id alone is safe.
+ * Unpins an idea from a cell, e.g. when it gets re-applied elsewhere
+ * (see ApplyUserBookModal). The idea itself stays in the library.
  */
 export function useClearCellSuggestion() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async ({ id }: { id: string }) => {
-            const { error } = await supabase
-                .from("user_bingo_cells")
-                .delete()
-                .eq("id", id);
-
-            if (error) throw error;
-        },
+        mutationFn: ({ id }: { id: string }) =>
+            api<void>("DELETE", `/cells/${id}/suggestion`),
         onSuccess: (_data, { id }) => {
             queryClient.setQueryData<Bingo[]>(BINGO_QUERY_KEY, (current) =>
                 current?.map((bingo) => ({
                     ...bingo,
-                    cells: bingo.cells.map((c) =>
-                        c.id === id
-                            ? {
-                                  ...c,
-                                  id: `${bingo.id}-${c.position}`,
-                                  suggested_book_title: undefined,
-                                  suggested_book_author: undefined,
-                                  suggested_cover_url: undefined,
-                                  updated_at: undefined,
-                              }
-                            : c,
-                    ),
+                    cells: bingo.cells.map((c) => {
+                        if (c.id !== id) return c;
+                        // The server drops the row when nothing else was on it.
+                        if (!c.completed) return emptiedCell(c);
+                        return {
+                            ...c,
+                            suggested_book_title: undefined,
+                            suggested_book_author: undefined,
+                            suggested_cover_url: undefined,
+                        };
+                    }),
                 })),
             );
         },
@@ -900,33 +664,18 @@ export function usePlayFlashbackCard() {
     const onCellSaved = useOnCellSaved();
 
     return useMutation({
-        mutationFn: async ({
+        mutationFn: ({
             userBook,
             cell,
         }: {
             userBook: Pick<UserBook, "id">;
-            cell: Pick<BingoCell, "user_bingo_id" | "position">;
-        }) => {
-            const { data, error } = await supabase.functions.invoke(
-                "play-flashback-card",
-                {
-                    body: {
-                        userBookId: userBook.id,
-                        userBingoId: cell.user_bingo_id,
-                        position: cell.position,
-                    },
-                },
-            );
-            if (error) throw error;
-
-            const { data: savedCell, error: savedCellError } = await supabase
-                .from("user_bingo_cells")
-                .select(UPDATE_CELL_SELECT)
-                .eq("id", (data as { cellId: string }).cellId)
-                .single();
-            if (savedCellError) throw savedCellError;
-            return savedCell as SavedCellRow;
-        },
+            cell: CellRef;
+        }) =>
+            api<SavedCellRow>("POST", "/cards/flashback/play", {
+                user_book_id: userBook.id,
+                user_bingo_id: cell.user_bingo_id,
+                position: cell.position,
+            }),
         onSuccess: (savedCell, { userBook, cell }) => {
             queryClient.setQueryData<UserBook[]>(
                 USER_BOOKS_QUERY_KEY,

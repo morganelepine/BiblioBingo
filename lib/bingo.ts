@@ -1,5 +1,12 @@
-import { Bingo, ThematicTemplate } from "../types";
+import { Bingo, BingoCell, ThematicTemplate } from "../types";
 import { isBingoExpired, isDateWithinRange } from "./date";
+
+/** Identifies a cell even before it has a row (its `id` is null until then). */
+export function cellKey(
+    cell: Pick<BingoCell, "user_bingo_id" | "position">,
+): string {
+    return `${cell.user_bingo_id}:${cell.position}`;
+}
 
 export function isBingoComplete(bingo: Bingo): boolean {
     return bingo.cells.filter((c) => c.completed).length === bingo.grid_size;

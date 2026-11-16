@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Alert } from "react-native";
-import { useUpdateCell, useDeleteCell } from "../../../hooks/bingos/useBingos";
+import { useMoveBook } from "../../../hooks/bingos/useBingos";
 import { useMoveJokerCard } from "../../../hooks/profile/useCards";
 import { reportError } from "../../../lib/reportError";
 import { BingoCell } from "../../../types";
@@ -12,15 +12,14 @@ type Props = {
 };
 
 export function MoveBookModal({ sourceCell, onClose }: Readonly<Props>) {
-    const updateCell = useUpdateCell();
-    const deleteCell = useDeleteCell();
+    const moveBook = useMoveBook();
     const moveJokerCard = useMoveJokerCard();
     const [isMoving, setIsMoving] = useState(false);
     const isJoker = sourceCell?.completion_source === "joker";
 
     function handleSelectCell(targetCell: BingoCell) {
         if (!sourceCell) return;
-        const targetLabel = targetCell.themes?.label ?? "cette case";
+        const targetLabel = targetCell.theme?.label ?? "cette case";
 
         Alert.alert(
             "Changer de case",
@@ -39,18 +38,9 @@ export function MoveBookModal({ sourceCell, onClose }: Readonly<Props>) {
                                     targetCell,
                                 });
                             } else {
-                                await updateCell.mutateAsync({
-                                    cell: targetCell,
-                                    completed: true,
-                                    book_title: sourceCell.book_title,
-                                    book_author: sourceCell.book_author ?? null,
-                                    book_rating: sourceCell.book_rating ?? null,
-                                    book_note: sourceCell.book_note ?? null,
-                                    cover_url: sourceCell.cover_url ?? null,
-                                    read_at: sourceCell.read_at ?? null,
-                                });
-                                await deleteCell.mutateAsync({
-                                    cell: sourceCell,
+                                await moveBook.mutateAsync({
+                                    source: sourceCell,
+                                    target: targetCell,
                                 });
                             }
                             onClose();

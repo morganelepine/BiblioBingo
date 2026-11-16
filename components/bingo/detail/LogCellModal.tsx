@@ -22,6 +22,7 @@ import {
     useAvailableJokerCount,
     useConfirmUseJokerCard,
 } from "../../../hooks/profile/useCards";
+import { cellKey } from "../../../lib/bingo";
 import { getGridDateBounds } from "../../../lib/date";
 import { reportError } from "../../../lib/reportError";
 import { Bingo, BingoCell } from "../../../types";
@@ -60,7 +61,7 @@ export function LogCellModal({
             },
             !!title,
         );
-    }, [cell?.id]);
+    }, [cell && cellKey(cell)]);
 
     function handleUseJoker() {
         if (!cell) return;
@@ -77,7 +78,6 @@ export function LogCellModal({
         try {
             await updateCell.mutateAsync({
                 cell,
-                completed: true,
                 book_title: form.bookTitle.trim(),
                 book_author: form.bookAuthor.trim() || undefined,
                 cover_url: form.coverUrl,
@@ -136,12 +136,12 @@ export function LogCellModal({
                 keyboardShouldPersistTaps="handled"
             >
                 <Text style={styles.title}>
-                    {cell?.themes?.label ?? "Case"}
+                    {cell?.theme?.label ?? "Case"}
                 </Text>
 
                 <BookFormFields
                     form={form}
-                    searchBarKey={cell?.id}
+                    searchBarKey={cell ? cellKey(cell) : undefined}
                     dateBounds={dateBounds}
                 />
             </ScrollView>

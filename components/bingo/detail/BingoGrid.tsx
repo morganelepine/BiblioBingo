@@ -54,7 +54,7 @@ export function BingoGrid({
         <View style={[styles.grid, shouldExpand && styles.gridExpand]}>
             {rows.map((row) => (
                 <View
-                    key={row[0].id}
+                    key={row[0].position}
                     style={[
                         styles.row,
                         shouldExpand && styles.rowExpand,
@@ -64,7 +64,7 @@ export function BingoGrid({
                 >
                     {row.map((cell) => (
                         <BingoCell
-                            key={cell.id}
+                            key={cell.position}
                             cell={cell}
                             onPress={onCellPress}
                             shouldExpand={shouldExpand}

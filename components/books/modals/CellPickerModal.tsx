@@ -116,7 +116,7 @@ function isCellAvailable(cell: BingoCell, isReco: boolean): boolean {
     if (cell.completed) return false;
     if (isReco) {
         return (
-            !cell.suggested_book_title && !!cell.themes?.recommended_book_title
+            !cell.suggested_book_title && !!cell.theme?.recommended_book_title
         );
     }
     return true;
@@ -226,7 +226,7 @@ function renderCellList(
     if (!selectedBingo) return null;
     return availableCells.map((cell) => (
         <TouchableOpacity
-            key={cell.id}
+            key={cell.position}
             style={styles.row}
             onPress={() => onSelectCell(cell)}
             disabled={isBusy}
@@ -242,13 +242,13 @@ function renderCellList(
                 style={[
                     styles.dot,
                     {
-                        backgroundColor: cell.themes?.category
-                            ? CategoryBlock[cell.themes.category]
+                        backgroundColor: cell.theme?.category
+                            ? CategoryBlock[cell.theme.category]
                             : Colors.hairline,
                     },
                 ]}
             />
-            <Text style={styles.rowTitle}>{cell.themes?.label ?? "Case"}</Text>
+            <Text style={styles.rowTitle}>{cell.theme?.label ?? "Case"}</Text>
         </TouchableOpacity>
     ));
 }
@@ -258,7 +258,7 @@ function getCellAccessibilityLabel(
     itemLabel: string,
     isReco: boolean,
 ): string {
-    const cellLabel = cell.themes?.label ?? "";
+    const cellLabel = cell.theme?.label ?? "";
     if (isReco) {
         return `Obtenir une recommandation pour la case "${cellLabel}"`;
     }

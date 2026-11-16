@@ -276,11 +276,11 @@ export function useConfirmUseJokerCard() {
     function confirm(
         cell: Pick<
             BingoCell,
-            "user_bingo_id" | "position" | "theme_id" | "themes"
+            "user_bingo_id" | "position" | "theme_id" | "theme"
         >,
         onSuccess: () => void,
     ) {
-        const label = cell.themes?.label ?? "cette case";
+        const label = cell.theme?.label ?? "cette case";
         const remaining = jokerCount - 1;
         const message = `La case "${label}" sera cochée sans lecture associée.\n${
             remaining > 0
@@ -396,11 +396,11 @@ export function useConfirmUseFlashbackCard() {
 
     function confirm(
         userBook: Pick<UserBook, "id" | "book_title">,
-        cell: Pick<BingoCell, "user_bingo_id" | "position" | "themes">,
+        cell: Pick<BingoCell, "user_bingo_id" | "position" | "theme">,
         onSuccess: () => void,
     ) {
         const remaining = flashbackCardCount - 1;
-        const label = cell.themes?.label ?? "Case";
+        const label = cell.theme?.label ?? "Case";
         const message = `"${userBook.book_title}" sera placé sur la case "${label}".
 ${
     remaining > 0

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "../../lib/api";
 import { supabase } from "../../lib/supabase";
 import { reportError } from "../../lib/reportError";
 import {
@@ -7,28 +8,17 @@ import {
 } from "../../lib/pendingPushToken";
 import { queryClient as globalQueryClient } from "../../query/queryClient";
 import { BADGES_QUERY_KEY } from "./useBadges";
-import { Badge } from "../../types";
+import { Badge, Profile } from "../../types";
+import { useAuth } from "../useAuth";
 
 const PROFILE_KEY = ["profile"] as const;
 
 export function useProfileQuery() {
+    const { user } = useAuth();
     return useQuery({
         queryKey: PROFILE_KEY,
-        queryFn: async () => {
-            const {
-                data: { user },
-            } = await supabase.auth.getUser();
-            if (!user) return null;
-            const { data, error } = await supabase
-                .from("profiles")
-                .select(
-                    "id, username, is_admin, main_grid_size, main_user_bingo_id, favorite_book_title, favorite_book_author, notifications_enabled, show_book_covers, review_prompt_responded_at, review_prompt_liked",
-                )
-                .eq("id", user.id)
-                .single();
-            if (error) throw error;
-            return data;
-        },
+        enabled: !!user,
+        queryFn: () => api<Profile>("GET", "/me"),
     });
 }
 

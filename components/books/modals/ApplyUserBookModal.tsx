@@ -45,7 +45,6 @@ export function ApplyUserBookModal({ userBook, onClose }: Readonly<Props>) {
                             // case right away, so the entry is consumed.
                             await updateCell.mutateAsync({
                                 cell: targetCell,
-                                completed: true,
                                 book_title: userBook.book_title,
                                 book_author: userBook.book_author ?? null,
                                 book_rating: userBook.book_rating ?? null,

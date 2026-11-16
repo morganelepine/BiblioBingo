@@ -31,7 +31,7 @@ export function CellDetailModal({
     return (
         <CenteredModal visible={cell !== null} onClose={onClose}>
             <View style={styles.card}>
-                <Text style={styles.theme}>{cell?.themes?.label ?? "—"}</Text>
+                <Text style={styles.theme}>{cell?.theme?.label ?? "—"}</Text>
                 {cell?.completion_source === "joker" ? (
                     <Text style={styles.book}>
                         🃏 Case validée avec un Joker

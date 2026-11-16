@@ -31,12 +31,12 @@ export const BingoCell = memo(function BingoCell({
     showCover = true,
     accent,
 }: Readonly<Props>) {
-    const { completed, themes } = cell;
-    const blockColor = themes?.category
-        ? (CategoryBlock[themes.category] ?? Colors.surfaceSoft)
+    const { completed, theme } = cell;
+    const blockColor = theme?.category
+        ? (CategoryBlock[theme.category] ?? Colors.surfaceSoft)
         : Colors.surfaceSoft;
 
-    const label = themes?.label ?? "Case sans thème";
+    const label = theme?.label ?? "Case sans thème";
     const stateLabel = completed ? "case complétée avec" : "case non complétée";
     const coverUrl = completed && showCover ? cell.cover_url : undefined;
     const bookLabel = cell.book_title
@@ -94,7 +94,7 @@ export const BingoCell = memo(function BingoCell({
                     style={[styles.label, completed && styles.labelCompleted]}
                     numberOfLines={suggestion ? 4 : 6}
                 >
-                    {themes?.label ?? "—"}
+                    {theme?.label ?? "—"}
                 </Text>
             )}
             {suggestion && (

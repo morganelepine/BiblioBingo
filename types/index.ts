@@ -40,11 +40,12 @@ export type Bingo = {
 export type CellCompletionSource = "joker";
 
 export type BingoCell = {
-    id: string;
+    /** null until the cell gets a row (a book, a joker or a suggestion). */
+    id: string | null;
     user_bingo_id: string;
     position: number;
     theme_id: string;
-    themes?: Theme;
+    theme?: Theme;
     completed: boolean;
     completion_source?: CellCompletionSource;
     book_title?: string;

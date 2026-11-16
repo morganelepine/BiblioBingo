@@ -45,7 +45,7 @@ export function useGuestBingoTemplate() {
                             user_bingo_id: "guest",
                             position: cell.position,
                             theme_id: cell.theme_id,
-                            themes: cell.theme,
+                            theme: cell.theme,
                             completed: false,
                         }),
                     ),

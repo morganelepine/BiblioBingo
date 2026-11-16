@@ -34,7 +34,6 @@ import {
 } from "../../hooks/bingos/useBingos";
 import { useGuestBingoTemplate } from "../../hooks/bingos/useGuestBingo";
 import { useProfileQuery } from "../../hooks/profile/useProfile";
-import { useAddUserBook } from "../../hooks/books/useUserBooks";
 import { useAuth } from "../../hooks/useAuth";
 import { AppAlert } from "../../lib/appAlert";
 import { isPastDate } from "../../lib/date";
@@ -81,7 +80,6 @@ export default function BingoDetailScreen() {
           : isOwnLoading;
 
     const deleteCell = useDeleteCell();
-    const addUserBook = useAddUserBook();
     const removeBingo = useRemoveBingo();
 
     const [modalState, setModalState] = useState<CellModalState>(null);
@@ -197,19 +195,7 @@ export default function BingoDetailScreen() {
                     text: "Supprimer",
                     onPress: async () => {
                         try {
-                            if (hasBook) {
-                                // Preserve the book as an unfiled "read" entry rather than losing it
-                                // so that the user can re-apply it to another cell later.
-                                await addUserBook.mutateAsync({
-                                    status: "read",
-                                    book_title: cell.book_title as string,
-                                    book_author: cell.book_author,
-                                    cover_url: cell.cover_url,
-                                    book_rating: cell.book_rating,
-                                    book_note: cell.book_note,
-                                    read_at: cell.read_at,
-                                });
-                            }
+                            // The server puts its book back in the library ("À caser").
                             await deleteCell.mutateAsync({ cell });
                             closeModal();
                         } catch (error) {

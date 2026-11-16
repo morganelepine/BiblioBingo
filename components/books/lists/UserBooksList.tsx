@@ -77,7 +77,7 @@ export function UserBooksList({
         if (!linkedCellId) return undefined;
         for (const bingo of bingos ?? []) {
             const cell = bingo.cells.find((c) => c.id === linkedCellId);
-            if (cell) return `${cell.themes?.label ?? "case"}`;
+            if (cell) return `${cell.theme?.label ?? "case"}`;
         }
         return undefined;
     }
