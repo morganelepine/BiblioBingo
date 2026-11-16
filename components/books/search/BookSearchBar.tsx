@@ -8,6 +8,7 @@ import {
     View,
 } from "react-native";
 import { AntDesign } from "@expo/vector-icons";
+import { useDebouncedValue } from "../../../hooks/useDebouncedValue";
 import {
     Colors,
     FontFamily,
@@ -30,6 +31,7 @@ interface BookSearchBarProps {
 }
 
 const MIN_QUERY_LENGTH = 3;
+const SEARCH_DEBOUNCE_MS = 350;
 
 export function BookSearchBar({
     onSelect,
@@ -37,15 +39,13 @@ export function BookSearchBar({
     onScanNotFound,
 }: Readonly<BookSearchBarProps>) {
     const [query, setQuery] = useState("");
-    const [debouncedQuery, setDebouncedQuery] = useState("");
     const [showScanner, setShowScanner] = useState(false);
     const [scannedIsbn, setScannedIsbn] = useState("");
     const [scanNotFound, setScanNotFound] = useState(false);
 
-    useEffect(() => {
-        const timer = setTimeout(() => setDebouncedQuery(query.trim()), 350);
-        return () => clearTimeout(timer);
-    }, [query]);
+    const debounced = useDebouncedValue(query.trim(), SEARCH_DEBOUNCE_MS);
+    // A cleared field (e.g. after picking a book) hides the results right away.
+    const debouncedQuery = query.trim() ? debounced : "";
 
     const {
         data: results,
@@ -59,7 +59,6 @@ export function BookSearchBar({
     function handleSelect(book: GoogleBook) {
         onSelect(book.title, book.authors.join(", "), book.thumbnail);
         setQuery("");
-        setDebouncedQuery("");
     }
 
     useEffect(() => {
