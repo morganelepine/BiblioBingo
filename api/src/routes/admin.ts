@@ -3,11 +3,13 @@ import { z } from "zod";
 import { prisma } from "../db/prisma.js";
 import { HttpError } from "../lib/httpError.js";
 import { requireAdmin, requireAuth } from "../middleware/auth.js";
+import { adminCatalogueRoutes } from "./adminCatalogue.js";
 import { bookFields, uuidParam } from "./schemas.js";
 
 // Backoffice routes.
 export const adminRoutes = Router();
 adminRoutes.use("/admin", requireAuth, requireAdmin);
+adminRoutes.use(adminCatalogueRoutes);
 
 // Every book logged on a grid, newest read first, with who logged it.
 adminRoutes.get("/admin/completed-books", async (_req, res) => {

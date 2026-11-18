@@ -24,6 +24,14 @@ const created = {
     badges: [] as string[],
 };
 
+// Rows created through the API under test rather than by a fixture.
+export function trackForCleanup(
+    kind: "templates" | "themes",
+    id: string,
+): void {
+    created[kind].push(id);
+}
+
 // Users first: their cascade removes the grids that block template deletion
 // (ON DELETE RESTRICT), then templates, which block their themes.
 // Skips empty lists: most tests create few kinds of rows, and each query is a round trip.

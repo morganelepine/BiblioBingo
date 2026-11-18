@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const optionalText = (max: number) =>
+export const optionalText = (max: number) =>
     z.string().trim().max(max).nullish().transform((value) => value || null);
 
 // A book as the user logs it, on a cell or in their library.
@@ -15,6 +15,10 @@ export const bookFields = {
 };
 
 export const uuidParam = z.object({ id: z.uuid() });
+
+// Every grid size a published grid can have (same list as the database CHECK).
+export const GRID_SIZES = [3, 6, 9, 12, 24, 36, 48, 60] as const;
+export const gridSize = z.union(GRID_SIZES.map((size) => z.literal(size)));
 
 // A cell position: 0 up to the largest grid size (60) minus one.
 export const cellPosition = z.coerce.number().int().min(0).max(59);
