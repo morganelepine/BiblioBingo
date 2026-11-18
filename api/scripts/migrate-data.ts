@@ -68,12 +68,8 @@ if (sourceHost === targetHost) {
 const source = new pg.Client({ connectionString: process.env.SUPABASE_SOURCE_URL });
 const target = new pg.Client({ connectionString: process.env.DIRECT_URL });
 
-async function countAll(client: pg.Client, side: 0 | 1) {
-    const tables = new Set(TABLES.map((pair) => pair[side]));
-    const entries = await Promise.all(
-        [...tables].map(async (table) => [table, await countRows(client, table)] as const),
-    );
-    return Object.fromEntries(entries) as Record<string, number>;
+function countAll(client: pg.Client, side: 0 | 1) {
+    return countRows(client, [...new Set(TABLES.map((pair) => pair[side]))]);
 }
 
 console.log(`Source: ${sourceHost} (read only)`);

@@ -75,18 +75,24 @@ export async function upsertAll(
     }
 }
 
+function qualify(table: string): string {
+    return table.split(".").map(quote).join(".");
+}
+
+// Every count in one query: a pg client runs one query at a time, so
+// parallel calls would only queue up (and are deprecated from pg 9).
 export async function countRows(
     client: ClientBase,
-    table: string,
-): Promise<number> {
-    const [schema, name] = table.includes(".")
-        ? table.split(".")
-        : [undefined, table];
-    const qualified = schema
-        ? `${quote(schema)}.${quote(name!)}`
-        : quote(name!);
-    const { rows } = await client.query<{ count: string }>(
-        `SELECT count(*) FROM ${qualified}`,
+    tables: string[],
+): Promise<Record<string, number>> {
+    if (tables.length === 0) return {};
+    const columns = tables.map(
+        (table, i) => `(SELECT count(*) FROM ${qualify(table)}) AS "c${i}"`,
     );
-    return Number(rows[0]!.count);
+    const { rows } = await client.query<Record<string, string>>(
+        `SELECT ${columns.join(", ")}`,
+    );
+    return Object.fromEntries(
+        tables.map((table, i) => [table, Number(rows[0]![`c${i}`])]),
+    );
 }

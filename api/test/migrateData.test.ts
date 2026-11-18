@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "../src/db/prisma.js";
-import { buildUpsert, upsertAll } from "../scripts/migrateData/sql.js";
+import { buildUpsert, countRows, upsertAll } from "../scripts/migrateData/sql.js";
 import {
     migrateGrantReason,
     toAuthRows,
@@ -107,6 +107,13 @@ describe("upsertAll (real Postgres)", () => {
     const client = new pg.Client({ connectionString: process.env.TEST_DIRECT_URL });
     beforeAll(() => client.connect());
     afterAll(() => client.end());
+
+    it("counts several tables in one query, schema-qualified or not", async () => {
+        expect(await countRows(client, ["themes", "public.cards"])).toEqual({
+            themes: await prisma.theme.count(),
+            "public.cards": await prisma.card.count(),
+        });
+    });
 
     it("is idempotent: a rerun updates the rows instead of duplicating them", async () => {
         const id = randomUUID();
