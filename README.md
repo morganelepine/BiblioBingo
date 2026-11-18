@@ -2,7 +2,7 @@
 
 **L'app qui transforme ta pile à lire en grille de bingo**
 
-BiblioBingo est une app React Native / Expo pour Android & iOS, avec un backend Supabase (auth, base de données, Edge Functions).
+BiblioBingo est une app React Native / Expo pour Android & iOS, avec une API Express (TypeScript, Prisma, Postgres sur Neon, authentification Better Auth).
 
 <p align="center">
   <img src="docs/screenshots/mes-bingos.jpeg" width="200" alt="Écran d'accueil listant les grilles de bingo en cours" />
@@ -28,9 +28,9 @@ BiblioBingo est une app React Native / Expo pour Android & iOS, avec un backend 
 
 ## 🛠 Stack technique
 
-- **App :** Expo ~54 · expo-router ~6 · React Native 0.81 · TypeScript
-- **Data :** Supabase (auth + Postgres + RLS) · TanStack Query v5
-- **Edge Functions :** Deno/TypeScript (attribution des badges, rappels d'inactivité), testées avec `deno test`
+- **App :** Expo ~54 · expo-router ~6 · React Native 0.81 · TypeScript · TanStack Query v5
+- **API (`api/`) :** Express 5 · Prisma 7 · Postgres (Neon) · Better Auth · zod, déployée sur Vercel (avec deux tâches planifiées : renouvellement annuel de la grille, rappels d'inactivité)
+- **Tests :** vitest + supertest sur un vrai Postgres (branche Neon dédiée)
 - **Monitoring :** Sentry
 
 ## 📂 Structure du projet
@@ -39,20 +39,18 @@ BiblioBingo est une app React Native / Expo pour Android & iOS, avec un backend 
 app/                # Routes expo-router (file-based)
 components/         # Composants UI regroupés par domaine (bingo, books, friends, profile, ui)
 constants/theme.ts  # Source unique des tokens de design (couleurs, typo, spacing)
-hooks/              # Toute la logique de data-fetching (TanStack Query + Supabase)
-lib/                # Client Supabase, helpers, logique métier partagée
-supabase/functions/ # Edge Functions Deno (logique testée dans _shared/, handlers HTTP fins)
+hooks/              # Toute la logique de data-fetching (TanStack Query → API)
+lib/                # Client de l'API et de l'authentification, helpers
 types/index.ts      # Types partagés
+api/                # API Express : routes fines, services testés, schéma Prisma, tests
 ```
 
 Voir [AGENTS.md](AGENTS.md) pour les conventions détaillées du projet, et [DESIGN.md](DESIGN.md) pour le design system complet.
 
-> Le schéma de base de données (`supabase/migrations/`) n'est volontairement pas inclus dans ce dépôt public.
-
 ## 🚀 Lancer le projet en local
 
-1. Copier `.env.example` en `.env` et renseigner `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_KEY`.
+1. Copier `.env.example` en `.env` et renseigner `EXPO_PUBLIC_API_URL`.
 2. `npm install`
-3. `npm start` puis choisir Android / iOS / web
+3. `npm start` puis choisir Android / iOS
 
-Détails complets (Supabase CLI, Edge Functions, tests) dans [AGENTS.md](AGENTS.md).
+Pour l'API (`api/`), sa base de données et ses tests : voir [AGENTS.md](AGENTS.md).

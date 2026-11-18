@@ -6,59 +6,66 @@
 
 BiblioBingo is a React Native / Expo app for tracking reading challenges via bingo grids. Users add bingo grid to their profile and mark cells when they finish a book.
 
-**Stack:** Expo ~54 · expo-router ~6 · React Native 0.81 · TypeScript · Supabase (auth + DB) · TanStack Query v5
+**App:** Expo ~54 · expo-router ~6 · React Native 0.81 · TypeScript · TanStack Query v5 · Better Auth client (session in SecureStore)
+**API (`api/`):** Express 5 · TypeScript strict · Prisma 7 on Neon Postgres · Better Auth · zod · Sentry · deployed on Vercel
 
 ## Setup
 
-1. Copy `.env.example` to `.env` and fill in `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` with the **dev** project's values (see Environments below).
-2. `npm install`
-3. `npx supabase login`.
-4. Database: `npx supabase db push --db-url <dev-db-url>` to apply `supabase/migrations/` (schema changes are migration files from here on, not a hand-pasted schema dump — see Database Migrations below). `db push` has no `--project-ref` flag (unlike `functions deploy`/`secrets set`) — `<dev-db-url>` is the dev project's connection string from Project Settings → Database → Connection string (URI tab), with the DB password filled in and percent-encoded if it has special characters.
-5. Edge Functions (`supabase/functions/`): `npx supabase functions deploy <name> --project-ref <dev-ref>` per function (run `npm run test:functions` first — see Dev Commands).
+1. App: copy `.env.example` to `.env` and set `EXPO_PUBLIC_API_URL` (see Environments below), then `npm install`.
+2. API: `cd api`, copy `api/.env.example` to `api/.env` and fill it with the **dev** branch values, then `npm install` (the API has its own `package.json` and `node_modules`).
+3. Database: `cd api && npm run prisma:deploy` applies `api/prisma/migrations/` to the branch in `DIRECT_URL`.
+4. Local API: `cd api && npm run dev` (port 3000). From a phone, use the computer's LAN IP in `EXPO_PUBLIC_API_URL`.
 
 ## Environments
 
-Two separate Supabase projects exist — there is no paid branching, so this is the dev/prod split:
+One Neon project, one branch per environment — never point a command at the wrong one:
 
-- **Prod** — the project referenced by `supabase/config.toml`'s `project_id`. This is the CLI's default link; never `supabase link` over it.
-- **Dev** — a second, independent Supabase project (own database, own auth users, own storage, own Edge Function secrets). Nothing about it lives in `config.toml`.
+- **`main`** — prod. Served by the Vercel **Production** environment of the API project (`https://api.bibliobingo.fr`).
+- **`dev`** — day-to-day work: `api/.env` and the Vercel **Preview** environment.
+- **`test`** — `npm test` only (`TEST_DATABASE_URL` / `TEST_DIRECT_URL`); the test setup refuses to run if it equals `DATABASE_URL` / `DIRECT_URL`.
 
-To target dev with most CLI commands, pass `--project-ref <dev-ref>` explicitly (`functions deploy`, `secrets set`, …) instead of re-linking — re-linking would rewrite the committed `project_id` and risk an accidental push to prod later. `db push` is the exception: it has no `--project-ref` flag, so target dev with `--db-url <dev-db-url>` instead (see Setup above) — still without touching the linked project. `.env` holds the dev project's `EXPO_PUBLIC_SUPABASE_URL`/`KEY` for day-to-day work; `.env.production` (gitignored) holds prod's, used only for release builds.
-
-Both projects need migrations and Edge Functions deployed to them independently — deploying to one does not affect the other. Edge Function secrets are per-project too: `SUPABASE_URL`/`SUPABASE_ANON_KEY`/`SUPABASE_SECRET_KEYS` are auto-injected by Supabase on both (the `SUPABASE_` prefix is reserved — `supabase secrets set` will refuse to set it manually), but custom secrets (e.g. `SENTRY_DSN`) must be set on each project separately via `supabase secrets set <NAME>=<value> --project-ref <ref>`.
+`DATABASE_URL` is the pooled URL (runtime), `DIRECT_URL` the direct one (`prisma migrate`, scripts). Secrets live only in `api/.env` (gitignored) and in the Vercel environment variables, never in git. The backoffice is a separate repository (`BiblioBingo/BO`) calling the `/admin/*` routes with an admin session.
 
 ## Dev Commands
 
-| Command                   | Purpose                                                                               |
-| ------------------------- | ------------------------------------------------------------------------------------- |
-| `npm start`               | Start Expo dev server                                                                 |
-| `npm run android`         | Open on Android                                                                       |
-| `npm run ios`             | Open on iOS                                                                           |
-| `npm run web`             | Open in browser                                                                       |
-| `npx expo start --tunnel` | Use when on a restrictive network (ngrok tunnel)                                      |
-| `npm run test:functions`  | Run `supabase/functions/` tests (needs `npx supabase start` — Docker — running first) |
+| Command                                | Purpose                                                              |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| `npm start`                            | Start Expo dev server                                                |
+| `npm run android` / `npm run ios`      | Open on Android / iOS                                                |
+| `npx expo start --tunnel`              | Use when on a restrictive network (ngrok tunnel)                     |
+| `cd api && npm run dev`                | Local API (watch mode)                                               |
+| `cd api && npm test`                   | API tests (vitest + supertest) against the Neon `test` branch        |
+| `cd api && npm run typecheck`          | API type check                                                       |
+| `cd api && npm run prisma:deploy`      | Apply the migrations to the branch in `DIRECT_URL`                   |
+| `cd api && npm run seed -- --confirm-host=<host>` | Fictional catalogue for an empty dev branch (never prod)  |
 
 ## Architecture
 
 ```
 app/               # expo-router file-based routes
   _layout.tsx      # Root layout: QueryClientProvider + AuthGuard (redirects unauthenticated users)
-  (auth)/          # login, register screens
-  (tabs)/          # Main tab navigator (index, books, profile)
+  (auth)/          # login, register, forgot/reset password screens
+  (tabs)/          # Main tab navigator
   bingo/[id].tsx   # Individual bingo grid detail page
-components/
-  bingo/           # BingoGrid, BingoCard, BingoCell, etc.
-  books/           # BookCard, BookDetailModal
-  ui/              # Shared UI primitives (AuthScreen, ModalSheet, PageHero, …)
+components/        # UI grouped by domain (bingo, books, friends, profile, ui)
 constants/theme.ts # Single source of truth for Colors, FontSize, FontWeight, Spacing, BorderRadius
-hooks/             # Data hooks: useAuth, useBingos, useBooks, useProfile, useThemes
-lib/               # supabase.ts (client), auth.ts (sign-in/out helpers)
+hooks/             # Data hooks (TanStack Query → lib/api.ts) and useAuth
+lib/api.ts         # Typed fetch to the API: session cookie, ApiError(status), 401 → local sign-out
+lib/authClient.ts  # Better Auth client (expo plugin, SecureStore)
+lib/auth.ts        # Sign-in/up, password reset, auth error messages
 query/             # TanStack Query client config
-types/index.ts     # All shared TypeScript types
-supabase/migrations/      # DB schema as sequential migration files (tables, RLS, grants, triggers) — source of truth, applied via `supabase db push`
-supabase/functions/       # Edge Functions (Deno/TypeScript) — badge awarding, inactivity reminders
-  _shared/                # Business logic + testSupport.ts fixtures; *.test.ts run via `npm run test:functions`
-  <function-name>/index.ts# Thin HTTP handler per function (auth + wiring only, not unit-tested)
+types/index.ts     # All shared app types
+api/
+  prisma/schema.prisma   # Database schema (public file: no real data, secrets or e-mails)
+  prisma/migrations/     # Migration history (+ raw SQL for CHECKs, partial indexes, updated_at triggers)
+  src/app.ts             # Express app (Vercel serves its default export); src/dev.ts runs it locally
+  src/auth.ts            # Better Auth config (bcrypt hashes migrated from Supabase still verify)
+  src/routes/            # Thin route handlers: auth middleware + zod parsing + one service call
+  src/services/          # Business logic, Prisma, tested
+  src/middleware/        # requireAuth, requireAdmin, requireCron, rateLimit (in database), errors, cache
+  src/lib/               # e-mail (Resend), Expo push, JSON serialisation, HttpError
+  test/                  # vitest + supertest, real Postgres, fixtures cleaned after each test
+  vercel.json            # Region and the two Vercel Schedules (cron routes, CRON_SECRET)
 ```
 
 ## Key Conventions
@@ -67,24 +74,25 @@ supabase/functions/       # Edge Functions (Deno/TypeScript) — badge awarding,
 - **No style duplication** — extract repeated `StyleSheet` declarations into shared style objects or into `components/ui/` primitives. Never copy-paste style blocks between components.
 - **No code duplication** — extract any logic or JSX repeated across two or more files into a shared hook (`hooks/`) or component (`components/ui/`). Prefer composition over copy-paste.
 - **Small focused components** — split large components into smaller single-responsibility pieces. If a component has more than one clear visual section or more than ~100 lines of JSX, extract sub-components.
-- **Data fetching via hooks** — all Supabase queries live in `hooks/use*.ts` files using TanStack Query. Do not call `supabase` directly inside components.
+- **Data fetching via hooks** — every API call lives in a `hooks/use*.ts` file using TanStack Query and `api()` from `lib/api.ts`. Components never call `fetch` or `api()` directly. Branch on `ApiError.status` (404, 409…), never on message text.
 - **File-based routing** — route files follow expo-router conventions; group folders `(auth)`, `(tabs)` are layout groups not URL segments.
-- **Grid sizes** — only `3 | 6 | 9 | 12 | 24 | 36 | 48 | 60` cells are valid (`GridSize` type). A 4×3, 8×3, or 12×3 layout corresponds to these values.
-- **RLS enforced** — Supabase Row Level Security is enabled on all tables. Every query is scoped to the authenticated user. Admins use the `is_admin()` SQL function.
-- **No business logic in SQL migrations** — `supabase/migrations/` is schema, RLS, and trivial mechanical triggers only (`updated_at` stamping, `handle_new_user`'s row creation on signup). Any rule with branching, multi-step orchestration, or side effects (grants, tier rewards, dedup guards, atomic consumption of a resource) belongs in a Supabase Edge Function — a thin `supabase/functions/<name>/index.ts` calling a tested `_shared/<name>.ts`, same pattern as `evaluate-cell-badges` — never in a `plpgsql` function defined in a migration. This is a deliberate, permanent rule, not a one-off cleanup: it exists so business logic stays readable in TypeScript and testable via `deno test`, instead of accumulating as opaque SQL only a `db push` away from production.
-- **No test framework** — for the app itself (everything outside `supabase/functions/`); do not generate test files for it unless explicitly asked. `supabase/functions/_shared/` is the exception: business logic there takes a real `SupabaseClient` and is tested with `deno test` (via `npm run test:functions`) against a real local Postgres started by `supabase start` — not mocks, and not the app's convention. Each function's `index.ts` (HTTP handler/auth wiring) is thin and deliberately left untested; verify it manually in the app after `supabase functions deploy`.
+- **Grid sizes** — only `3 | 6 | 9 | 12 | 24 | 36 | 48 | 60` cells are valid (`GridSize` type, `GRID_SIZES` in `api/src/routes/schemas.ts`).
+- **Authorization in the API** — the database has no RLS: every route scopes its queries to `currentUser(req)` explicitly, admin routes sit behind `requireAdmin`, cron routes behind `requireCron`. Every authorization rule has an "allowed" and a "refused" test. Request bodies are parsed with zod `.strict()` whitelists.
+- **No business logic in SQL** — migrations are schema, constraints and mechanical triggers only (`updated_at`). Any rule with branching, multi-step orchestration or side effects (grants, tier rewards, dedup guards, atomic consumption of a card) lives in `api/src/services/`, in a `prisma.$transaction` when atomicity matters. Raw SQL is limited to locks, single-query aggregates and what Prisma can't express, always parameterised (`$queryRaw`).
+- **Tests** — the API is tested with vitest + supertest against a real Postgres (the Neon `test` branch), never mocks. The app itself has no test framework: do not generate test files for it unless explicitly asked; verify it with `npx tsc --noEmit` and in the app.
 - **Accessibility always** — every interactive element must have `accessibilityRole` and `accessibilityLabel`. Images must be either labeled or marked `accessible={false}` if decorative. Modals must have `accessibilityViewIsModal={true}`. Never convey state (completion, selection, error) through color alone — always pair color with text or `accessibilityState`.
+- **Visible text** — French, inclusive (point médian or neutral wording), always `tu`, warm and never pushy — in the app, in API e-mails and in error messages.
 
 ## Data Model (key types)
 
-See [types/index.ts](types/index.ts) and [supabase/migrations/](supabase/migrations/) for the full schema.
+See [types/index.ts](types/index.ts) (app) and [api/prisma/schema.prisma](api/prisma/schema.prisma) (database).
 
-| Type        | Notes                                                                                      |
-| ----------- | ------------------------------------------------------------------------------------------ |
-| `Bingo`     | Has `cells: BingoCell[]`; `grid_size: GridSize`; optional `is_global`, `is_thematic` flags |
-| `BingoCell` | `position` (0-indexed), optional `theme_id` linking to a `Theme`                           |
-| `Theme`     | Admin-managed reading prompts; `category: ThemeCategory` maps to a pastel block color      |
-| `Profile`   | One per user; `is_admin` gates admin features; `main_grid_size` is user preference         |
+| Type        | Notes                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------- |
+| `Bingo`     | A user's grid: `cells: BingoCell[]` (one per template position), `grid_size: GridSize`, `kind`          |
+| `BingoCell` | `position` (0-indexed), `theme` from the template; `id` is `null` until the cell gets a row             |
+| `Theme`     | Admin-managed reading prompts; `category: ThemeCategory` maps to a pastel block color; `periods` in English |
+| `Profile`   | One per user; `is_admin` gates admin routes; `main_user_bingo_id` is the main grid                      |
 
 ## Design System
 
