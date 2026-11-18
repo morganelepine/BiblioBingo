@@ -10,11 +10,16 @@
 
 import pg from "pg";
 import { countRows } from "./migrateData/sql.js";
+import { verifyCopy } from "./migrateData/checks.js";
+import { copyPlayersData } from "./migrateData/playersData.js";
 import { copyCatalogueAndAccounts } from "./migrateData/steps.js";
 
-// DATE columns (valid_from…) as "YYYY-MM-DD", written back untouched: parsed
-// into a Date they would land on local midnight, a day off in some time zones.
-pg.types.setTypeParser(pg.types.builtins.DATE, (value) => value);
+// Dates and timestamps read as text and written back untouched. Parsed into a
+// JS Date, a DATE lands on local midnight (a day off in some time zones) and a
+// TIMESTAMPTZ loses its microseconds (Date stops at the millisecond).
+for (const type of [pg.types.builtins.DATE, pg.types.builtins.TIMESTAMPTZ]) {
+    pg.types.setTypeParser(type, (value) => value);
+}
 
 try {
     process.loadEnvFile();
@@ -86,28 +91,38 @@ let sourceOpen = false;
 let targetOpen = false;
 try {
     await source.connect();
+    // Same time zone on both sides: timestamps are compared as text by the checks.
+    await source.query("SET TIME ZONE 'UTC'");
     await source.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
     sourceOpen = true;
     await target.connect();
+    await target.query("SET TIME ZONE 'UTC'");
     await target.query("BEGIN");
     targetOpen = true;
 
     const sourceCounts = await countAll(source, 0);
     const before = await countAll(target, 1);
 
-    const steps = await copyCatalogueAndAccounts(source, target);
-    // Players' data: lot 5.3.
-    console.table(steps);
+    console.table([
+        ...(await copyCatalogueAndAccounts(source, target)),
+        ...(await copyPlayersData(source, target)),
+    ]);
 
     const after = await countAll(target, 1);
-    console.table(
-        TABLES.map(([from, to]) => ({
-            target: to,
-            source: sourceCounts[from],
-            before: before[to],
-            after: after[to],
-        })),
-    );
+    const counts = TABLES.map(([from, to]) => ({
+        target: to,
+        source: sourceCounts[from]!,
+        before: before[to]!,
+        after: after[to]!,
+    }));
+    console.table(counts);
+
+    const checks = await verifyCopy(source, target, counts);
+    console.table(checks);
+    const failed = checks.filter((check) => !check.ok);
+    if (failed.length) {
+        throw new Error(`${failed.length} check(s) failed: ${failed.map((c) => c.check).join(", ")}`);
+    }
 
     await target.query(dryRun ? "ROLLBACK" : "COMMIT");
     targetOpen = false;

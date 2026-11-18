@@ -18,13 +18,16 @@ export function translatePeriods(periods: string[] | null): string[] {
     });
 }
 
+// Timestamps come as text from the script (exact, microseconds kept).
+type Timestamp = string | Date;
+
 export type SupabaseAuthUser = {
     id: string;
     email: string | null;
-    email_confirmed_at: Date | null;
+    email_confirmed_at: Timestamp | null;
     encrypted_password: string | null;
-    created_at: Date;
-    updated_at: Date | null;
+    created_at: Timestamp;
+    updated_at: Timestamp | null;
 };
 
 // One Supabase account → a Better Auth user plus its email/password account.

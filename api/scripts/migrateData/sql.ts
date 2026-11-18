@@ -96,3 +96,16 @@ export async function countRows(
         tables.map((table, i) => [table, Number(rows[0]![`c${i}`])]),
     );
 }
+
+// Reads with `select` on the source, upserts into `table` on the target.
+export async function copyTable(
+    source: ClientBase,
+    target: ClientBase,
+    table: string,
+    select: string,
+    map: (row: Row) => Row = (row) => row,
+): Promise<number> {
+    const { rows } = await source.query<Row>(select);
+    await upsertAll(target, table, rows.map(map));
+    return rows.length;
+}

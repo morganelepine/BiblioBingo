@@ -1,5 +1,5 @@
 import type { ClientBase } from "pg";
-import { type Row, upsertAll } from "./sql.js";
+import { copyTable as copy, upsertAll } from "./sql.js";
 import {
     type SupabaseAuthUser,
     toAuthRows,
@@ -8,18 +8,6 @@ import {
 
 // One copy step per target table, in foreign-key order. Explicit SELECTs:
 // the column lists are the contract between the two schemas.
-
-async function copy(
-    source: ClientBase,
-    target: ClientBase,
-    table: string,
-    select: string,
-    map: (row: Row) => Row = (row) => row,
-): Promise<number> {
-    const { rows } = await source.query<Row>(select);
-    await upsertAll(target, table, rows.map(map));
-    return rows.length;
-}
 
 // Supabase accounts → Better Auth users + email/password accounts.
 async function copyAccounts(source: ClientBase, target: ClientBase) {
