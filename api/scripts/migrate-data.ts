@@ -37,7 +37,15 @@ const TABLES: [source: string, target: string][] = [
 function hostOf(name: string): string {
     const url = process.env[name];
     if (!url) throw new Error(`${name} is not set (see .env.example)`);
-    return new URL(url).host;
+    try {
+        return new URL(url).host;
+    } catch {
+        // Node's own error would print the whole URL, password included.
+        throw new Error(
+            `${name} is not a valid URL: special characters in the password ` +
+                "must be percent-encoded (? → %3F, # → %23, @ → %40, / → %2F…)",
+        );
+    }
 }
 
 const args = process.argv.slice(2);
