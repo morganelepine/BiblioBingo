@@ -10,6 +10,11 @@
 
 import pg from "pg";
 import { countRows } from "./migrateData/sql.js";
+import { copyCatalogueAndAccounts } from "./migrateData/steps.js";
+
+// DATE columns (valid_from…) as "YYYY-MM-DD", written back untouched: parsed
+// into a Date they would land on local midnight, a day off in some time zones.
+pg.types.setTypeParser(pg.types.builtins.DATE, (value) => value);
 
 try {
     process.loadEnvFile();
@@ -90,7 +95,9 @@ try {
     const sourceCounts = await countAll(source, 0);
     const before = await countAll(target, 1);
 
-    // Copy steps: lots 5.2 (catalogue, accounts) and 5.3 (players' data).
+    const steps = await copyCatalogueAndAccounts(source, target);
+    // Players' data: lot 5.3.
+    console.table(steps);
 
     const after = await countAll(target, 1);
     console.table(
