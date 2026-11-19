@@ -56,6 +56,7 @@ export const expo = {
         "@react-native-community/datetimepicker",
         "expo-secure-store",
         "expo-web-browser",
+        "./plugins/withOptionalHardwareFeatures",
         "expo-notifications",
         [
             "expo-camera",
