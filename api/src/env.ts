@@ -28,6 +28,8 @@ const schema = z.object({
     // Sent by Vercel Schedules as "Authorization: Bearer <CRON_SECRET>".
     CRON_SECRET: z.string().min(16),
     SENTRY_DSN: z.string().optional(),
+    // Unset in tests: Google Books is then skipped (its anonymous quota is zero).
+    GOOGLE_BOOKS_KEY: z.string().optional(),
 });
 
 export type Env = z.infer<typeof schema>;

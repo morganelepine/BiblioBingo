@@ -51,3 +51,6 @@ backfill_user_cards.sql
 # Migration audit (describes the old Supabase schema/RLS)
 MIGRATION.md
 MIGRATION_PLAN.md
+
+# Working notes
+BOOK_CATALOGUE_PLAN.md
