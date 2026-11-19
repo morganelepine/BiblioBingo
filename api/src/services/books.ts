@@ -6,8 +6,10 @@ import {
     bookOf,
     removeSuggestion,
     completeCell,
+    withCatalogueBook,
     writeSuggestion,
 } from "./cells.js";
+import { refreshDefaultBookOf } from "./bookCatalogue.js";
 
 type Viewer = "owner" | "friend";
 
@@ -24,6 +26,7 @@ export async function listGridBooks(db: Db, userId: string, viewer: Viewer) {
         select: {
             id: true,
             user_bingo_id: true,
+            book_id: true,
             book_title: true,
             book_author: true,
             book_rating: true,
@@ -47,6 +50,7 @@ const userBookSelect = (viewer: Viewer) =>
     ({
         id: true,
         status: true,
+        book_id: true,
         book_title: true,
         book_author: true,
         book_rating: true,
@@ -82,9 +86,13 @@ export function addUserBook(
     book: Book,
 ) {
     assertConsistent(status, book);
-    return db.userBook.create({
-        data: { ...book, status, user_id: userId },
-        select: OWN_USER_BOOK_SELECT,
+    return db.$transaction(async (tx) => {
+        const created = await tx.userBook.create({
+            data: { ...(await withCatalogueBook(tx, book)), status, user_id: userId },
+            select: OWN_USER_BOOK_SELECT,
+        });
+        await refreshDefaultBookOf(tx, book.book_id);
+        return created;
     });
 }
 
@@ -99,11 +107,13 @@ export function updateUserBook(db: Db, userId: string, id: string, book: Book) {
     return db.$transaction(async (tx) => {
         const { status } = await ownUserBook(tx, userId, id);
         assertConsistent(status, book);
-        return tx.userBook.update({
+        const updated = await tx.userBook.update({
             where: { id },
-            data: book,
+            data: await withCatalogueBook(tx, book),
             select: OWN_USER_BOOK_SELECT,
         });
+        await refreshDefaultBookOf(tx, book.book_id);
+        return updated;
     });
 }
 
@@ -142,6 +152,7 @@ export function applyUserBook(
         }
 
         const cell = await writeSuggestion(tx, userId, target.bingoId, target.position, {
+            suggested_book_id: userBook.book_id,
             suggested_book_title: userBook.book_title,
             suggested_book_author: userBook.book_author,
             suggested_cover_url: userBook.cover_url,

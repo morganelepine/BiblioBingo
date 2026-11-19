@@ -43,10 +43,15 @@ function mergeAuthors(sorted: BookCandidate[]): CandidateAuthor[] {
 // (what gets stored as the row's origin); every other field takes the first
 // non-null value in priority order, except subjects (all kept) and the first
 // publication year (the earliest one seen).
+export type MergedCandidate = BookCandidate & {
+    // The summary may come from another source than the row's identity.
+    description_source: ExternalSource | null;
+};
+
 export function mergeCandidates(
     identity: BookCandidate,
     found: BookCandidate[],
-): BookCandidate {
+): MergedCandidate {
     const sorted = [...found].sort(byPriority);
     const first = <K extends keyof BookCandidate>(key: K): BookCandidate[K] =>
         sorted
@@ -68,6 +73,9 @@ export function mergeCandidates(
         published_year: first("published_year"),
         cover_url: first("cover_url"),
         description: first("description"),
+        description_source:
+            sorted.find((candidate) => candidate.description !== null)?.source ??
+            null,
         subjects: sorted.flatMap((candidate) => candidate.subjects),
         ol_work_key: first("ol_work_key"),
         first_published_year: earliestYear(

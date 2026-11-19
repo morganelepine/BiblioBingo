@@ -68,6 +68,7 @@ describe("GET /books", () => {
             user_bingo_cell_id: older,
             user_bingo_id: bingoId,
             user_bingo_title: expect.any(String),
+            book_id: null,
             book_title: "Titre",
             book_author: "Autrice",
             book_rating: 3.5,

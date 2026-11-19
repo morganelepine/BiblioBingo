@@ -6,6 +6,8 @@ export const optionalText = (max: number) =>
 // A book as the user logs it, on a cell or in their library.
 // Same limits as the database CHECKs where there is one (rating, note).
 export const bookFields = {
+    // A catalogue edition: title, author and cover are then taken from it.
+    book_id: z.uuid().nullish(),
     book_title: z.string().trim().min(1).max(300),
     book_author: optionalText(300),
     book_rating: z.number().min(1).max(5).multipleOf(0.5).nullish(),

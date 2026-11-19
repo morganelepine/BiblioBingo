@@ -2,10 +2,12 @@ import type { Db } from "../db/prisma.js";
 import type { Prisma } from "../generated/prisma/client.js";
 import { HttpError } from "../lib/httpError.js";
 import { isExpired, OWN_CELL_SELECT } from "./bingos.js";
+import { editionSnapshot, refreshDefaultBookOf } from "./bookCatalogue.js";
 
 type Tx = Prisma.TransactionClient;
 
 export type Book = {
+    book_id?: string | null;
     book_title: string;
     book_author?: string | null;
     book_rating?: number | Prisma.Decimal | null;
@@ -15,12 +17,46 @@ export type Book = {
 };
 
 export type Suggestion = {
+    suggested_book_id?: string | null;
     suggested_book_title: string;
     suggested_book_author?: string | null;
     suggested_cover_url?: string | null;
 };
 
+// Cells and readings still keep title, author and cover in their own columns
+// (the app and the badges read them). When they point to a catalogue edition,
+// those columns mirror it, whatever the client sent.
+export async function withCatalogueBook<T extends Book>(
+    tx: Tx,
+    book: T,
+): Promise<T> {
+    if (!book.book_id) return book;
+    const edition = await editionSnapshot(tx, book.book_id);
+    return {
+        ...book,
+        book_title: edition.title,
+        book_author: edition.author,
+        cover_url: edition.cover_url ?? book.cover_url ?? null,
+    };
+}
+
+async function withCatalogueSuggestion(
+    tx: Tx,
+    suggestion: Suggestion,
+): Promise<Suggestion> {
+    if (!suggestion.suggested_book_id) return suggestion;
+    const edition = await editionSnapshot(tx, suggestion.suggested_book_id);
+    return {
+        ...suggestion,
+        suggested_book_title: edition.title,
+        suggested_book_author: edition.author,
+        suggested_cover_url:
+            edition.cover_url ?? suggestion.suggested_cover_url ?? null,
+    };
+}
+
 const NO_SUGGESTION = {
+    suggested_book_id: null,
     suggested_book_title: null,
     suggested_book_author: null,
     suggested_cover_url: null,
@@ -72,6 +108,7 @@ async function openPosition(
 }
 
 const NO_BOOK = {
+    book_id: null,
     book_title: null,
     book_author: null,
     book_rating: null,
@@ -96,10 +133,11 @@ export async function completeCell(
         bingoId,
         position,
     );
+    const book = content === "joker" ? null : await withCatalogueBook(tx, content);
     const data = {
-        ...(content === "joker"
-            ? { ...NO_BOOK, completion_source: "joker" }
-            : { ...content, completion_source: null }),
+        ...(book
+            ? { ...book, completion_source: null }
+            : { ...NO_BOOK, completion_source: "joker" }),
         ...NO_SUGGESTION,
         completed: true,
     };
@@ -122,6 +160,7 @@ export async function completeCell(
     await tx.userBook.deleteMany({
         where: { user_id: userId, linked_cell_id: cell.id },
     });
+    await refreshDefaultBookOf(tx, book?.book_id);
     return cell;
 }
 
@@ -141,11 +180,13 @@ export async function editBook(
     if (!cell.completed || !cell.book_title) {
         throw new HttpError(409, "No book to edit");
     }
-    return db.userBingoCell.update({
+    const updated = await db.userBingoCell.update({
         where: { id: cellId },
-        data: book,
+        data: await withCatalogueBook(db, book),
         select: OWN_CELL_SELECT,
     });
+    await refreshDefaultBookOf(db, book.book_id);
+    return updated;
 }
 
 export function logBook(
@@ -166,7 +207,7 @@ export async function writeSuggestion(
     userId: string,
     bingoId: string,
     position: number,
-    suggestion: Suggestion,
+    content: Suggestion,
 ) {
     const { themeId, existingId } = await openPosition(
         tx,
@@ -174,6 +215,7 @@ export async function writeSuggestion(
         bingoId,
         position,
     );
+    const suggestion = await withCatalogueSuggestion(tx, content);
     return existingId
         ? tx.userBingoCell.update({
               where: { id: existingId },
@@ -205,6 +247,7 @@ export function suggestBook(
 
 // The book fields of a cell or library row; callers set book_title, known non-null there.
 export const bookOf = (cell: Omit<Book, "book_title">) => ({
+    book_id: cell.book_id,
     book_author: cell.book_author,
     book_rating: cell.book_rating,
     book_note: cell.book_note,

@@ -72,6 +72,7 @@ bingoRoutes.delete(
 
 const suggestion = z
     .object({
+        suggested_book_id: bookFields.book_id,
         suggested_book_title: bookFields.book_title,
         suggested_book_author: bookFields.book_author,
         suggested_cover_url: bookFields.cover_url,

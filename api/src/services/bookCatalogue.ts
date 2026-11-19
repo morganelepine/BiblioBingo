@@ -11,6 +11,7 @@ import type {
 } from "../lib/bookSources/index.js";
 import {
     byPriority,
+    type MergedCandidate,
     mergeCandidates,
     SOURCE_PRIORITY,
 } from "../lib/bookSources/merge.js";
@@ -51,6 +52,7 @@ export type ManualBookInput = {
 type NewBook = Omit<BookCandidate, "source" | "source_id"> & {
     source: BookSource;
     source_id: string | null;
+    description_source: BookSource | null;
 };
 
 const MAX_RESULTS = 15;
@@ -124,7 +126,8 @@ function hitEntry(hit: SearchHit): CatalogueEntry {
 // Title or author substring, served by the trigram indexes on lower(...).
 async function searchLocal(db: Db, query: string): Promise<CatalogueEntry[]> {
     const term = query.toLowerCase();
-    const pattern = `%${term.replace(/[\\%_]/g, "\\$&")}%`;
+    const escaped = term.replace(/[\\%_]/g, String.raw`\$&`);
+    const pattern = `%${escaped}%`;
     const rows = await db.$queryRaw<{ id: string }[]>`
         SELECT w.id FROM works w
         WHERE lower(w.title) LIKE ${pattern}
@@ -240,11 +243,11 @@ export async function lookupIsbn(
 async function resolveCandidate(
     sources: BookSources,
     ref: ImportRef,
-): Promise<BookCandidate | null> {
+): Promise<MergedCandidate | null> {
     const primary =
         "isbn13" in ref ? null : await sources[ref.source].byId(ref.source_id);
     const isbn13 = "isbn13" in ref ? ref.isbn13 : primary?.isbn13;
-    if (!isbn13) return primary;
+    if (!isbn13) return primary && mergeCandidates(primary, [primary]);
 
     const others = await settled(
         SOURCE_PRIORITY.filter((name) => name !== primary?.source).map((name) =>
@@ -453,7 +456,7 @@ async function completeWork(
     const data: Prisma.WorkUpdateInput = {};
     if (!work.description && book.description) {
         data.description = book.description;
-        data.description_source = book.source;
+        data.description_source = book.description_source;
     }
     const firstYear = earliestYear(
         work.first_published_year,
@@ -572,6 +575,7 @@ export async function createManualBook(
             published_year: input.published_year,
             cover_url: null,
             description: null,
+            description_source: null,
             subjects: [],
             ol_work_key: null,
             first_published_year: input.published_year,
@@ -580,9 +584,48 @@ export async function createManualBook(
     );
 }
 
+// What a cell or a reading copies from the edition it points to.
+export async function editionSnapshot(db: Tx, bookId: string) {
+    const edition = await db.book.findUnique({
+        where: { id: bookId },
+        select: {
+            title: true,
+            cover_url: true,
+            work: {
+                select: {
+                    authors: {
+                        orderBy: { position: "asc" },
+                        select: { author: { select: { name: true } } },
+                    },
+                },
+            },
+        },
+    });
+    if (!edition) throw new HttpError(404, "Livre introuvable");
+    const authors = edition.work.authors.map(({ author }) => author.name);
+    return {
+        title: edition.title,
+        author: authors.length ? authors.join(", ") : null,
+        cover_url: edition.cover_url,
+    };
+}
+
 // ============================================================
 // Default edition
 // ============================================================
+
+// After a cell or a reading starts pointing to this edition.
+export async function refreshDefaultBookOf(
+    db: Tx,
+    bookId: string | null | undefined,
+): Promise<void> {
+    if (!bookId) return;
+    const book = await db.book.findUnique({
+        where: { id: bookId },
+        select: { work_id: true },
+    });
+    if (book) await refreshDefaultBook(db, book.work_id);
+}
 
 const compareScores = (a: number[], b: number[]) => {
     for (let index = 0; index < a.length; index++) {

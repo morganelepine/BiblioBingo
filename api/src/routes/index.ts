@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { adminRoutes } from "./admin.js";
 import { bingoRoutes } from "./bingos.js";
+import { bookCatalogueRoutes } from "./bookCatalogue.js";
 import { bookRoutes } from "./books.js";
 import { cardRoutes } from "./cards.js";
 import { catalogueRoutes } from "./catalogue.js";
@@ -18,6 +19,7 @@ routes.use(meRoutes);
 routes.use(friendRoutes);
 routes.use(bingoRoutes);
 routes.use(bookRoutes);
+routes.use(bookCatalogueRoutes);
 routes.use(cardRoutes);
 routes.use(adminRoutes);
 routes.use(cronRoutes);
