@@ -1,136 +1,221 @@
 import { XMLParser } from "fast-xml-parser";
+import type { BookFormat } from "../../generated/prisma/client.js";
 import { toIsbn13 } from "../isbn.js";
 import { fetchText } from "./http.js";
-import { languageCode, parseYear } from "./normalize.js";
+import { languageCode, normalizeText, parseYear } from "./normalize.js";
 import type {
     BookCandidate,
     BookSourceAdapter,
     CandidateAuthor,
+    Subject,
 } from "./types.js";
 
 const SOURCE = "bnf";
 const BASE = "https://catalogue.bnf.fr/api/SRU";
+const COVER_URL = "https://catalogue.bnf.fr/couverture";
 
-type DublinCore = Partial<
-    Record<
-        | "identifier"
-        | "title"
-        | "creator"
-        | "publisher"
-        | "date"
-        | "format"
-        | "language"
-        | "subject",
-        string[]
-    >
->;
-
-const DC_FIELDS = new Set([
-    "identifier",
-    "title",
-    "creator",
-    "publisher",
-    "date",
-    "format",
-    "language",
-    "subject",
-    "record",
-]);
+type Subfield = { "#text"?: string; "@_code": string };
+type Field = { "@_tag": string; subfield?: Subfield[]; "#text"?: string };
+type MarcRecord = { controlfield?: Field[]; datafield?: Field[] };
 
 const parser = new XMLParser({
     removeNSPrefix: true,
-    isArray: (name) => DC_FIELDS.has(name),
+    ignoreAttributes: false,
+    isArray: (name) =>
+        ["record", "controlfield", "datafield", "subfield"].includes(name),
     // ISBNs and years must stay strings.
     parseTagValue: false,
+    parseAttributeValue: false,
 });
 
-// "Saint-Exupéry, Antoine de (1900-1944). Auteur du texte"
-function parseCreator(value: string): CandidateAuthor & { role: string } {
-    const roleStart = value.lastIndexOf(". ");
-    const namePart = roleStart === -1 ? value : value.slice(0, roleStart);
-    const role = roleStart === -1 ? "" : value.slice(roleStart + 2);
-    const years = namePart.match(/\((\d{4})?[^-)]*-?(\d{4})?[^)]*\)/);
-    const [last, first] = namePart
-        .replace(/\s*\([^)]*\)\s*/g, "")
-        .split(",")
-        .map((part) => part.trim());
-    return {
-        name: first ? `${first} ${last}` : last!,
-        ol_key: null,
-        birth_year: years?.[1] ? Number(years[1]) : null,
-        death_year: years?.[2] ? Number(years[2]) : null,
-        role,
-    };
+// UNIMARC wraps leading articles in non-sorting markers (NSB/NSE).
+const clean = (value: string) =>
+    value.replace(/[\u0088\u0089\u0098\u009c]/g, "").trim();
+
+function fields(record: MarcRecord, tag: string): Field[] {
+    return (record.datafield ?? []).filter((field) => field["@_tag"] === tag);
 }
 
-function toCandidate(dc: DublinCore): BookCandidate | null {
-    const identifiers = dc.identifier ?? [];
-    const ark = identifiers
-        .map((id) => /ark:\/12148\/\w+/.exec(id)?.[0])
-        .find(Boolean);
-    const fullTitle = dc.title?.[0];
-    if (!ark || !fullTitle) return null;
+function subfields(field: Field | undefined, code: string): string[] {
+    return (field?.subfield ?? [])
+        .filter((sub) => sub["@_code"] === code && sub["#text"])
+        .map((sub) => clean(sub["#text"]!));
+}
 
-    // "Titre : sous-titre / mention de responsabilité"
-    const [titlePart] = fullTitle.split(" / ");
-    const [title, ...subtitle] = titlePart!.split(" : ");
-    const isbn =
-        identifiers
-            .filter((id) => id.startsWith("ISBN"))
-            .map((id) => toIsbn13(id.replace(/^ISBN\s*/, "")))
-            .find(Boolean) ?? null;
-    const creators = (dc.creator ?? []).map(parseCreator);
-    // Illustrators and translators are creators too; keep the text's authors.
-    const writers = creators.filter((creator) =>
-        creator.role.startsWith("Auteur du texte"),
+const first = (field: Field | undefined, code: string) =>
+    subfields(field, code)[0] ?? null;
+
+// NOID check character of BnF arks, computed on "cb" + record number.
+const NOID_DIGITS = "0123456789bcdfghjkmnpqrstvwxz";
+function authorArk(recordNumber: string): string {
+    const base = `cb${recordNumber}`;
+    const sum = [...base].reduce(
+        (total, char, index) =>
+            total + Math.max(NOID_DIGITS.indexOf(char), 0) * (index + 1),
+        0,
     );
-    const pages = /\((\d+)\s*p\./.exec(dc.format?.[0] ?? "");
+    return `ark:/12148/${base}${NOID_DIGITS[sum % NOID_DIGITS.length]}`;
+}
+
+// 200$f is the name as printed on the book ("Yana Vagner"); the authority
+// heading is a transliteration ("Vagner, Âna"). Use the printed form when found.
+function printedName(responsibility: string[], surname: string): string | null {
+    const target = normalizeText(surname);
+    const segments = responsibility.flatMap((statement) =>
+        statement.split(/[;,]|\s(?:et|and)\s/),
+    );
+    for (const segment of segments) {
+        const name = segment.replace(/^.*\bpar\s+/i, "").trim();
+        const words = name.split(/\s+/);
+        if (words.length <= 5 && normalizeText(name).endsWith(target)) {
+            return name;
+        }
+    }
+    return null;
+}
+
+const AUTHOR_ROLE = "070";
+
+function authors(record: MarcRecord): CandidateAuthor[] {
+    const responsibility = subfields(fields(record, "200")[0], "f");
+    const people = ["700", "701"].flatMap((tag) => fields(record, tag));
+    const writers = people.filter((field) =>
+        subfields(field, "4").includes(AUTHOR_ROLE),
+    );
+    return (writers.length ? writers : people).flatMap((field) => {
+        const surname = first(field, "a");
+        if (!surname) return [];
+        const forename = first(field, "b");
+        // "1973-....", "1900-1944"
+        const [, birth, death] =
+            /(\d{4})?-(\d{4})?/.exec(first(field, "f") ?? "") ?? [];
+        const recordNumber = first(field, "3");
+        return [
+            {
+                name:
+                    printedName(responsibility, surname) ??
+                    (forename ? `${forename} ${surname}` : surname),
+                bnf_ark: recordNumber ? authorArk(recordNumber) : null,
+                ol_key: null,
+                birth_year: birth ? Number(birth) : null,
+                death_year: death ? Number(death) : null,
+            },
+        ];
+    });
+}
+
+// 010$b: "br." (broché), "rel." (relié).
+function bindingFormat(binding: string | null): BookFormat | null {
+    if (!binding) return null;
+    if (binding.startsWith("br")) return "paperback";
+    if (binding.startsWith("rel")) return "hardcover";
+    return null;
+}
+
+// 856 links the scans of the cover the BnF catalogue displays.
+function coverUrl(record: MarcRecord): string | null {
+    const front = fields(record, "856").find((field) =>
+        subfields(field, "b").some((label) => label.startsWith("Première")),
+    );
+    const id = first(front, "u");
+    if (!id || !/^\d+$/.test(id)) return null;
+    return `${COVER_URL}?appName=NE&idImage=${id}&couverture=1`;
+}
+
+// RAMEAU subjects (606) and forms (608, e.g. "Romans", "Bandes dessinées").
+function subjects(record: MarcRecord): Subject[] {
+    return ["606", "608"].flatMap((tag) =>
+        fields(record, tag).flatMap((field) =>
+            subfields(field, "a").map((label) => ({
+                label,
+                source: "bnf" as const,
+            })),
+        ),
+    );
+}
+
+function toCandidate(record: MarcRecord): BookCandidate | null {
+    const arkField = (record.controlfield ?? []).find(
+        (field) => field["@_tag"] === "003",
+    );
+    const ark = /ark:\/12148\/\w+/.exec(arkField?.["#text"] ?? "")?.[0];
+    const titleField = fields(record, "200")[0];
+    const title = first(titleField, "a");
+    if (!ark || !title) return null;
+
+    const isbnFields = fields(record, "010");
+    const isbn =
+        isbnFields
+            .flatMap((field) => subfields(field, "a"))
+            .map(toIsbn13)
+            .find(Boolean) ?? null;
+    // 210 (older records) or 214 (since 2017): place $a, publisher $c, date $d.
+    const imprint = fields(record, "214")[0] ?? fields(record, "210")[0];
+    const pages = /(\d+) ?p\./.exec(first(fields(record, "215")[0], "a") ?? "");
 
     return {
         source: "bnf",
         source_id: ark,
         isbn13: isbn,
-        title: title!.trim(),
-        subtitle: subtitle.length ? subtitle.join(" : ").trim() : null,
-        authors: (writers.length ? writers : creators).map(
-            ({ role: _, ...author }) => author,
-        ),
-        // "Gallimard (Paris)" → "Gallimard"
-        publisher:
-            dc.publisher?.[0]?.replace(/(^|[^\s(])\s*\([^()]*\)\s*$/, "$1") ??
-            null,
-        collection: null,
-        format: null,
+        title,
+        subtitle: first(titleField, "e"),
+        authors: authors(record),
+        publisher: first(imprint, "c"),
+        collection: first(fields(record, "225")[0], "a"),
+        format: bindingFormat(first(isbnFields[0], "b")),
         page_count: pages ? Number(pages[1]) : null,
-        language: languageCode(dc.language?.[0]),
-        published_year: parseYear(dc.date?.[0]),
-        cover_url: null,
-        description: null,
-        subjects: (dc.subject ?? []).map((label) => ({
-            label,
-            source: "bnf" as const,
-        })),
+        language: languageCode(first(fields(record, "101")[0], "a")),
+        published_year: parseYear(first(imprint, "d")),
+        cover_url: coverUrl(record),
+        description: first(fields(record, "330")[0], "a"),
+        subjects: subjects(record),
         ol_work_key: null,
         first_published_year: null,
     };
 }
 
-async function findOne(cql: string): Promise<BookCandidate | null> {
+async function find(cql: string, max: number): Promise<BookCandidate[]> {
     const params = new URLSearchParams({
         version: "1.2",
         operation: "searchRetrieve",
         query: cql,
-        recordSchema: "dublincore",
-        maximumRecords: "1",
+        recordSchema: "unimarcxchange",
+        maximumRecords: String(max),
     });
     const xml = await fetchText(SOURCE, `${BASE}?${params}`);
-    if (!xml) return null;
-    const dc = parser.parse(xml)?.searchRetrieveResponse?.records?.record?.[0]
-        ?.recordData?.dc as DublinCore | undefined;
-    return dc ? toCandidate(dc) : null;
+    if (!xml) return [];
+    const records: { recordData?: { record?: MarcRecord[] } }[] =
+        parser.parse(xml)?.searchRetrieveResponse?.records?.record ?? [];
+    return records.flatMap((record) => {
+        const marc = record.recordData?.record?.[0];
+        const candidate = marc && toCandidate(marc);
+        return candidate ? [candidate] : [];
+    });
+}
+
+const findOne = async (cql: string) => (await find(cql, 1))[0] ?? null;
+
+// Keeps the query URL short; a search page has about 20 hits.
+const MAX_COVER_LOOKUPS = 50;
+
+// One request for a whole search page: "bib.isbn any" matches any of the ISBNs.
+async function coversByIsbn(isbns: string[]): Promise<Map<string, string>> {
+    const wanted = [...new Set(isbns)].slice(0, MAX_COVER_LOOKUPS);
+    const candidates = await find(
+        `bib.isbn any "${wanted.join(" ")}"`,
+        wanted.length,
+    );
+    return new Map(
+        candidates.flatMap((candidate) =>
+            candidate.isbn13 && candidate.cover_url
+                ? [[candidate.isbn13, candidate.cover_url] as const]
+                : [],
+        ),
+    );
 }
 
 export const bnf: BookSourceAdapter = {
     byId: (ark) => findOne(`bib.persistentid all "${ark.replaceAll('"', "")}"`),
     byIsbn: (isbn13) => findOne(`bib.isbn all "${isbn13}"`),
+    coversByIsbn,
 };

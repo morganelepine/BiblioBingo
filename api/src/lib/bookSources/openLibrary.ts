@@ -48,10 +48,18 @@ type OlSearch = {
         first_publish_year?: number;
         edition_count?: number;
         editions?: {
-            docs: { key: string; title?: string; cover_i?: number }[];
+            docs: {
+                key: string;
+                title?: string;
+                cover_i?: number;
+                isbn?: string[];
+            }[];
         };
     }[];
 };
+
+const firstIsbn13 = (values: string[]) =>
+    values.map((value) => toIsbn13(value)).find(Boolean) ?? null;
 
 // "/works/OL10263W" → "OL10263W"
 const shortKey = (key: string) => key.split("/").pop()!;
@@ -76,6 +84,7 @@ async function authorOf(key: string): Promise<CandidateAuthor | null> {
     if (!author) return null;
     return {
         name: author.name,
+        bnf_ark: null,
         ol_key: shortKey(key),
         birth_year: parseYear(author.birth_date),
         death_year: parseYear(author.death_date),
@@ -113,8 +122,8 @@ async function toCandidate(edition: OlEdition): Promise<BookCandidate> {
         (author): author is CandidateAuthor => author !== null,
     );
     const isbn =
-        edition.isbn_13?.map(toIsbn13).find(Boolean) ??
-        edition.isbn_10?.map(toIsbn13).find(Boolean) ??
+        firstIsbn13(edition.isbn_13 ?? []) ??
+        firstIsbn13(edition.isbn_10 ?? []) ??
         null;
     const description =
         typeof work?.description === "string"
@@ -159,7 +168,7 @@ async function search(query: string): Promise<SearchHit[]> {
         q: query,
         lang: "fr",
         limit: "10",
-        fields: "key,title,author_name,first_publish_year,edition_count,editions,editions.key,editions.title,editions.cover_i",
+        fields: "key,title,author_name,first_publish_year,edition_count,editions,editions.key,editions.title,editions.cover_i,editions.isbn",
     });
     const result = await fetchJson<OlSearch>(
         SOURCE,
@@ -172,6 +181,7 @@ async function search(query: string): Promise<SearchHit[]> {
             {
                 source: "open_library" as const,
                 source_id: shortKey(edition.key),
+                isbn13: firstIsbn13(edition.isbn ?? []),
                 title: edition.title ?? doc.title,
                 authors: doc.author_name ?? [],
                 cover_url: edition.cover_i ? coverUrl(edition.cover_i) : null,

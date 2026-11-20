@@ -1,4 +1,8 @@
-import { earliestYear, normalizeText } from "./normalize.js";
+import {
+    cleanDescription,
+    earliestYear,
+    normalizeText,
+} from "./normalize.js";
 import type {
     BookCandidate,
     CandidateAuthor,
@@ -12,6 +16,9 @@ export const SOURCE_PRIORITY: ExternalSource[] = [
     "open_library",
     "google_books",
 ];
+
+// BnF scans are full-size (often several hundred KB): thumbnails first for lists.
+const COVER_PRIORITY: ExternalSource[] = ["open_library", "google_books", "bnf"];
 
 export function byPriority(a: BookCandidate, b: BookCandidate): number {
     return (
@@ -30,6 +37,7 @@ function mergeAuthors(sorted: BookCandidate[]): CandidateAuthor[] {
         );
         return {
             name: author.name,
+            bnf_ark: twins.find((twin) => twin.bnf_ark)?.bnf_ark ?? null,
             ol_key: twins.find((twin) => twin.ol_key)?.ol_key ?? null,
             birth_year:
                 twins.find((twin) => twin.birth_year)?.birth_year ?? null,
@@ -71,8 +79,16 @@ export function mergeCandidates(
         page_count: first("page_count"),
         language: first("language"),
         published_year: first("published_year"),
-        cover_url: first("cover_url"),
-        description: first("description"),
+        cover_url:
+            [...sorted]
+                .sort(
+                    (a, b) =>
+                        COVER_PRIORITY.indexOf(a.source) -
+                        COVER_PRIORITY.indexOf(b.source),
+                )
+                .find((candidate) => candidate.cover_url)?.cover_url ??
+            identity.cover_url,
+        description: cleanDescription(first("description")),
         description_source:
             sorted.find((candidate) => candidate.description !== null)?.source ??
             null,

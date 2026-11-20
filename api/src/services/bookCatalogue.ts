@@ -114,7 +114,9 @@ function hitEntry(hit: SearchHit): CatalogueEntry {
     return {
         work_id: null,
         book_id: null,
-        ref: { source: hit.source, source_id: hit.source_id },
+        ref: hit.isbn13
+            ? { isbn13: hit.isbn13 }
+            : { source: hit.source, source_id: hit.source_id },
         title: hit.title,
         authors: hit.authors,
         cover_url: hit.cover_url,
@@ -147,6 +149,30 @@ async function searchLocal(db: Db, query: string): Promise<CatalogueEntry[]> {
     });
 }
 
+// Google and Open Library lack covers for many French editions; the BnF has them.
+async function withMissingCovers(
+    sources: BookSources,
+    hits: SearchHit[],
+): Promise<SearchHit[]> {
+    const isbns = hits.flatMap((hit) =>
+        !hit.cover_url && hit.isbn13 ? [hit.isbn13] : [],
+    );
+    if (!isbns.length) return hits;
+    const lookups = await settled(
+        SOURCE_PRIORITY.flatMap((name) => {
+            const coversByIsbn = sources[name].coversByIsbn;
+            return coversByIsbn ? [coversByIsbn(isbns)] : [];
+        }),
+    );
+    return hits.map((hit) => {
+        if (hit.cover_url || !hit.isbn13) return hit;
+        const cover = lookups
+            .map((covers) => covers.get(hit.isbn13!))
+            .find(Boolean);
+        return cover ? { ...hit, cover_url: cover } : hit;
+    });
+}
+
 // Catalogue first (already chosen by readers), then Open Library (works),
 // then Google Books (editions). Duplicates are dropped by work and by title + first author.
 export async function searchBooks(
@@ -163,28 +189,35 @@ export async function searchBooks(
             }),
         ),
     ]);
-    const hits = hitLists.flat();
+    const found = hitLists.flat();
 
-    const olKeys = hits.flatMap((hit) =>
+    const olKeys = found.flatMap((hit) =>
         hit.ol_work_key ? [hit.ol_work_key] : [],
     );
-    const knownWorks = olKeys.length
-        ? await db.work.findMany({
-              where: { ol_work_key: { in: olKeys } },
-              select: workEntrySelect,
-          })
-        : [];
+    const [knownWorks, hits] = await Promise.all([
+        olKeys.length
+            ? db.work.findMany({
+                  where: { ol_work_key: { in: olKeys } },
+                  select: workEntrySelect,
+              })
+            : [],
+        withMissingCovers(sources, found),
+    ]);
     const knownByKey = new Map(
         knownWorks.map((work) => [work.ol_work_key!, work]),
     );
 
     const entries: CatalogueEntry[] = [];
     const seen = new Set<string>();
+    // Same work, same edition (two sources, spelled differently) or same title + author.
     const add = (entry: CatalogueEntry) => {
-        const key = dedupKey(entry.title, entry.authors);
-        if (seen.has(key) || (entry.work_id && seen.has(entry.work_id))) return;
-        seen.add(key);
-        if (entry.work_id) seen.add(entry.work_id);
+        const keys = [
+            dedupKey(entry.title, entry.authors),
+            entry.work_id,
+            entry.ref && "isbn13" in entry.ref ? entry.ref.isbn13 : null,
+        ].filter((key): key is string => key !== null);
+        if (keys.some((key) => seen.has(key))) return;
+        keys.forEach((key) => seen.add(key));
         entries.push(entry);
     };
     local.forEach(add);
@@ -293,23 +326,36 @@ async function findOrCreateAuthor(
     tx: Tx,
     author: CandidateAuthor,
 ): Promise<string> {
+    const byId: Prisma.AuthorWhereInput[] = [
+        ...(author.bnf_ark ? [{ bnf_ark: author.bnf_ark }] : []),
+        ...(author.ol_key ? [{ ol_key: author.ol_key }] : []),
+    ];
+    // A namesake already tied to another id of the same kind is someone else.
     const sameName: Prisma.AuthorWhereInput = {
         name: { equals: author.name, mode: "insensitive" },
+        ...(author.bnf_ark ? { bnf_ark: null } : {}),
+        ...(author.ol_key ? { ol_key: null } : {}),
         AND: [
             compatibleBirth(author.birth_year),
             compatibleDeath(author.death_year),
         ],
     };
-    const existing = await tx.author.findFirst({
-        where: author.ol_key
-            ? { OR: [{ ol_key: author.ol_key }, { ...sameName, ol_key: null }] }
-            : sameName,
-        select: { id: true, ol_key: true, birth_year: true, death_year: true },
-    });
+    const select = {
+        id: true,
+        bnf_ark: true,
+        ol_key: true,
+        birth_year: true,
+        death_year: true,
+    } as const;
+    const existing =
+        (byId.length
+            ? await tx.author.findFirst({ where: { OR: byId }, select })
+            : null) ?? (await tx.author.findFirst({ where: sameName, select }));
     if (!existing) {
         const created = await tx.author.create({
             data: {
                 name: author.name,
+                bnf_ark: author.bnf_ark,
                 ol_key: author.ol_key,
                 birth_year: author.birth_year,
                 death_year: author.death_year,
@@ -319,14 +365,15 @@ async function findOrCreateAuthor(
         return created.id;
     }
     const missing = {
+        bnf_ark: existing.bnf_ark ?? author.bnf_ark,
         ol_key: existing.ol_key ?? author.ol_key,
         birth_year: existing.birth_year ?? author.birth_year,
         death_year: existing.death_year ?? author.death_year,
     };
     if (
-        missing.ol_key !== existing.ol_key ||
-        missing.birth_year !== existing.birth_year ||
-        missing.death_year !== existing.death_year
+        (Object.keys(missing) as (keyof typeof missing)[]).some(
+            (key) => missing[key] !== existing[key],
+        )
     ) {
         await tx.author.update({ where: { id: existing.id }, data: missing });
     }
@@ -563,6 +610,7 @@ export async function createManualBook(
             subtitle: null,
             authors: input.authors.map((name) => ({
                 name,
+                bnf_ark: null,
                 ol_key: null,
                 birth_year: null,
                 death_year: null,

@@ -39,12 +39,14 @@ function coverOf(volume: Volume): string | null {
     return link?.replace(/^http:/, "https:").replace("&edge=curl", "") ?? null;
 }
 
+const isbnOf = (volume: Volume) =>
+    volume.volumeInfo.industryIdentifiers
+        ?.map((identifier) => toIsbn13(identifier.identifier))
+        .find(Boolean) ?? null;
+
 function toCandidate(volume: Volume): BookCandidate {
     const info = volume.volumeInfo;
-    const isbn =
-        info.industryIdentifiers
-            ?.map((identifier) => toIsbn13(identifier.identifier))
-            .find(Boolean) ?? null;
+    const isbn = isbnOf(volume);
     return {
         source: "google_books",
         source_id: volume.id,
@@ -53,6 +55,7 @@ function toCandidate(volume: Volume): BookCandidate {
         subtitle: info.subtitle ?? null,
         authors: (info.authors ?? []).map((name) => ({
             name,
+            bnf_ark: null,
             ol_key: null,
             birth_year: null,
             death_year: null,
@@ -82,6 +85,7 @@ async function search(query: string): Promise<SearchHit[]> {
     return (result?.items ?? []).map((volume) => ({
         source: "google_books" as const,
         source_id: volume.id,
+        isbn13: isbnOf(volume),
         title: volume.volumeInfo.title,
         authors: volume.volumeInfo.authors ?? [],
         cover_url: coverOf(volume),

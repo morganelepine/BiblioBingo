@@ -4,6 +4,7 @@ export type ExternalSource = "bnf" | "open_library" | "google_books";
 
 export type CandidateAuthor = {
     name: string;
+    bnf_ark: string | null;
     ol_key: string | null;
     birth_year: number | null;
     death_year: number | null;
@@ -38,6 +39,8 @@ export type BookCandidate = {
 export type SearchHit = {
     source: ExternalSource;
     source_id: string;
+    // Lets the import go straight to the ISBN lookups, without reading the hit first.
+    isbn13: string | null;
     title: string;
     authors: string[];
     cover_url: string | null;
@@ -51,6 +54,8 @@ export type BookSourceAdapter = {
     byIsbn(isbn13: string): Promise<BookCandidate | null>;
     // Only sources good at free-text search implement it (not the BnF).
     search?(query: string): Promise<SearchHit[]>;
+    // Covers of many editions in one request, keyed by ISBN-13 (the BnF).
+    coversByIsbn?(isbns: string[]): Promise<Map<string, string>>;
 };
 
 // Injected into the catalogue service, so tests can replace the network.

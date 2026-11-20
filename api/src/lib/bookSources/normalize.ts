@@ -59,3 +59,29 @@ export function stripHtml(html: string): string {
         .replace(/\n{3,}/g, "\n\n")
         .trim();
 }
+
+// Catalogue notes sometimes quote the back cover: `La 4ème de couv. indique :"…"`.
+const BACK_COVER_PREFIX =
+    /^\s*(?:(?:la|en)\s+)?(?:4\s*(?:e|è|ème|eme)|quatrième)\s+de\s+couv(?:\.|erture)?\s*(?:indique|porte|:)?\s*:?\s*/i;
+
+export function cleanDescription(text: string | null): string | null {
+    if (!text) return null;
+    const withoutPrefix = text.replace(BACK_COVER_PREFIX, "");
+    let unquoted = text;
+    if (
+        withoutPrefix !== text &&
+        (withoutPrefix.startsWith('"') ||
+            withoutPrefix.startsWith("«") ||
+            withoutPrefix.startsWith("“"))
+    ) {
+        unquoted = withoutPrefix.slice(1).trimStart().trimEnd();
+        if (
+            unquoted.endsWith('"') ||
+            unquoted.endsWith("»") ||
+            unquoted.endsWith("”")
+        ) {
+            unquoted = unquoted.slice(0, -1).trimEnd();
+        }
+    }
+    return unquoted.trim() || null;
+}
