@@ -17,20 +17,20 @@ import {
     Spacing,
 } from "../../../constants/theme";
 import {
-    useGoogleBooksSearch,
-    useGoogleBookByIsbn,
-    GoogleBook,
-} from "../../../hooks/books/useGoogleBooks";
+    MIN_BOOK_QUERY_LENGTH as MIN_QUERY_LENGTH,
+    useBookByIsbn,
+    useBookSearch,
+} from "../../../hooks/books/useBookCatalogue";
+import type { CatalogueEntry } from "../../../types";
 import { SearchBar } from "../../ui/SearchBar";
 import { IsbnScannerModal } from "./IsbnScannerModal";
 
 interface BookSearchBarProps {
-    onSelect: (title: string, author: string, coverUrl?: string) => void;
+    onSelect: (entry: CatalogueEntry) => void;
     onNoResults?: (query: string) => void;
     onScanNotFound?: () => void;
 }
 
-const MIN_QUERY_LENGTH = 3;
 const SEARCH_DEBOUNCE_MS = 350;
 
 export function BookSearchBar({
@@ -47,28 +47,20 @@ export function BookSearchBar({
     // A cleared field (e.g. after picking a book) hides the results right away.
     const debouncedQuery = query.trim() ? debounced : "";
 
-    const {
-        data: results,
-        isLoading,
-        isError,
-    } = useGoogleBooksSearch(debouncedQuery);
+    const { data: results, isLoading, isError } = useBookSearch(debouncedQuery);
 
     const { data: scannedBook, isLoading: isScanLoading } =
-        useGoogleBookByIsbn(scannedIsbn);
+        useBookByIsbn(scannedIsbn);
 
-    function handleSelect(book: GoogleBook) {
-        onSelect(book.title, book.authors.join(", "), book.thumbnail);
+    function handleSelect(entry: CatalogueEntry) {
+        onSelect(entry);
         setQuery("");
     }
 
     useEffect(() => {
         if (!scannedIsbn || isScanLoading) return;
         if (scannedBook) {
-            onSelect(
-                scannedBook.title,
-                scannedBook.authors.join(", "),
-                scannedBook.thumbnail,
-            );
+            onSelect(scannedBook);
         } else {
             setScanNotFound(true);
             onScanNotFound?.();
@@ -148,21 +140,24 @@ export function BookSearchBar({
 
             {showResults &&
                 !isLoading &&
-                results?.map((book) => (
+                results?.map((book, index) => (
                     <TouchableOpacity
-                        key={book.id}
+                        // The position keeps keys unique even if two results share an id.
+                        key={`${index}:${resultKey(book)}`}
                         style={styles.resultRow}
                         onPress={() => handleSelect(book)}
                         accessibilityRole="button"
-                        accessibilityLabel={
-                            book.authors.length
-                                ? `${book.title}, ${book.authors[0]}`
-                                : book.title
-                        }
+                        accessibilityLabel={[
+                            book.title,
+                            book.authors[0],
+                            book.first_published_year,
+                        ]
+                            .filter(Boolean)
+                            .join(", ")}
                     >
-                        {book.thumbnail ? (
+                        {book.cover_url ? (
                             <Image
-                                source={{ uri: book.thumbnail }}
+                                source={{ uri: book.cover_url }}
                                 style={styles.thumbnail}
                                 accessible={false}
                             />
@@ -173,12 +168,18 @@ export function BookSearchBar({
                             <Text style={styles.resultTitle} numberOfLines={1}>
                                 {book.title}
                             </Text>
-                            {book.authors.length > 0 && (
+                            {(book.authors.length > 0 ||
+                                book.first_published_year) && (
                                 <Text
                                     style={styles.resultAuthor}
                                     numberOfLines={1}
                                 >
-                                    {book.authors[0]}
+                                    {[
+                                        book.authors[0],
+                                        book.first_published_year,
+                                    ]
+                                        .filter(Boolean)
+                                        .join(" · ")}
                                 </Text>
                             )}
                         </View>
@@ -199,6 +200,14 @@ export function BookSearchBar({
             )}
         </View>
     );
+}
+
+function resultKey(entry: CatalogueEntry): string {
+    if (entry.work_id) return entry.work_id;
+    if (!entry.ref) return entry.title;
+    return "isbn13" in entry.ref
+        ? entry.ref.isbn13
+        : `${entry.ref.source}:${entry.ref.source_id}`;
 }
 
 const THUMB_W = 36;

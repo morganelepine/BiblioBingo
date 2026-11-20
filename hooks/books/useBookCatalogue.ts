@@ -1,0 +1,58 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { api, ApiError } from "../../lib/api";
+import type {
+    CatalogueBookIds,
+    CatalogueEntry,
+    CatalogueImportRef,
+} from "../../types";
+
+export const MIN_BOOK_QUERY_LENGTH = 3;
+// The API caches searches for an hour on the CDN: no need to refetch sooner.
+const SEARCH_STALE_MS = 1000 * 60 * 60;
+
+export function useBookSearch(query: string) {
+    return useQuery({
+        queryKey: ["catalogue", "search", query],
+        queryFn: () =>
+            api<CatalogueEntry[]>(
+                "GET",
+                `/catalogue/search?q=${encodeURIComponent(query)}`,
+            ),
+        enabled: query.length >= MIN_BOOK_QUERY_LENGTH,
+        staleTime: SEARCH_STALE_MS,
+    });
+}
+
+/** The exact edition behind a scanned ISBN; null when no source knows it. */
+export function useBookByIsbn(isbn: string) {
+    return useQuery({
+        queryKey: ["catalogue", "isbn", isbn],
+        queryFn: async () => {
+            try {
+                return await api<CatalogueEntry>(
+                    "GET",
+                    `/catalogue/isbn/${encodeURIComponent(isbn)}`,
+                );
+            } catch (error) {
+                // 400: not a valid ISBN (e.g. a non-book EAN-13), 404: unknown.
+                if (
+                    error instanceof ApiError &&
+                    (error.status === 400 || error.status === 404)
+                ) {
+                    return null;
+                }
+                throw error;
+            }
+        },
+        enabled: isbn.length > 0,
+        staleTime: SEARCH_STALE_MS,
+    });
+}
+
+/** Adds a source hit to the catalogue; returns the ids to send as book_id. */
+export function useImportBook() {
+    return useMutation({
+        mutationFn: (ref: CatalogueImportRef) =>
+            api<CatalogueBookIds>("POST", "/catalogue/import", ref),
+    });
+}

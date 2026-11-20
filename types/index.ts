@@ -48,12 +48,15 @@ export type BingoCell = {
     theme?: Theme;
     completed: boolean;
     completion_source?: CellCompletionSource;
+    /** The catalogue edition, when the book was picked from a search. */
+    book_id?: string;
     book_title?: string;
     book_author?: string;
     book_rating?: number;
     book_note?: string;
     cover_url?: string;
     read_at?: string;
+    suggested_book_id?: string;
     suggested_book_title?: string;
     suggested_book_author?: string;
     suggested_cover_url?: string;
@@ -79,6 +82,7 @@ export type UserBookStatus = "read" | "idea";
 export type UserBook = {
     id: string;
     status: UserBookStatus;
+    book_id?: string;
     book_title: string;
     book_author?: string;
     book_rating?: number;
@@ -224,3 +228,22 @@ export type ThemeRecommendation = {
     recommended_book_title: string;
     recommended_book_author?: string;
 };
+
+export type CatalogueImportRef =
+    | { isbn13: string }
+    | { source: "bnf" | "open_library" | "google_books"; source_id: string };
+
+/** A book search result: a work already in the catalogue (work_id, book_id =
+ * its default edition), or a source hit to import first (ref). */
+export type CatalogueEntry = {
+    work_id: string | null;
+    book_id: string | null;
+    ref: CatalogueImportRef | null;
+    title: string;
+    authors: string[];
+    cover_url: string | null;
+    first_published_year: number | null;
+    edition_count: number | null;
+};
+
+export type CatalogueBookIds = { work_id: string; book_id: string };

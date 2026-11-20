@@ -27,6 +27,7 @@ export function useFriendUserBooksQuery(friendId: string | undefined) {
 
 type AddUserBookInput = {
     status: UserBookStatus;
+    book_id?: string | null;
     book_title: string;
     book_author?: string;
     cover_url?: string;
@@ -52,6 +53,7 @@ export function useAddUserBook() {
 
 type UpdateUserBookInput = {
     id: string;
+    book_id?: string | null;
     book_title: string;
     book_author?: string | null;
     cover_url?: string | null;

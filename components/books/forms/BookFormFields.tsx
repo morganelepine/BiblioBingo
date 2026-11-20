@@ -29,10 +29,8 @@ export function BookFormFields({
         <>
             <BookSearchBar
                 key={searchBarKey}
-                onSelect={(title, author, coverUrl) => {
-                    form.setBookTitle(title);
-                    form.setBookAuthor(author);
-                    form.setCoverUrl(coverUrl);
+                onSelect={(entry) => {
+                    form.selectEntry(entry);
                     form.setShowManual(true);
                 }}
                 onNoResults={(query) => {
@@ -72,7 +70,7 @@ export function BookFormFields({
                         value={form.bookTitle}
                         onChangeText={(text) => {
                             form.setBookTitle(text);
-                            form.setCoverUrl(undefined);
+                            form.detachFromCatalogue();
                         }}
                         accessibilityLabel="Titre du livre"
                     />
@@ -85,7 +83,7 @@ export function BookFormFields({
                         value={form.bookAuthor}
                         onChangeText={(text) => {
                             form.setBookAuthor(text);
-                            form.setCoverUrl(undefined);
+                            form.detachFromCatalogue();
                         }}
                         accessibilityLabel="Auteur ou autrice"
                     />

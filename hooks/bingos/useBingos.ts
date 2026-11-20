@@ -87,6 +87,7 @@ const cellPath = (cell: CellRef) =>
 
 type UpdateCellInput = {
     cell: CellRef & Pick<BingoCell, "id" | "completed">;
+    book_id?: string | null;
     book_title: string;
     book_author?: string | null;
     book_rating?: number | null;
@@ -115,12 +116,14 @@ export type SavedCellRow = {
     user_bingo_id: string;
     completed: boolean;
     completion_source?: CellCompletionSource | null;
+    book_id?: string | null;
     book_title?: string | null;
     book_author?: string | null;
     book_rating?: number | null;
     book_note?: string | null;
     cover_url?: string | null;
     read_at?: string | null;
+    suggested_book_id?: string | null;
     suggested_book_title?: string | null;
     suggested_book_author?: string | null;
     suggested_cover_url?: string | null;
@@ -163,6 +166,7 @@ export function useOnCellSaved() {
                                       completed: data.completed,
                                       completion_source:
                                           data.completion_source ?? undefined,
+                                      book_id: data.book_id ?? undefined,
                                       book_title: data.book_title ?? undefined,
                                       book_author:
                                           data.book_author ?? undefined,
@@ -171,6 +175,8 @@ export function useOnCellSaved() {
                                       book_note: data.book_note ?? undefined,
                                       cover_url: data.cover_url ?? undefined,
                                       read_at: data.read_at ?? undefined,
+                                      suggested_book_id:
+                                          data.suggested_book_id ?? undefined,
                                       suggested_book_title:
                                           data.suggested_book_title ??
                                           undefined,
@@ -283,39 +289,6 @@ export function useOnCellSaved() {
     };
 }
 
-type SuggestCellInput = {
-    cell: CellRef;
-    suggested_book_title: string;
-    suggested_book_author?: string | null;
-    suggested_cover_url?: string | null;
-};
-
-/** Pins a reading idea onto an empty cell as a suggestion, without completing it
- * The cell stays open until the book is actually read. */
-export function useSuggestCell() {
-    const queryClient = useQueryClient();
-
-    return useMutation({
-        mutationFn: ({ cell, ...suggestion }: SuggestCellInput) =>
-            api<SavedCellRow>(
-                "PUT",
-                `${cellPath(cell)}/suggestion`,
-                suggestion,
-            ),
-        onSuccess: (data, { cell }) => {
-            updateCachedCell(queryClient, cell, (c) => ({
-                ...c,
-                id: data.id,
-                completed: data.completed,
-                suggested_book_title: data.suggested_book_title ?? undefined,
-                suggested_book_author: data.suggested_book_author ?? undefined,
-                suggested_cover_url: data.suggested_cover_url ?? undefined,
-                updated_at: data.updated_at ?? undefined,
-            }));
-        },
-    });
-}
-
 // What a cell looks like once its row is gone: only its template theme is left.
 function emptiedCell(cell: BingoCell): BingoCell {
     return {
@@ -424,6 +397,7 @@ export function useClearCellSuggestion() {
                         if (!c.completed) return emptiedCell(c);
                         return {
                             ...c,
+                            suggested_book_id: undefined,
                             suggested_book_title: undefined,
                             suggested_book_author: undefined,
                             suggested_cover_url: undefined,
@@ -587,6 +561,8 @@ export function useApplyUserBook() {
                             return {
                                 ...c,
                                 id: saved.id,
+                                suggested_book_id:
+                                    saved.suggested_book_id ?? undefined,
                                 suggested_book_title:
                                     saved.suggested_book_title ?? undefined,
                                 suggested_book_author:
@@ -599,6 +575,7 @@ export function useApplyUserBook() {
                             return c.completed
                                 ? {
                                       ...c,
+                                      suggested_book_id: undefined,
                                       suggested_book_title: undefined,
                                       suggested_book_author: undefined,
                                       suggested_cover_url: undefined,

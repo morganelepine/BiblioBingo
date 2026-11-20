@@ -56,7 +56,8 @@ export function AddUserBookModal({
 
     const status = config?.status ?? "read";
     const userBook = config?.userBook ?? null;
-    const isPending = addUserBook.isPending || updateUserBook.isPending;
+    const isPending =
+        form.isImporting || addUserBook.isPending || updateUserBook.isPending;
 
     useEffect(() => {
         if (!config) return;
@@ -71,9 +72,11 @@ export function AddUserBookModal({
         }
 
         try {
+            const bookId = await form.resolveBookId();
             const saved = userBook
                 ? await updateUserBook.mutateAsync({
                       id: userBook.id,
+                      book_id: bookId,
                       book_title: form.bookTitle.trim(),
                       book_author: form.bookAuthor.trim() || null,
                       cover_url: form.coverUrl ?? null,
@@ -88,6 +91,7 @@ export function AddUserBookModal({
                   })
                 : await addUserBook.mutateAsync({
                       status,
+                      book_id: bookId,
                       book_title: form.bookTitle.trim(),
                       book_author: form.bookAuthor.trim() || undefined,
                       cover_url: form.coverUrl,

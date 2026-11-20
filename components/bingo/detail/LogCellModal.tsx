@@ -46,12 +46,16 @@ export function LogCellModal({
     const useJokerCard = useConfirmUseJokerCard();
     const dateBounds = getGridDateBounds(bingo?.valid_from, bingo?.valid_until);
     const form = useBookFormFields();
+    const isSaving = form.isImporting || updateCell.isPending;
 
     useEffect(() => {
         if (!cell) return;
         const title = cell.book_title ?? cell.suggested_book_title ?? "";
         form.reset(
             {
+                book_id: cell.book_title
+                    ? cell.book_id
+                    : cell.suggested_book_id,
                 book_title: title,
                 book_author: cell.book_author ?? cell.suggested_book_author,
                 cover_url: cell.cover_url ?? cell.suggested_cover_url,
@@ -78,6 +82,7 @@ export function LogCellModal({
         try {
             await updateCell.mutateAsync({
                 cell,
+                book_id: await form.resolveBookId(),
                 book_title: form.bookTitle.trim(),
                 book_author: form.bookAuthor.trim() || undefined,
                 cover_url: form.coverUrl,
@@ -103,12 +108,15 @@ export function LogCellModal({
                     <TouchableOpacity
                         style={localStyles.submitButton}
                         onPress={handleSubmit}
-                        disabled={updateCell.isPending}
+                        disabled={isSaving}
                         accessibilityRole="button"
                         accessibilityLabel="Valider la lecture"
-                        accessibilityState={{ disabled: updateCell.isPending }}
+                        accessibilityState={{
+                            disabled: isSaving,
+                            busy: isSaving,
+                        }}
                     >
-                        {updateCell.isPending ? (
+                        {isSaving ? (
                             <ActivityIndicator color={Colors.onPrimary} />
                         ) : (
                             <Text style={localStyles.submitText}>Valider</Text>
