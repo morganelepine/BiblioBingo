@@ -90,7 +90,7 @@ export function useUseRecoCard() {
                 theme_id: themeId,
             }),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: CARDS_QUERY_KEY });
+            void queryClient.invalidateQueries({ queryKey: CARDS_QUERY_KEY });
         },
     });
 }
@@ -115,7 +115,7 @@ export function useUseJokerCard() {
                 position: cell.position,
             }),
         onSuccess: (saved, { cell }) => {
-            queryClient.invalidateQueries({ queryKey: CARDS_QUERY_KEY });
+            void queryClient.invalidateQueries({ queryKey: CARDS_QUERY_KEY });
             // Also evaluates badges: a joker can complete a grid (Bingo) or a category (Caméléon).
             onCellSaved(saved, cell);
         },
@@ -302,7 +302,7 @@ export function useMoveJokerCard() {
             }),
         onSuccess: (saved, { sourceCell, targetCell }) => {
             emptyCachedCell(queryClient, sourceCell);
-            queryClient.invalidateQueries({ queryKey: CARDS_QUERY_KEY });
+            void queryClient.invalidateQueries({ queryKey: CARDS_QUERY_KEY });
             onCellSaved(saved, targetCell);
         },
     });

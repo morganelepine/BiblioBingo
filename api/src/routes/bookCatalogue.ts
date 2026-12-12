@@ -18,7 +18,7 @@ import {
 } from "../services/bookCatalogue.js";
 import { getAuthor, getBookPage, getWork } from "../services/catalogueViews.js";
 import { rateWork } from "../services/workReview.js";
-import { optionalText, orNull, uuidParam } from "./schemas.js";
+import { bookRating, optionalText, orNull, uuidParam } from "./schemas.js";
 
 // The shared book catalogue: search, import of a picked result, work and author pages.
 export const bookCatalogueRoutes = Router();
@@ -57,7 +57,8 @@ bookCatalogueRoutes.get(
 bookCatalogueRoutes.get(
     "/catalogue/isbn/:isbn",
     requireAuth,
-    searchLimit,
+    // An unknown ISBN is imported into the catalogue right away.
+    importLimit,
     bookSearchCache,
     async (req, res) => {
         const params = z.object({ isbn }).parse(req.params);
@@ -152,7 +153,7 @@ bookCatalogueRoutes.put(
 );
 
 const myRating = z
-    .object({ book_rating: z.number().min(1).max(5).multipleOf(0.5) })
+    .object({ book_rating: bookRating })
     .strict();
 
 // One rating per work: it goes on all the caller's readings of it.

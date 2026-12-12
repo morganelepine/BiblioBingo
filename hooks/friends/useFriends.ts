@@ -66,7 +66,7 @@ export function useSendFriendRequest() {
             api<void>("POST", "/friendships", { addressee_id: addresseeId }),
         // Also on a 409: the existing link then shows up in the list.
         onSettled: () => {
-            queryClient.invalidateQueries({ queryKey: FRIENDSHIPS_QUERY_KEY });
+            void queryClient.invalidateQueries({ queryKey: FRIENDSHIPS_QUERY_KEY });
         },
     });
 }
@@ -97,7 +97,7 @@ export function useRespondToFriendRequest() {
                         `/friendships/${friendshipId}/evaluate-badges`,
                     );
                     if (newBadges.length) {
-                        queryClient.invalidateQueries({
+                        void queryClient.invalidateQueries({
                             queryKey: BADGES_QUERY_KEY,
                         });
                         showBadgeToasts(newBadges);
@@ -108,7 +108,7 @@ export function useRespondToFriendRequest() {
             })();
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: FRIENDSHIPS_QUERY_KEY });
+            void queryClient.invalidateQueries({ queryKey: FRIENDSHIPS_QUERY_KEY });
         },
     });
 }
@@ -119,7 +119,7 @@ export function useRemoveFriendship() {
         mutationFn: (friendshipId: string) =>
             api<void>("DELETE", `/friendships/${friendshipId}`),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: FRIENDSHIPS_QUERY_KEY });
+            void queryClient.invalidateQueries({ queryKey: FRIENDSHIPS_QUERY_KEY });
         },
     });
 }

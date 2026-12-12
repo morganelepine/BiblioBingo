@@ -279,10 +279,10 @@ describe("PUT /catalogue/books/:id/my-rating", () => {
 
         await user.agent
             .put(`/catalogue/books/${bookIds[0]}/my-rating`)
-            .send({ book_rating: 3.5 })
+            .send({ book_rating: 0.5 })
             .expect(200);
 
         const cell = await prisma.userBingoCell.findUniqueOrThrow({ where: { id: cellId } });
-        expect(cell.book_rating?.toNumber()).toBe(3.5);
+        expect(cell.book_rating?.toNumber()).toBe(0.5);
     });
 });

@@ -83,7 +83,7 @@ export function useUpdateFavoriteBook() {
         },
         onSuccess: (newBadges) => {
             if (newBadges.length) {
-                queryClient.invalidateQueries({
+                void queryClient.invalidateQueries({
                     queryKey: BADGES_QUERY_KEY,
                 });
             }

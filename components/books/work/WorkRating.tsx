@@ -10,9 +10,6 @@ import { reportError } from "../../../lib/reportError";
 import { StarPicker } from "../../bingo/detail/StarPicker";
 import { workTextStyles } from "./workTextStyles";
 
-// The API accepts 1 to 5; the picker's left half of the first heart gives 0.5.
-const MIN_RATING = 1;
-
 type Props = {
     bookId: string;
     rating: number | null;
@@ -27,7 +24,7 @@ export function WorkRating({ bookId, rating }: Readonly<Props>) {
         try {
             await rateWork.mutateAsync({
                 bookId,
-                rating: Math.max(MIN_RATING, value),
+                rating: value,
             });
         } catch (error) {
             reportError("Error rating work:", error);

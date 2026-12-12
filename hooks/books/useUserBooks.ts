@@ -113,7 +113,7 @@ export function useDeleteUserBook() {
                 (current) => current?.filter((book) => book.id !== id),
             );
             if (cleared_cell_id) {
-                queryClient.invalidateQueries({ queryKey: ["bingos"] });
+                void queryClient.invalidateQueries({ queryKey: ["bingos"] });
             }
         },
     });

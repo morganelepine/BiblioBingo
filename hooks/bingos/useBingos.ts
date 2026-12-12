@@ -270,7 +270,7 @@ export function useOnCellSaved() {
                         `/cells/${data.id}/evaluate-badges`,
                     );
                     if (badges.length) {
-                        queryClient.invalidateQueries({
+                        void queryClient.invalidateQueries({
                             queryKey: BADGES_QUERY_KEY,
                         });
                     }
@@ -278,7 +278,7 @@ export function useOnCellSaved() {
                     // (see awardJokerMilestones/awardRecoMilestones)
                     // without reporting them back here, so unlike badges above
                     // there's no `if` guard to skip an empty grant
-                    queryClient.invalidateQueries({
+                    void queryClient.invalidateQueries({
                         queryKey: ["cards"],
                     });
 
@@ -443,13 +443,15 @@ export function useUpgradeMainBingo() {
         mutationFn: ({ newSize }: { newSize: GridSize }) =>
             api<void>("PATCH", "/bingos/main", { grid_size: newSize }),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: BINGO_QUERY_KEY });
-            queryClient.invalidateQueries({ queryKey: ["profile"] });
-            queryClient.invalidateQueries({ queryKey: USER_BOOKS_QUERY_KEY });
+            void queryClient.invalidateQueries({ queryKey: BINGO_QUERY_KEY });
+            void queryClient.invalidateQueries({ queryKey: ["profile"] });
+            void queryClient.invalidateQueries({
+                queryKey: USER_BOOKS_QUERY_KEY,
+            });
             // Literal ["cards"] rather than importing CARDS_QUERY_KEY from useCards.ts,
             // which already imports BINGO_QUERY_KEY from here.
             // Importing back would create a circular dependency.
-            queryClient.invalidateQueries({ queryKey: ["cards"] });
+            void queryClient.invalidateQueries({ queryKey: ["cards"] });
         },
     });
 }
@@ -498,9 +500,9 @@ export function useAddThematicBingo() {
                 use_grid_card: useGridCard,
             }),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: BINGO_QUERY_KEY });
+            void queryClient.invalidateQueries({ queryKey: BINGO_QUERY_KEY });
             // See the comment on the same call in useUpgradeMainBingo above.
-            queryClient.invalidateQueries({ queryKey: ["cards"] });
+            void queryClient.invalidateQueries({ queryKey: ["cards"] });
         },
     });
 }
@@ -516,9 +518,9 @@ export function useExtendExpiredBingo() {
                 `/bingos/${userBingoId}/extend`,
             ),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: BINGO_QUERY_KEY });
+            void queryClient.invalidateQueries({ queryKey: BINGO_QUERY_KEY });
             // See the comment on the same call in useUpgradeMainBingo above.
-            queryClient.invalidateQueries({ queryKey: ["cards"] });
+            void queryClient.invalidateQueries({ queryKey: ["cards"] });
         },
     });
 }
@@ -622,7 +624,7 @@ export function usePlayFlashbackCard() {
                 (current) => current?.filter((book) => book.id !== userBook.id),
             );
             // See the comment on the same call in useUpgradeMainBingo above.
-            queryClient.invalidateQueries({ queryKey: ["cards"] });
+            void queryClient.invalidateQueries({ queryKey: ["cards"] });
             onCellSaved(savedCell, cell);
         },
     });

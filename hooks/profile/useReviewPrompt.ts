@@ -34,14 +34,14 @@ export function useRespondToReviewPrompt() {
                 feedback: feedback ?? null,
             }),
         onSuccess: (_data, { liked }) => {
-            queryClient.invalidateQueries({ queryKey: PROFILE_KEY });
+            void queryClient.invalidateQueries({ queryKey: PROFILE_KEY });
             if (liked) {
                 // Literal key rather than importing CARDS_QUERY_KEY from
                 // useCards: that file imports BINGO_QUERY_KEY from
                 // useBingos, which imports this hook — an actual import
                 // would be circular. Matches useBingos' own ["cards"]
                 // invalidation for the same reason.
-                queryClient.invalidateQueries({ queryKey: ["cards"] });
+                void queryClient.invalidateQueries({ queryKey: ["cards"] });
             }
         },
     });
