@@ -1,4 +1,9 @@
-import { cleanDescription, earliestYear, normalizeText } from "./normalize.js";
+import {
+    bestTitle,
+    cleanDescription,
+    earliestYear,
+    normalizeText,
+} from "./normalize.js";
 import type {
     BookCandidate,
     CandidateAuthor,
@@ -79,7 +84,7 @@ export function mergeCandidates(
         source: identity.source,
         source_id: identity.source_id,
         isbn13: first("isbn13"),
-        title: first("title"),
+        title: bestTitle([...sorted, identity].map((c) => c.title)),
         subtitle: first("subtitle"),
         authors: mergeAuthors(sorted),
         publisher: first("publisher"),

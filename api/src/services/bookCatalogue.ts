@@ -18,7 +18,10 @@ import {
 import {
   authorFromName,
   earliestYear,
+  isBetterTitle,
   normalizeText,
+  tidyTitle,
+  titleKey,
 } from "../lib/bookSources/normalize.js";
 import { isOpenLibraryCover } from "../lib/bookSources/openLibrary.js";
 import { HttpError } from "../lib/httpError.js";
@@ -158,7 +161,7 @@ function mostRelevant(
 }
 
 const dedupKey = (title: string, authors: string[]) =>
-  `${normalizeText(title)}|${normalizeText(authors[0] ?? "")}`;
+  `${titleKey(title)}|${normalizeText(authors[0] ?? "")}`;
 
 // ============================================================
 // Search
@@ -200,7 +203,7 @@ function hitEntry(hit: SearchHit): CatalogueEntry {
     ref: hit.isbn13
       ? { isbn13: hit.isbn13 }
       : { source: hit.source, source_id: hit.source_id },
-    title: hit.title,
+    title: tidyTitle(hit.title),
     authors: hit.authors,
     cover_url: hit.cover_url,
     first_published_year: hit.first_published_year,
@@ -209,7 +212,7 @@ function hitEntry(hit: SearchHit): CatalogueEntry {
 }
 
 // Title or author substring. A UNION (not OR + EXISTS) lets each branch use its
-// trigram index on lower(...) instead of scanning every work.
+// trigram index on search_key(...) instead of scanning every work.
 async function searchLocal(db: Db, query: string): Promise<CatalogueEntry[]> {
   const escaped = query.replace(/[\\%_]/g, String.raw`\$&`);
   const pattern = `%${escaped}%`;
@@ -472,8 +475,9 @@ async function findOrCreateAuthor(
   return existing.id;
 }
 
-// Same Open Library work, else same title and first author (case-insensitive).
-// Without an author, a title alone is too weak a match ("Journal", "Mémoires"…).
+// Same Open Library work, else same title (but for article, case and accents)
+// and first author. Without an author, a title alone is too weak a match
+// ("Journal", "Mémoires"…).
 async function findOrCreateWork(tx: Tx, book: NewBook): Promise<string> {
   if (book.ol_work_key) {
     const work = await tx.work.findUnique({
@@ -484,9 +488,9 @@ async function findOrCreateWork(tx: Tx, book: NewBook): Promise<string> {
   }
   const firstAuthor = book.authors[0]?.name;
   if (firstAuthor) {
-    const work = await tx.work.findFirst({
+    // A handful of works per author: the title is compared here, not in SQL.
+    const byAuthor = await tx.work.findMany({
       where: {
-        title: { equals: book.title, mode: "insensitive" },
         authors: {
           some: {
             author: {
@@ -496,8 +500,12 @@ async function findOrCreateWork(tx: Tx, book: NewBook): Promise<string> {
         },
         ...(book.ol_work_key ? { ol_work_key: null } : {}),
       },
-      select: { id: true },
+      select: { id: true, title: true },
     });
+    const key = titleKey(book.title);
+    const work = byAuthor.find(
+      (candidate) => titleKey(candidate.title) === key,
+    );
     if (work) {
       if (book.ol_work_key) {
         await tx.work.update({
@@ -578,7 +586,8 @@ function matchGenres(
 }
 
 // Fills what the work is missing; never overwrites (admin edits included),
-// except the first publication year, which can only move earlier.
+// except the first publication year, which can only move earlier, and a title
+// missing its article or in capitals, which gives way to the complete one.
 async function completeWork(
   tx: Tx,
   workId: string,
@@ -587,12 +596,14 @@ async function completeWork(
   const work = await tx.work.findUniqueOrThrow({
     where: { id: workId },
     select: {
+      title: true,
       description: true,
       first_published_year: true,
       _count: { select: { genres: true } },
     },
   });
   const data: Prisma.WorkUpdateInput = {};
+  if (isBetterTitle(book.title, work.title)) data.title = book.title;
   if (!work.description && book.description) {
     data.description = book.description;
     data.description_source = book.description_source;

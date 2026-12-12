@@ -98,3 +98,40 @@ export function cleanDescription(text: string | null): string | null {
     }
     return unquoted.trim() || null;
 }
+
+// Sources drop the leading article ("Nuit des temps") or shout the title
+// ("NUIT DES TEMPS"): the same title for matching, a worse one for display.
+const LEADING_ARTICLE = /^(?:(?:le|la|les|un|une|des|the|an) |l['’] ?)/;
+
+export const titleKey = (title: string) =>
+    normalizeText(title).replace(LEADING_ARTICLE, "");
+
+const hasArticle = (title: string) => titleKey(title) !== normalizeText(title);
+
+const isShouting = (title: string) =>
+    /\p{L}.*\p{L}/u.test(title) && title === title.toLocaleUpperCase("fr");
+
+const titleScore = (title: string) =>
+    (hasArticle(title) ? 2 : 0) + (isShouting(title) ? 0 : 1);
+
+// Sentence case for an all-caps title; proper nouns are lost, legibility wins.
+export function tidyTitle(title: string): string {
+    if (!isShouting(title)) return title;
+    const lower = title.toLocaleLowerCase("fr");
+    return lower.charAt(0).toLocaleUpperCase("fr") + lower.slice(1);
+}
+
+// Among titles equal but for the article and case, the most complete one,
+// in the given order on a tie; other titles are never picked over the first.
+export function bestTitle(titles: string[]): string {
+    const key = titleKey(titles[0]!);
+    const best = titles
+        .filter((title) => titleKey(title) === key)
+        .reduce((kept, title) =>
+            titleScore(title) > titleScore(kept) ? title : kept,
+        );
+    return tidyTitle(best);
+}
+
+export const isBetterTitle = (title: string, than: string) =>
+    titleKey(title) === titleKey(than) && titleScore(title) > titleScore(than);

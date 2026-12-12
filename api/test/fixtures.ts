@@ -23,11 +23,12 @@ const created = {
     themes: [] as string[],
     badges: [] as string[],
     works: [] as string[],
+    authors: [] as string[],
 };
 
 // Rows created through the API under test rather than by a fixture.
 export function trackForCleanup(
-    kind: "templates" | "themes",
+    kind: "templates" | "themes" | "works" | "authors",
     id: string,
 ): void {
     created[kind].push(id);
@@ -45,6 +46,8 @@ export async function cleanupFixtures(): Promise<void> {
         await prisma.book.deleteMany({ where: { work_id: { in: workIds } } });
         await prisma.work.deleteMany({ where: { id: { in: workIds } } });
     }
+    if (created.authors.length)
+        await prisma.author.deleteMany(ids(created.authors));
     if (created.templates.length)
         await prisma.bingoTemplate.deleteMany(ids(created.templates));
     if (created.themes.length)
