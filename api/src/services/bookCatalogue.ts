@@ -752,6 +752,40 @@ export async function editionSnapshot(db: Tx, bookId: string) {
 // ============================================================
 
 // After a cell or a reading starts pointing to this edition.
+// Moves the caller's readings of a work (cells and library books) to one of
+// its editions, mirroring its title, author and cover like a fresh pick would.
+// An edition without a cover keeps the cover the reading already had.
+export async function setMyEdition(db: Db, userId: string, bookId: string) {
+    return db.$transaction(async (tx) => {
+        const book = await tx.book.findUnique({
+            where: { id: bookId },
+            select: { work_id: true },
+        });
+        if (!book) throw new HttpError(404, "Not found");
+        const edition = await editionSnapshot(tx, bookId);
+        const data = {
+            book_id: bookId,
+            book_title: edition.title,
+            book_author: edition.author,
+            ...(edition.cover_url ? { cover_url: edition.cover_url } : {}),
+        };
+        const otherEditions = {
+            book: { work_id: book.work_id },
+            book_id: { not: bookId },
+        };
+        const cells = await tx.userBingoCell.updateMany({
+            where: { ...otherEditions, user_bingo: { user_id: userId } },
+            data,
+        });
+        const userBooks = await tx.userBook.updateMany({
+            where: { ...otherEditions, user_id: userId },
+            data,
+        });
+        await refreshDefaultBook(tx, book.work_id);
+        return { cells: cells.count, user_books: userBooks.count };
+    });
+}
+
 export async function refreshDefaultBookOf(
     db: Tx,
     bookId: string | null | undefined,

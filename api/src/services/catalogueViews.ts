@@ -2,6 +2,8 @@ import type { Db } from "../db/prisma.js";
 import { HttpError } from "../lib/httpError.js";
 
 const AUTHOR_WORKS_PAGE = 20;
+// Below this, an average would nearly give away someone's rating.
+const MIN_RATINGS_SHOWN = 3;
 
 // A work's page: summary, genres, authors and the editions already in the catalogue.
 export async function getWork(db: Db, workId: string) {
@@ -47,6 +49,88 @@ export async function getWork(db: Db, workId: string) {
         ...rest,
         authors: authors.map(({ author }) => author),
         genres: genres.map(({ genre }) => genre),
+    };
+}
+
+// The page of the work behind an edition, with the caller's readings of any
+// of its editions and what readers think of it overall.
+export async function getBookPage(db: Db, userId: string, bookId: string) {
+    const book = await db.book.findUnique({
+        where: { id: bookId },
+        select: { work_id: true },
+    });
+    if (!book) throw new HttpError(404, "Not found");
+    const ofWork = { book: { work_id: book.work_id } };
+    const reading = {
+        id: true,
+        book_id: true,
+        book_rating: true,
+        book_note: true,
+        read_at: true,
+    } as const;
+
+    const [work, cells, userBooks, community] = await Promise.all([
+        getWork(db, book.work_id),
+        db.userBingoCell.findMany({
+            where: { ...ofWork, completed: true, user_bingo: { user_id: userId } },
+            orderBy: { read_at: { sort: "desc", nulls: "last" } },
+            select: {
+                ...reading,
+                user_bingo: { select: { id: true, title: true } },
+                theme: { select: { label: true } },
+            },
+        }),
+        db.userBook.findMany({
+            where: { ...ofWork, user_id: userId },
+            orderBy: { read_at: { sort: "desc", nulls: "last" } },
+            select: { ...reading, status: true },
+        }),
+        communityOf(db, book.work_id),
+    ]);
+
+    return {
+        ...work,
+        book_id: bookId,
+        my_cells: cells.map(({ user_bingo, theme, ...cell }) => ({
+            ...cell,
+            user_bingo_id: user_bingo.id,
+            user_bingo_title: user_bingo.title,
+            theme_label: theme.label,
+        })),
+        my_user_books: userBooks,
+        community,
+    };
+}
+
+// One reader per user, however many grids or editions they logged the work on.
+async function communityOf(db: Db, workId: string) {
+    const [row] = await db.$queryRaw<
+        { readers: number; ratings: number; average: number | null }[]
+    >`
+        WITH readings AS (
+            SELECT b.user_id, c.book_rating
+            FROM user_bingo_cells c
+            JOIN user_bingos b ON b.id = c.user_bingo_id
+            JOIN books e ON e.id = c.book_id
+            WHERE e.work_id = ${workId}::uuid AND c.completed
+            UNION ALL
+            SELECT u.user_id, u.book_rating
+            FROM user_books u
+            JOIN books e ON e.id = u.book_id
+            WHERE e.work_id = ${workId}::uuid AND u.status = 'read'
+        ),
+        readers AS (
+            SELECT user_id, avg(book_rating) AS rating FROM readings GROUP BY user_id
+        )
+        SELECT count(*)::int AS readers,
+               count(rating)::int AS ratings,
+               round(avg(rating), 1)::float AS average
+        FROM readers`;
+    const { readers = 0, ratings = 0, average = null } = row ?? {};
+    return {
+        readers,
+        ratings,
+        average_rating: ratings >= MIN_RATINGS_SHOWN ? average : null,
     };
 }
 

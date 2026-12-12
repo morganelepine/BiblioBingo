@@ -154,6 +154,16 @@ function AuthGuard() {
                 }}
             />
             <Stack.Screen
+                name="book/[id]"
+                options={{
+                    title: "Fiche du livre",
+                    headerStyle: { backgroundColor: Colors.canvas },
+                    headerTintColor: Colors.ink,
+                    headerTitleStyle: { fontWeight: "700" },
+                    headerBackTitle: "Retour",
+                }}
+            />
+            <Stack.Screen
                 name="friends/[id]"
                 options={{
                     headerStyle: { backgroundColor: Colors.canvas },

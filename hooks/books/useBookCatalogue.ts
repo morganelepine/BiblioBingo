@@ -1,6 +1,10 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "../../lib/api";
+import { BINGO_QUERY_KEY } from "../bingos/useBingos";
+import { BOOKS_QUERY_KEY } from "./useBooks";
+import { USER_BOOKS_QUERY_KEY } from "./useUserBooks";
 import type {
+    BookPage,
     CatalogueBookIds,
     CatalogueEntry,
     CatalogueImportRef,
@@ -56,5 +60,37 @@ export function useImportBook() {
     return useMutation({
         mutationFn: (ref: CatalogueImportRef) =>
             api<CatalogueBookIds>("POST", "/catalogue/import", ref),
+    });
+}
+
+export function useBookPage(bookId: string) {
+    return useQuery({
+        queryKey: ["catalogue", "book", bookId],
+        queryFn: () => api<BookPage>("GET", `/catalogue/books/${bookId}`),
+        enabled: bookId.length > 0,
+        // Readings are edited from other screens: refetch on every visit.
+        staleTime: 0,
+    });
+}
+
+/** Moves all the caller's readings of the work to this edition (book id). */
+export function useSetMyEdition() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (bookId: string) =>
+            api<{ cells: number; user_books: number }>(
+                "PUT",
+                `/catalogue/books/${bookId}/mine`,
+            ),
+        onSuccess: () => {
+            for (const queryKey of [
+                ["catalogue", "book"],
+                BINGO_QUERY_KEY,
+                BOOKS_QUERY_KEY,
+                USER_BOOKS_QUERY_KEY,
+            ]) {
+                void queryClient.invalidateQueries({ queryKey });
+            }
+        },
     });
 }

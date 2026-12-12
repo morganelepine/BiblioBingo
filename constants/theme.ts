@@ -95,6 +95,7 @@ export const FontSize = {
     button: 16,
     bodyXs: 14,
     caption: 12,
+    bodyXxs: 10,
 } as const;
 
 // Approximating figmaSans variable weights with RN standard weights
@@ -170,4 +171,10 @@ export const BorderRadius = {
     xl: 32,
     pill: 50,
     full: 9999,
+} as const;
+
+// Book covers at a 2:3-ish ratio.
+export const CoverSize = {
+    thumb: { width: 50, height: 72 },
+    hero: { width: 96, height: 144 },
 } as const;

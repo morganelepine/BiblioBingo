@@ -12,13 +12,30 @@ type Props = {
     value: number | string;
     label: string;
     color: string;
+    /** Label above a small value, for text details rather than figures. */
+    detail?: boolean;
 };
 
-export function StatTile({ value, label, color }: Readonly<Props>) {
+export function StatTile({
+    value,
+    label,
+    color,
+    detail = false,
+}: Readonly<Props>) {
+    const labelText = <Text style={styles.label}>{label}</Text>;
     return (
-        <View style={[styles.stat, { backgroundColor: color }]}>
-            <Text style={styles.number}>{value}</Text>
-            <Text style={styles.label}>{label}</Text>
+        <View
+            style={[
+                styles.stat,
+                detail && styles.detail,
+                { backgroundColor: color },
+            ]}
+        >
+            {detail ? labelText : null}
+            <Text style={[styles.number, detail && styles.detailValue]}>
+                {value}
+            </Text>
+            {detail ? null : labelText}
         </View>
     );
 }
@@ -29,6 +46,12 @@ const styles = StyleSheet.create({
         borderRadius: BorderRadius.md,
         padding: Spacing.sm,
         alignItems: "center",
+    },
+    detail: { gap: Spacing.xxs },
+    detailValue: {
+        fontSize: FontSize.bodyXs,
+        fontWeight: FontWeight.medium,
+        textAlign: "center",
     },
     number: {
         fontSize: FontSize.bodyLg,

@@ -14,8 +14,9 @@ import {
     importBook,
     lookupIsbn,
     searchBooks,
+    setMyEdition,
 } from "../services/bookCatalogue.js";
-import { getAuthor, getWork } from "../services/catalogueViews.js";
+import { getAuthor, getBookPage, getWork } from "../services/catalogueViews.js";
 import { optionalText, orNull, uuidParam } from "./schemas.js";
 
 // The shared book catalogue: search, import of a picked result, work and author pages.
@@ -126,6 +127,26 @@ bookCatalogueRoutes.get(
     async (req, res) => {
         const { id } = uuidParam.parse(req.params);
         res.json(await getWork(prisma, id));
+    },
+);
+
+// Not CDN-cached: it carries the caller's own readings.
+bookCatalogueRoutes.get(
+    "/catalogue/books/:id",
+    requireAuth,
+    async (req, res) => {
+        const { id } = uuidParam.parse(req.params);
+        res.json(await getBookPage(prisma, currentUser(req).id, id));
+    },
+);
+
+// The edition the caller read: all their readings of the work move to it.
+bookCatalogueRoutes.put(
+    "/catalogue/books/:id/mine",
+    requireAuth,
+    async (req, res) => {
+        const { id } = uuidParam.parse(req.params);
+        res.json(await setMyEdition(prisma, currentUser(req).id, id));
     },
 );
 

@@ -150,6 +150,8 @@ export function useOnCellSaved() {
             );
         }
 
+        void queryClient.invalidateQueries({ queryKey: ["catalogue", "book"] });
+
         const updatedBingos = queryClient.setQueryData<Bingo[]>(
             BINGO_QUERY_KEY,
             (current) =>
@@ -217,6 +219,7 @@ export function useOnCellSaved() {
                 user_bingo_cell_id: data.id,
                 user_bingo_id: data.user_bingo_id,
                 user_bingo_title: bingo?.title ?? "",
+                book_id: data.book_id ?? undefined,
                 book_title: data.book_title,
                 book_author: data.book_author ?? undefined,
                 book_rating: data.book_rating ?? undefined,

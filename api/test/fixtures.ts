@@ -22,6 +22,7 @@ const created = {
     templates: [] as string[],
     themes: [] as string[],
     badges: [] as string[],
+    works: [] as string[],
 };
 
 // Rows created through the API under test rather than by a fixture.
@@ -33,11 +34,17 @@ export function trackForCleanup(
 }
 
 // Users first: their cascade removes the grids that block template deletion
-// (ON DELETE RESTRICT), then templates, which block their themes.
+// (ON DELETE RESTRICT), then templates, which block their themes. Same for the
+// cells that block their books, which block their work.
 // Skips empty lists: most tests create few kinds of rows, and each query is a round trip.
 export async function cleanupFixtures(): Promise<void> {
     const ids = (list: string[]) => ({ where: { id: { in: list.splice(0) } } });
     if (created.users.length) await prisma.user.deleteMany(ids(created.users));
+    if (created.works.length) {
+        const workIds = created.works.splice(0);
+        await prisma.book.deleteMany({ where: { work_id: { in: workIds } } });
+        await prisma.work.deleteMany({ where: { id: { in: workIds } } });
+    }
     if (created.templates.length)
         await prisma.bingoTemplate.deleteMany(ids(created.templates));
     if (created.themes.length)
@@ -259,4 +266,29 @@ export async function giveTestCard(userId: string, code: CardCode) {
     return prisma.userCard.create({
         data: { user_id: userId, card_type_id: cards[code] },
     });
+}
+
+// A catalogue work with its editions, the first one as default.
+export async function createTestWork(editions = 1): Promise<{
+    workId: string;
+    bookIds: string[];
+}> {
+    const work = await prisma.work.create({
+        data: { title: `[test] ${randomUUID()}`, description: "Résumé" },
+        select: { id: true },
+    });
+    created.works.push(work.id);
+    const bookIds: string[] = [];
+    for (let i = 0; i < editions; i++) {
+        const book = await prisma.book.create({
+            data: { work_id: work.id, title: "Édition", source: "manual" },
+            select: { id: true },
+        });
+        bookIds.push(book.id);
+    }
+    await prisma.work.update({
+        where: { id: work.id },
+        data: { default_book_id: bookIds[0] ?? null },
+    });
+    return { workId: work.id, bookIds };
 }

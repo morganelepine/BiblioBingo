@@ -1,5 +1,6 @@
 import { Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { BookPageLink } from "../BookPageLink";
 import { Hearts } from "../../ui/Hearts";
 import { ModalSheet } from "../../ui/ModalSheet";
 import { DetailRow } from "../../ui/DetailRow";
@@ -59,6 +60,10 @@ export function UserBookDetailModal({
                     {userBook?.status === "read" ? (
                         <Hearts rating={userBook?.book_rating} size="lg" />
                     ) : null}
+                    <BookPageLink
+                        bookId={userBook?.book_id}
+                        onNavigate={onClose}
+                    />
                 </View>
 
                 <View style={styles.body}>

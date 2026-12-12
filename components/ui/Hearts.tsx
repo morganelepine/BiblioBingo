@@ -5,10 +5,16 @@ import { Colors, Spacing } from "../../constants/theme";
 type Props = {
     rating?: number;
     size?: "sm" | "lg";
+    /** Five empty hearts rather than nothing when there's no rating yet. */
+    showEmpty?: boolean;
 };
 
-export function Hearts({ rating, size = "sm" }: Readonly<Props>) {
-    if (!rating) return null;
+export function Hearts({
+    rating = 0,
+    size = "sm",
+    showEmpty = false,
+}: Readonly<Props>) {
+    if (!rating && !showEmpty) return null;
     const iconSize = size === "lg" ? 20 : 14;
     return (
         <View style={styles.row}>

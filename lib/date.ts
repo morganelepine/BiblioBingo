@@ -65,6 +65,12 @@ export function formatShortDate(dateStr: string): string {
     return `${parts[2]}/${parts[1]}`;
 }
 
+/** A Date, or an ISO date/timestamp string, formatted as "03/09/2026". */
+export function formatNumericDate(input: Date | string): string {
+    const date = typeof input === "string" ? new Date(input) : input;
+    return date.toLocaleDateString("fr-FR");
+}
+
 /** A Date, or an ISO date/timestamp string, formatted as "3 septembre 2026". */
 export function formatLongDate(input: Date | string): string {
     const date = typeof input === "string" ? new Date(input) : input;

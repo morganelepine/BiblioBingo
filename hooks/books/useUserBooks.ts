@@ -75,6 +75,9 @@ export function useUpdateUserBook() {
                 (current) =>
                     current?.map((book) => (book.id === data.id ? data : book)),
             );
+            void queryClient.invalidateQueries({
+                queryKey: ["catalogue", "book"],
+            });
         },
     });
 }

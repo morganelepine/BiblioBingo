@@ -67,6 +67,7 @@ export type BookEntry = {
     user_bingo_cell_id: string;
     user_bingo_id: string;
     user_bingo_title: string;
+    book_id?: string;
     book_title: string;
     book_author?: string;
     book_rating?: number;
@@ -247,3 +248,58 @@ export type CatalogueEntry = {
 };
 
 export type CatalogueBookIds = { work_id: string; book_id: string };
+
+export type BookFormat =
+    | "pocket"
+    | "paperback"
+    | "hardcover"
+    | "ebook"
+    | "audiobook"
+    | "other";
+
+export type WorkEdition = {
+    id: string;
+    isbn13: string | null;
+    title: string;
+    subtitle: string | null;
+    publisher: string | null;
+    collection: string | null;
+    format: BookFormat | null;
+    page_count: number | null;
+    published_year: number | null;
+    cover_url: string | null;
+};
+
+type MyReading = {
+    id: string;
+    book_id: string;
+    book_rating: number | null;
+    book_note: string | null;
+    read_at: string | null;
+};
+
+/** The work behind an edition (book_id), with the caller's readings of any
+ * of its editions. average_rating is null under three ratings. */
+export type BookPage = {
+    id: string;
+    book_id: string;
+    title: string;
+    description: string | null;
+    description_source: "bnf" | "open_library" | "google_books" | "manual" | null;
+    first_published_year: number | null;
+    default_book_id: string | null;
+    authors: { id: string; name: string }[];
+    genres: { code: string; label: string }[];
+    editions: WorkEdition[];
+    my_cells: (MyReading & {
+        user_bingo_id: string;
+        user_bingo_title: string;
+        theme_label: string;
+    })[];
+    my_user_books: (MyReading & { status: UserBookStatus })[];
+    community: {
+        readers: number;
+        ratings: number;
+        average_rating: number | null;
+    };
+};

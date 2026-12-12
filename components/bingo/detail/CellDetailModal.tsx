@@ -10,6 +10,7 @@ import {
     Spacing,
 } from "../../../constants/theme";
 import { BingoCell } from "../../../types";
+import { BookPageLink } from "../../books/BookPageLink";
 import { CenteredModal } from "../../ui/CenteredModal";
 import { Hearts } from "../../ui/Hearts";
 
@@ -52,6 +53,10 @@ export function CellDetailModal({
                                 {cell.book_author}
                             </Text>
                         ) : null}
+                        <BookPageLink
+                            bookId={cell?.book_id}
+                            onNavigate={onClose}
+                        />
                         {cell?.book_rating ? (
                             <View style={styles.stars}>
                                 <Hearts rating={cell.book_rating} size="lg" />

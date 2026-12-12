@@ -1,6 +1,7 @@
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import {
     Colors,
+    CoverSize,
     FontFamily,
     FontSize,
     FontWeight,
@@ -45,9 +46,6 @@ export function BookResultRow({
     );
 }
 
-const THUMB_W = 50;
-const THUMB_H = 72;
-
 const styles = StyleSheet.create({
     resultRow: {
         flexDirection: "row",
@@ -58,8 +56,7 @@ const styles = StyleSheet.create({
         borderBottomColor: Colors.hairlineSoft,
     },
     thumbnail: {
-        width: THUMB_W,
-        height: THUMB_H,
+        ...CoverSize.thumb,
         borderRadius: 3,
         backgroundColor: Colors.hairline,
     },
