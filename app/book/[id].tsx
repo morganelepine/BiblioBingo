@@ -53,6 +53,7 @@ export default function BookScreen() {
             <WorkSummary description={page.description} />
             <MyFootprint
                 book_id={page.book_id}
+                onChanged={refetch}
                 my_cells={page.my_cells}
                 my_user_books={page.my_user_books}
             />

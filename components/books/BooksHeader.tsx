@@ -16,7 +16,7 @@ export type MineSubTab = "withCell" | "withoutCell" | "ideas";
 
 const MINE_SUB_TABS: { key: MineSubTab; label: string }[] = [
     { key: "withCell", label: "Casés" },
-    { key: "withoutCell", label: "À caser" },
+    { key: "withoutCell", label: "Lus" },
     { key: "ideas", label: "À lire" },
 ];
 

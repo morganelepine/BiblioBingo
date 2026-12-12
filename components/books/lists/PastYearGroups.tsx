@@ -11,7 +11,7 @@ type Props<T> = {
 
 /** One collapsible "Voir les livres lus en {year} (N)" section
  * per past year found in `groups`, most recent first.
- * Used by both the "Casés" and "À caser" tabs of Bibli. */
+ * Used by both the "Casés" and "Lus" tabs of Bibli. */
 export function PastYearGroups<T>({
     groups,
     keyExtractor,

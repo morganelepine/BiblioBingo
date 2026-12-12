@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
 import { StyleSheet, Text, TouchableOpacity } from "react-native";
 import { Colors, FontFamily, FontSize, Spacing } from "../../constants/theme";
+import { useOpenBookPage } from "../../hooks/books/useOpenBookPage";
 
 type Props = {
     bookId: string | null | undefined;
@@ -10,7 +10,7 @@ type Props = {
 };
 
 export function BookPageLink({ bookId, onNavigate }: Readonly<Props>) {
-    const router = useRouter();
+    const openBookPage = useOpenBookPage();
     if (!bookId) return null;
 
     return (
@@ -18,7 +18,7 @@ export function BookPageLink({ bookId, onNavigate }: Readonly<Props>) {
             style={styles.link}
             onPress={() => {
                 onNavigate();
-                router.push(`/book/${bookId}`);
+                openBookPage(bookId);
             }}
             accessibilityRole="link"
             accessibilityLabel="Voir la fiche du livre"

@@ -1,13 +1,11 @@
-import { Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { BookPageLink } from "../BookPageLink";
 import { Hearts } from "../../ui/Hearts";
 import { ModalSheet } from "../../ui/ModalSheet";
 import { DetailRow } from "../../ui/DetailRow";
 import { Colors } from "../../../constants/theme";
-import { useDeleteUserBook } from "../../../hooks/books/useUserBooks";
+import { useConfirmDeleteUserBook } from "../../../hooks/books/useConfirmDeleteUserBook";
 import { formatLongDate } from "../../../lib/date";
-import { reportError } from "../../../lib/reportError";
 import { UserBook } from "../../../types";
 import { bookDetailStyles as styles } from "./bookDetailLayout";
 
@@ -26,30 +24,10 @@ export function UserBookDetailModal({
     onEdit,
     onApply,
 }: Readonly<Props>) {
-    const deleteUserBook = useDeleteUserBook();
+    const deleteUserBook = useConfirmDeleteUserBook();
 
-    async function handleDelete() {
-        if (!userBook) return;
-        Alert.alert("Supprimer", `Supprimer « ${userBook.book_title} » ?`, [
-            {
-                text: "Supprimer",
-                onPress: async () => {
-                    try {
-                        await deleteUserBook.mutateAsync({
-                            id: userBook.id,
-                        });
-                        onClose();
-                    } catch (error) {
-                        reportError("Error deleting user book:", error);
-                        Alert.alert(
-                            "Erreur",
-                            "Impossible de supprimer ce livre.",
-                        );
-                    }
-                },
-            },
-            { text: "Annuler", style: "cancel" },
-        ]);
+    function handleDelete() {
+        if (userBook) deleteUserBook.confirm(userBook, onClose);
     }
 
     return (
@@ -60,10 +38,6 @@ export function UserBookDetailModal({
                     {userBook?.status === "read" ? (
                         <Hearts rating={userBook?.book_rating} size="lg" />
                     ) : null}
-                    <BookPageLink
-                        bookId={userBook?.book_id}
-                        onNavigate={onClose}
-                    />
                 </View>
 
                 <View style={styles.body}>

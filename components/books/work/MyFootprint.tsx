@@ -1,15 +1,19 @@
 import { useRouter } from "expo-router";
+import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Colors, Spacing } from "../../../constants/theme";
 import { formatNumericDate } from "../../../lib/date";
 import type { BookPage } from "../../../types";
 import { DetailRow } from "../../ui/DetailRow";
+import { ReadingActions, type ReadingRef } from "./ReadingActions";
 import { ReadingCard } from "./ReadingCard";
 import { WorkRating } from "./WorkRating";
 import { workTextStyles } from "./workTextStyles";
 import { SectionCard } from "../../ui/SectionCard";
 
-type Props = Pick<BookPage, "book_id" | "my_cells" | "my_user_books">;
+type Props = Pick<BookPage, "book_id" | "my_cells" | "my_user_books"> & {
+    onChanged: () => void;
+};
 
 function dateTile(readAt: string | null) {
     return {
@@ -23,8 +27,10 @@ export function MyFootprint({
     book_id,
     my_cells,
     my_user_books,
+    onChanged,
 }: Readonly<Props>) {
     const router = useRouter();
+    const [reading, setReading] = useState<ReadingRef | null>(null);
     const isEmpty = my_cells.length === 0 && my_user_books.length === 0;
 
     // The API keeps one rating and one note per work, on every read reading.
@@ -49,6 +55,9 @@ export function MyFootprint({
                     {my_cells.map((cell) => (
                         <ReadingCard
                             key={cell.id}
+                            onActions={() =>
+                                setReading({ kind: "cell", id: cell.id })
+                            }
                             tiles={[
                                 {
                                     label: "Grille",
@@ -71,6 +80,12 @@ export function MyFootprint({
                     {my_user_books.map((userBook) => (
                         <ReadingCard
                             key={userBook.id}
+                            onActions={() =>
+                                setReading({
+                                    kind: "userBook",
+                                    id: userBook.id,
+                                })
+                            }
                             tiles={[
                                 {
                                     label: "Grille",
@@ -93,6 +108,11 @@ export function MyFootprint({
                     ) : null}
                 </View>
             )}
+            <ReadingActions
+                reading={reading}
+                onClose={() => setReading(null)}
+                onChanged={onChanged}
+            />
         </SectionCard>
     );
 }

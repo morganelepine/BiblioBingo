@@ -11,7 +11,7 @@ import { BOOKS_QUERY_KEY } from "./useBooks";
 
 export const USER_BOOKS_QUERY_KEY = ["user_books"] as const;
 
-/** Library books not on a grid: read ones still to place ("À caser") and ideas. */
+/** Library books not on a grid: read ones still to place ("Lus") and ideas. */
 export function useUserBooksQuery() {
     const { user } = useAuth();
     return useQuery({

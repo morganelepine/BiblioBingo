@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FlatList } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useBingosQuery } from "../../../hooks/bingos/useBingos";
+import { useOpenBookPage } from "../../../hooks/books/useOpenBookPage";
 import { useAuth } from "../../../hooks/useAuth";
 import { splitByYear } from "../../../lib/bookYears";
 import { UserBook } from "../../../types";
@@ -65,6 +66,12 @@ export function UserBooksList({
     );
     const [showAuthPrompt, setShowAuthPrompt] = useState(false);
     const { data: bingos } = useBingosQuery();
+    const openBookPage = useOpenBookPage();
+
+    // Catalogue books open their page; free-text ones keep the detail modal.
+    function open(book: UserBook) {
+        if (!openBookPage(book.book_id)) setSelectedUserBook(book);
+    }
 
     // Ideas have no read date yet — only "already read but unfiled" books
     // are worth splitting by reading year.
@@ -111,7 +118,7 @@ export function UserBooksList({
                     <BookCard
                         item={item}
                         linkedLabel={findLinkedLabel(item.linked_cell_id)}
-                        onPress={() => setSelectedUserBook(item)}
+                        onPress={() => open(item)}
                     />
                 )}
                 contentContainerStyle={bookListStyles.list}
@@ -126,7 +133,7 @@ export function UserBooksList({
                                 linkedLabel={findLinkedLabel(
                                     book.linked_cell_id,
                                 )}
-                                onPress={() => setSelectedUserBook(book)}
+                                onPress={() => open(book)}
                             />
                         )}
                     />

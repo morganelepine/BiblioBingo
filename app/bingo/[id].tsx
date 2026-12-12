@@ -3,7 +3,6 @@ import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
     ActivityIndicator,
-    Alert,
     ScrollView,
     StyleSheet,
     Text,
@@ -28,10 +27,10 @@ import {
 } from "../../constants/theme";
 import {
     useBingosQuery,
-    useDeleteCell,
     useFriendBingosQuery,
     useRemoveBingo,
 } from "../../hooks/bingos/useBingos";
+import { useConfirmDeleteCell } from "../../hooks/bingos/useConfirmDeleteCell";
 import { useGuestBingoTemplate } from "../../hooks/bingos/useGuestBingo";
 import { useProfileQuery } from "../../hooks/profile/useProfile";
 import { useAuth } from "../../hooks/useAuth";
@@ -79,7 +78,7 @@ export default function BingoDetailScreen() {
           ? isFriendLoading
           : isOwnLoading;
 
-    const deleteCell = useDeleteCell();
+    const confirmDeleteCell = useConfirmDeleteCell();
     const removeBingo = useRemoveBingo();
 
     const [modalState, setModalState] = useState<CellModalState>(null);
@@ -101,7 +100,7 @@ export default function BingoDetailScreen() {
     const handleRemoveBingo = useCallback(() => {
         AppAlert.alert(
             "Retirer la grille",
-            'Cette grille sera supprimée mais tu pourras la rajouter plus tard. Les livres déjà casés seront déplacés dans l\'onglet "À caser" de ta bibliothèque.',
+            'Cette grille sera supprimée mais tu pourras la rajouter plus tard. Les livres déjà casés seront déplacés dans l\'onglet "Lus" de ta bibliothèque.',
             [
                 {
                     text: "Retirer",
@@ -182,34 +181,7 @@ export default function BingoDetailScreen() {
 
     function handleDeleteCell() {
         if (modalState?.mode !== "view") return;
-        const cell = modalState.cell;
-        // Joker completions have no book attached — nothing to preserve.
-        const hasBook = !!cell.book_title;
-        Alert.alert(
-            "Supprimer l'entrée",
-            hasBook
-                ? 'La case sera décochée et le livre déplacé dans l\'onglet "À caser" de ta bibli'
-                : "La case sera décochée et le joker perdu",
-            [
-                {
-                    text: "Supprimer",
-                    onPress: async () => {
-                        try {
-                            // The server puts its book back in the library ("À caser").
-                            await deleteCell.mutateAsync({ cell });
-                            closeModal();
-                        } catch (error) {
-                            reportError("Error deleting cell entry:", error);
-                            Alert.alert(
-                                "Erreur",
-                                "Impossible de supprimer l'entrée.",
-                            );
-                        }
-                    },
-                },
-                { text: "Annuler", style: "cancel" },
-            ],
-        );
+        confirmDeleteCell(modalState.cell, closeModal);
     }
 
     function closeModal() {

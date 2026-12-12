@@ -1,5 +1,6 @@
+import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
-import { Spacing } from "../../../constants/theme";
+import { Colors, Spacing } from "../../../constants/theme";
 import { StatTile } from "../../ui/StatTile";
 
 export type ReadingTile = { label: string; value: string; color: string };
@@ -11,6 +12,7 @@ type Props = {
     side?: ReadingTile;
     onPress?: () => void;
     pressLabel?: string;
+    onActions: () => void;
 };
 
 export function ReadingCard({
@@ -18,9 +20,10 @@ export function ReadingCard({
     side,
     onPress,
     pressLabel,
+    onActions,
 }: Readonly<Props>) {
-    const row = (
-        <View style={styles.row}>
+    const content = (
+        <View style={styles.tiles}>
             <View style={styles.stack}>
                 {tiles.map((tile) => (
                     <StatTile key={tile.label} {...tile} detail />
@@ -29,19 +32,40 @@ export function ReadingCard({
             {side ? <StatTile {...side} detail /> : null}
         </View>
     );
-    if (!onPress) return row;
+
     return (
-        <TouchableOpacity
-            onPress={onPress}
-            accessibilityRole="link"
-            accessibilityLabel={pressLabel}
-        >
-            {row}
-        </TouchableOpacity>
+        <View style={styles.row}>
+            {onPress ? (
+                <TouchableOpacity
+                    style={styles.press}
+                    onPress={onPress}
+                    accessibilityRole="link"
+                    accessibilityLabel={pressLabel}
+                >
+                    {content}
+                </TouchableOpacity>
+            ) : (
+                <View style={styles.press}>{content}</View>
+            )}
+            <TouchableOpacity
+                onPress={onActions}
+                hitSlop={Spacing.sm}
+                accessibilityRole="button"
+                accessibilityLabel="Actions pour cette lecture"
+            >
+                <Ionicons
+                    name="ellipsis-vertical"
+                    size={20}
+                    color={Colors.inkSecondary}
+                />
+            </TouchableOpacity>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
-    row: { flexDirection: "row", gap: Spacing.xs },
+    row: { flexDirection: "row", alignItems: "center", gap: Spacing.xs },
+    press: { flex: 1 },
+    tiles: { flexDirection: "row", gap: Spacing.xs },
     stack: { flex: 1, gap: Spacing.xs },
 });

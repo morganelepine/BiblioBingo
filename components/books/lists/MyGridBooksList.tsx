@@ -10,6 +10,7 @@ import { BookDetailModal } from "../modals/BookDetailModal";
 import { BooksHeader, MineSubTab, Tab } from "../BooksHeader";
 import { PastYearGroups } from "./PastYearGroups";
 import { splitByYear } from "../../../lib/bookYears";
+import { useOpenBookPage } from "../../../hooks/books/useOpenBookPage";
 
 type Props = {
     activeTab: Tab;
@@ -34,6 +35,12 @@ export function MyGridBooksList({
 }: Readonly<Props>) {
     const [query, setQuery] = useState("");
     const [selected, setSelected] = useState<BookEntry | null>(null);
+    const openBookPage = useOpenBookPage();
+
+    // Catalogue books open their page; free-text ones keep the detail modal.
+    function open(book: BookEntry) {
+        if (!openBookPage(book.book_id)) setSelected(book);
+    }
     const [editingCell, setEditingCell] = useState<BingoCell | null>(null);
 
     function matches(title: string, author?: string) {
@@ -95,7 +102,7 @@ export function MyGridBooksList({
                 data={filteredBooks}
                 keyExtractor={(item) => item.user_bingo_cell_id}
                 renderItem={({ item }) => (
-                    <BookCard item={item} onPress={() => setSelected(item)} />
+                    <BookCard item={item} onPress={() => open(item)} />
                 )}
                 contentContainerStyle={bookListStyles.list}
                 ListHeaderComponent={header}
@@ -108,7 +115,7 @@ export function MyGridBooksList({
                             renderItem={(book) => (
                                 <BookCard
                                     item={book}
-                                    onPress={() => setSelected(book)}
+                                    onPress={() => open(book)}
                                 />
                             )}
                         />
