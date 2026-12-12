@@ -257,18 +257,6 @@ export async function writeSuggestion(
           });
 }
 
-export function suggestBook(
-    db: Db,
-    userId: string,
-    bingoId: string,
-    position: number,
-    suggestion: Suggestion,
-) {
-    return db.$transaction((tx) =>
-        writeSuggestion(tx, userId, bingoId, position, suggestion),
-    );
-}
-
 // The book fields of a cell or library row; callers set book_title, known non-null there.
 export const bookOf = (cell: Omit<Book, "book_title">) => ({
     book_id: cell.book_id,

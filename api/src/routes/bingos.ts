@@ -9,7 +9,6 @@ import {
     editBook,
     logBook,
     moveBook,
-    suggestBook,
 } from "../services/cells.js";
 import { assertFriendship } from "../services/friends.js";
 import {
@@ -67,31 +66,6 @@ bingoRoutes.delete(
     async (req, res) => {
         const { id, position } = cellParams.parse(req.params);
         res.json(await clearCell(prisma, currentUser(req).id, id, position));
-    },
-);
-
-const suggestion = z
-    .object({
-        suggested_book_id: bookFields.book_id,
-        suggested_book_title: bookFields.book_title,
-        suggested_book_author: bookFields.book_author,
-        suggested_cover_url: bookFields.cover_url,
-    })
-    .strict();
-
-bingoRoutes.put(
-    "/bingos/:id/cells/:position/suggestion",
-    requireAuth,
-    async (req, res) => {
-        const { id, position } = cellParams.parse(req.params);
-        const cell = await suggestBook(
-            prisma,
-            currentUser(req).id,
-            id,
-            position,
-            suggestion.parse(req.body),
-        );
-        res.json(cell);
     },
 );
 

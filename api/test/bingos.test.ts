@@ -27,7 +27,6 @@ describe("signed-out requests", () => {
         ["get", `/friends/${id}/bingos`],
         ["put", `/bingos/${id}/cells/0`],
         ["delete", `/bingos/${id}/cells/0`],
-        ["put", `/bingos/${id}/cells/0/suggestion`],
         ["post", `/cells/${id}/move`],
         ["delete", `/cells/${id}/suggestion`],
     ] as const)("%s %s is refused", async (method, path) => {
@@ -252,49 +251,6 @@ describe("PUT /bingos/:id/cells/:position (log a book)", () => {
             .put(`/bingos/${bingoId}/cells/0`)
             .send({ ...BOOK, ...invalid })
             .expect(400);
-    });
-});
-
-describe("PUT /bingos/:id/cells/:position/suggestion", () => {
-    it("pins an idea without completing the cell", async () => {
-        const user = await createSignedInUser();
-        const { bingoId, themeIds } = await createGrid(user.id);
-
-        const res = await user.agent
-            .put(`/bingos/${bingoId}/cells/1/suggestion`)
-            .send({
-                suggested_book_title: "Idée",
-                suggested_book_author: "Autrice",
-            })
-            .expect(200);
-
-        expect(res.body).toMatchObject({
-            completed: false,
-            theme_id: themeIds[1],
-            suggested_book_title: "Idée",
-            suggested_book_author: "Autrice",
-            suggested_cover_url: null,
-        });
-    });
-
-    it("refuses a completed cell or another user's grid", async () => {
-        const user = await createSignedInUser();
-        const { bingoId, themeIds } = await createGrid(user.id);
-        await createTestCell(bingoId, themeIds[0]!, 0, {
-            completed: true,
-            book_title: "Lu",
-        });
-        const other = await createGrid((await createTestUser()).id);
-
-        const idea = { suggested_book_title: "Idée" };
-        await user.agent
-            .put(`/bingos/${bingoId}/cells/0/suggestion`)
-            .send(idea)
-            .expect(409);
-        await user.agent
-            .put(`/bingos/${other.bingoId}/cells/0/suggestion`)
-            .send(idea)
-            .expect(404);
     });
 });
 

@@ -253,6 +253,18 @@ describe("POST /user-books/:id/apply", () => {
         expect(await prisma.userBingoCell.count({ where: { id: first.body.cell.id } })).toBe(0);
     });
 
+    it("refuses to suggest an idea on a completed cell", async () => {
+        const user = await createSignedInUser();
+        const { bingoId, themeIds } = await createTestGrid(user.id);
+        await createTestCell(bingoId, themeIds[0]!, 0, { completed: true, book_title: "Lu" });
+        const idea = await createUserBook(user.id, { status: "idea" });
+
+        await user.agent
+            .post(`/user-books/${idea.id}/apply`)
+            .send({ user_bingo_id: bingoId, position: 0 })
+            .expect(409);
+    });
+
     it("refuses another user's book, or another user's grid", async () => {
         const user = await createSignedInUser();
         const mine = await createTestGrid(user.id);
