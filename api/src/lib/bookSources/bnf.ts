@@ -28,6 +28,17 @@ const parser = new XMLParser({
     parseAttributeValue: false,
 });
 
+// BnF summaries lose their apostrophes ("l effort") and line breaks
+// (paragraphs are separated by 2+ spaces, some non-breaking). In French, a lone c, d, j, l, m, n,
+// s, t or "qu" before a vowel or h can only be an elision.
+const ELISION = /(?<!\p{L})(qu|[cdjlmnst]) (?=[aeiouyhàâäéèêëîïôöûùüœæ])/giu;
+
+export function cleanBnfSummary(text: string | null): string | null {
+    return (
+        text?.replace(ELISION, "$1'").replace(/[ \u00a0]{2,}/g, "\n\n") ?? null
+    );
+}
+
 // UNIMARC wraps leading articles in non-sorting markers (NSB/NSE).
 const clean = (value: string) =>
     value.replace(/[\u0088\u0089\u0098\u009c]/g, "").trim();
@@ -165,7 +176,7 @@ function toCandidate(record: MarcRecord): BookCandidate | null {
         language: languageCode(first(fields(record, "101")[0], "a")),
         published_year: parseYear(first(imprint, "d")),
         cover_url: coverUrl(record),
-        description: first(fields(record, "330")[0], "a"),
+        description: cleanBnfSummary(first(fields(record, "330")[0], "a")),
         subjects: subjects(record),
         ol_work_key: null,
         first_published_year: null,

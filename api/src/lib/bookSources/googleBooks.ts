@@ -104,20 +104,25 @@ async function search(query: string): Promise<SearchHit[]> {
     }));
 }
 
+function volume(id: string) {
+    return fetchJson<Volume>(SOURCE, url(`/${encodeURIComponent(id)}`));
+}
+
 const enabled: BookSourceAdapter = {
     byId: async (id) => {
-        const volume = await fetchJson<Volume>(
-            SOURCE,
-            url(`/${encodeURIComponent(id)}`),
-        );
-        return volume ? toCandidate(volume) : null;
+        const found = await volume(id);
+        return found ? toCandidate(found) : null;
     },
     byIsbn: async (isbn13) => {
         const result = await fetchJson<VolumeList>(
             SOURCE,
             url("", { q: `isbn:${isbn13}`, maxResults: "1" }),
         );
-        return result?.items?.[0] ? toCandidate(result.items[0]) : null;
+        const hit = result?.items?.[0];
+        if (!hit) return null;
+        // Search results carry the description as flat text;
+        // the volume itself has it in HTML, with its paragraphs.
+        return toCandidate((await volume(hit.id)) ?? hit);
     },
     search,
 };
