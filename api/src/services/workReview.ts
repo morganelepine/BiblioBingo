@@ -12,7 +12,7 @@ type Review = {
 // One rating and one private note per person and work: every reading of the
 // work (cells, read library books) carries the same pair, kept in sync here.
 // Ideas are left out: they can't be rated.
-function readingsOf(userId: string, workId: string) {
+export function readingsOf(userId: string, workId: string) {
     const ofWork = { book: { work_id: workId } };
     return {
         cells: { ...ofWork, completed: true, user_bingo: { user_id: userId } },
@@ -20,7 +20,7 @@ function readingsOf(userId: string, workId: string) {
     };
 }
 
-async function workIdOf(tx: Tx, bookId: string) {
+export async function workIdOf(tx: Tx, bookId: string) {
     const book = await tx.book.findUnique({
         where: { id: bookId },
         select: { work_id: true },
@@ -29,15 +29,14 @@ async function workIdOf(tx: Tx, bookId: string) {
 }
 
 // The pair a new reading of the work starts with, when it brings none.
-export async function withWorkReview<T extends Review & { book_id?: string | null }>(
+export async function withWorkReview<T extends Review>(
     tx: Tx,
     userId: string,
+    workId: string | null,
     reading: T,
 ): Promise<T> {
-    if (!reading.book_id) return reading;
-    if (reading.book_rating != null && reading.book_note != null) return reading;
-    const workId = await workIdOf(tx, reading.book_id);
     if (!workId) return reading;
+    if (reading.book_rating != null && reading.book_note != null) return reading;
     const where = readingsOf(userId, workId);
     const select = { book_rating: true, book_note: true, updated_at: true };
     const [cell, userBook] = await Promise.all([
@@ -55,22 +54,41 @@ export async function withWorkReview<T extends Review & { book_id?: string | nul
 }
 
 // Copies a reading's pair onto the caller's other readings of the same work.
+// Only the rows that differ are written: the saved reading and the readings
+// already in sync keep their updated_at.
 export async function shareWorkReview(
     tx: Tx,
     userId: string,
-    bookId: string | null | undefined,
+    workId: string | null,
     review: Review,
 ): Promise<void> {
-    if (!bookId) return;
-    const workId = await workIdOf(tx, bookId);
     if (!workId) return;
     const where = readingsOf(userId, workId);
     const data = {
         book_rating: review.book_rating ?? null,
         book_note: review.book_note ?? null,
     };
-    await tx.userBingoCell.updateMany({ where: where.cells, data });
-    await tx.userBook.updateMany({ where: where.userBooks, data });
+    // IS DISTINCT FROM, spelled out: `book_rating <> 4` skips the null ones.
+    const rating = data.book_rating;
+    const note = data.book_note;
+    const outOfSync = {
+        OR: [
+            ...(rating === null
+                ? [{ book_rating: { not: null } }]
+                : [{ book_rating: null }, { book_rating: { not: rating } }]),
+            ...(note === null
+                ? [{ book_note: { not: null } }]
+                : [{ book_note: null }, { book_note: { not: note } }]),
+        ],
+    };
+    await tx.userBingoCell.updateMany({
+        where: { ...where.cells, ...outOfSync },
+        data,
+    });
+    await tx.userBook.updateMany({
+        where: { ...where.userBooks, ...outOfSync },
+        data,
+    });
 }
 
 // Rates the work from its page; 409 when the caller hasn't read it.

@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../lib/api";
 import { BookEntry } from "../../types";
+import { BOOKS_QUERY_KEY } from "../../query/keys";
 import { useAuth } from "../useAuth";
 
-export const BOOKS_QUERY_KEY = ["books"] as const;
+export { BOOKS_QUERY_KEY };
 
 /** Books logged on the user's grids, most recently read first. */
 export function useBooksQuery() {

@@ -11,9 +11,7 @@ import { WorkRating } from "./WorkRating";
 import { workTextStyles } from "./workTextStyles";
 import { SectionCard } from "../../ui/SectionCard";
 
-type Props = Pick<BookPage, "book_id" | "my_cells" | "my_user_books"> & {
-    onChanged: () => void;
-};
+type Props = Pick<BookPage, "book_id" | "my_cells" | "my_user_books">;
 
 function dateTile(readAt: string | null) {
     return {
@@ -27,7 +25,6 @@ export function MyFootprint({
     book_id,
     my_cells,
     my_user_books,
-    onChanged,
 }: Readonly<Props>) {
     const router = useRouter();
     const [reading, setReading] = useState<ReadingRef | null>(null);
@@ -111,7 +108,6 @@ export function MyFootprint({
             <ReadingActions
                 reading={reading}
                 onClose={() => setReading(null)}
-                onChanged={onChanged}
             />
         </SectionCard>
     );

@@ -1,5 +1,6 @@
 import type { Db } from "../db/prisma.js";
 import { HttpError } from "../lib/httpError.js";
+import { readingsOf, workIdOf } from "./workReview.js";
 
 const AUTHOR_WORKS_PAGE = 20;
 // Below this, an average would nearly give away someone's rating.
@@ -55,12 +56,8 @@ export async function getWork(db: Db, workId: string) {
 // The page of the work behind an edition, with the caller's readings of any
 // of its editions and what readers think of it overall.
 export async function getBookPage(db: Db, userId: string, bookId: string) {
-    const book = await db.book.findUnique({
-        where: { id: bookId },
-        select: { work_id: true },
-    });
-    if (!book) throw new HttpError(404, "Not found");
-    const ofWork = { book: { work_id: book.work_id } };
+    const workId = await workIdOf(db, bookId);
+    if (!workId) throw new HttpError(404, "Not found");
     const reading = {
         id: true,
         book_id: true,
@@ -70,9 +67,9 @@ export async function getBookPage(db: Db, userId: string, bookId: string) {
     } as const;
 
     const [work, cells, userBooks, community] = await Promise.all([
-        getWork(db, book.work_id),
+        getWork(db, workId),
         db.userBingoCell.findMany({
-            where: { ...ofWork, completed: true, user_bingo: { user_id: userId } },
+            where: readingsOf(userId, workId).cells,
             orderBy: { read_at: { sort: "desc", nulls: "last" } },
             select: {
                 ...reading,
@@ -81,11 +78,12 @@ export async function getBookPage(db: Db, userId: string, bookId: string) {
             },
         }),
         db.userBook.findMany({
-            where: { ...ofWork, user_id: userId },
+            // Ideas included: the page lists them too.
+            where: { book: { work_id: workId }, user_id: userId },
             orderBy: { read_at: { sort: "desc", nulls: "last" } },
             select: { ...reading, status: true },
         }),
-        communityOf(db, book.work_id),
+        communityOf(db, workId),
     ]);
 
     return {

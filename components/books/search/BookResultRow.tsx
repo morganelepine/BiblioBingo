@@ -1,13 +1,13 @@
-import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import {
     Colors,
-    CoverSize,
     FontFamily,
     FontSize,
     FontWeight,
     Spacing,
 } from "../../../constants/theme";
 import type { CatalogueEntry } from "../../../types";
+import { CoverThumb } from "../../ui/CoverThumb";
 
 export function BookResultRow({
     book,
@@ -23,15 +23,7 @@ export function BookResultRow({
             accessibilityRole="button"
             accessibilityLabel={[book.title, ...details].join(", ")}
         >
-            {book.cover_url ? (
-                <Image
-                    source={{ uri: book.cover_url }}
-                    style={styles.thumbnail}
-                    accessible={false}
-                />
-            ) : (
-                <View style={styles.thumbnail} />
-            )}
+            <CoverThumb uri={book.cover_url} />
             <View style={styles.resultText}>
                 <Text style={styles.resultTitle} numberOfLines={2}>
                     {book.title}
@@ -54,11 +46,6 @@ const styles = StyleSheet.create({
         paddingVertical: Spacing.sm,
         borderBottomWidth: 1,
         borderBottomColor: Colors.hairlineSoft,
-    },
-    thumbnail: {
-        ...CoverSize.thumb,
-        borderRadius: 3,
-        backgroundColor: Colors.hairline,
     },
     resultText: {
         flex: 1,

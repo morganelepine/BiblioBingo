@@ -736,6 +736,7 @@ export async function editionSnapshot(db: Tx, bookId: string) {
     const edition = await db.book.findUnique({
         where: { id: bookId },
         select: {
+            work_id: true,
             title: true,
             cover_url: true,
             work: {
@@ -751,6 +752,7 @@ export async function editionSnapshot(db: Tx, bookId: string) {
     if (!edition) throw new HttpError(404, "Livre introuvable");
     const authors = edition.work.authors.map(({ author }) => author.name);
     return {
+        work_id: edition.work_id,
         title: edition.title,
         author: authors.length ? authors.join(", ") : null,
         cover_url: edition.cover_url,
@@ -761,17 +763,11 @@ export async function editionSnapshot(db: Tx, bookId: string) {
 // Default edition
 // ============================================================
 
-// After a cell or a reading starts pointing to this edition.
 // Moves the caller's readings of a work (cells and library books) to one of
 // its editions, mirroring its title, author and cover like a fresh pick would.
 // An edition without a cover keeps the cover the reading already had.
 export async function setMyEdition(db: Db, userId: string, bookId: string) {
     return db.$transaction(async (tx) => {
-        const book = await tx.book.findUnique({
-            where: { id: bookId },
-            select: { work_id: true },
-        });
-        if (!book) throw new HttpError(404, "Not found");
         const edition = await editionSnapshot(tx, bookId);
         const data = {
             book_id: bookId,
@@ -780,7 +776,7 @@ export async function setMyEdition(db: Db, userId: string, bookId: string) {
             ...(edition.cover_url ? { cover_url: edition.cover_url } : {}),
         };
         const otherEditions = {
-            book: { work_id: book.work_id },
+            book: { work_id: edition.work_id },
             book_id: { not: bookId },
         };
         const cells = await tx.userBingoCell.updateMany({
@@ -791,21 +787,9 @@ export async function setMyEdition(db: Db, userId: string, bookId: string) {
             where: { ...otherEditions, user_id: userId },
             data,
         });
-        await refreshDefaultBook(tx, book.work_id);
+        await refreshDefaultBook(tx, edition.work_id);
         return { cells: cells.count, user_books: userBooks.count };
     });
-}
-
-export async function refreshDefaultBookOf(
-    db: Tx,
-    bookId: string | null | undefined,
-): Promise<void> {
-    if (!bookId) return;
-    const book = await db.book.findUnique({
-        where: { id: bookId },
-        select: { work_id: true },
-    });
-    if (book) await refreshDefaultBook(db, book.work_id);
 }
 
 const compareScores = (a: number[], b: number[]) => {
@@ -816,7 +800,12 @@ const compareScores = (a: number[], b: number[]) => {
 };
 
 // Most picked by readers, then a French edition with a cover, then the newest.
-async function refreshDefaultBook(db: Tx, workId: string): Promise<void> {
+// Also after a cell or a reading starts pointing to one of the work's editions.
+export async function refreshDefaultBook(
+    db: Tx,
+    workId: string | null,
+): Promise<void> {
+    if (!workId) return;
     const editions = await db.book.findMany({
         where: { work_id: workId },
         select: {

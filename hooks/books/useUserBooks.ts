@@ -7,9 +7,10 @@ import {
 import { api } from "../../lib/api";
 import { UserBook, UserBookStatus } from "../../types";
 import { useAuth } from "../useAuth";
-import { BOOKS_QUERY_KEY } from "./useBooks";
+import { BINGO_QUERY_KEY, USER_BOOKS_QUERY_KEY } from "../../query/keys";
+import { invalidateWorkReadings } from "../../query/workReadings";
 
-export const USER_BOOKS_QUERY_KEY = ["user_books"] as const;
+export { USER_BOOKS_QUERY_KEY };
 
 /** Library books not on a grid: read ones still to place ("Lus") and ideas. */
 export function useUserBooksQuery() {
@@ -42,15 +43,12 @@ type AddUserBookInput = {
     read_at?: string;
 };
 
-// The API copies a read book's rating and note onto my other readings of the
-// work: grids and logged books may have changed too.
-function invalidateWorkReadings(queryClient: QueryClient, userBook: UserBook) {
-    void queryClient.invalidateQueries({ queryKey: ["catalogue", "book"] });
-    if (userBook.book_id && userBook.status === "read") {
-        void queryClient.invalidateQueries({ queryKey: ["bingos"] });
-        void queryClient.invalidateQueries({ queryKey: BOOKS_QUERY_KEY });
-    }
-}
+// Only a read catalogue book shares its rating and note with the work.
+const invalidateAfter = (queryClient: QueryClient, userBook: UserBook) =>
+    invalidateWorkReadings(queryClient, {
+        shared: !!userBook.book_id && userBook.status === "read",
+        patched: USER_BOOKS_QUERY_KEY,
+    });
 
 export function useAddUserBook() {
     const queryClient = useQueryClient();
@@ -63,7 +61,7 @@ export function useAddUserBook() {
                 USER_BOOKS_QUERY_KEY,
                 (current) => [data, ...(current ?? [])],
             );
-            invalidateWorkReadings(queryClient, data);
+            invalidateAfter(queryClient, data);
         },
     });
 }
@@ -92,7 +90,7 @@ export function useUpdateUserBook() {
                 (current) =>
                     current?.map((book) => (book.id === data.id ? data : book)),
             );
-            invalidateWorkReadings(queryClient, data);
+            invalidateAfter(queryClient, data);
         },
     });
 }
@@ -112,8 +110,11 @@ export function useDeleteUserBook() {
                 USER_BOOKS_QUERY_KEY,
                 (current) => current?.filter((book) => book.id !== id),
             );
+            invalidateWorkReadings(queryClient, { shared: false });
             if (cleared_cell_id) {
-                void queryClient.invalidateQueries({ queryKey: ["bingos"] });
+                void queryClient.invalidateQueries({
+                    queryKey: BINGO_QUERY_KEY,
+                });
             }
         },
     });

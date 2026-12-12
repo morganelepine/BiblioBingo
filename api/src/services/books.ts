@@ -9,7 +9,7 @@ import {
     withCatalogueBook,
     writeSuggestion,
 } from "./cells.js";
-import { refreshDefaultBookOf } from "./bookCatalogue.js";
+import { refreshDefaultBook } from "./bookCatalogue.js";
 import { shareWorkReview, withWorkReview } from "./workReview.js";
 
 type Viewer = "owner" | "friend";
@@ -88,19 +88,19 @@ export function addUserBook(
 ) {
     assertConsistent(status, book);
     return db.$transaction(async (tx) => {
-        const withBook = await withCatalogueBook(tx, book);
+        const { book: withBook, workId } = await withCatalogueBook(tx, book);
         const data =
             status === "read"
-                ? await withWorkReview(tx, userId, withBook)
+                ? await withWorkReview(tx, userId, workId, withBook)
                 : withBook;
         const created = await tx.userBook.create({
             data: { ...data, status, user_id: userId },
             select: OWN_USER_BOOK_SELECT,
         });
         if (status === "read") {
-            await shareWorkReview(tx, userId, created.book_id, created);
+            await shareWorkReview(tx, userId, workId, created);
         }
-        await refreshDefaultBookOf(tx, book.book_id);
+        await refreshDefaultBook(tx, workId);
         return created;
     });
 }
@@ -116,15 +116,16 @@ export function updateUserBook(db: Db, userId: string, id: string, book: Book) {
     return db.$transaction(async (tx) => {
         const { status } = await ownUserBook(tx, userId, id);
         assertConsistent(status, book);
+        const { book: data, workId } = await withCatalogueBook(tx, book);
         const updated = await tx.userBook.update({
             where: { id },
-            data: await withCatalogueBook(tx, book),
+            data,
             select: OWN_USER_BOOK_SELECT,
         });
         if (status === "read") {
-            await shareWorkReview(tx, userId, updated.book_id, updated);
+            await shareWorkReview(tx, userId, workId, updated);
         }
-        await refreshDefaultBookOf(tx, book.book_id);
+        await refreshDefaultBook(tx, workId);
         return updated;
     });
 }

@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { ComponentProps } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Colors, FontSize, FontWeight, Spacing } from "../../constants/theme";
+import { Colors, FontSize, Spacing } from "../../constants/theme";
+import { formStyles } from "./formStyles";
 import { ModalSheet } from "./ModalSheet";
 
 export type SheetAction = {
@@ -12,17 +13,23 @@ export type SheetAction = {
 };
 
 type Props = {
-    title: string | null;
+    visible: boolean;
+    title: string;
     actions: SheetAction[];
     onClose: () => void;
 };
 
-/** A titled list of actions in a bottom sheet; visible while title is set. */
-export function ActionSheet({ title, actions, onClose }: Readonly<Props>) {
+/** A titled list of actions in a bottom sheet. */
+export function ActionSheet({
+    visible,
+    title,
+    actions,
+    onClose,
+}: Readonly<Props>) {
     return (
-        <ModalSheet visible={title !== null} onClose={onClose}>
+        <ModalSheet visible={visible} onClose={onClose}>
             <View style={styles.sheet}>
-                <Text style={styles.title} accessibilityRole="header">
+                <Text style={formStyles.sheetTitle} accessibilityRole="header">
                     {title}
                 </Text>
                 {actions.map((action) => {
@@ -58,12 +65,6 @@ export function ActionSheet({ title, actions, onClose }: Readonly<Props>) {
 
 const styles = StyleSheet.create({
     sheet: { paddingBottom: Spacing.md, paddingHorizontal: Spacing.lg },
-    title: {
-        fontSize: FontSize.bodyLg,
-        fontWeight: FontWeight.bold,
-        color: Colors.ink,
-        marginBottom: Spacing.xs,
-    },
     action: {
         flexDirection: "row",
         alignItems: "center",

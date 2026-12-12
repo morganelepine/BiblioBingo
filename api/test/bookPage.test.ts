@@ -244,6 +244,31 @@ describe("one rating and note per work", () => {
         expect(await rating(idea.id)).toBeNull();
         expect(await rating(theirs.id)).toBe(2);
     });
+
+    it("clears the pair everywhere, leaving readings already in sync untouched", async () => {
+        const { user, bookIds, bingoId, themeIds, first } = await readTwice();
+        const rated = await createTestCell(bingoId, themeIds[1]!, 1, {
+            completed: true,
+            book_title: "Lu",
+            book_rating: 4,
+            book_note: "Mon avis",
+            book_id: bookIds[1],
+        });
+        const blank = await prisma.userBook.create({
+            data: { user_id: user.id, status: "read", book_title: "Lu", book_id: bookIds[0] },
+        });
+
+        await user.agent
+            .patch(`/cells/${first}/book`)
+            .send({ book_id: bookIds[0], book_title: "Lu", book_rating: null, book_note: null })
+            .expect(200);
+
+        const cell = await prisma.userBingoCell.findUniqueOrThrow({ where: { id: rated } });
+        expect(cell.book_rating).toBeNull();
+        expect(cell.book_note).toBeNull();
+        const untouched = await prisma.userBook.findUniqueOrThrow({ where: { id: blank.id } });
+        expect(untouched.updated_at).toEqual(blank.updated_at);
+    });
 });
 
 describe("PUT /catalogue/books/:id/my-rating", () => {

@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, TouchableOpacity } from "react-native";
-import { Colors, FontFamily, FontSize, Spacing } from "../../constants/theme";
+import { Colors, Spacing } from "../../constants/theme";
 import { useOpenBookPage } from "../../hooks/books/useOpenBookPage";
+import { formStyles } from "../ui/formStyles";
 
 type Props = {
     bookId: string | null | undefined;
@@ -23,7 +24,9 @@ export function BookPageLink({ bookId, onNavigate }: Readonly<Props>) {
             accessibilityRole="link"
             accessibilityLabel="Voir la fiche du livre"
         >
-            <Text style={styles.text}>Voir la fiche du livre</Text>
+            <Text style={[formStyles.linkText, styles.text]}>
+                Voir la fiche du livre
+            </Text>
             <Ionicons name="arrow-forward" size={14} color={Colors.ink} />
         </TouchableOpacity>
     );
@@ -36,11 +39,5 @@ const styles = StyleSheet.create({
         gap: Spacing.xxs,
         paddingBottom: Spacing.xxs,
     },
-    text: {
-        fontFamily: FontFamily.mono,
-        fontSize: FontSize.caption,
-        color: Colors.ink,
-        textTransform: "uppercase",
-        letterSpacing: 0.3,
-    },
+    text: { color: Colors.ink },
 });

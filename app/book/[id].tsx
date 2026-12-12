@@ -1,11 +1,12 @@
 import { useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
 import { CommunityEcho } from "../../components/books/work/CommunityEcho";
 import { MyFootprint } from "../../components/books/work/MyFootprint";
 import { WorkHero } from "../../components/books/work/WorkHero";
 import { WorkShelf } from "../../components/books/work/WorkShelf";
 import { WorkSummary } from "../../components/books/work/WorkSummary";
 import { ErrorState } from "../../components/ui/ErrorState";
+import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
 import { Colors, Spacing } from "../../constants/theme";
 import { useBookPage } from "../../hooks/books/useBookCatalogue";
 
@@ -13,13 +14,7 @@ export default function BookScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
     const { data: page, isLoading, isError, refetch } = useBookPage(id ?? "");
 
-    if (isLoading) {
-        return (
-            <View style={styles.center}>
-                <ActivityIndicator size="large" color={Colors.primary} />
-            </View>
-        );
-    }
+    if (isLoading) return <LoadingIndicator />;
 
     if (isError || !page) {
         return (
@@ -53,7 +48,6 @@ export default function BookScreen() {
             <WorkSummary description={page.description} />
             <MyFootprint
                 book_id={page.book_id}
-                onChanged={refetch}
                 my_cells={page.my_cells}
                 my_user_books={page.my_user_books}
             />
@@ -73,11 +67,5 @@ const styles = StyleSheet.create({
     content: {
         padding: Spacing.md,
         paddingBottom: Spacing.xxl,
-    },
-    center: {
-        flex: 1,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: Colors.canvas,
     },
 });

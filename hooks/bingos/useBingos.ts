@@ -16,8 +16,12 @@ import { useShouldShowReviewPrompt } from "../profile/useReviewPrompt";
 import { BADGES_QUERY_KEY } from "../profile/useBadges";
 import { useProfileQuery } from "../profile/useProfile";
 import { useAuth } from "../useAuth";
-import { BOOKS_QUERY_KEY } from "../books/useBooks";
-import { USER_BOOKS_QUERY_KEY } from "../books/useUserBooks";
+import {
+    BINGO_QUERY_KEY,
+    BOOKS_QUERY_KEY,
+    USER_BOOKS_QUERY_KEY,
+} from "../../query/keys";
+import { invalidateWorkReadings } from "../../query/workReadings";
 import {
     Badge,
     Bingo,
@@ -29,7 +33,7 @@ import {
     UserBook,
 } from "../../types";
 
-export const BINGO_QUERY_KEY = ["bingos"] as const;
+export { BINGO_QUERY_KEY };
 
 // Gives LogCellModal's closing animation time to finish before the review
 // prompt fades in over it, rather than the two visually colliding.
@@ -150,14 +154,10 @@ export function useOnCellSaved() {
             );
         }
 
-        void queryClient.invalidateQueries({ queryKey: ["catalogue", "book"] });
-        // The API copied the rating and note onto my other readings of the work.
-        if (data.book_id) {
-            void queryClient.invalidateQueries({
-                queryKey: USER_BOOKS_QUERY_KEY,
-            });
-            void queryClient.invalidateQueries({ queryKey: BOOKS_QUERY_KEY });
-        }
+        invalidateWorkReadings(queryClient, {
+            shared: !!data.book_id,
+            patched: BINGO_QUERY_KEY,
+        });
 
         const updatedBingos = queryClient.setQueryData<Bingo[]>(
             BINGO_QUERY_KEY,
@@ -361,6 +361,7 @@ export function useDeleteCell() {
         onSuccess: ({ user_book }, { cell }) => {
             updateCachedCell(queryClient, cell, emptiedCell);
             forgetGridBook(queryClient, cell.id);
+            invalidateWorkReadings(queryClient, { shared: false });
             if (user_book) {
                 queryClient.setQueryData<UserBook[]>(
                     USER_BOOKS_QUERY_KEY,
@@ -557,6 +558,7 @@ export function useApplyUserBook() {
                 onCellSaved(saved, cell);
                 return;
             }
+            invalidateWorkReadings(queryClient, { shared: false });
 
             queryClient.setQueryData<UserBook[]>(
                 USER_BOOKS_QUERY_KEY,

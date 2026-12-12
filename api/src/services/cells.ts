@@ -2,7 +2,7 @@ import type { Db } from "../db/prisma.js";
 import type { Prisma } from "../generated/prisma/client.js";
 import { HttpError } from "../lib/httpError.js";
 import { isExpired, OWN_CELL_SELECT } from "./bingos.js";
-import { editionSnapshot, refreshDefaultBookOf } from "./bookCatalogue.js";
+import { editionSnapshot, refreshDefaultBook } from "./bookCatalogue.js";
 import { shareWorkReview, withWorkReview } from "./workReview.js";
 
 type Tx = Prisma.TransactionClient;
@@ -36,17 +36,22 @@ async function mirrorEdition(
     return { ...edition, cover_url: edition.cover_url ?? sentCover ?? null };
 }
 
+// The book as its catalogue edition describes it, and the edition's work
+// (null outside the catalogue), read once for the review and default edition.
 export async function withCatalogueBook<T extends Book>(
     tx: Tx,
     book: T,
-): Promise<T> {
-    if (!book.book_id) return book;
+): Promise<{ book: T; workId: string | null }> {
+    if (!book.book_id) return { book, workId: null };
     const edition = await mirrorEdition(tx, book.book_id, book.cover_url);
     return {
-        ...book,
-        book_title: edition.title,
-        book_author: edition.author,
-        cover_url: edition.cover_url,
+        book: {
+            ...book,
+            book_title: edition.title,
+            book_author: edition.author,
+            cover_url: edition.cover_url,
+        },
+        workId: edition.work_id,
     };
 }
 
@@ -146,14 +151,12 @@ export async function completeCell(
         bingoId,
         position,
     );
+    const catalogued =
+        content === "joker" ? null : await withCatalogueBook(tx, content);
+    const workId = catalogued?.workId ?? null;
     const book =
-        content === "joker"
-            ? null
-            : await withWorkReview(
-                  tx,
-                  userId,
-                  await withCatalogueBook(tx, content),
-              );
+        catalogued &&
+        (await withWorkReview(tx, userId, workId, catalogued.book));
     const data = {
         ...(book
             ? { ...book, completion_source: null }
@@ -180,8 +183,8 @@ export async function completeCell(
     await tx.userBook.deleteMany({
         where: { user_id: userId, linked_cell_id: cell.id },
     });
-    await shareWorkReview(tx, userId, cell.book_id, cell);
-    await refreshDefaultBookOf(tx, book?.book_id);
+    await shareWorkReview(tx, userId, workId, cell);
+    await refreshDefaultBook(tx, workId);
     return cell;
 }
 
@@ -202,13 +205,14 @@ export async function editBook(
         if (!cell.completed || !cell.book_title) {
             throw new HttpError(409, "No book to edit");
         }
+        const { book: data, workId } = await withCatalogueBook(tx, book);
         const updated = await tx.userBingoCell.update({
             where: { id: cellId },
-            data: await withCatalogueBook(tx, book),
+            data,
             select: OWN_CELL_SELECT,
         });
-        await shareWorkReview(tx, userId, updated.book_id, updated);
-        await refreshDefaultBookOf(tx, book.book_id);
+        await shareWorkReview(tx, userId, workId, updated);
+        await refreshDefaultBook(tx, workId);
         return updated;
     });
 }

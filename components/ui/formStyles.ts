@@ -52,6 +52,12 @@ export const formStyles = StyleSheet.create({
         alignItems: "center" as const,
         paddingTop: Spacing.sm,
     },
+    sheetTitle: {
+        fontSize: FontSize.bodyLg,
+        fontWeight: FontWeight.bold,
+        color: Colors.ink,
+        marginBottom: Spacing.xs,
+    },
     linkText: {
         fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,

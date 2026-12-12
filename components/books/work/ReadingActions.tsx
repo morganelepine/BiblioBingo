@@ -18,17 +18,11 @@ export type ReadingRef = { kind: "cell" | "userBook"; id: string };
 type Props = {
     reading: ReadingRef | null;
     onClose: () => void;
-    /** After a change the page can't see through the shared caches. */
-    onChanged: () => void;
 };
 
 // The actions the library's detail modals offer, for one reading of the page.
 // They work on the full rows the rest of the app already caches.
-export function ReadingActions({
-    reading,
-    onClose,
-    onChanged,
-}: Readonly<Props>) {
+export function ReadingActions({ reading, onClose }: Readonly<Props>) {
     const { data: bingos } = useBingosQuery();
     const { data: userBooks } = useUserBooksQuery();
     const confirmDeleteCell = useConfirmDeleteCell();
@@ -69,7 +63,7 @@ export function ReadingActions({
                 label: "Supprimer",
                 icon: "trash-outline",
                 destructive: true,
-                onPress: () => confirmDeleteCell(cell, onChanged),
+                onPress: () => confirmDeleteCell(cell),
             },
         ];
     } else if (userBook) {
@@ -89,41 +83,35 @@ export function ReadingActions({
                 label: "Supprimer",
                 icon: "trash-outline",
                 destructive: true,
-                onPress: () => deleteUserBook.confirm(userBook, onChanged),
+                onPress: () => deleteUserBook.confirm(userBook),
             },
         ];
-    }
-
-    function closeAnd(reset: () => void) {
-        return () => {
-            reset();
-            onChanged();
-        };
     }
 
     return (
         <>
             <ActionSheet
-                title={actions.length ? "Cette lecture" : null}
+                visible={actions.length > 0}
+                title="Cette lecture"
                 actions={actions}
                 onClose={onClose}
             />
             <LogCellModal
                 cell={editingCell}
                 bingo={bingos?.find((b) => b.id === editingCell?.user_bingo_id)}
-                onClose={closeAnd(() => setEditingCell(null))}
+                onClose={() => setEditingCell(null)}
             />
             <MoveBookModal
                 sourceCell={movingCell}
-                onClose={closeAnd(() => setMovingCell(null))}
+                onClose={() => setMovingCell(null)}
             />
             <AddUserBookModal
                 config={editingUserBook}
-                onClose={closeAnd(() => setEditingUserBook(null))}
+                onClose={() => setEditingUserBook(null)}
             />
             <ApplyUserBookModal
                 userBook={applyingUserBook}
-                onClose={closeAnd(() => setApplyingUserBook(null))}
+                onClose={() => setApplyingUserBook(null)}
             />
         </>
     );

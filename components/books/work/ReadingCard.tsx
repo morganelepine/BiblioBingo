@@ -3,7 +3,7 @@ import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { Colors, Spacing } from "../../../constants/theme";
 import { StatTile } from "../../ui/StatTile";
 
-export type ReadingTile = { label: string; value: string; color: string };
+type ReadingTile = { label: string; value: string; color: string };
 
 type Props = {
     /** Stacked on the left. */

@@ -12,7 +12,6 @@ import {
 import { BingoCell } from "../../../types";
 import { BookPageLink } from "../../books/BookPageLink";
 import { CenteredModal } from "../../ui/CenteredModal";
-import { Hearts } from "../../ui/Hearts";
 
 interface CellDetailModalProps {
     cell: BingoCell | null;
@@ -53,33 +52,12 @@ export function CellDetailModal({
                                 {cell.book_author}
                             </Text>
                         ) : null}
-                        <BookPageLink
-                            bookId={cell?.book_id}
-                            onNavigate={onClose}
-                        />
-                        {cell?.book_rating ? (
-                            <View style={styles.stars}>
-                                <Hearts rating={cell.book_rating} size="lg" />
-                            </View>
-                        ) : null}
-                        {cell?.book_note ? (
-                            <Text style={styles.note}>
-                                « {cell.book_note}&nbsp;»
-                            </Text>
-                        ) : null}
-                        {cell?.read_at ? (
-                            <Text style={styles.date}>
-                                Lu le{" "}
-                                {new Date(cell.read_at).toLocaleDateString(
-                                    "fr-FR",
-                                    {
-                                        day: "numeric",
-                                        month: "long",
-                                        year: "numeric",
-                                    },
-                                )}
-                            </Text>
-                        ) : null}
+                        <View style={{ marginTop: Spacing.sm }}>
+                            <BookPageLink
+                                bookId={cell?.book_id}
+                                onNavigate={onClose}
+                            />
+                        </View>
                     </>
                 )}
 
@@ -165,26 +143,7 @@ const styles = StyleSheet.create({
         fontWeight: FontWeight.bold,
         color: Colors.ink,
     },
-    author: { fontSize: FontSize.bodySm, color: Colors.inkSecondary },
-    stars: {
-        flexDirection: "row",
-        gap: Spacing.xxs,
-        marginTop: Spacing.xs,
-    },
-    note: {
-        fontSize: FontSize.bodyXs,
-        fontStyle: "italic",
-        color: Colors.inkSecondary,
-        textAlign: "center",
-        marginTop: Spacing.xs,
-    },
-    date: {
-        fontFamily: FontFamily.mono,
-        fontSize: FontSize.caption,
-        color: Colors.inkFaint,
-        marginTop: Spacing.xs,
-        letterSpacing: 0.3,
-    },
+    author: { fontSize: FontSize.bodyXs, color: Colors.inkSecondary },
     separator: {
         height: 1,
         backgroundColor: Colors.hairline,

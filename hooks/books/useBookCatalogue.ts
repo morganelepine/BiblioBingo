@@ -1,13 +1,10 @@
-import {
-    type QueryClient,
-    useMutation,
-    useQuery,
-    useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "../../lib/api";
-import { BINGO_QUERY_KEY } from "../bingos/useBingos";
-import { BOOKS_QUERY_KEY } from "./useBooks";
-import { USER_BOOKS_QUERY_KEY } from "./useUserBooks";
+import { CATALOGUE_BOOK_QUERY_KEY } from "../../query/keys";
+import {
+    invalidateWorkReadings,
+    patchWorkRating,
+} from "../../query/workReadings";
 import type {
     BookPage,
     CatalogueBookIds,
@@ -70,7 +67,7 @@ export function useImportBook() {
 
 export function useBookPage(bookId: string) {
     return useQuery({
-        queryKey: ["catalogue", "book", bookId],
+        queryKey: [...CATALOGUE_BOOK_QUERY_KEY, bookId],
         queryFn: () => api<BookPage>("GET", `/catalogue/books/${bookId}`),
         enabled: bookId.length > 0,
         // Readings are edited from other screens: refetch on every visit.
@@ -83,11 +80,8 @@ export function useSetMyEdition() {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: (bookId: string) =>
-            api<{ cells: number; user_books: number }>(
-                "PUT",
-                `/catalogue/books/${bookId}/mine`,
-            ),
-        onSuccess: () => invalidateMyReadings(queryClient),
+            api<void>("PUT", `/catalogue/books/${bookId}/mine`),
+        onSuccess: () => invalidateWorkReadings(queryClient, { shared: true }),
     });
 }
 
@@ -101,17 +95,13 @@ export function useRateWork() {
                 `/catalogue/books/${bookId}/my-rating`,
                 { book_rating: rating },
             ),
-        onSuccess: () => invalidateMyReadings(queryClient),
+        onSuccess: (_, { bookId, rating }) => {
+            const page = queryClient.getQueryData<BookPage>([
+                ...CATALOGUE_BOOK_QUERY_KEY,
+                bookId,
+            ]);
+            if (page) patchWorkRating(queryClient, page, rating);
+            else invalidateWorkReadings(queryClient, { shared: true });
+        },
     });
-}
-
-function invalidateMyReadings(queryClient: QueryClient) {
-    for (const queryKey of [
-        ["catalogue", "book"],
-        BINGO_QUERY_KEY,
-        BOOKS_QUERY_KEY,
-        USER_BOOKS_QUERY_KEY,
-    ]) {
-        void queryClient.invalidateQueries({ queryKey });
-    }
 }

@@ -1,6 +1,7 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Image } from "expo-image";
 import { Hearts } from "../ui/Hearts";
+import { formatNumericDate } from "../../lib/date";
 import {
     BorderRadius,
     Colors,
@@ -9,10 +10,6 @@ import {
     FontWeight,
     Spacing,
 } from "../../constants/theme";
-
-function formatReadAt(iso: string): string {
-    return new Date(iso).toLocaleDateString("fr-FR");
-}
 
 export type BookCardItem = {
     book_title: string;
@@ -36,7 +33,7 @@ export function BookCard({ item, linkedLabel, onPress }: Readonly<Props>) {
         ? `, ${item.book_rating} étoile${starSuffix} sur 5`
         : "";
     const dateLabel = item.read_at
-        ? `, lu le ${formatReadAt(item.read_at)}`
+        ? `, lu le ${formatNumericDate(item.read_at)}`
         : "";
     const linkedLabelText = linkedLabel ? `, associée à ${linkedLabel}` : "";
     const a11yLabel = `${item.book_title}${authorLabel}${ratingLabel}${dateLabel}${linkedLabelText}`;
@@ -81,7 +78,7 @@ export function BookCard({ item, linkedLabel, onPress }: Readonly<Props>) {
                 <Hearts rating={item.book_rating} />
                 {item.read_at ? (
                     <Text style={styles.date}>
-                        {formatReadAt(item.read_at)}
+                        {formatNumericDate(item.read_at)}
                     </Text>
                 ) : null}
             </View>
