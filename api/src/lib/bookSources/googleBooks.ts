@@ -1,7 +1,12 @@
 import { env } from "../../env.js";
-import { toIsbn13 } from "../isbn.js";
+import { firstIsbn13 } from "../isbn.js";
 import { fetchJson } from "./http.js";
-import { languageCode, parseYear, stripHtml } from "./normalize.js";
+import {
+    authorFromName,
+    languageCode,
+    parseYear,
+    stripHtml,
+} from "./normalize.js";
 import type { BookCandidate, BookSourceAdapter, SearchHit } from "./types.js";
 
 const SOURCE = "google_books";
@@ -27,7 +32,10 @@ type Volume = {
 type VolumeList = { items?: Volume[] };
 
 function url(path: string, params: Record<string, string> = {}): string {
-    const query = new URLSearchParams({ ...params, key: env.GOOGLE_BOOKS_KEY! });
+    const query = new URLSearchParams({
+        ...params,
+        key: env.GOOGLE_BOOKS_KEY!,
+    });
     return `${BASE}${path}?${query}`;
 }
 
@@ -40,9 +48,11 @@ function coverOf(volume: Volume): string | null {
 }
 
 const isbnOf = (volume: Volume) =>
-    volume.volumeInfo.industryIdentifiers
-        ?.map((identifier) => toIsbn13(identifier.identifier))
-        .find(Boolean) ?? null;
+    firstIsbn13(
+        (volume.volumeInfo.industryIdentifiers ?? []).map(
+            (identifier) => identifier.identifier,
+        ),
+    );
 
 function toCandidate(volume: Volume): BookCandidate {
     const info = volume.volumeInfo;
@@ -53,13 +63,7 @@ function toCandidate(volume: Volume): BookCandidate {
         isbn13: isbn,
         title: info.title,
         subtitle: info.subtitle ?? null,
-        authors: (info.authors ?? []).map((name) => ({
-            name,
-            bnf_ark: null,
-            ol_key: null,
-            birth_year: null,
-            death_year: null,
-        })),
+        authors: (info.authors ?? []).map((author) => authorFromName(author)),
         publisher: info.publisher ?? null,
         collection: null,
         format: null,
@@ -80,7 +84,12 @@ function toCandidate(volume: Volume): BookCandidate {
 async function search(query: string): Promise<SearchHit[]> {
     const result = await fetchJson<VolumeList>(
         SOURCE,
-        url("", { q: query, maxResults: "10", printType: "books", langRestrict: "fr" }),
+        url("", {
+            q: query,
+            maxResults: "10",
+            printType: "books",
+            langRestrict: "fr",
+        }),
     );
     return (result?.items ?? []).map((volume) => ({
         source: "google_books" as const,
@@ -97,7 +106,10 @@ async function search(query: string): Promise<SearchHit[]> {
 
 const enabled: BookSourceAdapter = {
     byId: async (id) => {
-        const volume = await fetchJson<Volume>(SOURCE, url(`/${encodeURIComponent(id)}`));
+        const volume = await fetchJson<Volume>(
+            SOURCE,
+            url(`/${encodeURIComponent(id)}`),
+        );
         return volume ? toCandidate(volume) : null;
     },
     byIsbn: async (isbn13) => {

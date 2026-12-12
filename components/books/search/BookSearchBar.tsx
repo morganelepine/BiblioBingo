@@ -9,21 +9,16 @@ import {
 } from "react-native";
 import { AntDesign } from "@expo/vector-icons";
 import { useDebouncedValue } from "../../../hooks/useDebouncedValue";
+import { Colors, FontSize, Spacing } from "../../../constants/theme";
 import {
-    Colors,
-    FontFamily,
-    FontSize,
-    FontWeight,
-    Spacing,
-} from "../../../constants/theme";
-import {
-    MIN_BOOK_QUERY_LENGTH as MIN_QUERY_LENGTH,
+    MIN_BOOK_QUERY_LENGTH,
     useBookByIsbn,
     useBookSearch,
 } from "../../../hooks/books/useBookCatalogue";
 import type { CatalogueEntry } from "../../../types";
 import { SearchBar } from "../../ui/SearchBar";
 import { IsbnScannerModal } from "./IsbnScannerModal";
+import { BookResultRow } from "./BookResultRow";
 
 interface BookSearchBarProps {
     onSelect: (entry: CatalogueEntry) => void;
@@ -72,12 +67,12 @@ export function BookSearchBar({
     }, [scannedIsbn, isScanLoading, scannedBook]);
 
     const showResults =
-        debouncedQuery.length >= MIN_QUERY_LENGTH &&
+        debouncedQuery.length >= MIN_BOOK_QUERY_LENGTH &&
         (isLoading || (!isError && (results?.length ?? 0) > 0));
     const showError =
-        debouncedQuery.length >= MIN_QUERY_LENGTH && !isLoading && isError;
+        debouncedQuery.length >= MIN_BOOK_QUERY_LENGTH && !isLoading && isError;
     const showNoResults =
-        debouncedQuery.length >= MIN_QUERY_LENGTH &&
+        debouncedQuery.length >= MIN_BOOK_QUERY_LENGTH &&
         !isLoading &&
         !isError &&
         results?.length === 0;
@@ -129,7 +124,7 @@ export function BookSearchBar({
                 </Text>
             )}
 
-            {(isLoading && debouncedQuery.length >= MIN_QUERY_LENGTH) ||
+            {(isLoading && debouncedQuery.length >= MIN_BOOK_QUERY_LENGTH) ||
             (isScanLoading && scannedIsbn) ? (
                 <ActivityIndicator
                     size="small"
@@ -140,50 +135,12 @@ export function BookSearchBar({
 
             {showResults &&
                 !isLoading &&
-                results?.map((book, index) => (
-                    <TouchableOpacity
-                        // The position keeps keys unique even if two results share an id.
-                        key={`${index}:${resultKey(book)}`}
-                        style={styles.resultRow}
+                results?.map((book) => (
+                    <BookResultRow
+                        key={resultKey(book)}
+                        book={book}
                         onPress={() => handleSelect(book)}
-                        accessibilityRole="button"
-                        accessibilityLabel={[
-                            book.title,
-                            book.authors[0],
-                            book.first_published_year,
-                        ]
-                            .filter(Boolean)
-                            .join(", ")}
-                    >
-                        {book.cover_url ? (
-                            <Image
-                                source={{ uri: book.cover_url }}
-                                style={styles.thumbnail}
-                                accessible={false}
-                            />
-                        ) : (
-                            <View style={styles.thumbnailPlaceholder} />
-                        )}
-                        <View style={styles.resultText}>
-                            <Text style={styles.resultTitle} numberOfLines={1}>
-                                {book.title}
-                            </Text>
-                            {(book.authors.length > 0 ||
-                                book.first_published_year) && (
-                                <Text
-                                    style={styles.resultAuthor}
-                                    numberOfLines={1}
-                                >
-                                    {[
-                                        book.authors[0],
-                                        book.first_published_year,
-                                    ]
-                                        .filter(Boolean)
-                                        .join(" · ")}
-                                </Text>
-                            )}
-                        </View>
-                    </TouchableOpacity>
+                    />
                 ))}
 
             {showNoResults && (
@@ -202,6 +159,7 @@ export function BookSearchBar({
     );
 }
 
+// The API drops duplicate works and editions, so these ids are unique.
 function resultKey(entry: CatalogueEntry): string {
     if (entry.work_id) return entry.work_id;
     if (!entry.ref) return entry.title;
@@ -210,46 +168,9 @@ function resultKey(entry: CatalogueEntry): string {
         : `${entry.ref.source}:${entry.ref.source_id}`;
 }
 
-const THUMB_W = 36;
-const THUMB_H = 52;
-
 const styles = StyleSheet.create({
     loader: {
         marginTop: Spacing.xs,
-    },
-    resultRow: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: Spacing.sm,
-        paddingVertical: Spacing.sm,
-        borderBottomWidth: 1,
-        borderBottomColor: Colors.hairlineSoft,
-    },
-    thumbnail: {
-        width: THUMB_W,
-        height: THUMB_H,
-        borderRadius: 3,
-        backgroundColor: Colors.hairline,
-    },
-    thumbnailPlaceholder: {
-        width: THUMB_W,
-        height: THUMB_H,
-        borderRadius: 3,
-        backgroundColor: Colors.hairline,
-    },
-    resultText: {
-        flex: 1,
-        gap: 2,
-    },
-    resultTitle: {
-        fontSize: FontSize.body,
-        fontWeight: FontWeight.medium,
-        color: Colors.ink,
-    },
-    resultAuthor: {
-        fontFamily: FontFamily.mono,
-        fontSize: FontSize.caption,
-        color: Colors.inkSubtle,
     },
     noResults: {
         fontSize: FontSize.caption,

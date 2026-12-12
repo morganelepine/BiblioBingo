@@ -1,6 +1,11 @@
 import type { BookFormat } from "../../generated/prisma/client.js";
 
-export type ExternalSource = "bnf" | "open_library" | "google_books";
+export const EXTERNAL_SOURCES = [
+    "bnf",
+    "open_library",
+    "google_books",
+] as const;
+export type ExternalSource = (typeof EXTERNAL_SOURCES)[number];
 
 export type CandidateAuthor = {
     name: string;

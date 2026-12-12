@@ -10,7 +10,9 @@ export const MIN_BOOK_QUERY_LENGTH = 3;
 // The API caches searches for an hour on the CDN: no need to refetch sooner.
 const SEARCH_STALE_MS = 1000 * 60 * 60;
 
-export function useBookSearch(query: string) {
+export function useBookSearch(typed: string) {
+    // "Hiver  Cosy" and "hiver cosy" share one CDN entry (and one source call).
+    const query = typed.toLowerCase().replace(/\s+/g, " ").trim();
     return useQuery({
         queryKey: ["catalogue", "search", query],
         queryFn: () =>

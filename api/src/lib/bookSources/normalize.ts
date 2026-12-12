@@ -1,3 +1,5 @@
+import type { CandidateAuthor } from "./types.js";
+
 // Lowercase, no accents, single spaces: for keyword matching and dedup.
 export function normalizeText(value: string): string {
     return value
@@ -47,13 +49,24 @@ const ENTITIES: Record<string, string> = {
     "&gt;": ">",
 };
 
+// Sources that only know a name (Google Books, manual entries).
+export function authorFromName(name: string): CandidateAuthor {
+    return {
+        name,
+        bnf_ark: null,
+        ol_key: null,
+        birth_year: null,
+        death_year: null,
+    };
+}
+
 // Google Books descriptions are HTML; the app renders plain text.
 export function stripHtml(html: string): string {
     return html
         .replace(/<br\s*\/?>|<\/p>/gi, "\n")
         .replace(/<[^<>]*>/g, "")
         .replace(
-            /&nbsp;|&amp;|&quot;|&#39;|&lt;|&gt;/g,
+            new RegExp(Object.keys(ENTITIES).join("|"), "g"),
             (entity) => ENTITIES[entity]!,
         )
         .replace(/\n{3,}/g, "\n\n")
@@ -74,7 +87,7 @@ export function cleanDescription(text: string | null): string | null {
             withoutPrefix.startsWith("«") ||
             withoutPrefix.startsWith("“"))
     ) {
-        unquoted = withoutPrefix.slice(1).trimStart().trimEnd();
+        unquoted = withoutPrefix.slice(1).trim();
         if (
             unquoted.endsWith('"') ||
             unquoted.endsWith("»") ||

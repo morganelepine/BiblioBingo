@@ -1,5 +1,5 @@
 import type { BookFormat } from "../../generated/prisma/client.js";
-import { toIsbn13 } from "../isbn.js";
+import { firstIsbn13 } from "../isbn.js";
 import { fetchJson } from "./http.js";
 import { earliestYear, languageCode, parseYear } from "./normalize.js";
 import type {
@@ -58,13 +58,14 @@ type OlSearch = {
     }[];
 };
 
-const firstIsbn13 = (values: string[]) =>
-    values.map((value) => toIsbn13(value)).find(Boolean) ?? null;
-
 // "/works/OL10263W" → "OL10263W"
 const shortKey = (key: string) => key.split("/").pop()!;
-const coverUrl = (id: number) =>
-    `https://covers.openlibrary.org/b/id/${id}-M.jpg`;
+const COVERS_BASE = "https://covers.openlibrary.org/";
+const coverUrl = (id: number) => `${COVERS_BASE}b/id/${id}-M.jpg`;
+
+// Often a library scan of the title page rather than the cover.
+export const isOpenLibraryCover = (url: string | null) =>
+    url?.startsWith(COVERS_BASE) ?? false;
 
 function formatOf(physical: string | undefined): BookFormat | null {
     const value = physical?.toLowerCase() ?? "";
@@ -108,23 +109,24 @@ async function indexedFirstYear(workKey: string): Promise<number | null> {
 // Editions often lack authors and descriptions: those live on the work.
 async function toCandidate(edition: OlEdition): Promise<BookCandidate> {
     const workKey = edition.works?.[0]?.key;
-    const [work, firstYear] = workKey
-        ? await Promise.all([
-              fetchJson<OlWork>(SOURCE, `${BASE}${workKey}.json`),
-              indexedFirstYear(workKey),
-          ])
-        : [null, null];
-    const authorKeys =
-        edition.authors?.map((ref) => ref.key) ??
-        work?.authors?.map((ref) => ref.author.key) ??
-        [];
-    const authors = (await Promise.all(authorKeys.map(authorOf))).filter(
-        (author): author is CandidateAuthor => author !== null,
-    );
-    const isbn =
-        firstIsbn13(edition.isbn_13 ?? []) ??
-        firstIsbn13(edition.isbn_10 ?? []) ??
-        null;
+    const authorsOf = async (keys: string[]) =>
+        (await Promise.all(keys.map(authorOf))).filter(
+            (author): author is CandidateAuthor => author !== null,
+        );
+    // When the edition names its authors, fetch them alongside the work.
+    const editionAuthorKeys = edition.authors?.map((ref) => ref.key);
+    const [work, firstYear, editionAuthors] = await Promise.all([
+        workKey ? fetchJson<OlWork>(SOURCE, `${BASE}${workKey}.json`) : null,
+        workKey ? indexedFirstYear(workKey) : null,
+        editionAuthorKeys ? authorsOf(editionAuthorKeys) : null,
+    ]);
+    const authors =
+        editionAuthors ??
+        (await authorsOf(work?.authors?.map((ref) => ref.author.key) ?? []));
+    const isbn = firstIsbn13([
+        ...(edition.isbn_13 ?? []),
+        ...(edition.isbn_10 ?? []),
+    ]);
     const description =
         typeof work?.description === "string"
             ? work.description

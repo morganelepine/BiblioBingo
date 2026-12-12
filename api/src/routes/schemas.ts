@@ -1,7 +1,16 @@
 import { z } from "zod";
 
 export const optionalText = (max: number) =>
-    z.string().trim().max(max).nullish().transform((value) => value || null);
+    z
+        .string()
+        .trim()
+        .max(max)
+        .nullish()
+        .transform((value) => value || null);
+
+// Optional field stored as NULL when absent.
+export const orNull = <T extends z.ZodType>(schema: T) =>
+    schema.nullish().transform((value) => value ?? null);
 
 // A book as the user logs it, on a cell or in their library.
 // Same limits as the database CHECKs where there is one (rating, note).

@@ -290,6 +290,16 @@ export function useOnCellSaved() {
 }
 
 // What a cell looks like once its row is gone: only its template theme is left.
+function withoutSuggestion(cell: BingoCell): BingoCell {
+    return {
+        ...cell,
+        suggested_book_id: undefined,
+        suggested_book_title: undefined,
+        suggested_book_author: undefined,
+        suggested_cover_url: undefined,
+    };
+}
+
 function emptiedCell(cell: BingoCell): BingoCell {
     return {
         id: null,
@@ -395,13 +405,7 @@ export function useClearCellSuggestion() {
                         if (c.id !== id) return c;
                         // The server drops the row when nothing else was on it.
                         if (!c.completed) return emptiedCell(c);
-                        return {
-                            ...c,
-                            suggested_book_id: undefined,
-                            suggested_book_title: undefined,
-                            suggested_book_author: undefined,
-                            suggested_cover_url: undefined,
-                        };
+                        return withoutSuggestion(c);
                     }),
                 })),
             );
@@ -573,13 +577,7 @@ export function useApplyUserBook() {
                         }
                         if (previousCellId && c.id === previousCellId) {
                             return c.completed
-                                ? {
-                                      ...c,
-                                      suggested_book_id: undefined,
-                                      suggested_book_title: undefined,
-                                      suggested_book_author: undefined,
-                                      suggested_cover_url: undefined,
-                                  }
+                                ? withoutSuggestion(c)
                                 : emptiedCell(c);
                         }
                         return c;

@@ -7,14 +7,16 @@ import { toIsbn13 } from "../lib/isbn.js";
 import { currentUser, requireAuth } from "../middleware/auth.js";
 import { bookSearchCache } from "../middleware/cache.js";
 import { rateLimit } from "../middleware/rateLimit.js";
+import { EXTERNAL_SOURCES } from "../lib/bookSources/types.js";
 import {
     createManualBook,
+    MAX_PAGES,
     importBook,
     lookupIsbn,
     searchBooks,
 } from "../services/bookCatalogue.js";
 import { getAuthor, getWork } from "../services/catalogueViews.js";
-import { optionalText, uuidParam } from "./schemas.js";
+import { optionalText, orNull, uuidParam } from "./schemas.js";
 
 // The shared book catalogue: search, import of a picked result, work and author pages.
 export const bookCatalogueRoutes = Router();
@@ -68,7 +70,7 @@ const importRef = z.union([
     z.object({ isbn13: isbn }).strict(),
     z
         .object({
-            source: z.enum(["bnf", "open_library", "google_books"]),
+            source: z.enum(EXTERNAL_SOURCES),
             source_id: z.string().min(1).max(200),
         })
         .strict(),
@@ -90,22 +92,16 @@ const manualBook = z
     .object({
         title: z.string().trim().min(1).max(300),
         authors: z.array(z.string().trim().min(1).max(300)).max(10),
-        isbn13: isbn.nullish().transform((value) => value ?? null),
+        isbn13: orNull(isbn),
         publisher: optionalText(300),
-        page_count: z
-            .number()
-            .int()
-            .min(1)
-            .max(32767)
-            .nullish()
-            .transform((value) => value ?? null),
-        published_year: z
-            .number()
-            .int()
-            .min(1000)
-            .max(new Date().getFullYear() + 1)
-            .nullish()
-            .transform((value) => value ?? null),
+        page_count: orNull(z.number().int().min(1).max(MAX_PAGES)),
+        published_year: orNull(
+            z
+                .number()
+                .int()
+                .min(1000)
+                .max(new Date().getFullYear() + 1),
+        ),
     })
     .strict();
 

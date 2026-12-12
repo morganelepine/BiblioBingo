@@ -1,6 +1,6 @@
 import { XMLParser } from "fast-xml-parser";
 import type { BookFormat } from "../../generated/prisma/client.js";
-import { toIsbn13 } from "../isbn.js";
+import { firstIsbn13 } from "../isbn.js";
 import { fetchText } from "./http.js";
 import { languageCode, normalizeText, parseYear } from "./normalize.js";
 import type {
@@ -144,11 +144,9 @@ function toCandidate(record: MarcRecord): BookCandidate | null {
     if (!ark || !title) return null;
 
     const isbnFields = fields(record, "010");
-    const isbn =
-        isbnFields
-            .flatMap((field) => subfields(field, "a"))
-            .map(toIsbn13)
-            .find(Boolean) ?? null;
+    const isbn = firstIsbn13(
+        isbnFields.flatMap((field) => subfields(field, "a")),
+    );
     // 210 (older records) or 214 (since 2017): place $a, publisher $c, date $d.
     const imprint = fields(record, "214")[0] ?? fields(record, "210")[0];
     const pages = /(\d+) ?p\./.exec(first(fields(record, "215")[0], "a") ?? "");

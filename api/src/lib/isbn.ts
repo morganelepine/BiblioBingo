@@ -12,6 +12,15 @@ export function toIsbn13(input: string): string | null {
     return null;
 }
 
+// The first valid ISBN of a list, as an ISBN-13 (sources mix 10 and 13).
+export function firstIsbn13(values: string[]): string | null {
+    for (const value of values) {
+        const isbn = toIsbn13(value);
+        if (isbn) return isbn;
+    }
+    return null;
+}
+
 function isbn13CheckDigit(first12: string): string {
     const sum = [...first12].reduce(
         (acc, digit, index) => acc + Number(digit) * (index % 2 ? 3 : 1),

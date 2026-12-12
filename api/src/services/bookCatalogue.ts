@@ -15,7 +15,12 @@ import {
     mergeCandidates,
     SOURCE_PRIORITY,
 } from "../lib/bookSources/merge.js";
-import { earliestYear, normalizeText } from "../lib/bookSources/normalize.js";
+import {
+    authorFromName,
+    earliestYear,
+    normalizeText,
+} from "../lib/bookSources/normalize.js";
+import { isOpenLibraryCover } from "../lib/bookSources/openLibrary.js";
 import { HttpError } from "../lib/httpError.js";
 
 type Tx = Prisma.TransactionClient;
@@ -58,7 +63,7 @@ type NewBook = Omit<BookCandidate, "source" | "source_id"> & {
 const MAX_RESULTS = 15;
 const LOCAL_RESULTS = 5;
 // page_count is a SMALLINT with a > 0 CHECK; some sources send 0 or junk.
-const MAX_PAGES = 32767;
+export const MAX_PAGES = 32767;
 
 // A failing source is reported and skipped: the search still answers.
 async function settled<T>(promises: Promise<T>[]): Promise<T[]> {
@@ -73,6 +78,85 @@ async function settled<T>(promises: Promise<T>[]): Promise<T[]> {
 const isUniqueViolation = (error: unknown) =>
     error instanceof Prisma.PrismaClientKnownRequestError &&
     error.code === "P2002";
+
+// Words too common to tell two titles apart.
+const STOP_WORDS = new Set(
+    "le la les l un une des de du d et a au aux en the of an and".split(" "),
+);
+
+const words = (text: string) =>
+    normalizeText(text)
+        .split(/[^\p{L}\p{N}]+/u)
+        .filter((word) => word && !STOP_WORDS.has(word));
+
+// A typed word may be a prefix ("hiv" for "hiver"): the reader is often still typing.
+const matchesSome = (typed: string, known: string[]) =>
+    known.some((word) => word.startsWith(typed));
+
+const share = (part: number, whole: number) => (whole ? part / whole : 0);
+
+// The sources match whole words only: a word still being typed ("la nuit des t")
+// would make them miss the book. The local search (substring) keeps it.
+const MIN_SOURCE_WORD = 3;
+
+function sourceQuery(query: string): string {
+    const parts = query.trim().split(/\s+/);
+    const last = parts.at(-1) ?? "";
+    return parts.length > 1 && last.length < MIN_SOURCE_WORD
+        ? parts.slice(0, -1).join(" ")
+        : query;
+}
+
+// Sources match any word anywhere (summary, categories): "Un hiver cosy" also
+// brings "Une sorcière en cuisine". Keep the results close to the best match,
+// best first; a typo still leaves the partial matches.
+const MIN_COVERAGE = 0.5;
+const COVERAGE_GAP = 0.34;
+
+function mostRelevant(
+    entries: CatalogueEntry[],
+    query: string,
+): CatalogueEntry[] {
+    const typed = words(query);
+    if (!typed.length) return entries;
+    const scored = entries.map((entry) => {
+        const title = words(entry.title);
+        const names = words(entry.authors.join(" "));
+        const known = [...title, ...names];
+        return {
+            entry,
+            // Share of the typed words found in the title or authors.
+            score: share(
+                typed.filter((word) => matchesSome(word, known)).length,
+                typed.length,
+            ),
+            // Every typed word is in the authors: an author search.
+            author: typed.every((word) => matchesSome(word, names)),
+            // Share of the title made of typed words: "Mon hiver cosy" before
+            // "Une cosy romance d'hiver dans une petite ville".
+            fit: share(
+                title.filter((word) =>
+                    typed.some((typedWord) => word.startsWith(typedWord)),
+                ).length,
+                title.length,
+            ),
+        };
+    });
+    const best = Math.max(...scored.map(({ score }) => score));
+    const threshold = Math.max(MIN_COVERAGE, best - COVERAGE_GAP);
+    return (
+        scored
+            .filter(({ score }) => score >= threshold)
+            // Among an author's books, the sources' order (popularity) stays.
+            .sort(
+                (a, b) =>
+                    b.score - a.score ||
+                    Number(b.author) - Number(a.author) ||
+                    (a.author && b.author ? 0 : b.fit - a.fit),
+            )
+            .map(({ entry }) => entry)
+    );
+}
 
 const dedupKey = (title: string, authors: string[]) =>
     `${normalizeText(title)}|${normalizeText(authors[0] ?? "")}`;
@@ -125,17 +209,20 @@ function hitEntry(hit: SearchHit): CatalogueEntry {
     };
 }
 
-// Title or author substring, served by the trigram indexes on lower(...).
+// Title or author substring. A UNION (not OR + EXISTS) lets each branch use its
+// trigram index on lower(...) instead of scanning every work.
 async function searchLocal(db: Db, query: string): Promise<CatalogueEntry[]> {
     const term = query.toLowerCase();
     const escaped = term.replace(/[\\%_]/g, String.raw`\$&`);
     const pattern = `%${escaped}%`;
     const rows = await db.$queryRaw<{ id: string }[]>`
         SELECT w.id FROM works w
-        WHERE lower(w.title) LIKE ${pattern}
-           OR EXISTS (
-               SELECT 1 FROM work_authors wa JOIN authors a ON a.id = wa.author_id
-               WHERE wa.work_id = w.id AND lower(a.name) LIKE ${pattern})
+        WHERE w.id IN (
+            SELECT id FROM works WHERE lower(title) LIKE ${pattern}
+            UNION
+            SELECT wa.work_id FROM work_authors wa
+            JOIN authors a ON a.id = wa.author_id
+            WHERE lower(a.name) LIKE ${pattern})
         ORDER BY similarity(lower(w.title), ${term}) DESC
         LIMIT ${LOCAL_RESULTS}`;
     const works = await db.work.findMany({
@@ -149,27 +236,34 @@ async function searchLocal(db: Db, query: string): Promise<CatalogueEntry[]> {
     });
 }
 
-// Google and Open Library lack covers for many French editions; the BnF has them.
+const refIsbn = (entry: CatalogueEntry) =>
+    entry.ref && "isbn13" in entry.ref ? entry.ref.isbn13 : null;
+
+// Google and Open Library lack covers for many French editions, and Open Library's
+// are often title pages; the BnF has the real ones.
+// Asked only for the results actually returned, once filtered.
 async function withMissingCovers(
     sources: BookSources,
-    hits: SearchHit[],
-): Promise<SearchHit[]> {
-    const isbns = hits.flatMap((hit) =>
-        !hit.cover_url && hit.isbn13 ? [hit.isbn13] : [],
-    );
-    if (!isbns.length) return hits;
+    entries: CatalogueEntry[],
+): Promise<CatalogueEntry[]> {
+    const needsCover = (entry: CatalogueEntry) =>
+        !entry.cover_url || isOpenLibraryCover(entry.cover_url);
+    const isbns = entries.flatMap((entry) => {
+        const isbn = refIsbn(entry);
+        return needsCover(entry) && isbn ? [isbn] : [];
+    });
+    if (!isbns.length) return entries;
     const lookups = await settled(
         SOURCE_PRIORITY.flatMap((name) => {
             const coversByIsbn = sources[name].coversByIsbn;
             return coversByIsbn ? [coversByIsbn(isbns)] : [];
         }),
     );
-    return hits.map((hit) => {
-        if (hit.cover_url || !hit.isbn13) return hit;
-        const cover = lookups
-            .map((covers) => covers.get(hit.isbn13!))
-            .find(Boolean);
-        return cover ? { ...hit, cover_url: cover } : hit;
+    return entries.map((entry) => {
+        const isbn = refIsbn(entry);
+        if (!needsCover(entry) || !isbn) return entry;
+        const cover = lookups.map((covers) => covers.get(isbn)).find(Boolean);
+        return cover ? { ...entry, cover_url: cover } : entry;
     });
 }
 
@@ -185,24 +279,21 @@ export async function searchBooks(
         settled(
             SOURCE_PRIORITY.flatMap((name) => {
                 const search = sources[name].search;
-                return search ? [search(query)] : [];
+                return search ? [search(sourceQuery(query))] : [];
             }),
         ),
     ]);
-    const found = hitLists.flat();
+    const hits = hitLists.flat();
 
-    const olKeys = found.flatMap((hit) =>
+    const olKeys = hits.flatMap((hit) =>
         hit.ol_work_key ? [hit.ol_work_key] : [],
     );
-    const [knownWorks, hits] = await Promise.all([
-        olKeys.length
-            ? db.work.findMany({
-                  where: { ol_work_key: { in: olKeys } },
-                  select: workEntrySelect,
-              })
-            : [],
-        withMissingCovers(sources, found),
-    ]);
+    const knownWorks = olKeys.length
+        ? await db.work.findMany({
+              where: { ol_work_key: { in: olKeys } },
+              select: workEntrySelect,
+          })
+        : [];
     const knownByKey = new Map(
         knownWorks.map((work) => [work.ol_work_key!, work]),
     );
@@ -214,7 +305,7 @@ export async function searchBooks(
         const keys = [
             dedupKey(entry.title, entry.authors),
             entry.work_id,
-            entry.ref && "isbn13" in entry.ref ? entry.ref.isbn13 : null,
+            refIsbn(entry),
         ].filter((key): key is string => key !== null);
         if (keys.some((key) => seen.has(key))) return;
         keys.forEach((key) => seen.add(key));
@@ -227,7 +318,10 @@ export async function searchBooks(
             : undefined;
         add(known ? workEntry(known) : hitEntry(hit));
     }
-    return entries.slice(0, MAX_RESULTS);
+    return withMissingCovers(
+        sources,
+        mostRelevant(entries, query).slice(0, MAX_RESULTS),
+    );
 }
 
 // A scanned ISBN: the exact edition, from the catalogue or merged from the sources.
@@ -262,8 +356,8 @@ export async function lookupIsbn(
         title: candidate.title,
         authors: candidate.authors.map((author) => author.name),
         cover_url: candidate.cover_url,
-        first_published_year:
-            candidate.first_published_year ?? candidate.published_year,
+        // Already the earliest of every source's first and edition years.
+        first_published_year: candidate.first_published_year,
         edition_count: null,
     };
 }
@@ -315,10 +409,11 @@ async function findBook(
 }
 
 // A known year must match, an unknown one doesn't contradict.
-const compatibleBirth = (year: number | null): Prisma.AuthorWhereInput =>
-    year === null ? {} : { OR: [{ birth_year: null }, { birth_year: year }] };
-const compatibleDeath = (year: number | null): Prisma.AuthorWhereInput =>
-    year === null ? {} : { OR: [{ death_year: null }, { death_year: year }] };
+const compatibleYear = (
+    field: "birth_year" | "death_year",
+    year: number | null,
+): Prisma.AuthorWhereInput =>
+    year === null ? {} : { OR: [{ [field]: null }, { [field]: year }] };
 
 // External ids win when present. Otherwise same name and no contradicting
 // dates: the two Alexandre Dumas (1802 and 1824) stay two people.
@@ -336,8 +431,8 @@ async function findOrCreateAuthor(
         ...(author.bnf_ark ? { bnf_ark: null } : {}),
         ...(author.ol_key ? { ol_key: null } : {}),
         AND: [
-            compatibleBirth(author.birth_year),
-            compatibleDeath(author.death_year),
+            compatibleYear("birth_year", author.birth_year),
+            compatibleYear("death_year", author.death_year),
         ],
     };
     const select = {
@@ -459,7 +554,7 @@ const asWords = (value: string) =>
 // Each genre scores the weight of the subjects it matches.
 // Only dominant genres are kept: a stray subject next to many strong ones is noise
 // (Le Petit Prince: "Drama" once, against 7 "Juvenile fiction"-like subjects).
-export function matchGenres(
+function matchGenres(
     subjects: Subject[],
     genres: { id: string; match_keywords: string[] }[],
 ): string[] {
@@ -608,13 +703,7 @@ export async function createManualBook(
             isbn13: input.isbn13,
             title: input.title,
             subtitle: null,
-            authors: input.authors.map((name) => ({
-                name,
-                bnf_ark: null,
-                ol_key: null,
-                birth_year: null,
-                death_year: null,
-            })),
+            authors: input.authors.map(authorFromName),
             publisher: input.publisher,
             collection: null,
             format: null,
@@ -683,11 +772,7 @@ const compareScores = (a: number[], b: number[]) => {
 };
 
 // Most picked by readers, then a French edition with a cover, then the newest.
-// Call it whenever a cell or a reading starts or stops pointing to an edition.
-export async function refreshDefaultBook(
-    db: Tx,
-    workId: string,
-): Promise<void> {
+async function refreshDefaultBook(db: Tx, workId: string): Promise<void> {
     const editions = await db.book.findMany({
         where: { work_id: workId },
         select: {

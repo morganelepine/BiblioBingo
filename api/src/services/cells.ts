@@ -26,17 +26,26 @@ export type Suggestion = {
 // Cells and readings still keep title, author and cover in their own columns
 // (the app and the badges read them). When they point to a catalogue edition,
 // those columns mirror it, whatever the client sent.
+async function mirrorEdition(
+    tx: Tx,
+    bookId: string,
+    sentCover: string | null | undefined,
+) {
+    const edition = await editionSnapshot(tx, bookId);
+    return { ...edition, cover_url: edition.cover_url ?? sentCover ?? null };
+}
+
 export async function withCatalogueBook<T extends Book>(
     tx: Tx,
     book: T,
 ): Promise<T> {
     if (!book.book_id) return book;
-    const edition = await editionSnapshot(tx, book.book_id);
+    const edition = await mirrorEdition(tx, book.book_id, book.cover_url);
     return {
         ...book,
         book_title: edition.title,
         book_author: edition.author,
-        cover_url: edition.cover_url ?? book.cover_url ?? null,
+        cover_url: edition.cover_url,
     };
 }
 
@@ -45,13 +54,16 @@ async function withCatalogueSuggestion(
     suggestion: Suggestion,
 ): Promise<Suggestion> {
     if (!suggestion.suggested_book_id) return suggestion;
-    const edition = await editionSnapshot(tx, suggestion.suggested_book_id);
+    const edition = await mirrorEdition(
+        tx,
+        suggestion.suggested_book_id,
+        suggestion.suggested_cover_url,
+    );
     return {
         ...suggestion,
         suggested_book_title: edition.title,
         suggested_book_author: edition.author,
-        suggested_cover_url:
-            edition.cover_url ?? suggestion.suggested_cover_url ?? null,
+        suggested_cover_url: edition.cover_url,
     };
 }
 
@@ -133,7 +145,8 @@ export async function completeCell(
         bingoId,
         position,
     );
-    const book = content === "joker" ? null : await withCatalogueBook(tx, content);
+    const book =
+        content === "joker" ? null : await withCatalogueBook(tx, content);
     const data = {
         ...(book
             ? { ...book, completion_source: null }

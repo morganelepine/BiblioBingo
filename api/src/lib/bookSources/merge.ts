@@ -1,8 +1,4 @@
-import {
-    cleanDescription,
-    earliestYear,
-    normalizeText,
-} from "./normalize.js";
+import { cleanDescription, earliestYear, normalizeText } from "./normalize.js";
 import type {
     BookCandidate,
     CandidateAuthor,
@@ -17,14 +13,20 @@ export const SOURCE_PRIORITY: ExternalSource[] = [
     "google_books",
 ];
 
-// BnF scans are full-size (often several hundred KB): thumbnails first for lists.
-const COVER_PRIORITY: ExternalSource[] = ["open_library", "google_books", "bnf"];
+// Google has the publishers' covers as light thumbnails. BnF scans are right but
+// full-size (often several hundred KB). Open Library comes last: many of its
+// "covers" are library scans of the title page.
+const COVER_PRIORITY: ExternalSource[] = [
+    "google_books",
+    "bnf",
+    "open_library",
+];
 
-export function byPriority(a: BookCandidate, b: BookCandidate): number {
-    return (
-        SOURCE_PRIORITY.indexOf(a.source) - SOURCE_PRIORITY.indexOf(b.source)
-    );
-}
+const byOrder =
+    (order: ExternalSource[]) => (a: BookCandidate, b: BookCandidate) =>
+        order.indexOf(a.source) - order.indexOf(b.source);
+
+export const byPriority = byOrder(SOURCE_PRIORITY);
 
 // BnF has the reliable names and years, Open Library the ids: combine them per person.
 function mergeAuthors(sorted: BookCandidate[]): CandidateAuthor[] {
@@ -60,7 +62,14 @@ export function mergeCandidates(
     identity: BookCandidate,
     found: BookCandidate[],
 ): MergedCandidate {
-    const sorted = [...found].sort(byPriority);
+    // Cleaned first, so a note that is only a prefix leaves room for another source.
+    const sorted = found
+        .map((candidate) => ({
+            ...candidate,
+            description: cleanDescription(candidate.description),
+        }))
+        .sort(byPriority);
+    const described = sorted.find((candidate) => candidate.description);
     const first = <K extends keyof BookCandidate>(key: K): BookCandidate[K] =>
         sorted
             .map((candidate) => candidate[key])
@@ -81,17 +90,10 @@ export function mergeCandidates(
         published_year: first("published_year"),
         cover_url:
             [...sorted]
-                .sort(
-                    (a, b) =>
-                        COVER_PRIORITY.indexOf(a.source) -
-                        COVER_PRIORITY.indexOf(b.source),
-                )
-                .find((candidate) => candidate.cover_url)?.cover_url ??
-            identity.cover_url,
-        description: cleanDescription(first("description")),
-        description_source:
-            sorted.find((candidate) => candidate.description !== null)?.source ??
-            null,
+                .sort(byOrder(COVER_PRIORITY))
+                .find((candidate) => candidate.cover_url)?.cover_url ?? null,
+        description: described?.description ?? null,
+        description_source: described?.source ?? null,
         subjects: sorted.flatMap((candidate) => candidate.subjects),
         ol_work_key: first("ol_work_key"),
         first_published_year: earliestYear(
