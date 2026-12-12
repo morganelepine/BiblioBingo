@@ -20,7 +20,7 @@ import type { WorkEdition } from "../../../types";
 import { formStyles } from "../../ui/formStyles";
 import { ModalSheet } from "../../ui/ModalSheet";
 import { editionSummary } from "./editionLabels";
-import { workTextStyles } from "./WorkSection";
+import { workTextStyles } from "./workTextStyles";
 
 type Props = {
     editions: WorkEdition[];

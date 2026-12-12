@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { StatsSectionCard } from "./StatsSectionCard";
+import { SectionCard } from "../ui/SectionCard";
 import {
     BorderRadius,
     Colors,
@@ -64,7 +64,7 @@ export function BooksByMonthChart({
     const max = Math.max(...counts, 1);
 
     return (
-        <StatsSectionCard
+        <SectionCard
             label={Label({
                 year,
                 onYearChange,
@@ -104,7 +104,7 @@ export function BooksByMonthChart({
                     </View>
                 ))}
             </View>
-        </StatsSectionCard>
+        </SectionCard>
     );
 }
 

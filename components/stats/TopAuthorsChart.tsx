@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { TrackBar } from "./TrackBar";
-import { StatsSectionCard } from "./StatsSectionCard";
+import { SectionCard } from "../ui/SectionCard";
 import {
     Colors,
     FontFamily,
@@ -22,7 +22,7 @@ export function TopAuthorsChart({ authors }: Readonly<Props>) {
     const max = Math.max(...authors.map((a) => a.count), 1);
 
     return (
-        <StatsSectionCard label="Auteur·ice·s les plus lu·e·s">
+        <SectionCard label="Auteur·ice·s les plus lu·e·s">
             {authors.map(({ author, count }) => (
                 <View
                     key={author}
@@ -41,7 +41,7 @@ export function TopAuthorsChart({ authors }: Readonly<Props>) {
                     <Text style={styles.count}>{count}</Text>
                 </View>
             ))}
-        </StatsSectionCard>
+        </SectionCard>
     );
 }
 

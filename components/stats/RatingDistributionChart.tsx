@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { TrackBar } from "./TrackBar";
-import { StatsSectionCard } from "./StatsSectionCard";
+import { SectionCard } from "../ui/SectionCard";
 import { Colors, FontSize, FontWeight, Spacing } from "../../constants/theme";
 import { RatingCount } from "../../lib/stats";
 import { Hearts } from "../ui/Hearts";
@@ -17,7 +17,7 @@ export function RatingDistributionChart({ ratings }: Readonly<Props>) {
     const max = Math.max(...ratings.map((r) => r.count), 1);
 
     return (
-        <StatsSectionCard label="Répartition par note">
+        <SectionCard label="Répartition par note">
             {ratings.map(({ rating, count }) => (
                 <View
                     key={rating}
@@ -38,7 +38,7 @@ export function RatingDistributionChart({ ratings }: Readonly<Props>) {
                     <Text style={styles.count}>{count}</Text>
                 </View>
             ))}
-        </StatsSectionCard>
+        </SectionCard>
     );
 }
 

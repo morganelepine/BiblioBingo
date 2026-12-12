@@ -2,14 +2,14 @@ import { StyleSheet, Text, View } from "react-native";
 import { Colors, FontSize, Spacing } from "../../../constants/theme";
 import type { BookPage, WorkEdition } from "../../../types";
 import { FORMAT_LABELS } from "./editionLabels";
-import { workTextStyles } from "./WorkSection";
+import { workTextStyles } from "./workTextStyles";
 
 type Props = Pick<BookPage, "genres"> & {
     edition: WorkEdition | undefined;
 };
 
 export function ShelfDetails({ genres, edition }: Readonly<Props>) {
-    const rows: [string, string | number | null | undefined][] = [
+    const allRows: [string, string | number | null | undefined][] = [
         ["Pages", edition?.page_count],
         ["Parution", edition?.published_year],
         ["Genre", genres.map((genre) => genre.label).join(", ")],
@@ -18,17 +18,22 @@ export function ShelfDetails({ genres, edition }: Readonly<Props>) {
         ["Éditeur", edition?.publisher],
         ["Collection", edition?.collection],
     ];
+    const rows = allRows.filter(([, value]) => value);
 
     return (
         <View>
-            {rows
-                .filter(([, value]) => value)
-                .map(([label, value]) => (
-                    <View key={label} style={styles.row}>
-                        <Text style={workTextStyles.caption}>{label}</Text>
-                        <Text style={styles.value}>{value}</Text>
-                    </View>
-                ))}
+            {rows.map(([label, value], index) => (
+                <View
+                    key={label}
+                    style={[
+                        styles.row,
+                        index < rows.length - 1 && styles.separated,
+                    ]}
+                >
+                    <Text style={workTextStyles.caption}>{label}</Text>
+                    <Text style={styles.value}>{value}</Text>
+                </View>
+            ))}
         </View>
     );
 }
@@ -40,6 +45,8 @@ const styles = StyleSheet.create({
         justifyContent: "space-between",
         gap: Spacing.md,
         paddingVertical: Spacing.xs,
+    },
+    separated: {
         borderBottomWidth: 1,
         borderBottomColor: Colors.hairlineSoft,
     },

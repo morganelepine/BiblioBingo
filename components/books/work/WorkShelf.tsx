@@ -4,7 +4,7 @@ import { reportError } from "../../../lib/reportError";
 import type { BookPage, WorkEdition } from "../../../types";
 import { EditionPicker } from "./EditionPicker";
 import { ShelfDetails } from "./ShelfDetails";
-import { WorkSection } from "./WorkSection";
+import { SectionCard } from "../../ui/SectionCard";
 
 type Props = Pick<BookPage, "editions" | "genres"> & {
     edition: WorkEdition | undefined;
@@ -30,7 +30,7 @@ export function WorkShelf({
     }
 
     return (
-        <WorkSection eyebrow="Sur l'étagère">
+        <SectionCard label="Sur l'étagère">
             {canPickEdition && edition && editions.length > 1 ? (
                 <EditionPicker
                     editions={editions}
@@ -40,6 +40,6 @@ export function WorkShelf({
                 />
             ) : null}
             <ShelfDetails genres={genres} edition={edition} />
-        </WorkSection>
+        </SectionCard>
     );
 }

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Spacing } from "../../../constants/theme";
 import type { BookPage } from "../../../types";
-import { workTextStyles } from "./WorkSection";
+import { workTextStyles } from "./workTextStyles";
 
 const COLLAPSED_LINES = 6;
 // Long enough to overflow COLLAPSED_LINES on a phone, give or take.
@@ -15,7 +15,7 @@ export function WorkSummary({ description }: Readonly<Props>) {
     const isLong = (description?.length ?? 0) > LONG_SUMMARY;
 
     return (
-        <View>
+        <View style={styles.section}>
             {description ? (
                 <View style={styles.summary}>
                     <Text
@@ -53,5 +53,6 @@ export function WorkSummary({ description }: Readonly<Props>) {
 }
 
 const styles = StyleSheet.create({
+    section: { marginBottom: Spacing.lg },
     summary: { gap: Spacing.xs },
 });

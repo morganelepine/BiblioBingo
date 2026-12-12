@@ -54,6 +54,7 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.blockBlue,
         borderRadius: BorderRadius.lg,
         padding: Spacing.md,
+        marginBottom: Spacing.md,
     },
     cover: {
         ...CoverSize.hero,

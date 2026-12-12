@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { TrackBar } from "./TrackBar";
-import { StatsSectionCard } from "./StatsSectionCard";
+import { SectionCard } from "../ui/SectionCard";
 import {
     CategoryBlock,
     Colors,
@@ -33,7 +33,7 @@ export function BooksByCategoryChart({ categories }: Readonly<Props>) {
     const max = Math.max(...categories.map((c) => c.count), 1);
 
     return (
-        <StatsSectionCard label="Livres lus par catégorie">
+        <SectionCard label="Livres lus par catégorie">
             {categories.map(({ category, count }) => (
                 <View
                     key={category}
@@ -54,7 +54,7 @@ export function BooksByCategoryChart({ categories }: Readonly<Props>) {
                     <Text style={styles.count}>{count}</Text>
                 </View>
             ))}
-        </StatsSectionCard>
+        </SectionCard>
     );
 }
 

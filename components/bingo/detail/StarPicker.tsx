@@ -79,7 +79,7 @@ export function StarPicker({
 const styles = StyleSheet.create({
     stars: {
         flexDirection: "row",
-        gap: Spacing.xs,
+        gap: Spacing.xxs,
     },
     star: {
         width: STAR_SIZE,

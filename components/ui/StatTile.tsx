@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
         padding: Spacing.sm,
         alignItems: "center",
     },
-    detail: { gap: Spacing.xxs },
+    detail: { gap: Spacing.xxs, justifyContent: "center" },
     detailValue: {
         fontSize: FontSize.bodyXs,
         fontWeight: FontWeight.medium,

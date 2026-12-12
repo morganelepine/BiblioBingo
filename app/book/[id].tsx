@@ -52,6 +52,7 @@ export default function BookScreen() {
             />
             <WorkSummary description={page.description} />
             <MyFootprint
+                book_id={page.book_id}
                 my_cells={page.my_cells}
                 my_user_books={page.my_user_books}
             />
@@ -70,8 +71,7 @@ const styles = StyleSheet.create({
     screen: { flex: 1, backgroundColor: Colors.canvas },
     content: {
         padding: Spacing.md,
-        gap: Spacing.lg,
-        paddingBottom: 60,
+        paddingBottom: Spacing.xxl,
     },
     center: {
         flex: 1,

@@ -1,7 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+    type QueryClient,
+    useMutation,
+    useQuery,
+    useQueryClient,
+} from "@tanstack/react-query";
 import { api } from "../../lib/api";
 import { UserBook, UserBookStatus } from "../../types";
 import { useAuth } from "../useAuth";
+import { BOOKS_QUERY_KEY } from "./useBooks";
 
 export const USER_BOOKS_QUERY_KEY = ["user_books"] as const;
 
@@ -36,6 +42,16 @@ type AddUserBookInput = {
     read_at?: string;
 };
 
+// The API copies a read book's rating and note onto my other readings of the
+// work: grids and logged books may have changed too.
+function invalidateWorkReadings(queryClient: QueryClient, userBook: UserBook) {
+    void queryClient.invalidateQueries({ queryKey: ["catalogue", "book"] });
+    if (userBook.book_id && userBook.status === "read") {
+        void queryClient.invalidateQueries({ queryKey: ["bingos"] });
+        void queryClient.invalidateQueries({ queryKey: BOOKS_QUERY_KEY });
+    }
+}
+
 export function useAddUserBook() {
     const queryClient = useQueryClient();
 
@@ -47,6 +63,7 @@ export function useAddUserBook() {
                 USER_BOOKS_QUERY_KEY,
                 (current) => [data, ...(current ?? [])],
             );
+            invalidateWorkReadings(queryClient, data);
         },
     });
 }
@@ -75,9 +92,7 @@ export function useUpdateUserBook() {
                 (current) =>
                     current?.map((book) => (book.id === data.id ? data : book)),
             );
-            void queryClient.invalidateQueries({
-                queryKey: ["catalogue", "book"],
-            });
+            invalidateWorkReadings(queryClient, data);
         },
     });
 }

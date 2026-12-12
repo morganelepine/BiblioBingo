@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+    type QueryClient,
+    useMutation,
+    useQuery,
+    useQueryClient,
+} from "@tanstack/react-query";
 import { api, ApiError } from "../../lib/api";
 import { BINGO_QUERY_KEY } from "../bingos/useBingos";
 import { BOOKS_QUERY_KEY } from "./useBooks";
@@ -82,15 +87,31 @@ export function useSetMyEdition() {
                 "PUT",
                 `/catalogue/books/${bookId}/mine`,
             ),
-        onSuccess: () => {
-            for (const queryKey of [
-                ["catalogue", "book"],
-                BINGO_QUERY_KEY,
-                BOOKS_QUERY_KEY,
-                USER_BOOKS_QUERY_KEY,
-            ]) {
-                void queryClient.invalidateQueries({ queryKey });
-            }
-        },
+        onSuccess: () => invalidateMyReadings(queryClient),
     });
+}
+
+/** Rates the work from its page: the rating goes on all my readings of it. */
+export function useRateWork() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({ bookId, rating }: { bookId: string; rating: number }) =>
+            api<{ book_rating: number }>(
+                "PUT",
+                `/catalogue/books/${bookId}/my-rating`,
+                { book_rating: rating },
+            ),
+        onSuccess: () => invalidateMyReadings(queryClient),
+    });
+}
+
+function invalidateMyReadings(queryClient: QueryClient) {
+    for (const queryKey of [
+        ["catalogue", "book"],
+        BINGO_QUERY_KEY,
+        BOOKS_QUERY_KEY,
+        USER_BOOKS_QUERY_KEY,
+    ]) {
+        void queryClient.invalidateQueries({ queryKey });
+    }
 }

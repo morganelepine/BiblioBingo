@@ -2,7 +2,8 @@ import { StyleSheet, Text, View } from "react-native";
 import { Colors, Spacing } from "../../../constants/theme";
 import type { BookPage } from "../../../types";
 import { StatTile } from "../../ui/StatTile";
-import { WorkSection, workTextStyles } from "./WorkSection";
+import { workTextStyles } from "./workTextStyles";
+import { SectionCard } from "../../ui/SectionCard";
 
 type Props = { community: BookPage["community"] };
 
@@ -18,11 +19,11 @@ export function CommunityEcho({ community }: Readonly<Props>) {
             : `${average_rating.toLocaleString("fr-FR")}/5`;
 
     return (
-        <WorkSection eyebrow="L'écho des lecteur·ice·s">
+        <SectionCard label="L'écho des lecteur·ice·s">
             <View style={styles.row}>
                 <StatTile
                     value={average}
-                    label="Note de la commu"
+                    label="Note moyenne"
                     color={Colors.blockPink}
                 />
                 <StatTile
@@ -38,7 +39,7 @@ export function CommunityEcho({ community }: Readonly<Props>) {
                         : "Pas encore assez de notes de la communauté."}
                 </Text>
             ) : null}
-        </WorkSection>
+        </SectionCard>
     );
 }
 

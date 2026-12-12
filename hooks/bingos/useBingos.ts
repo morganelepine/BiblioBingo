@@ -151,6 +151,13 @@ export function useOnCellSaved() {
         }
 
         void queryClient.invalidateQueries({ queryKey: ["catalogue", "book"] });
+        // The API copied the rating and note onto my other readings of the work.
+        if (data.book_id) {
+            void queryClient.invalidateQueries({
+                queryKey: USER_BOOKS_QUERY_KEY,
+            });
+            void queryClient.invalidateQueries({ queryKey: BOOKS_QUERY_KEY });
+        }
 
         const updatedBingos = queryClient.setQueryData<Bingo[]>(
             BINGO_QUERY_KEY,

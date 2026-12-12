@@ -10,6 +10,7 @@ import {
     writeSuggestion,
 } from "./cells.js";
 import { refreshDefaultBookOf } from "./bookCatalogue.js";
+import { shareWorkReview, withWorkReview } from "./workReview.js";
 
 type Viewer = "owner" | "friend";
 
@@ -87,10 +88,18 @@ export function addUserBook(
 ) {
     assertConsistent(status, book);
     return db.$transaction(async (tx) => {
+        const withBook = await withCatalogueBook(tx, book);
+        const data =
+            status === "read"
+                ? await withWorkReview(tx, userId, withBook)
+                : withBook;
         const created = await tx.userBook.create({
-            data: { ...(await withCatalogueBook(tx, book)), status, user_id: userId },
+            data: { ...data, status, user_id: userId },
             select: OWN_USER_BOOK_SELECT,
         });
+        if (status === "read") {
+            await shareWorkReview(tx, userId, created.book_id, created);
+        }
         await refreshDefaultBookOf(tx, book.book_id);
         return created;
     });
@@ -112,6 +121,9 @@ export function updateUserBook(db: Db, userId: string, id: string, book: Book) {
             data: await withCatalogueBook(tx, book),
             select: OWN_USER_BOOK_SELECT,
         });
+        if (status === "read") {
+            await shareWorkReview(tx, userId, updated.book_id, updated);
+        }
         await refreshDefaultBookOf(tx, book.book_id);
         return updated;
     });

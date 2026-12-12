@@ -17,6 +17,7 @@ import {
     setMyEdition,
 } from "../services/bookCatalogue.js";
 import { getAuthor, getBookPage, getWork } from "../services/catalogueViews.js";
+import { rateWork } from "../services/workReview.js";
 import { optionalText, orNull, uuidParam } from "./schemas.js";
 
 // The shared book catalogue: search, import of a picked result, work and author pages.
@@ -147,6 +148,21 @@ bookCatalogueRoutes.put(
     async (req, res) => {
         const { id } = uuidParam.parse(req.params);
         res.json(await setMyEdition(prisma, currentUser(req).id, id));
+    },
+);
+
+const myRating = z
+    .object({ book_rating: z.number().min(1).max(5).multipleOf(0.5) })
+    .strict();
+
+// One rating per work: it goes on all the caller's readings of it.
+bookCatalogueRoutes.put(
+    "/catalogue/books/:id/my-rating",
+    requireAuth,
+    async (req, res) => {
+        const { id } = uuidParam.parse(req.params);
+        const { book_rating } = myRating.parse(req.body);
+        res.json(await rateWork(prisma, currentUser(req).id, id, book_rating));
     },
 );
 

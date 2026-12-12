@@ -3,6 +3,7 @@ import type { Prisma } from "../generated/prisma/client.js";
 import { HttpError } from "../lib/httpError.js";
 import { isExpired, OWN_CELL_SELECT } from "./bingos.js";
 import { editionSnapshot, refreshDefaultBookOf } from "./bookCatalogue.js";
+import { shareWorkReview, withWorkReview } from "./workReview.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -146,7 +147,13 @@ export async function completeCell(
         position,
     );
     const book =
-        content === "joker" ? null : await withCatalogueBook(tx, content);
+        content === "joker"
+            ? null
+            : await withWorkReview(
+                  tx,
+                  userId,
+                  await withCatalogueBook(tx, content),
+              );
     const data = {
         ...(book
             ? { ...book, completion_source: null }
@@ -173,6 +180,7 @@ export async function completeCell(
     await tx.userBook.deleteMany({
         where: { user_id: userId, linked_cell_id: cell.id },
     });
+    await shareWorkReview(tx, userId, cell.book_id, cell);
     await refreshDefaultBookOf(tx, book?.book_id);
     return cell;
 }
@@ -185,21 +193,24 @@ export async function editBook(
     cellId: string,
     book: Book,
 ) {
-    const cell = await db.userBingoCell.findFirst({
-        where: { id: cellId, user_bingo: { user_id: userId } },
-        select: { completed: true, book_title: true },
+    return db.$transaction(async (tx) => {
+        const cell = await tx.userBingoCell.findFirst({
+            where: { id: cellId, user_bingo: { user_id: userId } },
+            select: { completed: true, book_title: true },
+        });
+        if (!cell) throw new HttpError(404, "Not found");
+        if (!cell.completed || !cell.book_title) {
+            throw new HttpError(409, "No book to edit");
+        }
+        const updated = await tx.userBingoCell.update({
+            where: { id: cellId },
+            data: await withCatalogueBook(tx, book),
+            select: OWN_CELL_SELECT,
+        });
+        await shareWorkReview(tx, userId, updated.book_id, updated);
+        await refreshDefaultBookOf(tx, book.book_id);
+        return updated;
     });
-    if (!cell) throw new HttpError(404, "Not found");
-    if (!cell.completed || !cell.book_title) {
-        throw new HttpError(409, "No book to edit");
-    }
-    const updated = await db.userBingoCell.update({
-        where: { id: cellId },
-        data: await withCatalogueBook(db, book),
-        select: OWN_CELL_SELECT,
-    });
-    await refreshDefaultBookOf(db, book.book_id);
-    return updated;
 }
 
 export function logBook(
