@@ -33,6 +33,10 @@ export default function BookScreen() {
     const hasRead =
         page.my_cells.length > 0 ||
         page.my_user_books.some((userBook) => userBook.status === "read");
+    // A reread in progress shows as in progress.
+    const isReading = page.my_user_books.some(
+        (userBook) => userBook.status === "reading",
+    );
 
     return (
         <ScrollView
@@ -43,7 +47,7 @@ export default function BookScreen() {
                 title={page.title}
                 authors={page.authors.map((author) => author.name)}
                 coverUrl={edition?.cover_url ?? null}
-                hasRead={hasRead}
+                status={heroStatus(isReading, hasRead)}
             />
             <WorkSummary description={page.description} />
             <MyFootprint
@@ -60,6 +64,11 @@ export default function BookScreen() {
             />
         </ScrollView>
     );
+}
+
+function heroStatus(isReading: boolean, hasRead: boolean) {
+    if (isReading) return "reading";
+    return hasRead ? "read" : null;
 }
 
 const styles = StyleSheet.create({

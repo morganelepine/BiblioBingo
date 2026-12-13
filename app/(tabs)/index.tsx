@@ -9,6 +9,7 @@ import { BingoCard } from "../../components/bingo/home/BingoCard";
 import { ExpiredBingosSection } from "../../components/bingo/home/ExpiredBingosSection";
 import { GlobalBingoCard } from "../../components/bingo/home/GlobalBingoCard";
 import { GuestBingoScreen } from "../../components/bingo/home/GuestBingoScreen";
+import { ReadingCorner } from "../../components/reading/ReadingCorner";
 import { ErrorState } from "../../components/ui/ErrorState";
 import { PageHero } from "../../components/ui/PageHero";
 import {
@@ -98,6 +99,8 @@ function AuthenticatedHomeScreen() {
                     eyebrow="BiblioBingo"
                     title="Mes bingos"
                 />
+
+                <ReadingCorner />
 
                 <View style={styles.bingosView}>
                     <GlobalBingoCard

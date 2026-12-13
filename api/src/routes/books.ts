@@ -6,12 +6,22 @@ import {
     addUserBook,
     applyUserBook,
     deleteUserBook,
+    finishUserBook,
     listGridBooks,
     listUserBooks,
+    setAsideUserBook,
+    startUserBook,
     updateUserBook,
 } from "../services/books.js";
 import { assertFriendship } from "../services/friends.js";
-import { bookFields, cellTarget, uuidParam } from "./schemas.js";
+import {
+    bookFields,
+    bookRating,
+    cellTarget,
+    optionalText,
+    readAt,
+    uuidParam,
+} from "./schemas.js";
 
 export const bookRoutes = Router();
 
@@ -37,7 +47,7 @@ bookRoutes.get("/friends/:id/user-books", requireAuth, async (req, res) => {
 
 const book = z.object(bookFields).strict();
 const newUserBook = z
-    .object({ ...bookFields, status: z.enum(["read", "idea"]) })
+    .object({ ...bookFields, status: z.enum(["read", "idea", "reading"]) })
     .strict();
 
 bookRoutes.post("/user-books", requireAuth, async (req, res) => {
@@ -73,5 +83,30 @@ bookRoutes.post("/user-books/:id/apply", requireAuth, async (req, res) => {
             bingoId: target.user_bingo_id,
             position: target.position,
         }),
+    );
+});
+
+bookRoutes.post("/user-books/:id/start", requireAuth, async (req, res) => {
+    const { id } = uuidParam.parse(req.params);
+    res.json(await startUserBook(prisma, currentUser(req).id, id));
+});
+
+bookRoutes.post("/user-books/:id/set-aside", requireAuth, async (req, res) => {
+    const { id } = uuidParam.parse(req.params);
+    res.json(await setAsideUserBook(prisma, currentUser(req).id, id));
+});
+
+const finished = z
+    .object({
+        book_rating: bookRating.nullish(),
+        book_note: optionalText(500),
+        read_at: readAt,
+    })
+    .strict();
+
+bookRoutes.post("/user-books/:id/finish", requireAuth, async (req, res) => {
+    const { id } = uuidParam.parse(req.params);
+    res.json(
+        await finishUserBook(prisma, currentUser(req).id, id, finished.parse(req.body)),
     );
 });

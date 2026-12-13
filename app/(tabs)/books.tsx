@@ -92,7 +92,7 @@ function BooksScreenContent() {
         const data = (userBooks ?? []).filter((book) =>
             mineSubTab === "withoutCell"
                 ? book.status === "read"
-                : book.status === "idea",
+                : book.status !== "read",
         );
         // "Lus" books are read, so rank the most recently read first —
         // ideas have no read_at yet, so they keep the hook's created_at order.

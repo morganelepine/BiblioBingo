@@ -78,7 +78,14 @@ export type BookEntry = {
     theme_category?: ThemeCategory;
 };
 
-export type UserBookStatus = "read" | "idea";
+export type UserBookStatus = "read" | "idea" | "reading";
+
+/** Consecutive days checked in as read; `current` survives until today ends. */
+export type ReadingStreak = {
+    current: number;
+    best: number;
+    read_today: boolean;
+};
 
 export type UserBook = {
     id: string;

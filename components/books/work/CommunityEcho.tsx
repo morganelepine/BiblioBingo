@@ -35,7 +35,7 @@ export function CommunityEcho({ community }: Readonly<Props>) {
             {average_rating === null ? (
                 <Text style={workTextStyles.muted}>
                     {readers === 0
-                        ? "Personne ne l'a encore lu ici : tu pourrais être la première trace."
+                        ? "Personne ne l'a encore lu ici."
                         : "Pas encore assez de notes de la communauté."}
                 </Text>
             ) : null}

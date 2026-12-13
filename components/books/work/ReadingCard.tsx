@@ -1,13 +1,16 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Colors, Spacing } from "../../../constants/theme";
 import { StatTile } from "../../ui/StatTile";
+import { workTextStyles } from "./workTextStyles";
 
 type ReadingTile = { label: string; value: string; color: string };
 
 type Props = {
     /** Stacked on the left. */
-    tiles: ReadingTile[];
+    tiles?: ReadingTile[];
+    /** A single line in place of the tiles. */
+    text?: string;
     /** On the right, as tall as the stack. */
     side?: ReadingTile;
     onPress?: () => void;
@@ -16,13 +19,16 @@ type Props = {
 };
 
 export function ReadingCard({
-    tiles,
+    tiles = [],
+    text,
     side,
     onPress,
     pressLabel,
     onActions,
 }: Readonly<Props>) {
-    const content = (
+    const content = text ? (
+        <Text style={workTextStyles.body}>{text}</Text>
+    ) : (
         <View style={styles.tiles}>
             <View style={styles.stack}>
                 {tiles.map((tile) => (

@@ -1,16 +1,11 @@
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useState, useEffect } from "react";
-import {
-    ActivityIndicator,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
-} from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BingoCard } from "../../components/bingo/home/BingoCard";
 import { ExpiredBingosSection } from "../../components/bingo/home/ExpiredBingosSection";
 import { BookCard, BookCardItem } from "../../components/books/BookCard";
+import { HighlightedBook } from "../../components/friends/HighlightedBook";
 import { BadgesSection } from "../../components/profile/badges/BadgesSection";
 import { BooksByCategoryChart } from "../../components/stats/BooksByCategoryChart";
 import { BooksByMonthChart } from "../../components/stats/BooksByMonthChart";
@@ -24,11 +19,7 @@ import { ErrorState } from "../../components/ui/ErrorState";
 import {
     assignBlockColorsByOrder,
     Colors,
-    FontSize,
-    FontWeight,
-    FontFamily,
     Spacing,
-    BorderRadius,
 } from "../../constants/theme";
 import { useFriendBadgesQuery } from "../../hooks/profile/useBadges";
 import { useFriendBingosQuery } from "../../hooks/bingos/useBingos";
@@ -109,6 +100,7 @@ export default function FriendDetailScreen() {
     }
 
     const ideaBooks = (readUserBooks ?? []).filter((b) => b.status === "idea");
+    const currentReading = readUserBooks?.find((b) => b.status === "reading");
 
     const combinedBooks: { key: string; item: BookCardItem }[] = [
         ...(books ?? []).map((b) => ({ key: b.user_bingo_cell_id, item: b })),
@@ -198,25 +190,24 @@ export default function FriendDetailScreen() {
                             style={{ marginBottom: Spacing.md }}
                         />
 
-                        {!!profile?.favorite_book_title &&
-                            booksSubTab === "read" && (
-                                <View style={styles.favoriteBookSection}>
-                                    <View style={styles.favoriteEyebrow}>
-                                        <Text
-                                            style={styles.favoriteEyebrowText}
-                                        >
-                                            Coup de coeur
-                                        </Text>
-                                    </View>
-                                    <Text style={styles.favoriteTitle}>
-                                        {profile.favorite_book_title}
-                                    </Text>
-                                    {!!profile.favorite_book_author && (
-                                        <Text style={styles.favoriteAuthor}>
-                                            de {profile.favorite_book_author}
-                                        </Text>
-                                    )}
-                                </View>
+                        {booksSubTab === "read" && currentReading && (
+                            <HighlightedBook
+                                eyebrow="Lecture en cours"
+                                title={currentReading.book_title}
+                                author={currentReading.book_author}
+                                color={Colors.blockYellow}
+                            />
+                        )}
+
+                        {booksSubTab === "read" &&
+                            !!profile?.favorite_book_title && (
+                                <HighlightedBook
+                                    eyebrow="Coup de coeur"
+                                    title={profile.favorite_book_title}
+                                    author={profile.favorite_book_author}
+                                    color={Colors.blockNavy}
+                                    inverse
+                                />
                             )}
 
                         {booksSubTab === "read" &&
@@ -308,37 +299,5 @@ const styles = StyleSheet.create({
     safe: { flex: 1, backgroundColor: Colors.canvas },
     scroll: { padding: Spacing.md, flexGrow: 1 },
     center: { flex: 1, alignItems: "center", justifyContent: "center" },
-    favoriteBookSection: {
-        backgroundColor: Colors.blockNavy,
-        borderRadius: BorderRadius.md,
-        padding: Spacing.md,
-        marginBottom: Spacing.md,
-    },
-    favoriteEyebrow: {
-        backgroundColor: "rgba(255,255,255,0.15)",
-        borderRadius: BorderRadius.pill,
-        paddingHorizontal: Spacing.xs,
-        paddingVertical: 3,
-        alignSelf: "flex-start",
-        marginBottom: Spacing.sm,
-    },
-    favoriteEyebrowText: {
-        fontFamily: FontFamily.mono,
-        fontSize: FontSize.caption,
-        fontWeight: FontWeight.bold,
-        color: Colors.inverseInk,
-        letterSpacing: 1.2,
-        textTransform: "uppercase",
-    },
-    favoriteTitle: {
-        fontSize: FontSize.body,
-        fontWeight: FontWeight.bold,
-        color: Colors.inverseInk,
-        letterSpacing: 0.4,
-    },
-    favoriteAuthor: {
-        fontSize: FontSize.bodyXs,
-        color: Colors.inverseInk,
-    },
     bingosView: { gap: Spacing.xxs, flexGrow: 1 },
 });

@@ -31,6 +31,7 @@ model User {
   user_books        UserBook[]
   user_badges       UserBadge[]
   user_cards        UserCard[]
+  reading_days      ReadingDay[]
   created_templates BingoTemplate[]
   created_books     Book[]
 
@@ -129,6 +130,8 @@ enum ThemePeriod {
 enum UserBookStatus {
   read
   idea
+  // In progress; at most one per user (partial unique index).
+  reading
 
   @@map("user_book_status")
 }
@@ -508,6 +511,17 @@ model UserBadge {
 
   @@unique([user_id, badge_id])
   @@map("user_badges")
+}
+
+// A day the user checked in as having read; `day` is their local date.
+model ReadingDay {
+  user_id    String   @db.Uuid
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  day        DateTime @db.Date
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@id([user_id, day])
+  @@map("reading_days")
 }
 
 // One row per card instance; spending marks it used and records its target.

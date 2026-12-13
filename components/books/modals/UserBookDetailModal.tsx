@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Hearts } from "../../ui/Hearts";
@@ -5,6 +6,7 @@ import { ModalSheet } from "../../ui/ModalSheet";
 import { DetailRow } from "../../ui/DetailRow";
 import { Colors } from "../../../constants/theme";
 import { useConfirmDeleteUserBook } from "../../../hooks/books/useConfirmDeleteUserBook";
+import { useReadingStatusActions } from "../../../hooks/books/useReadingStatusActions";
 import { formatLongDate } from "../../../lib/date";
 import { UserBook } from "../../../types";
 import { bookDetailStyles as styles } from "./bookDetailLayout";
@@ -15,6 +17,8 @@ type Props = {
     onClose: () => void;
     onEdit: () => void;
     onApply: () => void;
+    /** Opens the review form that marks the book in progress as read. */
+    onFinish: () => void;
 };
 
 export function UserBookDetailModal({
@@ -23,8 +27,10 @@ export function UserBookDetailModal({
     onClose,
     onEdit,
     onApply,
+    onFinish,
 }: Readonly<Props>) {
     const deleteUserBook = useConfirmDeleteUserBook();
+    const readingStatus = useReadingStatusActions();
 
     function handleDelete() {
         if (userBook) deleteUserBook.confirm(userBook, onClose);
@@ -53,6 +59,9 @@ export function UserBookDetailModal({
                             value={formatLongDate(userBook.read_at)}
                         />
                     ) : null}
+                    {userBook?.status === "reading" ? (
+                        <DetailRow label="Statut" value="En cours de lecture" />
+                    ) : null}
                     {linkedLabel ? (
                         <DetailRow label="Associé à" value={linkedLabel} />
                     ) : null}
@@ -66,63 +75,103 @@ export function UserBookDetailModal({
 
                     <View style={styles.separator} />
                     <View style={styles.actions}>
-                        <TouchableOpacity
-                            style={styles.actionButton}
+                        {userBook?.status === "idea" && (
+                            <DetailAction
+                                icon="book-outline"
+                                label="Commencer"
+                                a11yLabel="Commencer la lecture"
+                                disabled={readingStatus.isPending}
+                                onPress={() =>
+                                    readingStatus.start(userBook, onClose)
+                                }
+                            />
+                        )}
+                        {userBook?.status === "reading" && (
+                            <>
+                                <DetailAction
+                                    icon="checkmark"
+                                    label="Fini"
+                                    a11yLabel="Je l'ai fini"
+                                    onPress={onFinish}
+                                />
+                                <DetailAction
+                                    icon="pause-outline"
+                                    label="De côté"
+                                    a11yLabel="Mettre de côté, dans mes idées"
+                                    disabled={readingStatus.isPending}
+                                    onPress={() =>
+                                        readingStatus.setAside(
+                                            userBook,
+                                            onClose,
+                                        )
+                                    }
+                                />
+                            </>
+                        )}
+                        <DetailAction
+                            icon="grid-outline"
+                            label="Assigner"
+                            a11yLabel="Assigner à une case"
                             onPress={onApply}
-                            accessibilityRole="button"
-                            accessibilityLabel="Assigner à une case"
-                        >
-                            <Ionicons
-                                name="grid-outline"
-                                size={14}
-                                color={Colors.ink}
-                            />
-                            <Text style={styles.actionButtonText}>
-                                Assigner
-                            </Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                            style={styles.actionButton}
+                        />
+                        <DetailAction
+                            icon="refresh-outline"
+                            label="Modifier"
                             onPress={onEdit}
-                            accessibilityRole="button"
-                            accessibilityLabel="Modifier"
-                        >
-                            <Ionicons
-                                name="refresh-outline"
-                                size={14}
-                                color={Colors.ink}
-                            />
-                            <Text style={styles.actionButtonText}>
-                                Modifier
-                            </Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                            style={styles.actionButton}
-                            onPress={handleDelete}
+                        />
+                        <DetailAction
+                            icon="trash-outline"
+                            label="Supprimer"
+                            destructive
                             disabled={deleteUserBook.isPending}
-                            accessibilityRole="button"
-                            accessibilityLabel="Supprimer"
-                            accessibilityState={{
-                                disabled: deleteUserBook.isPending,
-                            }}
-                        >
-                            <Ionicons
-                                name="trash-outline"
-                                size={14}
-                                color={Colors.textOrange}
-                            />
-                            <Text
-                                style={[
-                                    styles.actionButtonText,
-                                    styles.deleteText,
-                                ]}
-                            >
-                                Supprimer
-                            </Text>
-                        </TouchableOpacity>
+                            onPress={handleDelete}
+                        />
                     </View>
                 </View>
             </ScrollView>
         </ModalSheet>
+    );
+}
+
+type DetailActionProps = {
+    icon: ComponentProps<typeof Ionicons>["name"];
+    label: string;
+    a11yLabel?: string;
+    destructive?: boolean;
+    disabled?: boolean;
+    onPress: () => void;
+};
+
+function DetailAction({
+    icon,
+    label,
+    a11yLabel,
+    destructive = false,
+    disabled = false,
+    onPress,
+}: Readonly<DetailActionProps>) {
+    return (
+        <TouchableOpacity
+            style={styles.actionButton}
+            onPress={onPress}
+            disabled={disabled}
+            accessibilityRole="button"
+            accessibilityLabel={a11yLabel ?? label}
+            accessibilityState={{ disabled }}
+        >
+            <Ionicons
+                name={icon}
+                size={14}
+                color={destructive ? Colors.textOrange : Colors.ink}
+            />
+            <Text
+                style={[
+                    styles.actionButtonText,
+                    destructive && styles.deleteText,
+                ]}
+            >
+                {label}
+            </Text>
+        </TouchableOpacity>
     );
 }

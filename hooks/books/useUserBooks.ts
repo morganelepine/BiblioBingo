@@ -13,12 +13,25 @@ import { invalidateWorkReadings } from "../../query/workReadings";
 export { USER_BOOKS_QUERY_KEY };
 
 /** Library books not on a grid: read ones still to place ("Lus") and ideas. */
-export function useUserBooksQuery() {
+function useUserBooksOptions() {
     const { user } = useAuth();
-    return useQuery({
+    return {
         queryKey: USER_BOOKS_QUERY_KEY,
         enabled: !!user,
         queryFn: () => api<UserBook[]>("GET", "/user-books"),
+    };
+}
+
+export function useUserBooksQuery() {
+    return useQuery(useUserBooksOptions());
+}
+
+/** The book in progress, from the library already cached; null when none. */
+export function useCurrentReading() {
+    return useQuery({
+        ...useUserBooksOptions(),
+        select: (books: UserBook[]) =>
+            books.find((book) => book.status === "reading") ?? null,
     });
 }
 
@@ -59,7 +72,10 @@ export function useAddUserBook() {
         onSuccess: (data) => {
             queryClient.setQueryData<UserBook[]>(
                 USER_BOOKS_QUERY_KEY,
-                (current) => [data, ...(current ?? [])],
+                (current) => [
+                    data,
+                    ...(current ?? []).map((book) => withStatus(book, data)),
+                ],
             );
             invalidateAfter(queryClient, data);
         },
@@ -116,6 +132,62 @@ export function useDeleteUserBook() {
                     queryKey: BINGO_QUERY_KEY,
                 });
             }
+        },
+    });
+}
+
+/**
+ * Moves the book between ideas and in progress. Starting one sends the
+ * previous book in progress back to the ideas, on the server and here.
+ */
+export function useSetReadingStatus() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({ id, start }: { id: string; start: boolean }) =>
+            api<UserBook>(
+                "POST",
+                `/user-books/${id}/${start ? "start" : "set-aside"}`,
+            ),
+        onSuccess: (data) => {
+            queryClient.setQueryData<UserBook[]>(
+                USER_BOOKS_QUERY_KEY,
+                (current) => current?.map((book) => withStatus(book, data)),
+            );
+            invalidateWorkReadings(queryClient, { shared: false });
+        },
+    });
+}
+
+function withStatus(book: UserBook, changed: UserBook): UserBook {
+    if (book.id === changed.id) return changed;
+    if (changed.status === "reading" && book.status === "reading") {
+        return { ...book, status: "idea" };
+    }
+    return book;
+}
+
+type FinishUserBookInput = {
+    id: string;
+    book_rating?: number | null;
+    book_note?: string | null;
+    read_at: string;
+};
+
+/** The book in progress is read: it joins the read books still to place. */
+export function useFinishUserBook() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({ id, ...review }: FinishUserBookInput) =>
+            api<UserBook>("POST", `/user-books/${id}/finish`, review),
+        onSuccess: (data) => {
+            queryClient.setQueryData<UserBook[]>(
+                USER_BOOKS_QUERY_KEY,
+                (current) =>
+                    current?.map((book) => (book.id === data.id ? data : book)),
+            );
+            invalidateAfter(queryClient, data);
         },
     });
 }

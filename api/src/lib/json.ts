@@ -8,6 +8,7 @@ export const DATE_ONLY_FIELDS = new Set([
     "valid_from",
     "valid_until",
     "extended_until",
+    "day",
 ]);
 
 // Express "json replacer". JSON.stringify has already applied toJSON to `value`,

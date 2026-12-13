@@ -3,7 +3,7 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Colors, Spacing } from "../../../constants/theme";
 import { formatNumericDate } from "../../../lib/date";
-import type { BookPage } from "../../../types";
+import type { BookPage, UserBookStatus } from "../../../types";
 import { DetailRow } from "../../ui/DetailRow";
 import { ReadingActions, type ReadingRef } from "./ReadingActions";
 import { ReadingCard } from "./ReadingCard";
@@ -12,6 +12,12 @@ import { workTextStyles } from "./workTextStyles";
 import { SectionCard } from "../../ui/SectionCard";
 
 type Props = Pick<BookPage, "book_id" | "my_cells" | "my_user_books">;
+
+// Not read yet: one line instead of the grid and date tiles.
+const UNREAD_TEXT: Record<Exclude<UserBookStatus, "read">, string> = {
+    reading: "En cours de lecture",
+    idea: "J'aimerais le lire",
+};
 
 function dateTile(readAt: string | null) {
     return {
@@ -74,28 +80,30 @@ export function MyFootprint({
                             pressLabel={`Ouvrir la grille ${cell.user_bingo_title}`}
                         />
                     ))}
-                    {my_user_books.map((userBook) => (
-                        <ReadingCard
-                            key={userBook.id}
-                            onActions={() =>
-                                setReading({
-                                    kind: "userBook",
-                                    id: userBook.id,
-                                })
-                            }
-                            tiles={[
-                                {
-                                    label: "Grille",
-                                    value:
-                                        userBook.status === "read"
-                                            ? "Hors grille"
-                                            : "Idée de lecture",
-                                    color: Colors.blockGreen,
-                                },
-                                dateTile(userBook.read_at),
-                            ]}
-                        />
-                    ))}
+                    {my_user_books.map((userBook) => {
+                        const onActions = () =>
+                            setReading({ kind: "userBook", id: userBook.id });
+                        return userBook.status === "read" ? (
+                            <ReadingCard
+                                key={userBook.id}
+                                onActions={onActions}
+                                tiles={[
+                                    {
+                                        label: "Grille",
+                                        value: "Hors grille",
+                                        color: Colors.blockGreen,
+                                    },
+                                    dateTile(userBook.read_at),
+                                ]}
+                            />
+                        ) : (
+                            <ReadingCard
+                                key={userBook.id}
+                                text={UNREAD_TEXT[userBook.status]}
+                                onActions={onActions}
+                            />
+                        );
+                    })}
                     {review?.book_note ? (
                         <DetailRow
                             label="Mon avis privé"

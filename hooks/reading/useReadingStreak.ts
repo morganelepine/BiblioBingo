@@ -1,0 +1,37 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "../../lib/api";
+import { getLocalToday } from "../../lib/date";
+import { READING_STREAK_QUERY_KEY } from "../../query/keys";
+import type { ReadingStreak } from "../../types";
+import { useAuth } from "../useAuth";
+
+/** Keyed by the local date, so the streak refetches when the day changes. */
+export function useReadingStreak() {
+    const { user } = useAuth();
+    const today = getLocalToday();
+    return useQuery({
+        queryKey: [...READING_STREAK_QUERY_KEY, today],
+        enabled: !!user,
+        queryFn: () =>
+            api<ReadingStreak>("GET", `/reading-streak?today=${today}`),
+    });
+}
+
+/** Checks today in as read, or undoes it; the API returns the new streak. */
+export function useToggleReadToday() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (read: boolean) =>
+            api<ReadingStreak>(
+                read ? "PUT" : "DELETE",
+                `/reading-days/${getLocalToday()}`,
+            ),
+        onSuccess: (streak) => {
+            queryClient.setQueryData(
+                [...READING_STREAK_QUERY_KEY, getLocalToday()],
+                streak,
+            );
+        },
+    });
+}

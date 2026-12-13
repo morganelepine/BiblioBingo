@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useBingosQuery } from "../../../hooks/bingos/useBingos";
 import { useConfirmDeleteCell } from "../../../hooks/bingos/useConfirmDeleteCell";
 import { useConfirmDeleteUserBook } from "../../../hooks/books/useConfirmDeleteUserBook";
+import { useReadingStatusActions } from "../../../hooks/books/useReadingStatusActions";
 import { useUserBooksQuery } from "../../../hooks/books/useUserBooks";
 import type { BingoCell, UserBook } from "../../../types";
 import { LogCellModal } from "../../bingo/detail/LogCellModal";
@@ -27,6 +28,7 @@ export function ReadingActions({ reading, onClose }: Readonly<Props>) {
     const { data: userBooks } = useUserBooksQuery();
     const confirmDeleteCell = useConfirmDeleteCell();
     const deleteUserBook = useConfirmDeleteUserBook();
+    const readingStatus = useReadingStatusActions();
     const [editingCell, setEditingCell] = useState<BingoCell | null>(null);
     const [movingCell, setMovingCell] = useState<BingoCell | null>(null);
     const [editingUserBook, setEditingUserBook] =
@@ -68,6 +70,7 @@ export function ReadingActions({ reading, onClose }: Readonly<Props>) {
         ];
     } else if (userBook) {
         actions = [
+            ...readingStatusActions(userBook),
             {
                 label: "Assigner à une case",
                 icon: "grid-outline",
@@ -86,6 +89,34 @@ export function ReadingActions({ reading, onClose }: Readonly<Props>) {
                 onPress: () => deleteUserBook.confirm(userBook),
             },
         ];
+    }
+
+    function readingStatusActions(book: UserBook): SheetAction[] {
+        if (book.status === "idea") {
+            return [
+                {
+                    label: "Commencer la lecture",
+                    icon: "book-outline",
+                    onPress: () => readingStatus.start(book),
+                },
+            ];
+        }
+        if (book.status === "reading") {
+            return [
+                {
+                    label: "Je l'ai fini",
+                    icon: "checkmark",
+                    onPress: () =>
+                        setEditingUserBook({ status: "read", userBook: book }),
+                },
+                {
+                    label: "Mettre de côté",
+                    icon: "pause-outline",
+                    onPress: () => readingStatus.setAside(book),
+                },
+            ];
+        }
+        return [];
     }
 
     return (
@@ -108,6 +139,10 @@ export function ReadingActions({ reading, onClose }: Readonly<Props>) {
             <AddUserBookModal
                 config={editingUserBook}
                 onClose={() => setEditingUserBook(null)}
+                onSavedForAssign={(book) => {
+                    setEditingUserBook(null);
+                    setApplyingUserBook(book);
+                }}
             />
             <ApplyUserBookModal
                 userBook={applyingUserBook}

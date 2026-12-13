@@ -15,6 +15,8 @@ export const orNull = <T extends z.ZodType>(schema: T) =>
 // Hearts, by halves, as the database CHECKs allow.
 export const bookRating = z.number().min(0.5).max(5).multipleOf(0.5);
 
+export const readAt = z.iso.datetime({ offset: true }).pipe(z.coerce.date());
+
 // A book as the user logs it, on a cell or in their library.
 // Same limits as the database CHECKs where there is one (rating, note).
 export const bookFields = {
@@ -25,7 +27,7 @@ export const bookFields = {
     book_rating: bookRating.nullish(),
     book_note: optionalText(500),
     cover_url: z.url().max(2000).nullish(),
-    read_at: z.iso.datetime({ offset: true }).pipe(z.coerce.date()).nullish(),
+    read_at: readAt.nullish(),
 };
 
 export const uuidParam = z.object({ id: z.uuid() });

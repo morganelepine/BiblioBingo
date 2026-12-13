@@ -159,6 +159,13 @@ export function UserBooksList({
                     setApplyingUserBook(selectedUserBook);
                     setSelectedUserBook(null);
                 }}
+                onFinish={() => {
+                    setAddUserBookConfig({
+                        status: "read",
+                        userBook: selectedUserBook,
+                    });
+                    setSelectedUserBook(null);
+                }}
             />
             <AddUserBookModal
                 config={addUserBookConfig}

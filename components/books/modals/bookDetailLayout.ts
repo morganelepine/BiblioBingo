@@ -31,6 +31,7 @@ export const bookDetailStyles = StyleSheet.create({
     },
     actions: {
         flexDirection: "row",
+        flexWrap: "wrap",
         justifyContent: "center",
         gap: Spacing.lg,
     },

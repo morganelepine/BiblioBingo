@@ -10,7 +10,7 @@ import {
     writeSuggestion,
 } from "./cells.js";
 import { refreshDefaultBook } from "./bookCatalogue.js";
-import { shareWorkReview, withWorkReview } from "./workReview.js";
+import { shareWorkReview, withWorkReview, workIdOf } from "./workReview.js";
 
 type Viewer = "owner" | "friend";
 
@@ -64,7 +64,7 @@ const userBookSelect = (viewer: Viewer) =>
 
 const OWN_USER_BOOK_SELECT = userBookSelect("owner");
 
-// Read books not yet placed and reading ideas, newest first.
+// Read books not yet placed, reading ideas and the book in progress, newest first.
 export function listUserBooks(db: Db, userId: string, viewer: Viewer) {
     return db.userBook.findMany({
         where: { user_id: userId },
@@ -73,11 +73,26 @@ export function listUserBooks(db: Db, userId: string, viewer: Viewer) {
     });
 }
 
-// The database CHECK, as a 400: an idea has no rating nor read date yet.
+// The database CHECK, as a 400: only a read book has a rating or read date.
 function assertConsistent(status: UserBookStatus, book: Partial<Book>): void {
-    if (status === "idea" && (book.book_rating != null || book.read_at != null)) {
-        throw new HttpError(400, "An idea has no rating nor read date");
+    if (
+        status !== "read" &&
+        (book.book_rating != null || book.read_at != null)
+    ) {
+        throw new HttpError(400, "Only a read book has a rating or read date");
     }
+}
+
+// One book in progress at a time: starting another sends the previous one
+// back to the ideas.
+async function setAsideCurrentReading(
+    tx: Prisma.TransactionClient,
+    userId: string,
+) {
+    await tx.userBook.updateMany({
+        where: { user_id: userId, status: "reading" },
+        data: { status: "idea" },
+    });
 }
 
 export function addUserBook(
@@ -93,6 +108,7 @@ export function addUserBook(
             status === "read"
                 ? await withWorkReview(tx, userId, workId, withBook)
                 : withBook;
+        if (status === "reading") await setAsideCurrentReading(tx, userId);
         const created = await tx.userBook.create({
             data: { ...data, status, user_id: userId },
             select: OWN_USER_BOOK_SELECT,
@@ -105,8 +121,14 @@ export function addUserBook(
     });
 }
 
-async function ownUserBook(tx: Prisma.TransactionClient, userId: string, id: string) {
-    const userBook = await tx.userBook.findFirst({ where: { id, user_id: userId } });
+async function ownUserBook(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    id: string,
+) {
+    const userBook = await tx.userBook.findFirst({
+        where: { id, user_id: userId },
+    });
     if (!userBook) throw new HttpError(404, "Not found");
     return userBook;
 }
@@ -130,12 +152,80 @@ export function updateUserBook(db: Db, userId: string, id: string, book: Book) {
     });
 }
 
-// Deleting an idea also unpins it from the cell it was suggested on.
+async function ownUserBookIn(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    id: string,
+    status: UserBookStatus,
+) {
+    const userBook = await ownUserBook(tx, userId, id);
+    if (userBook.status !== status) {
+        throw new HttpError(409, `Not a ${status} book`);
+    }
+    return userBook;
+}
+
+// An idea becomes the book in progress; it stays suggested on its cell.
+export function startUserBook(db: Db, userId: string, id: string) {
+    return db.$transaction(async (tx) => {
+        await ownUserBookIn(tx, userId, id, "idea");
+        await setAsideCurrentReading(tx, userId);
+        return tx.userBook.update({
+            where: { id },
+            data: { status: "reading" },
+            select: OWN_USER_BOOK_SELECT,
+        });
+    });
+}
+
+// The book in progress goes back to the ideas.
+export function setAsideUserBook(db: Db, userId: string, id: string) {
+    return db.$transaction(async (tx) => {
+        await ownUserBookIn(tx, userId, id, "reading");
+        return tx.userBook.update({
+            where: { id },
+            data: { status: "idea" },
+            select: OWN_USER_BOOK_SELECT,
+        });
+    });
+}
+
+export type Review = Pick<Book, "book_rating" | "book_note"> & {
+    read_at: Date;
+};
+
+// The book in progress is read: it joins the library's read books, with the
+// rating and note shared by the caller's other readings of the work.
+export function finishUserBook(
+    db: Db,
+    userId: string,
+    id: string,
+    review: Review,
+) {
+    return db.$transaction(async (tx) => {
+        const userBook = await ownUserBookIn(tx, userId, id, "reading");
+        const workId = userBook.book_id
+            ? await workIdOf(tx, userBook.book_id)
+            : null;
+        const data = await withWorkReview(tx, userId, workId, review);
+        const finished = await tx.userBook.update({
+            where: { id },
+            data: { ...data, status: "read" },
+            select: OWN_USER_BOOK_SELECT,
+        });
+        await shareWorkReview(tx, userId, workId, finished);
+        await refreshDefaultBook(tx, workId);
+        return finished;
+    });
+}
+
+// Deleting an idea or the book in progress also unpins it from the cell it
+// was suggested on.
 export function deleteUserBook(db: Db, userId: string, id: string) {
     return db.$transaction(async (tx) => {
         const userBook = await ownUserBook(tx, userId, id);
         const clearedCellId =
-            userBook.status === "idea" ? userBook.linked_cell_id : null;
+            userBook.status !== "read" ? userBook.linked_cell_id : null;
         if (clearedCellId) await removeSuggestion(tx, userId, clearedCellId);
         await tx.userBook.delete({ where: { id } });
         return { cleared_cell_id: clearedCellId };
@@ -157,19 +247,31 @@ export function applyUserBook(
 
         if (userBook.status === "read") {
             await tx.userBook.delete({ where: { id } });
-            const cell = await completeCell(tx, userId, target.bingoId, target.position, {
-                ...bookOf(userBook),
-                book_title: userBook.book_title,
-            });
+            const cell = await completeCell(
+                tx,
+                userId,
+                target.bingoId,
+                target.position,
+                {
+                    ...bookOf(userBook),
+                    book_title: userBook.book_title,
+                },
+            );
             return { cell, user_book: null };
         }
 
-        const cell = await writeSuggestion(tx, userId, target.bingoId, target.position, {
-            suggested_book_id: userBook.book_id,
-            suggested_book_title: userBook.book_title,
-            suggested_book_author: userBook.book_author,
-            suggested_cover_url: userBook.cover_url,
-        });
+        const cell = await writeSuggestion(
+            tx,
+            userId,
+            target.bingoId,
+            target.position,
+            {
+                suggested_book_id: userBook.book_id,
+                suggested_book_title: userBook.book_title,
+                suggested_book_author: userBook.book_author,
+                suggested_cover_url: userBook.cover_url,
+            },
+        );
         const previousCellId = userBook.linked_cell_id;
         if (previousCellId && previousCellId !== cell.id) {
             await removeSuggestion(tx, userId, previousCellId);

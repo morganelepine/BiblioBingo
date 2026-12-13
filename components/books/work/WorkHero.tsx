@@ -14,14 +14,16 @@ type Props = {
     title: string;
     authors: string[];
     coverUrl: string | null;
-    hasRead: boolean;
+    status: "read" | "reading" | null;
 };
+
+const STATUS_LABEL = { read: "Livre lu", reading: "En cours" } as const;
 
 export function WorkHero({
     title,
     authors,
     coverUrl,
-    hasRead,
+    status,
 }: Readonly<Props>) {
     return (
         <View style={styles.hero}>
@@ -34,7 +36,9 @@ export function WorkHero({
                 />
             ) : null}
             <View style={styles.text}>
-                {hasRead ? <Text style={styles.badge}>Livre lu</Text> : null}
+                {status ? (
+                    <Text style={styles.badge}>{STATUS_LABEL[status]}</Text>
+                ) : null}
                 <Text style={styles.title} accessibilityRole="header">
                     {title}
                 </Text>

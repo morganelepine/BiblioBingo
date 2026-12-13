@@ -17,6 +17,7 @@ import {
 } from "../../../constants/theme";
 import {
     useAddUserBook,
+    useFinishUserBook,
     useUpdateUserBook,
 } from "../../../hooks/books/useUserBooks";
 import { useBookFormFields } from "../../../hooks/books/useBookFormFields";
@@ -32,8 +33,10 @@ const HEADING: Record<UserBookStatus, { create: string; edit: string }> = {
         edit: "Modifier le livre",
     },
     idea: { create: "Idée de lecture", edit: "Modifier l'idée" },
+    reading: { create: "Ma lecture en cours", edit: "Modifier ma lecture" },
 };
 
+/** `{ status: "read", userBook: <book in progress> }` finishes that book. */
 export type AddUserBookConfig = {
     status: UserBookStatus;
     userBook: UserBook | null;
@@ -52,17 +55,31 @@ export function AddUserBookModal({
 }: Readonly<Props>) {
     const addUserBook = useAddUserBook();
     const updateUserBook = useUpdateUserBook();
+    const finishUserBook = useFinishUserBook();
     const form = useBookFormFields();
 
     const status = config?.status ?? "read";
     const userBook = config?.userBook ?? null;
+    const finishing = status === "read" && userBook?.status === "reading";
     const isPending =
-        form.isImporting || addUserBook.isPending || updateUserBook.isPending;
+        form.isImporting ||
+        addUserBook.isPending ||
+        updateUserBook.isPending ||
+        finishUserBook.isPending;
 
     useEffect(() => {
         if (!config) return;
-        form.reset(userBook, status === "idea" || !!userBook?.book_title);
+        form.reset(userBook, status !== "read" || !!userBook?.book_title);
     }, [config, userBook]);
+
+    function finish(book: UserBook) {
+        return finishUserBook.mutateAsync({
+            id: book.id,
+            book_rating: form.rating > 0 ? form.rating : null,
+            book_note: form.note.trim() || null,
+            read_at: form.readAt.toISOString(),
+        });
+    }
 
     async function handleSubmit(assignAfter: boolean) {
         if (!config) return;
@@ -72,6 +89,12 @@ export function AddUserBookModal({
         }
 
         try {
+            if (finishing) {
+                const finished = await finish(userBook);
+                if (assignAfter) onSavedForAssign?.(finished);
+                else onClose();
+                return;
+            }
             const bookId = await form.resolveBookId();
             const saved = userBook
                 ? await updateUserBook.mutateAsync({
@@ -120,7 +143,10 @@ export function AddUserBookModal({
         }
     }
 
-    const heading = HEADING[status][userBook ? "edit" : "create"];
+    const heading = finishing
+        ? "Bravo, tu l'as fini\u00A0!"
+        : HEADING[status][userBook ? "edit" : "create"];
+    const offersAssign = finishing || (!userBook && status === "idea");
 
     return (
         <ModalSheet
@@ -128,7 +154,7 @@ export function AddUserBookModal({
             onClose={onClose}
             footer={
                 <View style={localStyles.footer}>
-                    {!userBook && status === "idea" && (
+                    {offersAssign && (
                         <TouchableOpacity
                             style={localStyles.secondaryButton}
                             onPress={() => handleSubmit(true)}
@@ -166,9 +192,15 @@ export function AddUserBookModal({
                 keyboardShouldPersistTaps="handled"
             >
                 <Text style={styles.title}>{heading}</Text>
+                {finishing && (
+                    <Text style={localStyles.finishedBook}>
+                        {userBook.book_title}
+                    </Text>
+                )}
 
                 <BookFormFields
                     form={form}
+                    reviewOnly={finishing}
                     searchBarKey={userBook?.id ?? status}
                     dateBounds={
                         status === "read"
@@ -182,6 +214,12 @@ export function AddUserBookModal({
 }
 
 const localStyles = StyleSheet.create({
+    finishedBook: {
+        fontSize: FontSize.bodySm,
+        fontWeight: FontWeight.semibold,
+        color: Colors.ink,
+        marginBottom: Spacing.sm,
+    },
     footer: {
         gap: Spacing.sm,
     },
