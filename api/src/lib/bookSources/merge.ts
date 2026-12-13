@@ -2,7 +2,7 @@ import {
     bestTitle,
     cleanDescription,
     earliestYear,
-    normalizeText,
+    nameKey,
 } from "./normalize.js";
 import type {
     BookCandidate,
@@ -40,7 +40,7 @@ function mergeAuthors(sorted: BookCandidate[]): CandidateAuthor[] {
         sorted.find((candidate) => candidate.authors.length)?.authors ?? [];
     return authors.map((author) => {
         const twins = everyone.filter(
-            (other) => normalizeText(other.name) === normalizeText(author.name),
+            (other) => nameKey(other.name) === nameKey(author.name),
         );
         return {
             name: author.name,

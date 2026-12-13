@@ -271,6 +271,20 @@ export async function giveTestCard(userId: string, code: CardCode) {
     });
 }
 
+export async function createTestAuthor(data: {
+    name: string;
+    ol_key?: string;
+    bnf_ark?: string;
+    birth_year?: number;
+}): Promise<string> {
+    const author = await prisma.author.create({
+        data,
+        select: { id: true },
+    });
+    created.authors.push(author.id);
+    return author.id;
+}
+
 // A catalogue work with its editions, the first one as default.
 export async function createTestWork(editions = 1): Promise<{
     workId: string;

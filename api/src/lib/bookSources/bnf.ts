@@ -33,9 +33,26 @@ const parser = new XMLParser({
 // s, t or "qu" before a vowel or h can only be an elision.
 const ELISION = /(?<!\p{L})(qu|[cdjlmnst]) (?=[aeiouyhàâäéèêëîïôöûùüœæ])/giu;
 
+// The BnF marks each line break of the back cover with a run of (non-breaking)
+// spaces, mid-sentence wraps included: a paragraph only after a sentence end,
+// a non-breaking space after an opening «, a space elsewhere.
+const LINE_BREAK = /(\S?)[ \u00a0]{2,}/gu;
+const SENTENCE_END = /[.!?…»"”]/u;
+
+function lineBreak(_: string, before: string) {
+    if (before === "«") return "«\u00a0";
+    return before + (SENTENCE_END.test(before) ? "\n\n" : " ");
+}
+
+// A wrap the notice lost between two sentences: "République.Chacun".
+const GLUED_SENTENCE = /(\p{Ll}{2})\.(?=\p{Lu}\p{Ll})/gu;
+
 export function cleanBnfSummary(text: string | null): string | null {
     return (
-        text?.replace(ELISION, "$1'").replace(/[ \u00a0]{2,}/g, "\n\n") ?? null
+        text
+            ?.replace(ELISION, "$1'")
+            .replace(LINE_BREAK, lineBreak)
+            .replace(GLUED_SENTENCE, "$1. ") ?? null
     );
 }
 

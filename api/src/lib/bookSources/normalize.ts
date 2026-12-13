@@ -10,6 +10,26 @@ export function normalizeText(value: string): string {
         .trim();
 }
 
+// One person spelled by two sources: "J.K. Rowling" = "J. K. Rowling".
+// Same as the SQL in findOrCreateAuthor (search_key, then letters and digits).
+export const nameKey = (name: string) =>
+    normalizeText(name).replace(/[^\p{L}\p{N}]/gu, "");
+
+type PersonMarks = Pick<
+    CandidateAuthor,
+    "bnf_ark" | "birth_year" | "death_year"
+>;
+
+const differ = (a: unknown, b: unknown) => a != null && b != null && a !== b;
+
+// Two namesakes are one person unless something tells them apart: another BnF
+// id or contradicting dates (the two Alexandre Dumas, 1802 and 1824). Another
+// Open Library id doesn't count: Open Library has duplicates.
+export const samePerson = (a: PersonMarks, b: PersonMarks) =>
+    !differ(a.bnf_ark, b.bnf_ark) &&
+    !differ(a.birth_year, b.birth_year) &&
+    !differ(a.death_year, b.death_year);
+
 // BnF and Open Library use MARC codes ("fre", "/languages/fre"); we store ISO 639-1.
 const MARC_TO_ISO: Record<string, string> = {
     fre: "fr",

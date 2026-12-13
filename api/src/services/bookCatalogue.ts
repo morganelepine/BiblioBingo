@@ -20,6 +20,7 @@ import {
     earliestYear,
     isBetterTitle,
     normalizeText,
+    samePerson,
     tidyTitle,
     titleKey,
 } from "../lib/bookSources/normalize.js";
@@ -410,15 +411,18 @@ async function findBook(
     return book ? { book_id: book.id, work_id: book.work_id } : null;
 }
 
-// A known year must match, an unknown one doesn't contradict.
-const compatibleYear = (
-    field: "birth_year" | "death_year",
-    year: number | null,
-): Prisma.AuthorWhereInput =>
-    year === null ? {} : { OR: [{ [field]: null }, { [field]: year }] };
+const authorMarks = {
+    id: true,
+    bnf_ark: true,
+    ol_key: true,
+    birth_year: true,
+    death_year: true,
+} as const;
 
-// External ids win when present. Otherwise same name and no contradicting
-// dates: the two Alexandre Dumas (1802 and 1824) stay two people.
+type AuthorMarks = Prisma.AuthorGetPayload<{ select: typeof authorMarks }>;
+
+// External ids win when present (the BnF's first), else a namesake that is
+// the same person (samePerson).
 async function findOrCreateAuthor(
     tx: Tx,
     author: CandidateAuthor,
@@ -427,27 +431,19 @@ async function findOrCreateAuthor(
         ...(author.bnf_ark ? [{ bnf_ark: author.bnf_ark }] : []),
         ...(author.ol_key ? [{ ol_key: author.ol_key }] : []),
     ];
-    // A namesake already tied to another id of the same kind is someone else.
-    const sameName: Prisma.AuthorWhereInput = {
-        name: { equals: author.name, mode: "insensitive" },
-        ...(author.bnf_ark ? { bnf_ark: null } : {}),
-        ...(author.ol_key ? { ol_key: null } : {}),
-        AND: [
-            compatibleYear("birth_year", author.birth_year),
-            compatibleYear("death_year", author.death_year),
-        ],
-    };
-    const select = {
-        id: true,
-        bnf_ark: true,
-        ol_key: true,
-        birth_year: true,
-        death_year: true,
-    } as const;
+    const holders = byId.length
+        ? await tx.author.findMany({
+              where: { OR: byId },
+              orderBy: { created_at: "asc" },
+              select: authorMarks,
+          })
+        : [];
     const existing =
-        (byId.length
-            ? await tx.author.findFirst({ where: { OR: byId }, select })
-            : null) ?? (await tx.author.findFirst({ where: sameName, select }));
+        holders.find((row) => row.bnf_ark && row.bnf_ark === author.bnf_ark) ??
+        holders[0] ??
+        (await namesakes(tx, author.name)).find((row) =>
+            samePerson(row, author),
+        );
     if (!existing) {
         const created = await tx.author.create({
             data: {
@@ -461,9 +457,18 @@ async function findOrCreateAuthor(
         });
         return created.id;
     }
+    // An id another row already holds stays there: the same person found
+    // once by the BnF and once by Open Library is two rows until merged.
+    const freeId = (field: "bnf_ark" | "ol_key") =>
+        existing[field] ??
+        (holders.some(
+            (row) => row.id !== existing.id && row[field] === author[field],
+        )
+            ? null
+            : author[field]);
     const missing = {
-        bnf_ark: existing.bnf_ark ?? author.bnf_ark,
-        ol_key: existing.ol_key ?? author.ol_key,
+        bnf_ark: freeId("bnf_ark"),
+        ol_key: freeId("ol_key"),
         birth_year: existing.birth_year ?? author.birth_year,
         death_year: existing.death_year ?? author.death_year,
     };
@@ -475,6 +480,16 @@ async function findOrCreateAuthor(
         await tx.author.update({ where: { id: existing.id }, data: missing });
     }
     return existing.id;
+}
+
+// Same key as nameKey(), oldest first. Unindexed, and only run when no
+// external id matched: authors are few next to readings.
+function namesakes(tx: Tx, name: string) {
+    return tx.$queryRaw<AuthorMarks[]>`
+        SELECT id, bnf_ark, ol_key, birth_year, death_year FROM authors
+        WHERE regexp_replace(search_key(name), '[^[:alnum:]]+', '', 'g')
+            = regexp_replace(search_key(${name}), '[^[:alnum:]]+', '', 'g')
+        ORDER BY created_at`;
 }
 
 // Same Open Library work, else same title (but for article, case and accents)

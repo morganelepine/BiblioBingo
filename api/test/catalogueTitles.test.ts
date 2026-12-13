@@ -7,7 +7,7 @@ import type {
 } from "../src/lib/bookSources/types.js";
 import { prisma } from "../src/db/prisma.js";
 import { importBook } from "../src/services/bookCatalogue.js";
-import { trackForCleanup } from "./fixtures.js";
+import { createTestAuthor, trackForCleanup } from "./fixtures.js";
 
 describe("bestTitle", () => {
     it("prefers the title with its article, then not in capitals", () => {
@@ -111,5 +111,83 @@ describe("importing editions whose titles differ by article or case", () => {
             edition("La Nuit étoilée", author),
         ]);
         expect(star!.work_id).not.toBe(night!.work_id);
+    });
+});
+
+describe("importing an author known twice", () => {
+    it("keeps each external id on the row that already holds it", async () => {
+        const tag = randomUUID();
+        const ark = `ark:/12148/${tag}`;
+        const olKey = `OL${tag}A`;
+        const [byBnf, byOl] = await Promise.all([
+            createTestAuthor({ name: `Rowling ${tag}`, bnf_ark: ark }),
+            createTestAuthor({ name: `J. K. Rowling ${tag}`, ol_key: olKey }),
+        ]);
+        const candidate = edition(
+            `Harry Potter ${tag}`,
+            `J. K. Rowling ${tag}`,
+        );
+        candidate.authors = [
+            { ...candidate.authors[0]!, bnf_ark: ark, ol_key: olKey },
+        ];
+
+        await importAll([candidate]);
+
+        const [bnfRow, olRow] = await Promise.all([
+            prisma.author.findUniqueOrThrow({ where: { id: byBnf } }),
+            prisma.author.findUniqueOrThrow({ where: { id: byOl } }),
+        ]);
+        expect(bnfRow.ol_key).toBeNull();
+        expect(olRow.ol_key).toBe(olKey);
+    });
+});
+
+describe("matching authors on import", () => {
+    async function authorOf(candidate: BookCandidate) {
+        const [ids] = await importAll([candidate]);
+        const [link] = await prisma.workAuthor.findMany({
+            where: { work_id: ids!.work_id },
+        });
+        return link!.author_id;
+    }
+
+    it("ignores spaces, punctuation and accents in names", async () => {
+        const tag = randomUUID();
+        const id = await createTestAuthor({ name: `J. K. Rowling ${tag}` });
+
+        expect(
+            await authorOf(edition(`Livre ${tag}`, `j.k. rowling ${tag}`)),
+        ).toBe(id);
+    });
+
+    it("takes another Open Library id for an Open Library duplicate", async () => {
+        const tag = randomUUID();
+        const id = await createTestAuthor({
+            name: `Stephen King ${tag}`,
+            ol_key: `OL1${tag}A`,
+        });
+        const candidate = edition(`Cujo ${tag}`, `Stephen King ${tag}`);
+        candidate.authors = [
+            { ...candidate.authors[0]!, ol_key: `OL2${tag}A` },
+        ];
+
+        expect(await authorOf(candidate)).toBe(id);
+    });
+
+    it("keeps homonyms apart on another BnF id or contradicting dates", async () => {
+        const tag = randomUUID();
+        const name = `Alexandre Dumas ${tag}`;
+        const father = await createTestAuthor({
+            name,
+            bnf_ark: `ark:/1${tag}`,
+            birth_year: 1802,
+        });
+        const byArk = edition(`Livre A ${tag}`, name);
+        byArk.authors = [{ ...byArk.authors[0]!, bnf_ark: `ark:/2${tag}` }];
+        const byYear = edition(`Livre B ${tag}`, name);
+        byYear.authors = [{ ...byYear.authors[0]!, birth_year: 1824 }];
+
+        expect(await authorOf(byArk)).not.toBe(father);
+        expect(await authorOf(byYear)).not.toBe(father);
     });
 });

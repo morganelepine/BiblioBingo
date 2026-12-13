@@ -1,47 +1,50 @@
 {
-  "name": "bibliobingo-api",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "engines": {
-    "node": "22.x"
-  },
-  "scripts": {
-    "dev": "tsx watch src/dev.ts",
-    "build": "prisma generate",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "prisma:generate": "prisma generate",
-    "prisma:validate": "prisma validate",
-    "prisma:deploy": "prisma migrate deploy",
-    "seed": "tsx prisma/seed.ts",
-    "migrate-data": "tsx scripts/migrate-data.ts"
-  },
-  "dependencies": {
-    "@better-auth/expo": "1.7.22",
-    "@neondatabase/serverless": "1.2.0",
-    "@prisma/adapter-neon": "7.10.1",
-    "@prisma/client": "7.10.1",
-    "@sentry/node": "11.12.0",
-    "bcryptjs": "3.0.3",
-    "better-auth": "1.7.22",
-    "cors": "2.8.6",
-    "express": "5.3.0",
-    "fast-xml-parser": "5.12.1",
-    "resend": "6.38.0",
-    "zod": "4.6.7"
-  },
-  "devDependencies": {
-    "@types/cors": "2.8.19",
-    "@types/express": "5.0.6",
-    "@types/node": "20.19.43",
-    "@types/pg": "8.23.1",
-    "@types/supertest": "7.2.1",
-    "pg": "8.23.1",
-    "prisma": "7.10.1",
-    "supertest": "7.3.2",
-    "tsx": "4.23.15",
-    "typescript": "5.9.3",
-    "vitest": "4.1.12"
-  }
+    "name": "bibliobingo-api",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "engines": {
+        "node": "22.x"
+    },
+    "scripts": {
+        "dev": "tsx watch src/dev.ts",
+        "build": "prisma generate",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run",
+        "prisma:generate": "prisma generate",
+        "prisma:validate": "prisma validate",
+        "prisma:deploy": "prisma migrate deploy",
+        "seed": "tsx prisma/seed.ts",
+        "migrate-data": "tsx scripts/migrate-data.ts",
+        "link-readings": "tsx scripts/link-readings.ts",
+        "refresh-bnf-summaries": "tsx scripts/refresh-bnf-summaries.ts",
+        "merge-authors": "tsx scripts/merge-authors.ts"
+    },
+    "dependencies": {
+        "@better-auth/expo": "1.7.22",
+        "@neondatabase/serverless": "1.2.0",
+        "@prisma/adapter-neon": "7.10.1",
+        "@prisma/client": "7.10.1",
+        "@sentry/node": "11.12.0",
+        "bcryptjs": "3.0.3",
+        "better-auth": "1.7.22",
+        "cors": "2.8.6",
+        "express": "5.3.0",
+        "fast-xml-parser": "5.12.1",
+        "resend": "6.38.0",
+        "zod": "4.6.7"
+    },
+    "devDependencies": {
+        "@types/cors": "2.8.19",
+        "@types/express": "5.0.6",
+        "@types/node": "20.19.43",
+        "@types/pg": "8.23.1",
+        "@types/supertest": "7.2.1",
+        "pg": "8.23.1",
+        "prisma": "7.10.1",
+        "supertest": "7.3.2",
+        "tsx": "4.23.15",
+        "typescript": "5.9.3",
+        "vitest": "4.1.12"
+    }
 }
