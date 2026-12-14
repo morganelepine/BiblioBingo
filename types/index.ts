@@ -76,7 +76,7 @@ export type BookEntry = {
     read_at?: string;
     theme_label?: string;
     theme_category?: ThemeCategory;
-    book?: { page_count: number | null } | null;
+    book?: { page_count: number | null; work_id?: string } | null;
 };
 
 export type UserBookStatus = "read" | "idea" | "reading";
@@ -118,7 +118,7 @@ export type UserBook = {
     page_total?: number | null;
     started_at?: string | null;
     /** The edition's length, when the book is in the catalogue. */
-    book?: { page_count: number | null } | null;
+    book?: { page_count: number | null; work_id?: string } | null;
     linked_cell_id?: string;
     created_at: string;
 };

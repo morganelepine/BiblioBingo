@@ -27,11 +27,10 @@ export function getLocalMonth(offset = 0): string {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}`;
 }
 
-/** "Décembre 2026", from YYYY-MM. */
-export function formatMonth(month: string): string {
+/** "Décembre", from YYYY-MM. */
+export function formatMonthName(month: string): string {
     const label = parseIsoDate(`${month}-01`).toLocaleDateString("fr-FR", {
         month: "long",
-        year: "numeric",
     });
     return label.charAt(0).toUpperCase() + label.slice(1);
 }

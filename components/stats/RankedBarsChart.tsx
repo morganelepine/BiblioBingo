@@ -50,6 +50,7 @@ export function RankedBarsChart({
                             ? `Voir moins de ${noun}`
                             : `Voir les ${hidden} autres ${noun}`
                     }
+                    expanded={expanded}
                     onPress={() => setExpanded((value) => !value)}
                     style={styles.toggle}
                 />

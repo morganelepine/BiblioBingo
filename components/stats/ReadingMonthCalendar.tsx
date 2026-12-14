@@ -10,7 +10,7 @@ import {
     Spacing,
 } from "../../constants/theme";
 import { useReadingMonth } from "../../hooks/reading/useReadingStreak";
-import { formatMonth, getLocalMonth, getLocalToday } from "../../lib/date";
+import { formatMonthName, getLocalMonth, getLocalToday } from "../../lib/date";
 import { pagesRead, plural } from "../../lib/plural";
 import { SectionCard } from "../ui/SectionCard";
 import { TabSwitcher } from "../ui/TabSwitcher";
@@ -38,8 +38,8 @@ export function ReadingMonthCalendar({ year: shownYear }: Readonly<Props>) {
     const [selected, setSelected] = useState<number | null>(null);
     const month = getLocalMonth(offset);
     const { data } = useReadingMonth(month);
-    // The year is already in the pills above: "Décembre" alone.
-    const monthName = formatMonth(month).split(" ")[0];
+    // The year is in the pills above.
+    const monthName = formatMonthName(month);
     const monthWord = monthName.toLowerCase();
 
     const [year, monthIndex] = month.split("-").map(Number);

@@ -1,7 +1,6 @@
-import { StyleSheet, Text, View } from "react-native";
-import { TrackBar } from "./TrackBar";
+import { BarRow } from "./BarRow";
 import { SectionCard } from "../ui/SectionCard";
-import { Colors, FontSize, FontWeight, Spacing } from "../../constants/theme";
+import { Colors } from "../../constants/theme";
 import { RatingCount } from "../../lib/stats";
 import { Hearts } from "../ui/Hearts";
 
@@ -19,43 +18,16 @@ export function RatingDistributionChart({ ratings }: Readonly<Props>) {
     return (
         <SectionCard label="Répartition par note">
             {ratings.map(({ rating, count }) => (
-                <View
+                <BarRow
                     key={rating}
-                    style={styles.row}
-                    accessible
-                    accessibilityLabel={`${rating} sur 5 : ${count} ${
-                        count < 2 ? "livre" : "livres"
-                    }`}
+                    label={`${rating} sur 5`}
+                    count={count}
+                    max={max}
+                    color={Colors.blockGreen}
                 >
-                    <View style={styles.heartsLabel}>
-                        <Hearts rating={rating} />
-                    </View>
-                    <TrackBar
-                        count={count}
-                        max={max}
-                        color={Colors.blockGreen}
-                    />
-                    <Text style={styles.count}>{count}</Text>
-                </View>
+                    <Hearts rating={rating} />
+                </BarRow>
             ))}
         </SectionCard>
     );
 }
-
-const styles = StyleSheet.create({
-    row: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: Spacing.xs,
-    },
-    heartsLabel: {
-        width: 92,
-    },
-    count: {
-        width: 24,
-        textAlign: "right",
-        fontSize: FontSize.caption,
-        fontWeight: FontWeight.bold,
-        color: Colors.inkSecondary,
-    },
-});

@@ -18,7 +18,9 @@ export function invalidateWorkReadings(
     { shared, patched }: { shared: boolean; patched?: QueryKey },
 ) {
     void queryClient.invalidateQueries({ queryKey: CATALOGUE_BOOK_QUERY_KEY });
-    void queryClient.invalidateQueries({ queryKey: READ_GENRES_QUERY_KEY });
+    void queryClient.invalidateQueries({
+        queryKey: [...READ_GENRES_QUERY_KEY, "me"],
+    });
     if (!shared) return;
     for (const queryKey of [
         BINGO_QUERY_KEY,

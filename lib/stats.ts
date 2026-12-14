@@ -24,12 +24,31 @@ export function readInYear<T extends { read_at?: string }>(
 
 type ReadBookLike = {
     read_at?: string;
+    book_title: string;
     book_rating?: number;
     book_author?: string;
     /** The reader's own count, set while it was in progress. */
     page_total?: number | null;
-    book?: { page_count: number | null } | null;
+    book?: { page_count: number | null; work_id?: string } | null;
 };
+
+const bookKey = (book: ReadBookLike) =>
+    book.book?.work_id ??
+    `${book.book_title.trim()}|${(book.book_author ?? "").trim()}`.toLowerCase();
+
+/** Each book once, even when on several cells or also in the library: the
+ * rated reading wins. Same rule as the genres, counted by work in the API. */
+export function uniqueBooks<T extends ReadBookLike>(books: T[]): T[] {
+    const byKey = new Map<string, T>();
+    for (const book of books) {
+        const key = bookKey(book);
+        const kept = byKey.get(key);
+        if (!kept || (!kept.book_rating && book.book_rating)) {
+            byKey.set(key, book);
+        }
+    }
+    return [...byKey.values()];
+}
 
 /** Every book the user has actually finished */
 export function normalizeReadBooks(
@@ -50,14 +69,10 @@ export function countPages(readBooks: ReadBookLike[]): number {
     );
 }
 
-/** Books read per calendar month of `year`, index 0 = January. */
-export function countBooksByMonth(
-    readBooks: ReadBookLike[],
-    year: number,
-): number[] {
+/** Books read per calendar month, index 0 = January: one year's books. */
+export function countBooksByMonth(readBooks: ReadBookLike[]): number[] {
     const counts = new Array(12).fill(0) as number[];
     for (const book of readBooks) {
-        if (getDateYear(book.read_at) !== year) continue;
         const month = getDateMonth(book.read_at);
         if (month === undefined) continue;
         counts[month] += 1;
@@ -131,4 +146,13 @@ export function countBingosCompletedInYear(
             .reduce((latest, date) => (date > latest ? date : latest), "");
         return yearOf(last || undefined) === year;
     }).length;
+}
+
+/** Badges earned during `year`. */
+export function countEarnedInYear(
+    badges: { earned_at: string }[] | undefined,
+    year: number,
+): number {
+    return (badges ?? []).filter((b) => getDateYear(b.earned_at) === year)
+        .length;
 }

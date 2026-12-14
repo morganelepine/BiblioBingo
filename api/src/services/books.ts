@@ -36,8 +36,8 @@ export async function listGridBooks(db: Db, userId: string, viewer: Viewer) {
             book_note: viewer === "owner",
             cover_url: true,
             read_at: true,
-            // The edition's length, for the pages read in the stats.
-            book: { select: { page_count: true } },
+            // The edition's length and its work, for the stats.
+            book: { select: { page_count: true, work_id: true } },
             user_bingo: { select: { title: true } },
             theme: { select: { label: true, category: true } },
         },
@@ -65,8 +65,9 @@ const userBookSelect = (viewer: Viewer) =>
         current_page: true,
         page_total: true,
         started_at: true,
-        // The edition's length, offered when the reader has no total yet.
-        book: { select: { page_count: true } },
+        // The edition's length, offered when the reader has no total yet;
+        // its work, so the stats count a book once.
+        book: { select: { page_count: true, work_id: true } },
         linked_cell_id: true,
         created_at: true,
     }) satisfies Prisma.UserBookSelect;
@@ -282,7 +283,10 @@ export function setReadingProgress(
                 userId,
                 today,
                 pagesRead(userBook, current_page, today),
-                { book_title: userBook.book_title, cover_url: userBook.cover_url },
+                {
+                    book_title: userBook.book_title,
+                    cover_url: userBook.cover_url,
+                },
             );
         }
         return tx.userBook.update({

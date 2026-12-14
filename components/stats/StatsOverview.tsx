@@ -3,8 +3,8 @@ import { Colors, Spacing } from "../../constants/theme";
 import { StatTile } from "../ui/StatTile";
 
 type Props = {
-    yearBookCount: number;
-    yearPageCount: number;
+    bookCount: number;
+    pageCount: number;
     gridBookCount: number;
     completedBingoCount: number;
     averageRating: number | undefined;
@@ -12,8 +12,8 @@ type Props = {
 };
 
 export function StatsOverview({
-    yearBookCount,
-    yearPageCount,
+    bookCount,
+    pageCount,
     gridBookCount,
     completedBingoCount,
     averageRating,
@@ -24,13 +24,13 @@ export function StatsOverview({
             <View style={styles.row}>
                 <StatTile
                     color={Colors.blockBlue}
-                    value={yearBookCount}
-                    label={yearBookCount < 2 ? "Livre\nlu" : "Livres\nlus"}
+                    value={bookCount}
+                    label={bookCount < 2 ? "Livre\nlu" : "Livres\nlus"}
                 />
                 <StatTile
                     color={Colors.blockYellow}
-                    value={yearPageCount.toLocaleString("fr-FR")}
-                    label={yearPageCount < 2 ? "Page\nlue" : "Pages\nlues"}
+                    value={pageCount.toLocaleString("fr-FR")}
+                    label={pageCount < 2 ? "Page\nlue" : "Pages\nlues"}
                 />
                 <StatTile
                     color={Colors.blockPink}

@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { SectionCard } from "../ui/SectionCard";
+import { plural } from "../../lib/plural";
 import {
     BorderRadius,
     Colors,
@@ -40,25 +41,22 @@ const MONTH_NAMES = [
 const MAX_BAR_HEIGHT = 96;
 
 type Props = {
-    year: number;
     /** Books read per month, index 0 = January — see `countBooksByMonth`. */
     counts: number[];
 };
 
-export function BooksByMonthChart({ year, counts }: Readonly<Props>) {
+export function BooksByMonthChart({ counts }: Readonly<Props>) {
     const max = Math.max(...counts, 1);
 
     return (
-        <SectionCard label={`Livres lus par mois`}>
+        <SectionCard label="Livres lus par mois">
             <View style={styles.chart}>
                 {counts.map((count, month) => (
                     <View
                         key={MONTH_NAMES[month]}
                         style={styles.column}
                         accessible
-                        accessibilityLabel={`${MONTH_NAMES[month]} : ${count} ${
-                            count < 2 ? "livre" : "livres"
-                        }`}
+                        accessibilityLabel={`${MONTH_NAMES[month]} : ${plural(count, "livre")}`}
                     >
                         {count > 0 && <Text style={styles.count}>{count}</Text>}
                         <View

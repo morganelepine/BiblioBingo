@@ -27,7 +27,7 @@ import { useMainBingo } from "../../hooks/bingos/useBingos";
 import { useBooksQuery } from "../../hooks/books/useBooks";
 import { useProfileQuery } from "../../hooks/profile/useProfile";
 import { useUserBooksQuery } from "../../hooks/books/useUserBooks";
-import { normalizeReadBooks } from "../../lib/stats";
+import { normalizeReadBooks, uniqueBooks } from "../../lib/stats";
 import { NotificationsSection } from "@/components/profile/settings/NotificationsSection";
 
 type Tab = "profile" | "badges" | "cards" | "settings";
@@ -70,7 +70,7 @@ function ProfileScreenContent() {
         return <LoadingIndicator />;
     }
 
-    const readBooks = normalizeReadBooks(books, userBooks);
+    const readBooks = uniqueBooks(normalizeReadBooks(books, userBooks));
 
     if (isProfileError) {
         return (

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { BooksByCategoryChart } from "./BooksByCategoryChart";
 import { BooksByMonthChart } from "./BooksByMonthChart";
 import { RatingDistributionChart } from "./RatingDistributionChart";
@@ -9,18 +9,20 @@ import { TopAuthorsChart } from "./TopAuthorsChart";
 import { TopGenresChart } from "./TopGenresChart";
 import { YearPills } from "./YearPills";
 import { EmptyState } from "../ui/EmptyState";
-import { getCurrentYear, getDateYear } from "../../lib/date";
+import { getCurrentYear } from "../../lib/date";
 import {
     averageBookRating,
     countBingosCompletedInYear,
     countBooksByCategory,
     countBooksByMonth,
     countBooksByRating,
+    countEarnedInYear,
     countPages,
     findTopAuthors,
     normalizeReadBooks,
     readInYear,
     statsYears,
+    uniqueBooks,
 } from "../../lib/stats";
 import type { Bingo, BookEntry, UserBadge, UserBook } from "../../types";
 
@@ -47,7 +49,8 @@ export function YearStats({
     const years = statsYears(allReadBooks);
     const [year, setYear] = useState(getCurrentYear);
 
-    const readBooks = readInYear(allReadBooks, year);
+    // Per year, like the genres: a book reread another year counts again.
+    const readBooks = uniqueBooks(readInYear(allReadBooks, year));
     const gridBooks = readInYear(books, year);
     const topAuthors = findTopAuthors(readBooks);
     const hasRead = readBooks.length > 0;
@@ -57,58 +60,46 @@ export function YearStats({
             <YearPills years={years} selected={year} onSelect={setYear} />
 
             <StatsOverview
-                yearBookCount={readBooks.length}
-                yearPageCount={countPages(readBooks)}
-                gridBookCount={gridBooks.length}
+                bookCount={readBooks.length}
+                pageCount={countPages(readBooks)}
+                gridBookCount={uniqueBooks(gridBooks).length}
                 completedBingoCount={countBingosCompletedInYear(bingos, year)}
                 averageRating={averageBookRating(readBooks)}
-                earnedBadgeCount={
-                    badges?.filter((b) => getDateYear(b.earned_at) === year)
-                        .length ?? 0
-                }
+                earnedBadgeCount={countEarnedInYear(badges, year)}
             />
 
             {hasRead ? (
-                <BooksByMonthChart
-                    year={year}
-                    counts={countBooksByMonth(readBooks, year)}
-                />
+                <BooksByMonthChart counts={countBooksByMonth(readBooks)} />
             ) : (
                 <EmptyState message={emptyMessage(year)} />
             )}
 
-            {/* Pages are logged before a book is finished. */}
-            {!friendId && (
-                <ReadingMonthCalendar key={`calendar-${year}`} year={year} />
-            )}
+            {/* Keyed by year: each block starts over (month shown, "voir plus"). */}
+            <Fragment key={year}>
+                {/* Pages are logged before a book is finished. */}
+                {!friendId && <ReadingMonthCalendar year={year} />}
 
-            {hasRead && (
-                <>
-                    <BooksByCategoryChart
-                        categories={countBooksByCategory(gridBooks)}
-                    />
-                    <RatingDistributionChart
-                        ratings={countBooksByRating(readBooks)}
-                    />
-                    <TopGenresChart
-                        key={`genres-${year}`}
-                        year={year}
-                        friendId={friendId}
-                    />
-                    {topAuthors.length === 1 && (
-                        <TopAuthorHighlight
-                            author={topAuthors[0].author}
-                            count={topAuthors[0].count}
+                {hasRead && (
+                    <>
+                        <TopGenresChart year={year} friendId={friendId} />
+                        {topAuthors.length === 1 && (
+                            <TopAuthorHighlight
+                                author={topAuthors[0].author}
+                                count={topAuthors[0].count}
+                            />
+                        )}
+                        {topAuthors.length > 1 && (
+                            <TopAuthorsChart authors={topAuthors} />
+                        )}
+                        <BooksByCategoryChart
+                            categories={countBooksByCategory(gridBooks)}
                         />
-                    )}
-                    {topAuthors.length > 1 && (
-                        <TopAuthorsChart
-                            key={`authors-${year}`}
-                            authors={topAuthors}
+                        <RatingDistributionChart
+                            ratings={countBooksByRating(readBooks)}
                         />
-                    )}
-                </>
-            )}
+                    </>
+                )}
+            </Fragment>
         </>
     );
 }

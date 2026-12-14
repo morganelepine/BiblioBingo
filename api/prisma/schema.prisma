@@ -503,6 +503,7 @@ model UserBook {
   updated_at     DateTime       @default(now()) @db.Timestamptz(6)
 
   @@index([book_id], map: "idx_user_books_book_id")
+  @@index([user_id, status], map: "idx_user_books_user_status")
   @@map("user_books")
 }
 
