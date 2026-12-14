@@ -3,7 +3,8 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { app } from "../src/app.js";
 import { prisma } from "../src/db/prisma.js";
-import { computeStreak, parseDay } from "../src/services/readingStreak.js";
+import { parseDay } from "../src/lib/day.js";
+import { computeStreak } from "../src/services/readingStreak.js";
 import {
     createSignedInUser,
     createTestCell,

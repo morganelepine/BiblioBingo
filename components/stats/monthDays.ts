@@ -1,3 +1,5 @@
+import { pagesRead } from "../../lib/plural";
+
 /** One day of the month shown in the stats, for the calendar and the chart. */
 export type MonthDay = {
     dayNumber: number;
@@ -18,15 +20,9 @@ export type MonthDaysViewProps = {
     onSelect: (dayNumber: number) => void;
 };
 
-export const plural = (count: number, word: string) =>
-    `${count} ${word}${count > 1 ? "s" : ""}`;
-
 // What a day's tap reveals: its pages, a check-in without any, or nothing.
 export function dayText({ pages, bookTitle }: MonthDay) {
     if (pages === undefined) return "pas de lecture enregistrée";
-    const read =
-        pages === 0
-            ? "lu, sans page notée"
-            : `${plural(pages, "page")} ${pages > 1 ? "lues" : "lue"}`;
+    const read = pages === 0 ? "lu, sans page notée" : pagesRead(pages);
     return bookTitle ? `${read} \n ${bookTitle}` : read;
 }

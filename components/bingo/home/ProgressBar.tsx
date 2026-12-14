@@ -52,9 +52,13 @@ const styles = StyleSheet.create({
         borderRadius: BorderRadius.full,
         backgroundColor: "rgba(0,0,0,0.12)",
         overflow: "hidden",
-        marginTop: Spacing.md,
     },
     trackFill: {
         borderRadius: BorderRadius.full,
     },
+});
+
+/** The gap a bingo card leaves above its bar. */
+export const progressBarStyles = StyleSheet.create({
+    inCard: { marginTop: Spacing.md },
 });

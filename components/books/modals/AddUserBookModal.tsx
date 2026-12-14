@@ -97,11 +97,21 @@ export function AddUserBookModal({
             Alert.alert("Titre requis", "Renseigne au moins le titre du livre");
             return;
         }
-        const pages = editsProgress ? progress.pages() : null;
+        const changed = editsProgress
+            ? progress.changed()
+            : { pages: false, startedAt: false };
+        const pages = changed.pages ? progress.pages() : null;
         if (pages && "error" in pages) {
             Alert.alert("Oups", pages.error);
             return;
         }
+        // Only what was changed: an unchanged page would log a reading day.
+        const progressChanges = {
+            ...(pages?.pages ?? {}),
+            ...(changed.startedAt && {
+                started_at: progress.startedAt.toISOString(),
+            }),
+        };
 
         try {
             if (finishing) {
@@ -147,11 +157,10 @@ export function AddUserBookModal({
                               : undefined,
                   });
 
-            if (editsProgress) {
+            if (Object.keys(progressChanges).length > 0) {
                 await setProgress.mutateAsync({
                     id: saved.id,
-                    ...(pages && "pages" in pages ? pages.pages : {}),
-                    started_at: progress.startedAt.toISOString(),
+                    ...progressChanges,
                 });
             }
 

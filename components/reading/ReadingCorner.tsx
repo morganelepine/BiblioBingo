@@ -2,7 +2,10 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { BorderRadius, Colors, FontSize, Spacing } from "../../constants/theme";
 import { useOpenBookPage } from "../../hooks/books/useOpenBookPage";
-import { useUserBooksQuery } from "../../hooks/books/useUserBooks";
+import {
+    useCurrentReading,
+    useUserBooksQuery,
+} from "../../hooks/books/useUserBooks";
 import type { UserBook } from "../../types";
 import {
     AddUserBookModal,
@@ -32,7 +35,7 @@ export function ReadingCorner() {
     const [showingActions, setShowingActions] = useState(false);
     const [trackingPage, setTrackingPage] = useState<UserBook | null>(null);
 
-    const reading = userBooks?.find((book) => book.status === "reading");
+    const { data: reading } = useCurrentReading();
     const ideas = userBooks?.filter((book) => book.status === "idea") ?? [];
 
     // Catalogue books open their page; free-text ones the detail modal.

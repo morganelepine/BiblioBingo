@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import {
     BorderRadius,
@@ -11,15 +11,11 @@ import {
 } from "../../constants/theme";
 import { useReadingMonth } from "../../hooks/reading/useReadingStreak";
 import { formatMonth, getLocalMonth, getLocalToday } from "../../lib/date";
+import { pagesRead, plural } from "../../lib/plural";
 import { SectionCard } from "../ui/SectionCard";
 import { TabSwitcher } from "../ui/TabSwitcher";
 import { MonthBarChart } from "./MonthBarChart";
-import {
-    dayText,
-    type MonthDay,
-    type MonthDaysViewProps,
-    plural,
-} from "./monthDays";
+import { dayText, type MonthDay, type MonthDaysViewProps } from "./monthDays";
 import { PeriodNav } from "./PeriodNav";
 
 const WEEKDAYS = ["L", "M", "M", "J", "V", "S", "D"];
@@ -38,23 +34,27 @@ export function ReadingMonthCalendar() {
     const monthName = formatMonth(month);
     const monthWord = monthName.split(" ")[0].toLowerCase();
 
-    const logByDay = new Map(data?.days.map((d) => [d.day, d]));
     const [year, monthIndex] = month.split("-").map(Number);
-    const dayCount = new Date(year, monthIndex, 0).getDate();
     const today = getLocalToday();
-    const days: MonthDay[] = Array.from({ length: dayCount }, (_, i) => {
-        const key = `${month}-${String(i + 1).padStart(2, "0")}`;
-        return {
-            dayNumber: i + 1,
-            label: `${i + 1} ${monthWord}`,
-            pages: logByDay.get(key)?.pages,
-            bookTitle: logByDay.get(key)?.book_title ?? null,
-            coverUrl: logByDay.get(key)?.cover_url ?? null,
-            isToday: key === today,
-            // YYYY-MM-DD strings sort as dates.
-            isFuture: key > today,
-        };
-    });
+    // Rebuilt only when the month or its log changes, not on each tap.
+    const days = useMemo<MonthDay[]>(() => {
+        const logByDay = new Map(data?.days.map((d) => [d.day, d]));
+        const dayCount = new Date(year, monthIndex, 0).getDate();
+        return Array.from({ length: dayCount }, (_, i) => {
+            const key = `${month}-${String(i + 1).padStart(2, "0")}`;
+            const log = logByDay.get(key);
+            return {
+                dayNumber: i + 1,
+                label: `${i + 1} ${monthWord}`,
+                pages: log?.pages,
+                bookTitle: log?.book_title ?? null,
+                coverUrl: log?.cover_url ?? null,
+                isToday: key === today,
+                // YYYY-MM-DD strings sort as dates.
+                isFuture: key > today,
+            };
+        });
+    }, [data, month, monthWord, year, monthIndex, today]);
     const monthPages = data?.pages ?? 0;
     const selectedDay = selected === null ? null : days[selected - 1];
 
@@ -118,9 +118,10 @@ export function ReadingMonthCalendar() {
             <Text style={styles.total} accessibilityLiveRegion="polite">
                 {selectedDay
                     ? `${selectedDay.label} : ${dayText(selectedDay)}`
-                    : `${plural(monthPages, "page")} ${
-                          monthPages > 1 ? "lues" : "lue"
-                      } sur ${plural(data?.days.length ?? 0, "jour")} de lecture`}
+                    : `${pagesRead(monthPages)} sur ${plural(
+                          data?.days.length ?? 0,
+                          "jour",
+                      )} de lecture`}
             </Text>
         </SectionCard>
     );

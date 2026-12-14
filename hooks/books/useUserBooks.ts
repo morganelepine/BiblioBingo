@@ -13,7 +13,7 @@ import {
     READING_STREAK_QUERY_KEY,
     USER_BOOKS_QUERY_KEY,
 } from "../../query/keys";
-import { getLocalToday } from "../../lib/date";
+import { getLocalMonth, getLocalToday } from "../../lib/date";
 import { invalidateWorkReadings } from "../../query/workReadings";
 
 export { USER_BOOKS_QUERY_KEY };
@@ -107,11 +107,7 @@ export function useUpdateUserBook() {
         mutationFn: ({ id, ...book }: UpdateUserBookInput) =>
             api<UserBook>("PATCH", `/user-books/${id}`, book),
         onSuccess: (data) => {
-            queryClient.setQueryData<UserBook[]>(
-                USER_BOOKS_QUERY_KEY,
-                (current) =>
-                    current?.map((book) => (book.id === data.id ? data : book)),
-            );
+            replaceUserBook(queryClient, data);
             invalidateAfter(queryClient, data);
         },
     });
@@ -156,13 +152,17 @@ export function useSetReadingStatus() {
                 `/user-books/${id}/${start ? "start" : "set-aside"}`,
             ),
         onSuccess: (data) => {
-            queryClient.setQueryData<UserBook[]>(
-                USER_BOOKS_QUERY_KEY,
-                (current) => current?.map((book) => withStatus(book, data)),
-            );
+            replaceUserBook(queryClient, data);
             invalidateWorkReadings(queryClient, { shared: false });
         },
     });
+}
+
+/** Puts the server's copy of a book in the cached library. */
+function replaceUserBook(queryClient: QueryClient, changed: UserBook) {
+    queryClient.setQueryData<UserBook[]>(USER_BOOKS_QUERY_KEY, (current) =>
+        current?.map((book) => withStatus(book, changed)),
+    );
 }
 
 function withStatus(book: UserBook, changed: UserBook): UserBook {
@@ -195,14 +195,11 @@ export function useSetReadingProgress() {
                 }),
             }),
         onSuccess: (data) => {
-            queryClient.setQueryData<UserBook[]>(
-                USER_BOOKS_QUERY_KEY,
-                (current) =>
-                    current?.map((book) => (book.id === data.id ? data : book)),
-            );
+            replaceUserBook(queryClient, data);
             invalidateWorkReadings(queryClient, { shared: false });
+            // Only today's log changed: this month, and the streak.
             for (const queryKey of [
-                READING_MONTH_QUERY_KEY,
+                [...READING_MONTH_QUERY_KEY, getLocalMonth()],
                 READING_STREAK_QUERY_KEY,
             ]) {
                 void queryClient.invalidateQueries({ queryKey });
@@ -226,11 +223,7 @@ export function useFinishUserBook() {
         mutationFn: ({ id, ...review }: FinishUserBookInput) =>
             api<UserBook>("POST", `/user-books/${id}/finish`, review),
         onSuccess: (data) => {
-            queryClient.setQueryData<UserBook[]>(
-                USER_BOOKS_QUERY_KEY,
-                (current) =>
-                    current?.map((book) => (book.id === data.id ? data : book)),
-            );
+            replaceUserBook(queryClient, data);
             invalidateAfter(queryClient, data);
         },
     });

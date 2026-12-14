@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ReadingProgress } from "../../types";
 
 // SMALLINT columns, as the API checks.
@@ -16,18 +16,36 @@ export function useReadingProgressFields() {
     const [total, setTotal] = useState("");
     const [startedAt, setStartedAt] = useState(new Date());
     const [showStartPicker, setShowStartPicker] = useState(false);
+    // The values the fields opened with, to save only what was changed.
+    const initial = useRef({ current: "", total: "", startedAt: "" });
 
     // Without a total of its own, the edition's length is offered.
     function reset(reading: ReadingProgress | null | undefined) {
-        setCurrent(reading?.current_page?.toString() ?? "");
-        setTotal(
-            (reading?.page_total ?? reading?.book?.page_count)?.toString() ??
-                "",
-        );
-        setStartedAt(
-            reading?.started_at ? new Date(reading.started_at) : new Date(),
-        );
+        const values = {
+            current: reading?.current_page?.toString() ?? "",
+            total:
+                (
+                    reading?.page_total ?? reading?.book?.page_count
+                )?.toString() ?? "",
+            startedAt: reading?.started_at ?? new Date().toISOString(),
+        };
+        initial.current = values;
+        setCurrent(values.current);
+        setTotal(values.total);
+        setStartedAt(new Date(values.startedAt));
         setShowStartPicker(false);
+    }
+
+    /** Which parts the reader changed since the fields opened. */
+    function changed() {
+        return {
+            pages:
+                current !== initial.current.current ||
+                total !== initial.current.total,
+            startedAt:
+                startedAt.toISOString() !==
+                new Date(initial.current.startedAt).toISOString(),
+        };
     }
 
     /** The pages to save, null when none is typed, or an error to show. */
@@ -57,6 +75,7 @@ export function useReadingProgressFields() {
         showStartPicker,
         setShowStartPicker,
         reset,
+        changed,
         pages,
     };
 }

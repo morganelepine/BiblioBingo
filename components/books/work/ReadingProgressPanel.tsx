@@ -19,6 +19,7 @@ type Props = {
 export function ReadingProgressPanel({ reading }: Readonly<Props>) {
     const { current_page: current, page_total: total, started_at } = reading;
     const pages = total ? `${current} pages sur ${total}` : `Page ${current}`;
+    const percent = total ? Math.round((current / total) * 100) : null;
     const started = started_at
         ? `Commencé le ${formatLongDate(started_at)}`
         : "Date de début inconnue";
@@ -28,7 +29,7 @@ export function ReadingProgressPanel({ reading }: Readonly<Props>) {
             {total ? (
                 <View style={styles.progress}>
                     <Text style={styles.percent} accessibilityElementsHidden>
-                        {Math.round((current / total) * 100)} %
+                        {percent} %
                     </Text>
                     <ProgressBar
                         completed={current}
@@ -36,7 +37,7 @@ export function ReadingProgressPanel({ reading }: Readonly<Props>) {
                         color={Colors.primary}
                         backgroundColor={Colors.hairline}
                         style={styles.bar}
-                        accessibilityLabel={`${pages}, ${Math.round((current / total) * 100)} %`}
+                        accessibilityLabel={`${pages}, ${percent} %`}
                     />
                 </View>
             ) : null}
@@ -49,8 +50,7 @@ export function ReadingProgressPanel({ reading }: Readonly<Props>) {
 const styles = StyleSheet.create({
     panel: { gap: Spacing.xs },
     progress: { flexDirection: "row", alignItems: "center", gap: Spacing.sm },
-    // The bar's own top margin is for the bingo cards.
-    bar: { flex: 1, marginTop: 0 },
+    bar: { flex: 1 },
     percent: {
         fontFamily: FontFamily.mono,
         fontSize: FontSize.bodySm,

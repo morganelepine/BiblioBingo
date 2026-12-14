@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { assertCurrentDay, parseDay } from "../services/readingStreak.js";
+import { assertCurrentDay, parseDay } from "../lib/day.js";
 
 export const optionalText = (max: number) =>
     z

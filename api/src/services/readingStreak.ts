@@ -1,24 +1,8 @@
 import type { Db } from "../db/prisma.js";
 import type { Prisma } from "../generated/prisma/client.js";
-import { HttpError } from "../lib/httpError.js";
-
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { DAY_MS, parseDay } from "../lib/day.js";
 // The longest streak looked back on: enough for a year of daily reading.
 const LOOKBACK_DAYS = 400;
-
-// `day` is the client's local date, as YYYY-MM-DD, read as midnight UTC.
-export function parseDay(day: string): Date {
-    return new Date(`${day}T00:00:00.000Z`);
-}
-
-// Every time zone's "today" is within a day of UTC's: anything further is a
-// backfill or a wrong clock.
-export function assertCurrentDay(day: Date, now = new Date()): void {
-    const utcToday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-    if (Math.abs(day.getTime() - utcToday) > DAY_MS) {
-        throw new HttpError(400, "Day out of range");
-    }
-}
 
 // `days` newest first, no later than today; `best` is over those days only.
 // The current streak is still alive when the reader

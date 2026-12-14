@@ -11,7 +11,7 @@ import {
 import { useSeason } from "../../../lib/season";
 import { Bingo } from "../../../types";
 import { CardHeader } from "./CardHeader";
-import { ProgressBar } from "./ProgressBar";
+import { ProgressBar, progressBarStyles } from "./ProgressBar";
 import { CardCaption } from "./CardCaption";
 
 type Props = {
@@ -63,6 +63,7 @@ export function GlobalBingoCard({ mainBingo, onPress }: Readonly<Props>) {
                 total={total}
                 color={Colors.inverseInk}
                 backgroundColor="rgba(255,255,255,0.2)"
+                style={progressBarStyles.inCard}
             />
 
             <CardCaption

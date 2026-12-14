@@ -3,7 +3,7 @@ import { BorderRadius, Colors, Spacing } from "../../../constants/theme";
 import { getDaysUntil } from "../../../lib/date";
 import { Bingo } from "../../../types";
 import { CardHeader } from "./CardHeader";
-import { ProgressBar } from "./ProgressBar";
+import { ProgressBar, progressBarStyles } from "./ProgressBar";
 import { CardCaption } from "./CardCaption";
 import { PillBadge } from "../../ui/PillBadge";
 
@@ -63,6 +63,7 @@ export function BingoCard({ bingo, onPress, accent }: Readonly<Props>) {
                     total={total}
                     color={Colors.primary}
                     backgroundColor="rgba(0,0,0,0.12)"
+                    style={progressBarStyles.inCard}
                 />
             )}
 

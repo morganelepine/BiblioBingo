@@ -10,6 +10,7 @@ import {
     writeSuggestion,
 } from "./cells.js";
 import { refreshDefaultBook } from "./bookCatalogue.js";
+import { DAY_MS } from "../lib/day.js";
 import { logPages } from "./readingStreak.js";
 import { shareWorkReview, withWorkReview, workIdOf } from "./workReview.js";
 
@@ -233,14 +234,10 @@ export function finishUserBook(
 }
 
 export type Progress = {
-    current_page?: number;
-    page_total?: number | null;
+    /** The reader's local day comes with the page: it logs the pages read. */
+    page?: { current_page: number; page_total?: number | null; today: Date };
     started_at?: Date;
-    /** The reader's local day, required with current_page: it logs the pages. */
-    today?: Date;
 };
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Pages read since the last note. The first note of a book started days ago
 // only sets where the reader is: those pages weren't all read today.
@@ -265,27 +262,28 @@ export function setReadingProgress(
     db: Db,
     userId: string,
     id: string,
-    { current_page, page_total, started_at, today }: Progress,
+    { page, started_at }: Progress,
 ) {
     return db.$transaction(async (tx) => {
         const userBook = await ownUserBookIn(tx, userId, id, "reading");
         const pages: Prisma.UserBookUpdateInput = {};
-        if (current_page !== undefined) {
+        if (page) {
+            const { current_page, today } = page;
             const total =
-                page_total ??
+                page.page_total ??
                 userBook.page_total ??
                 (await editionPageCount(tx, userBook.book_id));
             if (total != null && current_page > total) {
                 throw new HttpError(400, "current_page is past page_total");
             }
             Object.assign(pages, { current_page, page_total: total });
-            if (today) {
-                const read = pagesRead(userBook, current_page, today);
-                await logPages(tx, userId, today, read, {
-                    book_title: userBook.book_title,
-                    cover_url: userBook.cover_url,
-                });
-            }
+            await logPages(
+                tx,
+                userId,
+                today,
+                pagesRead(userBook, current_page, today),
+                { book_title: userBook.book_title, cover_url: userBook.cover_url },
+            );
         }
         return tx.userBook.update({
             where: { id },

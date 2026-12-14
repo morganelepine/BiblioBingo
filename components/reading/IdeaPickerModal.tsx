@@ -1,8 +1,9 @@
 import { ScrollView, StyleSheet, Text } from "react-native";
-import { Colors, FontSize, FontWeight, Spacing } from "../../constants/theme";
+import { Spacing } from "../../constants/theme";
 import { useReadingStatusActions } from "../../hooks/books/useReadingStatusActions";
 import type { UserBook } from "../../types";
 import { BookCard } from "../books/BookCard";
+import { formStyles } from "../ui/formStyles";
 import { ModalSheet } from "../ui/ModalSheet";
 
 type Props = {
@@ -18,7 +19,7 @@ export function IdeaPickerModal({ visible, ideas, onClose }: Readonly<Props>) {
     return (
         <ModalSheet visible={visible} onClose={onClose}>
             <ScrollView contentContainerStyle={styles.content}>
-                <Text style={styles.title} accessibilityRole="header">
+                <Text style={formStyles.sheetTitle} accessibilityRole="header">
                     Quelle idée commences-tu&nbsp;?
                 </Text>
                 {ideas.map((idea) => (
@@ -35,10 +36,4 @@ export function IdeaPickerModal({ visible, ideas, onClose }: Readonly<Props>) {
 
 const styles = StyleSheet.create({
     content: { padding: Spacing.lg, gap: Spacing.xs },
-    title: {
-        fontSize: FontSize.bodyLg,
-        fontWeight: FontWeight.bold,
-        color: Colors.ink,
-        marginBottom: Spacing.xs,
-    },
 });

@@ -130,10 +130,18 @@ const progress = z
         (body) => body.current_page !== undefined || body.started_at,
         "Nothing to update",
     )
-    .refine(
-        (body) => body.current_page === undefined || body.today,
-        "today is required with current_page",
-    );
+    // The page and the reader's day travel together to the service.
+    .transform(({ current_page, page_total, today, started_at }, ctx) => {
+        if (current_page === undefined) return { started_at };
+        if (!today) {
+            ctx.addIssue({
+                code: "custom",
+                message: "today is required with current_page",
+            });
+            return z.NEVER;
+        }
+        return { started_at, page: { current_page, page_total, today } };
+    });
 
 bookRoutes.put("/user-books/:id/progress", requireAuth, async (req, res) => {
     const { id } = uuidParam.parse(req.params);

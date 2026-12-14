@@ -3,6 +3,7 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Colors, Spacing } from "../../../constants/theme";
 import { countReadingDays, formatNumericDate } from "../../../lib/date";
+import { plural } from "../../../lib/plural";
 import type { BookPage, UserBookStatus } from "../../../types";
 import { DetailRow } from "../../ui/DetailRow";
 import { ReadingActions, type ReadingRef } from "./ReadingActions";
@@ -35,7 +36,7 @@ function durationTiles(startedAt?: string | null, readAt?: string | null) {
     return [
         {
             label: "Lu en",
-            value: `${days} jour${days > 1 ? "s" : ""}`,
+            value: plural(days, "jour"),
             color: Colors.blockBlue,
         },
     ];
