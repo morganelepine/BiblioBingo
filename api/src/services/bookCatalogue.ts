@@ -212,20 +212,31 @@ function hitEntry(hit: SearchHit): CatalogueEntry {
     };
 }
 
-// Title or author substring. A UNION (not OR + EXISTS) lets each branch use its
-// trigram index on search_key(...) instead of scanning every work.
+// Shorter words can't use the trigram indexes, and say little about the book.
+const MIN_LOCAL_WORD = 3;
+
+// The works whose title or authors contain this text. A UNION (not OR + EXISTS)
+// lets each branch use its trigram index on search_key(...) instead of scanning
+// every work; search_key (lower + unaccent) matches the indexes' expression.
+function worksContaining(text: string) {
+    const pattern = `%${text.replace(/[\\%_]/g, String.raw`\$&`)}%`;
+    return Prisma.sql`w.id IN (
+        SELECT id FROM works WHERE search_key(title) LIKE search_key(${pattern})
+        UNION
+        SELECT wa.work_id FROM work_authors wa
+        JOIN authors a ON a.id = wa.author_id
+        WHERE search_key(a.name) LIKE search_key(${pattern}))`;
+}
+
+// Every typed word, in any order, in the title or the authors: "noël meurtre"
+// finds "Toutes les fêtes de Noël commencent par un meurtre". A query made only
+// of short or common words is looked for as a whole.
 async function searchLocal(db: Db, query: string): Promise<CatalogueEntry[]> {
-    const escaped = query.replace(/[\\%_]/g, String.raw`\$&`);
-    const pattern = `%${escaped}%`;
-    // search_key (lower + unaccent) matches the trigram indexes' expression.
+    const typed = words(query).filter((word) => word.length >= MIN_LOCAL_WORD);
+    const conditions = (typed.length ? typed : [query]).map(worksContaining);
     const rows = await db.$queryRaw<{ id: string }[]>`
         SELECT w.id FROM works w
-        WHERE w.id IN (
-            SELECT id FROM works WHERE search_key(title) LIKE search_key(${pattern})
-            UNION
-            SELECT wa.work_id FROM work_authors wa
-            JOIN authors a ON a.id = wa.author_id
-            WHERE search_key(a.name) LIKE search_key(${pattern}))
+        WHERE ${Prisma.join(conditions, " AND ")}
         ORDER BY similarity(search_key(w.title), search_key(${query})) DESC
         LIMIT ${LOCAL_RESULTS}`;
     const works = await db.work.findMany({
