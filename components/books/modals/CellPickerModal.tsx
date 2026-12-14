@@ -57,11 +57,15 @@ export function CellPickerModal({
     isFlashback = false,
 }: Readonly<Props>) {
     const { data: allBingos } = useBingosQuery();
-    const bingos = isFlashback
+    const datedBingos = isFlashback
         ? allBingos?.filter((b) => isFlashbackTarget(b, bookReadAt))
         : allBingos
               ?.filter((b) => !isBingoExpired(b.valid_until))
               .filter((b) => isBingoEligibleForBookDate(b, bookReadAt));
+    // A grid with no usable case would only be a dead-end extra tap
+    const bingos = datedBingos?.filter((b) =>
+        b.cells.some((cell) => isCellAvailable(cell, isReco)),
+    );
     const [selectedBingoId, setSelectedBingoId] = useState<string | null>(null);
     // Skips the grid-selection step entirely when there's only one to pick from
     const onlyBingoId = bingos?.length === 1 ? bingos[0].id : undefined;
@@ -81,6 +85,10 @@ export function CellPickerModal({
     );
 
     const noBingosAvailable = !selectedBingo && bingos?.length === 0;
+    const emptyMessage = getEmptyMessage(
+        !!bookReadAt && datedBingos?.length === 0,
+        isReco,
+    );
 
     const subheadingText = getSubheadingText(selectedBingo, itemLabel, isReco);
 
@@ -94,9 +102,10 @@ export function CellPickerModal({
                 contentContainerStyle={styles.listContent}
                 showsVerticalScrollIndicator={false}
             >
-                {renderEmptyMessage(noBingosAvailable)}
+                {noBingosAvailable && (
+                    <Text style={styles.emptyText}>{emptyMessage}</Text>
+                )}
                 {renderBingoList(selectedBingo, bingos, setSelectedBingoId)}
-                {renderNoCellsMessage(selectedBingo, availableCells, isReco)}
                 {renderCellList(
                     selectedBingo,
                     availableCells,
@@ -169,14 +178,13 @@ function renderBackButton(
     );
 }
 
-function renderEmptyMessage(noBingosAvailable: boolean) {
-    if (!noBingosAvailable) return null;
-    return (
-        <Text style={styles.emptyText}>
-            Ce livre ne peut être placé dans aucune grille en cours en raison de
-            sa date de lecture antérieure.
-        </Text>
-    );
+function getEmptyMessage(excludedByDate: boolean, isReco: boolean): string {
+    if (excludedByDate) {
+        return "Ce livre ne peut être placé dans aucune grille en cours en raison de sa date de lecture antérieure.";
+    }
+    return isReco
+        ? "Aucune case de tes grilles en cours ne propose de recommandation pour l'instant."
+        : "Toutes tes grilles en cours sont complètes, il n'y a plus de case libre.";
 }
 
 function renderBingoList(
@@ -201,18 +209,6 @@ function renderBingoList(
             />
         </TouchableOpacity>
     ));
-}
-
-function renderNoCellsMessage(
-    selectedBingo: any,
-    availableCells: BingoCell[],
-    isReco: boolean,
-) {
-    if (!selectedBingo || availableCells.length > 0) return null;
-    const message = isReco
-        ? "Aucune case de cette grille ne propose de recommandation pour l'instant."
-        : "Aucune case libre dans cette grille.";
-    return <Text style={styles.emptyText}>{message}</Text>;
 }
 
 function renderCellList(

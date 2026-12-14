@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect } from "react";
 import { AppAlert } from "../../lib/appAlert";
+import { isBingoComplete } from "../../lib/bingo";
 import { getDaysUntil } from "../../lib/date";
 import { Bingo } from "../../types";
 
@@ -44,17 +45,18 @@ async function maybeAlert(bingo: Bingo, threshold: Threshold) {
 }
 
 /**
- * Shows a one-off native alert the first time a thematic bingo crosses under
- * one month, then again the first time it crosses under one week, before it
- * expires. Each threshold is only ever shown once per grid (tracked in
- * AsyncStorage), so re-opening the app doesn't repeat it.
+ * Shows a one-off native alert the first time a thematic bingo crosses under one month,
+ * then again the first time it crosses under one week, before it expires, unless the grid is already complete.
+ * Each threshold is only ever shown once per grid (tracked in AsyncStorage),
+ * so re-opening the app doesn't repeat it.
  */
 export function useThematicExpiryAlerts(bingos: Bingo[] | undefined) {
     useEffect(() => {
         if (!bingos) return;
 
         const thematicBingos = bingos.filter(
-            (b) => b.kind === "thematic" && b.valid_until,
+            (b) =>
+                b.kind === "thematic" && b.valid_until && !isBingoComplete(b),
         );
 
         thematicBingos.forEach((bingo) => {

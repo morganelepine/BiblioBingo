@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
         borderRadius: BorderRadius.lg,
         paddingHorizontal: Spacing.lg,
         paddingTop: Spacing.xl,
-        paddingBottom: Spacing.lg,
+        paddingBottom: Spacing.base,
         gap: Spacing.sm,
     },
     // A full-width row: an absolute child isn't centred by alignSelf.

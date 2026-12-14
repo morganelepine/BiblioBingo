@@ -41,7 +41,7 @@ export function CurrentReadingCard({ reading, onPress }: Readonly<Props>) {
         >
             <CoverThumb uri={reading.cover_url ?? null} />
             <View style={styles.bookText}>
-                <Text style={styles.title} numberOfLines={2}>
+                <Text style={styles.title} numberOfLines={3}>
                     {reading.book_title}
                 </Text>
                 {current != null && (

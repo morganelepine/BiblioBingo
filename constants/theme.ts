@@ -125,6 +125,7 @@ export const Spacing = {
     xs: 8,
     sm: 12,
     md: 16,
+    base: 20,
     lg: 24,
     xl: 32,
     xxl: 48,
