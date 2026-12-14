@@ -2,11 +2,11 @@ import { StyleSheet, Text, View } from "react-native";
 import {
     BorderRadius,
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
 } from "../../constants/theme";
+import { PillBadge, pillBadgeStyles } from "../ui/PillBadge";
 
 type Props = {
     eyebrow: string;
@@ -32,14 +32,11 @@ export function HighlightedBook({
             accessible
             accessibilityLabel={`${eyebrow} : ${title}${author ? `, de ${author}` : ""}`}
         >
-            <View
-                style={[
-                    styles.eyebrow,
-                    inverse ? styles.eyebrowInverse : styles.eyebrowDefault,
-                ]}
-            >
-                <Text style={[styles.eyebrowText, ink]}>{eyebrow}</Text>
-            </View>
+            <PillBadge
+                label={eyebrow}
+                tone={inverse ? "onDark" : "onLight"}
+                style={pillBadgeStyles.leading}
+            />
             <Text style={[styles.title, ink]}>{title}</Text>
             {author ? (
                 <Text style={[styles.author, ink]}>de {author}</Text>
@@ -53,22 +50,6 @@ const styles = StyleSheet.create({
         borderRadius: BorderRadius.md,
         padding: Spacing.md,
         marginBottom: Spacing.md,
-    },
-    eyebrow: {
-        borderRadius: BorderRadius.pill,
-        paddingHorizontal: Spacing.xs,
-        paddingVertical: 3,
-        alignSelf: "flex-start",
-        marginBottom: Spacing.sm,
-    },
-    eyebrowInverse: { backgroundColor: "rgba(255,255,255,0.15)" },
-    eyebrowDefault: { backgroundColor: "rgba(0,0,0,0.08)" },
-    eyebrowText: {
-        fontFamily: FontFamily.mono,
-        fontSize: FontSize.caption,
-        fontWeight: FontWeight.bold,
-        letterSpacing: 1.2,
-        textTransform: "uppercase",
     },
     title: {
         fontSize: FontSize.body,

@@ -41,6 +41,9 @@ export const Colors = {
     semanticSuccess: "#1EA64A",
     semanticError: "#CC0000",
     overlayScrim: "#000000",
+    // Tints laid over a coloured block (badges).
+    tintOnDark: "rgba(255,255,255,0.15)",
+    tintOnLight: "rgba(0,0,0,0.08)",
 
     // Christmas
     christmasGreen: "#086651",

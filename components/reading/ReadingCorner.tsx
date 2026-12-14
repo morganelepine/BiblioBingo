@@ -1,20 +1,16 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { BorderRadius, Colors, FontSize, Spacing } from "../../constants/theme";
+import { Colors, FontSize, Spacing } from "../../constants/theme";
 import { useOpenBookPage } from "../../hooks/books/useOpenBookPage";
 import {
     useCurrentReading,
     useUserBooksQuery,
 } from "../../hooks/books/useUserBooks";
 import type { UserBook } from "../../types";
-import {
-    AddUserBookModal,
-    type AddUserBookConfig,
-} from "../books/modals/AddUserBookModal";
-import { ApplyUserBookModal } from "../books/modals/ApplyUserBookModal";
-import { UserBookDetailModal } from "../books/modals/UserBookDetailModal";
+import { useReadingStatusActions } from "../../hooks/books/useReadingStatusActions";
+import { useUserBookModals } from "../books/modals/useUserBookModals";
 import { ActionSheet } from "../ui/ActionSheet";
-import { PillBadge } from "../ui/PillBadge";
+import { LegendCard } from "../ui/LegendCard";
 import { PillButton } from "../ui/PillButton";
 import { CurrentReadingCard } from "./CurrentReadingCard";
 import { IdeaPickerModal } from "./IdeaPickerModal";
@@ -28,9 +24,8 @@ import { ReadingProgressModal } from "./ReadingProgressModal";
 export function ReadingCorner() {
     const { data: userBooks } = useUserBooksQuery();
     const openBookPage = useOpenBookPage();
-    const [bookForm, setBookForm] = useState<AddUserBookConfig | null>(null);
-    const [assigning, setAssigning] = useState<UserBook | null>(null);
-    const [detail, setDetail] = useState<UserBook | null>(null);
+    const userBookModals = useUserBookModals();
+    const readingStatus = useReadingStatusActions();
     const [pickingIdea, setPickingIdea] = useState(false);
     const [showingActions, setShowingActions] = useState(false);
     const [trackingPage, setTrackingPage] = useState<UserBook | null>(null);
@@ -40,21 +35,11 @@ export function ReadingCorner() {
 
     // Catalogue books open their page; free-text ones the detail modal.
     function openReading(book: UserBook) {
-        if (!openBookPage(book.book_id)) setDetail(book);
+        if (!openBookPage(book.book_id)) userBookModals.showDetail(book);
     }
 
     return (
-        <View style={styles.card}>
-            {/* Astride the top border, centred: a full-width row, since an
-                absolute child isn't centred by alignSelf. */}
-            <View style={styles.labelRow}>
-                <PillBadge
-                    label="Ma lecture du moment"
-                    header
-                    style={styles.label}
-                />
-            </View>
-
+        <LegendCard label="Ma lecture du moment" style={styles.card}>
             {reading ? (
                 <>
                     <CurrentReadingCard
@@ -79,7 +64,7 @@ export function ReadingCorner() {
                             icon="search-outline"
                             variant={ideas.length > 0 ? "outline" : "filled"}
                             onPress={() =>
-                                setBookForm({
+                                userBookModals.showForm({
                                     status: "reading",
                                     userBook: null,
                                 })
@@ -100,15 +85,13 @@ export function ReadingCorner() {
                             icon: "bookmark-outline",
                             onPress: () => setTrackingPage(reading),
                         },
-                        {
-                            label: "Je l'ai fini",
-                            icon: "checkmark",
-                            onPress: () =>
-                                setBookForm({
+                        ...readingStatus.actionsFor(reading, {
+                            onFinish: () =>
+                                userBookModals.showForm({
                                     status: "read",
                                     userBook: reading,
                                 }),
-                        },
+                        }),
                         {
                             label: "Voir la fiche",
                             icon: "book-outline",
@@ -126,64 +109,13 @@ export function ReadingCorner() {
                 ideas={ideas}
                 onClose={() => setPickingIdea(false)}
             />
-            <UserBookDetailModal
-                userBook={detail}
-                onClose={() => setDetail(null)}
-                onEdit={() => {
-                    setBookForm({ status: "reading", userBook: detail });
-                    setDetail(null);
-                }}
-                onApply={() => {
-                    setAssigning(detail);
-                    setDetail(null);
-                }}
-                onFinish={() => {
-                    setBookForm({ status: "read", userBook: detail });
-                    setDetail(null);
-                }}
-            />
-            <AddUserBookModal
-                config={bookForm}
-                onClose={() => setBookForm(null)}
-                onSavedForAssign={(book) => {
-                    setBookForm(null);
-                    setAssigning(book);
-                }}
-            />
-            <ApplyUserBookModal
-                userBook={assigning}
-                onClose={() => setAssigning(null)}
-            />
-        </View>
+            {userBookModals.modals}
+        </LegendCard>
     );
 }
 
-// About half the badge's height, so the border runs through its middle.
-const LABEL_OFFSET = 11;
-
 const styles = StyleSheet.create({
-    card: {
-        backgroundColor: Colors.canvas,
-        borderWidth: 1,
-        borderColor: Colors.hairline,
-        borderRadius: BorderRadius.lg,
-        paddingHorizontal: Spacing.lg,
-        paddingTop: Spacing.xl,
-        paddingBottom: Spacing.lg,
-        marginTop: Spacing.sm,
-        marginBottom: Spacing.md,
-        gap: Spacing.sm,
-    },
-    labelRow: {
-        position: "absolute",
-        top: -LABEL_OFFSET,
-        left: 0,
-        right: 0,
-        alignItems: "center",
-    },
-    // Opaque, to hide the border behind it.
-    // alignSelf overrides the badge's own flex-start.
-    label: { backgroundColor: Colors.canvas, alignSelf: "center" },
+    card: { marginTop: Spacing.sm, marginBottom: Spacing.md },
     emptyContainer: { alignItems: "center", gap: Spacing.sm },
     empty: { fontSize: FontSize.bodySm, color: Colors.inkSecondary },
     choices: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.xs },

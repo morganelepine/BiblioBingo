@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
         fontWeight: FontWeight.semibold,
         color: Colors.ink,
     },
-    progress: { gap: Spacing.xxs },
+    progress: { gap: Spacing.xxs, marginTop: Spacing.sm },
     pages: {
         fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,

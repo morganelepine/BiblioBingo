@@ -1,11 +1,11 @@
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity } from "react-native";
 import { BorderRadius, Colors, Spacing } from "../../../constants/theme";
 import { getDaysUntil } from "../../../lib/date";
 import { Bingo } from "../../../types";
 import { CardHeader } from "./CardHeader";
 import { ProgressBar, progressBarStyles } from "./ProgressBar";
 import { CardCaption } from "./CardCaption";
-import { PillBadge } from "../../ui/PillBadge";
+import { PillBadge, pillBadgeStyles } from "../../ui/PillBadge";
 
 type Props = {
     bingo: Bingo;
@@ -50,9 +50,7 @@ export function BingoCard({ bingo, onPress, accent }: Readonly<Props>) {
             accessibilityLabel={a11yLabel}
         >
             {bingo.kind === "thematic" && (
-                <View style={styles.badge}>
-                    <PillBadge label="Thématique" />
-                </View>
+                <PillBadge label="Thématique" style={pillBadgeStyles.leading} />
             )}
 
             <CardHeader title={bingo.title} progress={progress} />
@@ -83,5 +81,4 @@ const styles = StyleSheet.create({
         padding: Spacing.lg,
         marginBottom: Spacing.xs,
     },
-    badge: { marginBottom: Spacing.sm },
 });

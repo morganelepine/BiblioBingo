@@ -75,39 +75,21 @@ export function UserBookDetailModal({
 
                     <View style={styles.separator} />
                     <View style={styles.actions}>
-                        {userBook?.status === "idea" && (
-                            <DetailAction
-                                icon="book-outline"
-                                label="Commencer"
-                                a11yLabel="Commencer la lecture"
-                                disabled={readingStatus.isPending}
-                                onPress={() =>
-                                    readingStatus.start(userBook, onClose)
-                                }
-                            />
-                        )}
-                        {userBook?.status === "reading" && (
-                            <>
-                                <DetailAction
-                                    icon="checkmark"
-                                    label="Fini"
-                                    a11yLabel="Je l'ai fini"
-                                    onPress={onFinish}
-                                />
-                                <DetailAction
-                                    icon="pause-outline"
-                                    label="De côté"
-                                    a11yLabel="Mettre de côté, dans mes idées"
-                                    disabled={readingStatus.isPending}
-                                    onPress={() =>
-                                        readingStatus.setAside(
-                                            userBook,
-                                            onClose,
-                                        )
-                                    }
-                                />
-                            </>
-                        )}
+                        {userBook &&
+                            readingStatus
+                                .actionsFor(userBook, {
+                                    onFinish,
+                                    onDone: onClose,
+                                })
+                                .map((action) => (
+                                    <DetailAction
+                                        key={action.label}
+                                        icon={action.icon}
+                                        label={action.label}
+                                        disabled={readingStatus.isPending}
+                                        onPress={action.onPress}
+                                    />
+                                ))}
                         <DetailAction
                             icon="grid-outline"
                             label="Assigner"

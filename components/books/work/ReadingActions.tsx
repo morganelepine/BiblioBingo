@@ -4,14 +4,10 @@ import { useConfirmDeleteCell } from "../../../hooks/bingos/useConfirmDeleteCell
 import { useConfirmDeleteUserBook } from "../../../hooks/books/useConfirmDeleteUserBook";
 import { useReadingStatusActions } from "../../../hooks/books/useReadingStatusActions";
 import { useUserBooksQuery } from "../../../hooks/books/useUserBooks";
-import type { BingoCell, UserBook } from "../../../types";
+import type { BingoCell } from "../../../types";
 import { LogCellModal } from "../../bingo/detail/LogCellModal";
 import { ActionSheet, type SheetAction } from "../../ui/ActionSheet";
-import {
-    AddUserBookModal,
-    type AddUserBookConfig,
-} from "../modals/AddUserBookModal";
-import { ApplyUserBookModal } from "../modals/ApplyUserBookModal";
+import { useUserBookModals } from "../modals/useUserBookModals";
 import { MoveBookModal } from "../modals/MoveBookModal";
 
 export type ReadingRef = { kind: "cell" | "userBook"; id: string };
@@ -31,11 +27,7 @@ export function ReadingActions({ reading, onClose }: Readonly<Props>) {
     const readingStatus = useReadingStatusActions();
     const [editingCell, setEditingCell] = useState<BingoCell | null>(null);
     const [movingCell, setMovingCell] = useState<BingoCell | null>(null);
-    const [editingUserBook, setEditingUserBook] =
-        useState<AddUserBookConfig | null>(null);
-    const [applyingUserBook, setApplyingUserBook] = useState<UserBook | null>(
-        null,
-    );
+    const userBookModals = useUserBookModals();
 
     const cell =
         reading?.kind === "cell"
@@ -70,17 +62,23 @@ export function ReadingActions({ reading, onClose }: Readonly<Props>) {
         ];
     } else if (userBook) {
         actions = [
-            ...readingStatusActions(userBook),
+            ...readingStatus.actionsFor(userBook, {
+                onFinish: () =>
+                    userBookModals.showForm({ status: "read", userBook }),
+            }),
             {
                 label: "Assigner à une case",
                 icon: "grid-outline",
-                onPress: () => setApplyingUserBook(userBook),
+                onPress: () => userBookModals.showApply(userBook),
             },
             {
                 label: "Modifier",
                 icon: "create-outline",
                 onPress: () =>
-                    setEditingUserBook({ status: userBook.status, userBook }),
+                    userBookModals.showForm({
+                        status: userBook.status,
+                        userBook,
+                    }),
             },
             {
                 label: "Supprimer",
@@ -89,34 +87,6 @@ export function ReadingActions({ reading, onClose }: Readonly<Props>) {
                 onPress: () => deleteUserBook.confirm(userBook),
             },
         ];
-    }
-
-    function readingStatusActions(book: UserBook): SheetAction[] {
-        if (book.status === "idea") {
-            return [
-                {
-                    label: "Commencer la lecture",
-                    icon: "book-outline",
-                    onPress: () => readingStatus.start(book),
-                },
-            ];
-        }
-        if (book.status === "reading") {
-            return [
-                {
-                    label: "Je l'ai fini",
-                    icon: "checkmark",
-                    onPress: () =>
-                        setEditingUserBook({ status: "read", userBook: book }),
-                },
-                {
-                    label: "Mettre de côté",
-                    icon: "pause-outline",
-                    onPress: () => readingStatus.setAside(book),
-                },
-            ];
-        }
-        return [];
     }
 
     return (
@@ -136,18 +106,7 @@ export function ReadingActions({ reading, onClose }: Readonly<Props>) {
                 sourceCell={movingCell}
                 onClose={() => setMovingCell(null)}
             />
-            <AddUserBookModal
-                config={editingUserBook}
-                onClose={() => setEditingUserBook(null)}
-                onSavedForAssign={(book) => {
-                    setEditingUserBook(null);
-                    setApplyingUserBook(book);
-                }}
-            />
-            <ApplyUserBookModal
-                userBook={applyingUserBook}
-                onClose={() => setApplyingUserBook(null)}
-            />
+            {userBookModals.modals}
         </>
     );
 }

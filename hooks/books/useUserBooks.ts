@@ -78,12 +78,10 @@ export function useAddUserBook() {
         onSuccess: (data) => {
             queryClient.setQueryData<UserBook[]>(
                 USER_BOOKS_QUERY_KEY,
-                (current) => [
-                    data,
-                    ...(current ?? []).map((book) => withStatus(book, data)),
-                ],
+                (current) => [data, ...(current ?? [])],
             );
             invalidateAfter(queryClient, data);
+            if (data.status === "reading") refetchDemoted(queryClient);
         },
     });
 }
@@ -138,10 +136,7 @@ export function useDeleteUserBook() {
     });
 }
 
-/**
- * Moves the book between ideas and in progress. Starting one sends the
- * previous book in progress back to the ideas, on the server and here.
- */
+/** Moves the book between ideas and in progress. */
 export function useSetReadingStatus() {
     const queryClient = useQueryClient();
 
@@ -151,26 +146,25 @@ export function useSetReadingStatus() {
                 "POST",
                 `/user-books/${id}/${start ? "start" : "set-aside"}`,
             ),
-        onSuccess: (data) => {
+        onSuccess: (data, { start }) => {
             replaceUserBook(queryClient, data);
             invalidateWorkReadings(queryClient, { shared: false });
+            if (start) refetchDemoted(queryClient);
         },
     });
+}
+
+// Starting a book sends the previous one in progress back to the ideas: the
+// server owns that rule, so the library is reloaded rather than patched.
+function refetchDemoted(queryClient: QueryClient) {
+    void queryClient.invalidateQueries({ queryKey: USER_BOOKS_QUERY_KEY });
 }
 
 /** Puts the server's copy of a book in the cached library. */
 function replaceUserBook(queryClient: QueryClient, changed: UserBook) {
     queryClient.setQueryData<UserBook[]>(USER_BOOKS_QUERY_KEY, (current) =>
-        current?.map((book) => withStatus(book, changed)),
+        current?.map((book) => (book.id === changed.id ? changed : book)),
     );
-}
-
-function withStatus(book: UserBook, changed: UserBook): UserBook {
-    if (book.id === changed.id) return changed;
-    if (changed.status === "reading" && book.status === "reading") {
-        return { ...book, status: "idea" };
-    }
-    return book;
 }
 
 type ReadingProgressInput = {

@@ -1,4 +1,5 @@
 import { Alert } from "react-native";
+import type { SheetAction } from "../../components/ui/ActionSheet";
 import { reportError } from "../../lib/reportError";
 import type { UserBook } from "../../types";
 import { useCurrentReading, useSetReadingStatus } from "./useUserBooks";
@@ -47,5 +48,41 @@ export function useReadingStatusActions() {
     const setAside = (reading: UserBook, onDone?: () => void) =>
         void run(reading, false, onDone);
 
-    return { start, setAside, isPending: setReadingStatus.isPending };
+    /**
+     * The status actions a book offers, worded the same everywhere: start an idea;
+     * finish (via the caller's review form) or set aside the book in progress.
+     * `onDone` runs once the status has changed.
+     */
+    function actionsFor(
+        book: UserBook,
+        { onFinish, onDone }: { onFinish: () => void; onDone?: () => void },
+    ): SheetAction[] {
+        if (book.status === "idea") {
+            return [
+                {
+                    label: "Commencer la lecture",
+                    icon: "book-outline",
+                    onPress: () => start(book, onDone),
+                },
+            ];
+        }
+        if (book.status === "reading") {
+            return [
+                { label: "Je l'ai fini", icon: "checkmark", onPress: onFinish },
+                {
+                    label: "Mettre de côté",
+                    icon: "pause-outline",
+                    onPress: () => setAside(book, onDone),
+                },
+            ];
+        }
+        return [];
+    }
+
+    return {
+        start,
+        setAside,
+        actionsFor,
+        isPending: setReadingStatus.isPending,
+    };
 }

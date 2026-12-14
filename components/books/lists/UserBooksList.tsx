@@ -8,16 +8,11 @@ import { splitByYear } from "../../../lib/bookYears";
 import { UserBook } from "../../../types";
 import { AuthPromptModal } from "../../ui/AuthPromptModal";
 import { EmptyState } from "../../ui/EmptyState";
-import {
-    AddUserBookConfig,
-    AddUserBookModal,
-} from "../modals/AddUserBookModal";
-import { ApplyUserBookModal } from "../modals/ApplyUserBookModal";
+import { useUserBookModals } from "../modals/useUserBookModals";
 import { bookListStyles } from "./bookListLayout";
 import { BookCard } from "../BookCard";
 import { BooksHeader, MineSubTab, Tab } from "../BooksHeader";
 import { PastYearGroups } from "./PastYearGroups";
-import { UserBookDetailModal } from "../modals/UserBookDetailModal";
 
 type UserBooksSubTab = Exclude<MineSubTab, "withCell">;
 
@@ -56,21 +51,16 @@ export function UserBooksList({
 }: Readonly<Props>) {
     const { session } = useAuth();
     const isGuest = !session;
-    const [selectedUserBook, setSelectedUserBook] = useState<UserBook | null>(
-        null,
-    );
-    const [addUserBookConfig, setAddUserBookConfig] =
-        useState<AddUserBookConfig | null>(null);
-    const [applyingUserBook, setApplyingUserBook] = useState<UserBook | null>(
-        null,
-    );
     const [showAuthPrompt, setShowAuthPrompt] = useState(false);
     const { data: bingos } = useBingosQuery();
     const openBookPage = useOpenBookPage();
+    const userBookModals = useUserBookModals({
+        linkedLabelOf: findLinkedLabel,
+    });
 
     // Catalogue books open their page; free-text ones keep the detail modal.
     function open(book: UserBook) {
-        if (!openBookPage(book.book_id)) setSelectedUserBook(book);
+        if (!openBookPage(book.book_id)) userBookModals.showDetail(book);
     }
 
     // Ideas have no read date yet — only "already read but unfiled" books
@@ -101,7 +91,7 @@ export function UserBooksList({
                     setShowAuthPrompt(true);
                     return;
                 }
-                setAddUserBookConfig({
+                userBookModals.showForm({
                     status: mineSubTab === "withoutCell" ? "read" : "idea",
                     userBook: null,
                 });
@@ -142,43 +132,7 @@ export function UserBooksList({
                     <EmptyState message={EMPTY_MESSAGE[mineSubTab]} />
                 }
             />
-            <UserBookDetailModal
-                userBook={selectedUserBook}
-                linkedLabel={findLinkedLabel(selectedUserBook?.linked_cell_id)}
-                onClose={() => setSelectedUserBook(null)}
-                onEdit={() => {
-                    if (selectedUserBook) {
-                        setAddUserBookConfig({
-                            status: selectedUserBook.status,
-                            userBook: selectedUserBook,
-                        });
-                    }
-                    setSelectedUserBook(null);
-                }}
-                onApply={() => {
-                    setApplyingUserBook(selectedUserBook);
-                    setSelectedUserBook(null);
-                }}
-                onFinish={() => {
-                    setAddUserBookConfig({
-                        status: "read",
-                        userBook: selectedUserBook,
-                    });
-                    setSelectedUserBook(null);
-                }}
-            />
-            <AddUserBookModal
-                config={addUserBookConfig}
-                onClose={() => setAddUserBookConfig(null)}
-                onSavedForAssign={(book) => {
-                    setAddUserBookConfig(null);
-                    setApplyingUserBook(book);
-                }}
-            />
-            <ApplyUserBookModal
-                userBook={applyingUserBook}
-                onClose={() => setApplyingUserBook(null)}
-            />
+            {userBookModals.modals}
             <AuthPromptModal
                 visible={showAuthPrompt}
                 onClose={() => setShowAuthPrompt(false)}

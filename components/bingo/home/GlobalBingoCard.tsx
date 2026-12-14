@@ -1,18 +1,12 @@
 import { Image } from "expo-image";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import {
-    BorderRadius,
-    Colors,
-    FontFamily,
-    FontSize,
-    FontWeight,
-    Spacing,
-} from "../../../constants/theme";
+import { StyleSheet, TouchableOpacity } from "react-native";
+import { BorderRadius, Colors, Spacing } from "../../../constants/theme";
 import { useSeason } from "../../../lib/season";
 import { Bingo } from "../../../types";
 import { CardHeader } from "./CardHeader";
 import { ProgressBar, progressBarStyles } from "./ProgressBar";
 import { CardCaption } from "./CardCaption";
+import { PillBadge, pillBadgeStyles } from "../../ui/PillBadge";
 
 type Props = {
     mainBingo?: Bingo;
@@ -48,9 +42,11 @@ export function GlobalBingoCard({ mainBingo, onPress }: Readonly<Props>) {
                 />
             )}
 
-            <View style={styles.badge}>
-                <Text style={styles.badgeText}>Challenge 2026</Text>
-            </View>
+            <PillBadge
+                label="Challenge 2026"
+                tone="onDark"
+                style={pillBadgeStyles.leading}
+            />
 
             <CardHeader
                 title={title}
@@ -86,21 +82,5 @@ const styles = StyleSheet.create({
     background: {
         ...StyleSheet.absoluteFillObject,
         borderRadius: BorderRadius.lg,
-    },
-    badge: {
-        backgroundColor: "rgba(255,255,255,0.15)",
-        borderRadius: BorderRadius.pill,
-        paddingHorizontal: Spacing.sm,
-        paddingVertical: 3,
-        alignSelf: "flex-start",
-        marginBottom: Spacing.sm,
-    },
-    badgeText: {
-        fontFamily: FontFamily.mono,
-        fontSize: FontSize.caption,
-        fontWeight: FontWeight.bold,
-        color: Colors.inverseInk,
-        letterSpacing: 1.2,
-        textTransform: "uppercase",
     },
 });
