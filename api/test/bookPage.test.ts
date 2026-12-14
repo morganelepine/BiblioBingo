@@ -74,13 +74,13 @@ describe("GET /catalogue/books/:id", () => {
                 },
             ],
             my_user_books: [{ id: idea.id, status: "idea" }],
-            community: { readers: 2, ratings: 2, average_rating: null },
+            community: { readers: 2, ratings: 2, average_rating: 3 },
         });
         expect(res.body.editions).toHaveLength(2);
         expect(JSON.stringify(res.body)).not.toContain("Note d'un·e autre");
     });
 
-    it("shows the average rating from three rated readers, one vote each", async () => {
+    it("averages the rated readers, one vote each", async () => {
         const user = await createSignedInUser();
         const { bookIds } = await createTestWork();
         const { bingoId, themeIds } = await createTestGrid(user.id);

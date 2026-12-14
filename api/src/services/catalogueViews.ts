@@ -3,8 +3,6 @@ import { HttpError } from "../lib/httpError.js";
 import { readingsOf, workIdOf } from "./workReview.js";
 
 const AUTHOR_WORKS_PAGE = 20;
-// Below this, an average would nearly give away someone's rating.
-const MIN_RATINGS_SHOWN = 3;
 
 // A work's page: summary, genres, authors and the editions already in the catalogue.
 export async function getWork(db: Db, workId: string) {
@@ -136,7 +134,7 @@ async function communityOf(db: Db, workId: string) {
     return {
         readers,
         ratings,
-        average_rating: ratings >= MIN_RATINGS_SHOWN ? average : null,
+        average_rating: average,
     };
 }
 

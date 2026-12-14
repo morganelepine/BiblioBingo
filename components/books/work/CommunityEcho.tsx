@@ -36,7 +36,7 @@ export function CommunityEcho({ community }: Readonly<Props>) {
                 <Text style={workTextStyles.muted}>
                     {readers === 0
                         ? "Personne ne l'a encore lu ici."
-                        : "Pas encore assez de notes de la communauté."}
+                        : "Pas encore de note de la communauté."}
                 </Text>
             ) : null}
         </SectionCard>

@@ -311,7 +311,7 @@ type MyReading = {
 };
 
 /** The work behind an edition (book_id), with the caller's readings of any
- * of its editions. average_rating is null under three ratings. */
+ * of its editions. average_rating is null without any rating. */
 export type BookPage = {
     id: string;
     book_id: string;
