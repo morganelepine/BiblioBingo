@@ -24,6 +24,7 @@ const created = {
     badges: [] as string[],
     works: [] as string[],
     authors: [] as string[],
+    genres: [] as string[],
 };
 
 // Rows created through the API under test rather than by a fixture.
@@ -54,6 +55,8 @@ export async function cleanupFixtures(): Promise<void> {
         await prisma.theme.deleteMany(ids(created.themes));
     if (created.badges.length)
         await prisma.badge.deleteMany(ids(created.badges));
+    if (created.genres.length)
+        await prisma.genre.deleteMany(ids(created.genres));
 }
 
 // A user and a bare profile, as the Supabase trigger used to create them
@@ -283,6 +286,22 @@ export async function createTestAuthor(data: {
     });
     created.authors.push(author.id);
     return author.id;
+}
+
+// A genre given to `workIds` by hand; removing it removes their links.
+export async function createTestGenre(
+    label: string,
+    workIds: string[] = [],
+): Promise<string> {
+    const genre = await prisma.genre.create({
+        data: { code: `test-${randomUUID()}`, label, position: 0 },
+        select: { id: true },
+    });
+    created.genres.push(genre.id);
+    await prisma.workGenre.createMany({
+        data: workIds.map((work_id) => ({ work_id, genre_id: genre.id })),
+    });
+    return genre.id;
 }
 
 // A catalogue work with its editions, the first one as default.

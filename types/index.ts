@@ -93,6 +93,9 @@ export type ReadingMonth = {
     pages: number;
 };
 
+/** A genre of the catalogue books read: each work counts once. */
+export type GenreCount = { code: string; label: string; count: number };
+
 /** Consecutive days checked in as read; `current` survives until today ends. */
 export type ReadingStreak = {
     current: number;

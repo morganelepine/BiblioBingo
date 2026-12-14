@@ -1,14 +1,6 @@
-import { StyleSheet, Text, View } from "react-native";
-import { TrackBar } from "./TrackBar";
+import { BarRow } from "./BarRow";
 import { SectionCard } from "../ui/SectionCard";
-import {
-    CategoryBlock,
-    Colors,
-    FontFamily,
-    FontSize,
-    FontWeight,
-    Spacing,
-} from "../../constants/theme";
+import { CategoryBlock } from "../../constants/theme";
 import { CategoryCount } from "../../lib/stats";
 import { ThemeCategory } from "../../types";
 
@@ -35,46 +27,14 @@ export function BooksByCategoryChart({ categories }: Readonly<Props>) {
     return (
         <SectionCard label="Livres lus par catégorie">
             {categories.map(({ category, count }) => (
-                <View
+                <BarRow
                     key={category}
-                    style={styles.row}
-                    accessible
-                    accessibilityLabel={`${CATEGORY_LABELS[category]} : ${count} ${
-                        count < 2 ? "livre" : "livres"
-                    }`}
-                >
-                    <Text style={styles.label} numberOfLines={1}>
-                        {CATEGORY_LABELS[category]}
-                    </Text>
-                    <TrackBar
-                        count={count}
-                        max={max}
-                        color={CategoryBlock[category]}
-                    />
-                    <Text style={styles.count}>{count}</Text>
-                </View>
+                    label={CATEGORY_LABELS[category]}
+                    count={count}
+                    max={max}
+                    color={CategoryBlock[category]}
+                />
             ))}
         </SectionCard>
     );
 }
-
-const styles = StyleSheet.create({
-    row: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: Spacing.xs,
-    },
-    label: {
-        width: 92,
-        fontFamily: FontFamily.mono,
-        fontSize: FontSize.caption,
-        color: Colors.ink,
-    },
-    count: {
-        width: 24,
-        textAlign: "right",
-        fontSize: FontSize.caption,
-        fontWeight: FontWeight.bold,
-        color: Colors.inkSecondary,
-    },
-});

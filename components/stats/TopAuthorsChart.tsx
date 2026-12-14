@@ -1,13 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
-import { TrackBar } from "./TrackBar";
-import { SectionCard } from "../ui/SectionCard";
-import {
-    Colors,
-    FontFamily,
-    FontSize,
-    FontWeight,
-    Spacing,
-} from "../../constants/theme";
+import { RankedBarsChart } from "./RankedBarsChart";
+import { Colors } from "../../constants/theme";
 import { AuthorCount } from "../../lib/stats";
 
 type Props = {
@@ -15,53 +7,16 @@ type Props = {
 };
 
 export function TopAuthorsChart({ authors }: Readonly<Props>) {
-    if (authors.length === 0) {
-        return null;
-    }
-
-    const max = Math.max(...authors.map((a) => a.count), 1);
-
     return (
-        <SectionCard label="Auteur·ice·s les plus lu·e·s">
-            {authors.map(({ author, count }) => (
-                <View
-                    key={author}
-                    style={styles.row}
-                    accessible
-                    accessibilityLabel={`${author} : ${count} livres lus`}
-                >
-                    <Text style={styles.label} numberOfLines={2}>
-                        {author}
-                    </Text>
-                    <TrackBar
-                        count={count}
-                        max={max}
-                        color={Colors.blockMauve}
-                    />
-                    <Text style={styles.count}>{count}</Text>
-                </View>
-            ))}
-        </SectionCard>
+        <RankedBarsChart
+            title="Auteur·ice·s les plus lu·e·s"
+            items={authors.map(({ author, count }) => ({
+                key: author,
+                label: author,
+                count,
+            }))}
+            color={Colors.blockMauve}
+            noun="auteur·ice·s"
+        />
     );
 }
-
-const styles = StyleSheet.create({
-    row: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: Spacing.xs,
-    },
-    label: {
-        width: 92,
-        fontFamily: FontFamily.mono,
-        fontSize: FontSize.caption,
-        color: Colors.ink,
-    },
-    count: {
-        width: 24,
-        textAlign: "right",
-        fontSize: FontSize.caption,
-        fontWeight: FontWeight.bold,
-        color: Colors.inkSecondary,
-    },
-});

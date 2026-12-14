@@ -8,7 +8,9 @@ import {
     getReadingStreak,
     undoCheckIn,
 } from "../services/readingStreak.js";
-import { localDay } from "./schemas.js";
+import { assertFriendship } from "../services/friends.js";
+import { getReadGenres } from "../services/readingStats.js";
+import { localDay, uuidParam } from "./schemas.js";
 
 export const readingRoutes = Router();
 
@@ -23,6 +25,22 @@ const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
 readingRoutes.get("/reading-days", requireAuth, async (req, res) => {
     const query = z.object({ month }).strict().parse(req.query);
     res.json(await getReadingMonth(prisma, currentUser(req).id, query.month));
+});
+
+const yearQuery = z
+    .object({ year: z.coerce.number().int().min(2000).max(2100) })
+    .strict();
+
+readingRoutes.get("/reading-genres", requireAuth, async (req, res) => {
+    const { year } = yearQuery.parse(req.query);
+    res.json(await getReadGenres(prisma, currentUser(req).id, year));
+});
+
+readingRoutes.get("/friends/:id/reading-genres", requireAuth, async (req, res) => {
+    const { id } = uuidParam.parse(req.params);
+    const { year } = yearQuery.parse(req.query);
+    await assertFriendship(prisma, currentUser(req).id, id);
+    res.json(await getReadGenres(prisma, id, year));
 });
 
 readingRoutes.put("/reading-days/:day", requireAuth, async (req, res) => {

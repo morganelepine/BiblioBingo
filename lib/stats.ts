@@ -1,6 +1,26 @@
 import { CategoryBlock } from "../constants/theme";
-import { BookEntry, ThemeCategory, UserBook } from "../types";
-import { getDateMonth, getDateYear } from "./date";
+import { Bingo, BookEntry, ThemeCategory, UserBook } from "../types";
+import { isBingoComplete } from "./bingo";
+import { getCurrentYear, getDateMonth, getDateYear } from "./date";
+
+/** The year a reading counts in: an undated one counts in the current year. */
+const yearOf = (date: string | undefined) =>
+    getDateYear(date) ?? getCurrentYear();
+
+/** The years with a finished book, and the current one, oldest first. */
+export function statsYears(readBooks: { read_at?: string }[]): number[] {
+    const years = new Set(readBooks.map((book) => yearOf(book.read_at)));
+    years.add(getCurrentYear());
+    return [...years].sort((a, b) => a - b);
+}
+
+/** The books finished during `year`. */
+export function readInYear<T extends { read_at?: string }>(
+    books: T[] | undefined,
+    year: number,
+): T[] {
+    return (books ?? []).filter((book) => yearOf(book.read_at) === year);
+}
 
 type ReadBookLike = {
     read_at?: string;
@@ -22,23 +42,12 @@ export function normalizeReadBooks(
     ];
 }
 
-/** Books read during `year`. */
-export function countBooksInYear(
-    readBooks: ReadBookLike[],
-    year: number,
-): number {
-    return readBooks.filter((b) => (getDateYear(b.read_at) ?? year) === year)
-        .length;
-}
-
-/** Pages of the books read during `year`, as far as their length is known. */
-export function countPagesInYear(
-    readBooks: ReadBookLike[],
-    year: number,
-): number {
-    return readBooks
-        .filter((b) => (getDateYear(b.read_at) ?? year) === year)
-        .reduce((sum, b) => sum + (b.page_total ?? b.book?.page_count ?? 0), 0);
+/** Pages of these books, as far as their length is known. */
+export function countPages(readBooks: ReadBookLike[]): number {
+    return readBooks.reduce(
+        (sum, b) => sum + (b.page_total ?? b.book?.page_count ?? 0),
+        0,
+    );
 }
 
 /** Books read per calendar month of `year`, index 0 = January. */
@@ -108,4 +117,18 @@ export function countBooksByCategory(
     return (Object.keys(CategoryBlock) as ThemeCategory[])
         .map((category) => ({ category, count: counts.get(category) ?? 0 }))
         .filter((c) => c.count > 0);
+}
+
+/** Grids completed during `year`: the year of their last completed cell. */
+export function countBingosCompletedInYear(
+    bingos: Bingo[],
+    year: number,
+): number {
+    return bingos.filter((bingo) => {
+        if (!isBingoComplete(bingo)) return false;
+        const last = bingo.cells
+            .map((cell) => cell.read_at ?? cell.updated_at ?? "")
+            .reduce((latest, date) => (date > latest ? date : latest), "");
+        return yearOf(last || undefined) === year;
+    }).length;
 }

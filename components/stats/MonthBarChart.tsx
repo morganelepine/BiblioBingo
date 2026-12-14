@@ -87,11 +87,11 @@ const styles = StyleSheet.create({
     },
     column: { flex: 1, height: "100%", justifyContent: "flex-end" },
     bar: {
-        backgroundColor: Colors.blockBlue,
+        backgroundColor: Colors.blockYellow,
         borderTopLeftRadius: BorderRadius.xs,
         borderTopRightRadius: BorderRadius.xs,
     },
-    selectedBar: { backgroundColor: Colors.textBlue },
+    selectedBar: { backgroundColor: Colors.textYellow },
     axis: { flexDirection: "row", gap: 2, marginTop: Spacing.xxs },
     tickSlot: { flex: 1, alignItems: "center" },
     tick: {

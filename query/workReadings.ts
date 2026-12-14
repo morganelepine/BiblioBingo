@@ -3,6 +3,7 @@ import {
     BINGO_QUERY_KEY,
     BOOKS_QUERY_KEY,
     CATALOGUE_BOOK_QUERY_KEY,
+    READ_GENRES_QUERY_KEY,
     USER_BOOKS_QUERY_KEY,
 } from "./keys";
 import type { Bingo, BookEntry, BookPage, UserBook } from "../types";
@@ -17,6 +18,7 @@ export function invalidateWorkReadings(
     { shared, patched }: { shared: boolean; patched?: QueryKey },
 ) {
     void queryClient.invalidateQueries({ queryKey: CATALOGUE_BOOK_QUERY_KEY });
+    void queryClient.invalidateQueries({ queryKey: READ_GENRES_QUERY_KEY });
     if (!shared) return;
     for (const queryKey of [
         BINGO_QUERY_KEY,

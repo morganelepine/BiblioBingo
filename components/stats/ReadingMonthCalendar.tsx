@@ -19,20 +19,28 @@ import { dayText, type MonthDay, type MonthDaysViewProps } from "./monthDays";
 import { PeriodNav } from "./PeriodNav";
 
 const WEEKDAYS = ["L", "M", "M", "J", "V", "S", "D"];
-// How far back the arrows go, in months.
-const HISTORY_MONTHS = 24;
 
 type MonthView = "calendar" | "chart";
 
+type Props = {
+    /** The arrows stay within this year; it opens on its last month so far. */
+    year: number;
+};
+
 /** The pages read each day of a month, as a calendar or a bar chart. */
-export function ReadingMonthCalendar() {
-    const [offset, setOffset] = useState(0);
+export function ReadingMonthCalendar({ year: shownYear }: Readonly<Props>) {
+    // Offsets from the current month: January of shownYear, and its last month so far.
+    const now = new Date();
+    const firstOffset = (shownYear - now.getFullYear()) * 12 - now.getMonth();
+    const lastOffset = Math.min(firstOffset + 11, 0);
+    const [offset, setOffset] = useState(lastOffset);
     const [view, setView] = useState<MonthView>("calendar");
     const [selected, setSelected] = useState<number | null>(null);
     const month = getLocalMonth(offset);
     const { data } = useReadingMonth(month);
-    const monthName = formatMonth(month);
-    const monthWord = monthName.split(" ")[0].toLowerCase();
+    // The year is already in the pills above: "Décembre" alone.
+    const monthName = formatMonth(month).split(" ")[0];
+    const monthWord = monthName.toLowerCase();
 
     const [year, monthIndex] = month.split("-").map(Number);
     const today = getLocalToday();
@@ -81,8 +89,8 @@ export function ReadingMonthCalendar() {
                     nextLabel="Mois suivant"
                     onPrevious={() => changeMonth(-1)}
                     onNext={() => changeMonth(1)}
-                    canGoToPrevious={offset > -HISTORY_MONTHS}
-                    canGoToNext={offset < 0}
+                    canGoToPrevious={offset > firstOffset}
+                    canGoToNext={offset < lastOffset}
                 />
             }
         >
@@ -233,10 +241,10 @@ const styles = StyleSheet.create({
         overflow: "hidden",
     },
     ring: { ...StyleSheet.absoluteFillObject, borderRadius: BorderRadius.sm },
-    readDay: { backgroundColor: Colors.blockBlue },
+    readDay: { backgroundColor: Colors.blockYellow },
     future: { opacity: 0.35 },
     today: { borderWidth: 1, borderColor: Colors.ink },
-    selected: { borderWidth: 2.5, borderColor: Colors.textBlue },
+    selected: { borderWidth: 2.5, borderColor: Colors.textYellow },
     dayNumber: { fontSize: FontSize.caption, color: Colors.inkSecondary },
     readNumber: { color: Colors.ink, fontWeight: FontWeight.bold },
     total: {

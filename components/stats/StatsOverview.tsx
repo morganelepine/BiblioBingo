@@ -23,17 +23,17 @@ export function StatsOverview({
         <View style={{ marginBottom: Spacing.xs }}>
             <View style={styles.row}>
                 <StatTile
-                    color={Colors.blockPink}
+                    color={Colors.blockBlue}
                     value={yearBookCount}
                     label={yearBookCount < 2 ? "Livre\nlu" : "Livres\nlus"}
                 />
                 <StatTile
-                    color={Colors.blockBlue}
+                    color={Colors.blockYellow}
                     value={yearPageCount.toLocaleString("fr-FR")}
                     label={yearPageCount < 2 ? "Page\nlue" : "Pages\nlues"}
                 />
                 <StatTile
-                    color={Colors.blockYellow}
+                    color={Colors.blockPink}
                     value={gridBookCount}
                     label={
                         gridBookCount < 2

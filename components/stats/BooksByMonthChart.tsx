@@ -1,6 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
 import { SectionCard } from "../ui/SectionCard";
-import { PeriodNav } from "./PeriodNav";
 import {
     BorderRadius,
     Colors,
@@ -44,34 +43,13 @@ type Props = {
     year: number;
     /** Books read per month, index 0 = January — see `countBooksByMonth`. */
     counts: number[];
-    onYearChange: (year: number) => void;
-    canGoToPreviousYear: boolean;
-    canGoToNextYear: boolean;
 };
 
-export function BooksByMonthChart({
-    year,
-    counts,
-    onYearChange,
-    canGoToPreviousYear,
-    canGoToNextYear,
-}: Readonly<Props>) {
+export function BooksByMonthChart({ year, counts }: Readonly<Props>) {
     const max = Math.max(...counts, 1);
 
     return (
-        <SectionCard
-            label={
-                <PeriodNav
-                    title={`Livres lus par mois — ${year}`}
-                    previousLabel="Année précédente"
-                    nextLabel="Année suivante"
-                    onPrevious={() => onYearChange(year - 1)}
-                    onNext={() => onYearChange(year + 1)}
-                    canGoToPrevious={canGoToPreviousYear}
-                    canGoToNext={canGoToNextYear}
-                />
-            }
-        >
+        <SectionCard label={`Livres lus par mois`}>
             <View style={styles.chart}>
                 {counts.map((count, month) => (
                     <View
@@ -93,7 +71,7 @@ export function BooksByMonthChart({
                                     ),
                                     backgroundColor:
                                         count > 0
-                                            ? Colors.blockPink
+                                            ? Colors.blockBlue
                                             : Colors.hairline,
                                 },
                             ]}
