@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TouchableOpacity } from "react-native";
-import { Colors, FontSize, FontWeight } from "../../../constants/theme";
+import { Colors, FontSize, FontWeight } from "../../constants/theme";
 
 interface Props {
     label: string;

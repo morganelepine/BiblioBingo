@@ -18,13 +18,17 @@ import {
 import {
     useAddUserBook,
     useFinishUserBook,
+    useSetReadingProgress,
     useUpdateUserBook,
 } from "../../../hooks/books/useUserBooks";
 import { useBookFormFields } from "../../../hooks/books/useBookFormFields";
+import { useReadingProgressFields } from "../../../hooks/reading/useReadingProgressFields";
 import { reportError } from "../../../lib/reportError";
 import { UserBook, UserBookStatus } from "../../../types";
 import { ModalSheet } from "../../ui/ModalSheet";
+import { PageFields } from "../../reading/PageFields";
 import { BookFormFields } from "../forms/BookFormFields";
+import { DateField } from "../forms/DateField";
 import { bookFormStyles as styles } from "../forms/bookFormLayout";
 
 const HEADING: Record<UserBookStatus, { create: string; edit: string }> = {
@@ -56,20 +60,26 @@ export function AddUserBookModal({
     const addUserBook = useAddUserBook();
     const updateUserBook = useUpdateUserBook();
     const finishUserBook = useFinishUserBook();
+    const setProgress = useSetReadingProgress();
     const form = useBookFormFields();
+    const progress = useReadingProgressFields();
 
     const status = config?.status ?? "read";
     const userBook = config?.userBook ?? null;
     const finishing = status === "read" && userBook?.status === "reading";
+    // Editing the book in progress also edits how far along it is.
+    const editsProgress = status === "reading" && userBook !== null;
     const isPending =
         form.isImporting ||
         addUserBook.isPending ||
         updateUserBook.isPending ||
-        finishUserBook.isPending;
+        finishUserBook.isPending ||
+        setProgress.isPending;
 
     useEffect(() => {
         if (!config) return;
         form.reset(userBook, status !== "read" || !!userBook?.book_title);
+        progress.reset(userBook);
     }, [config, userBook]);
 
     function finish(book: UserBook) {
@@ -85,6 +95,11 @@ export function AddUserBookModal({
         if (!config) return;
         if (!form.bookTitle.trim()) {
             Alert.alert("Titre requis", "Renseigne au moins le titre du livre");
+            return;
+        }
+        const pages = editsProgress ? progress.pages() : null;
+        if (pages && "error" in pages) {
+            Alert.alert("Oups", pages.error);
             return;
         }
 
@@ -132,6 +147,14 @@ export function AddUserBookModal({
                               : undefined,
                   });
 
+            if (editsProgress) {
+                await setProgress.mutateAsync({
+                    id: saved.id,
+                    ...(pages && "pages" in pages ? pages.pages : {}),
+                    started_at: progress.startedAt.toISOString(),
+                });
+            }
+
             if (assignAfter) {
                 onSavedForAssign?.(saved);
             } else {
@@ -144,7 +167,7 @@ export function AddUserBookModal({
     }
 
     const heading = finishing
-        ? "Bravo, tu l'as fini\u00A0!"
+        ? "Alors, tu as aimé\u00A0?"
         : HEADING[status][userBook ? "edit" : "create"];
     const offersAssign = finishing || (!userBook && status === "idea");
 
@@ -208,6 +231,20 @@ export function AddUserBookModal({
                             : undefined
                     }
                 />
+
+                {editsProgress && (
+                    <>
+                        <PageFields fields={progress} />
+                        <DateField
+                            label="Date de début"
+                            value={progress.startedAt}
+                            onChange={progress.setStartedAt}
+                            open={progress.showStartPicker}
+                            setOpen={progress.setShowStartPicker}
+                            maximumDate={new Date()}
+                        />
+                    </>
+                )}
             </ScrollView>
         </ModalSheet>
     );

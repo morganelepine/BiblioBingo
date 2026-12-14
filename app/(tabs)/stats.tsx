@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { BooksByCategoryChart } from "../../components/stats/BooksByCategoryChart";
 import { BooksByMonthChart } from "../../components/stats/BooksByMonthChart";
 import { RatingDistributionChart } from "../../components/stats/RatingDistributionChart";
+import { ReadingMonthCalendar } from "../../components/stats/ReadingMonthCalendar";
 import { StatsOverview } from "../../components/stats/StatsOverview";
 import { TopAuthorHighlight } from "../../components/stats/TopAuthorHighlight";
 import { TopAuthorsChart } from "../../components/stats/TopAuthorsChart";
@@ -26,6 +27,7 @@ import {
     countBooksByMonth,
     countBooksByRating,
     countBooksInYear,
+    countPagesInYear,
     findTopAuthors,
     normalizeReadBooks,
 } from "../../lib/stats";
@@ -106,8 +108,8 @@ function StatsScreenContent() {
                 />
 
                 <StatsOverview
-                    totalBookCount={readBooks.length}
                     yearBookCount={countBooksInYear(readBooks, currentYear)}
+                    yearPageCount={countPagesInYear(readBooks, currentYear)}
                     gridBookCount={books?.length ?? 0}
                     completedBingoCount={
                         bingos.filter((b) => isBingoComplete(b)).length
@@ -124,11 +126,11 @@ function StatsScreenContent() {
                             year={selectedYear}
                             counts={countBooksByMonth(readBooks, selectedYear)}
                             onYearChange={setSelectedYear}
-                            canGoToPreviousYear={
-                                selectedYear > oldestReadYear
-                            }
+                            canGoToPreviousYear={selectedYear > oldestReadYear}
                             canGoToNextYear={selectedYear < currentYear}
                         />
+
+                        <ReadingMonthCalendar />
 
                         <BooksByCategoryChart
                             categories={countBooksByCategory(books)}

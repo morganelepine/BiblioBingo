@@ -175,6 +175,6 @@ export const BorderRadius = {
 
 // Book covers at a 2:3-ish ratio.
 export const CoverSize = {
-    thumb: { width: 50, height: 72 },
+    thumb: { width: 58, height: 88 },
     hero: { width: 96, height: 144 },
 } as const;

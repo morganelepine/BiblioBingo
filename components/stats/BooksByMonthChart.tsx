@@ -1,6 +1,6 @@
-import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { SectionCard } from "../ui/SectionCard";
+import { PeriodNav } from "./PeriodNav";
 import {
     BorderRadius,
     Colors,
@@ -49,11 +49,6 @@ type Props = {
     canGoToNextYear: boolean;
 };
 
-type LabelProps = Pick<
-    Props,
-    "year" | "onYearChange" | "canGoToPreviousYear" | "canGoToNextYear"
->;
-
 export function BooksByMonthChart({
     year,
     counts,
@@ -65,12 +60,17 @@ export function BooksByMonthChart({
 
     return (
         <SectionCard
-            label={Label({
-                year,
-                onYearChange,
-                canGoToPreviousYear,
-                canGoToNextYear,
-            })}
+            label={
+                <PeriodNav
+                    title={`Livres lus par mois — ${year}`}
+                    previousLabel="Année précédente"
+                    nextLabel="Année suivante"
+                    onPrevious={() => onYearChange(year - 1)}
+                    onNext={() => onYearChange(year + 1)}
+                    canGoToPrevious={canGoToPreviousYear}
+                    canGoToNext={canGoToNextYear}
+                />
+            }
         >
             <View style={styles.chart}>
                 {counts.map((count, month) => (
@@ -108,60 +108,7 @@ export function BooksByMonthChart({
     );
 }
 
-function Label({
-    year,
-    onYearChange,
-    canGoToPreviousYear,
-    canGoToNextYear,
-}: Readonly<LabelProps>) {
-    return (
-        <View style={styles.header}>
-            <TouchableOpacity
-                onPress={() => onYearChange(year - 1)}
-                disabled={!canGoToPreviousYear}
-                accessibilityRole="button"
-                accessibilityLabel="Année précédente"
-            >
-                <Ionicons
-                    name="chevron-back"
-                    size={16}
-                    color={canGoToPreviousYear ? Colors.ink : Colors.hairline}
-                />
-            </TouchableOpacity>
-            <Text style={styles.title}>Livres lus par mois — {year}</Text>
-            <TouchableOpacity
-                onPress={() => onYearChange(year + 1)}
-                disabled={!canGoToNextYear}
-                accessibilityRole="button"
-                accessibilityLabel="Année suivante"
-            >
-                <Ionicons
-                    name="chevron-forward"
-                    size={16}
-                    color={canGoToNextYear ? Colors.ink : Colors.hairline}
-                />
-            </TouchableOpacity>
-        </View>
-    );
-}
-
 const styles = StyleSheet.create({
-    header: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: Spacing.md,
-        marginBottom: Spacing.md,
-    },
-    title: {
-        fontFamily: FontFamily.mono,
-        fontSize: 13,
-        color: Colors.ink,
-        textTransform: "uppercase",
-        letterSpacing: 0.4,
-        textAlign: "center",
-        marginBottom: Spacing.micro,
-    },
     chart: {
         flexDirection: "row",
         alignItems: "flex-end",

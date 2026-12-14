@@ -7,7 +7,7 @@ import { reportError } from "../../../lib/reportError";
 import { AppAlert } from "../../../lib/appAlert";
 import { Bingo, GridSize } from "../../../types";
 import { SectionCard, sectionRowStyle } from "../sections/SectionCard";
-import { TextActionLink } from "../sections/TextActionLink";
+import { TextActionLink } from "../../ui/TextActionLink";
 
 type Props = {
     mainBingo?: Bingo;

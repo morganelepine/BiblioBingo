@@ -1,13 +1,6 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import {
-    BorderRadius,
-    Colors,
-    FontFamily,
-    FontSize,
-    FontWeight,
-    Spacing,
-} from "../../constants/theme";
+import { BorderRadius, Colors, FontSize, Spacing } from "../../constants/theme";
 import { useOpenBookPage } from "../../hooks/books/useOpenBookPage";
 import { useUserBooksQuery } from "../../hooks/books/useUserBooks";
 import type { UserBook } from "../../types";
@@ -17,10 +10,13 @@ import {
 } from "../books/modals/AddUserBookModal";
 import { ApplyUserBookModal } from "../books/modals/ApplyUserBookModal";
 import { UserBookDetailModal } from "../books/modals/UserBookDetailModal";
+import { ActionSheet } from "../ui/ActionSheet";
+import { PillBadge } from "../ui/PillBadge";
 import { PillButton } from "../ui/PillButton";
 import { CurrentReadingCard } from "./CurrentReadingCard";
 import { IdeaPickerModal } from "./IdeaPickerModal";
-import { ReadingStreakRow } from "./ReadingStreakRow";
+import { ReadingProgressModal } from "./ReadingProgressModal";
+// import { ReadingStreakRow } from "./ReadingStreakRow";
 
 /**
  * Home block: the book in progress and the daily reading streak, which only
@@ -33,6 +29,8 @@ export function ReadingCorner() {
     const [assigning, setAssigning] = useState<UserBook | null>(null);
     const [detail, setDetail] = useState<UserBook | null>(null);
     const [pickingIdea, setPickingIdea] = useState(false);
+    const [showingActions, setShowingActions] = useState(false);
+    const [trackingPage, setTrackingPage] = useState<UserBook | null>(null);
 
     const reading = userBooks?.find((book) => book.status === "reading");
     const ideas = userBooks?.filter((book) => book.status === "idea") ?? [];
@@ -44,20 +42,26 @@ export function ReadingCorner() {
 
     return (
         <View style={styles.card}>
-            <Text style={styles.label} accessibilityRole="header">
-                Mon coin lecture
-            </Text>
+            {/* Astride the top border, centred: a full-width row, since an
+                absolute child isn't centred by alignSelf. */}
+            <View style={styles.labelRow}>
+                <PillBadge
+                    label="Ma lecture du moment"
+                    header
+                    style={styles.label}
+                />
+            </View>
 
             {reading ? (
                 <>
                     <CurrentReadingCard
                         reading={reading}
-                        onPress={() => openReading(reading)}
+                        onPress={() => setShowingActions(true)}
                     />
-                    <ReadingStreakRow />
+                    {/* <ReadingStreakRow /> */}
                 </>
             ) : (
-                <>
+                <View style={styles.emptyContainer}>
                     <Text style={styles.empty}>Que lis-tu en ce moment ?</Text>
                     <View style={styles.choices}>
                         {ideas.length > 0 && (
@@ -79,9 +83,41 @@ export function ReadingCorner() {
                             }
                         />
                     </View>
-                </>
+                </View>
             )}
 
+            {reading && (
+                <ActionSheet
+                    visible={showingActions}
+                    title={reading.book_title}
+                    onClose={() => setShowingActions(false)}
+                    actions={[
+                        {
+                            label: "Noter ma page",
+                            icon: "bookmark-outline",
+                            onPress: () => setTrackingPage(reading),
+                        },
+                        {
+                            label: "Je l'ai fini",
+                            icon: "checkmark",
+                            onPress: () =>
+                                setBookForm({
+                                    status: "read",
+                                    userBook: reading,
+                                }),
+                        },
+                        {
+                            label: "Voir la fiche",
+                            icon: "book-outline",
+                            onPress: () => openReading(reading),
+                        },
+                    ]}
+                />
+            )}
+            <ReadingProgressModal
+                reading={trackingPage}
+                onClose={() => setTrackingPage(null)}
+            />
             <IdeaPickerModal
                 visible={pickingIdea}
                 ideas={ideas}
@@ -119,22 +155,33 @@ export function ReadingCorner() {
     );
 }
 
+// About half the badge's height, so the border runs through its middle.
+const LABEL_OFFSET = 11;
+
 const styles = StyleSheet.create({
     card: {
-        backgroundColor: Colors.blockYellow,
+        backgroundColor: Colors.canvas,
+        borderWidth: 1,
+        borderColor: Colors.hairline,
         borderRadius: BorderRadius.lg,
-        padding: Spacing.lg,
+        paddingHorizontal: Spacing.lg,
+        paddingTop: Spacing.xl,
+        paddingBottom: Spacing.lg,
+        marginTop: Spacing.sm,
         marginBottom: Spacing.md,
         gap: Spacing.sm,
     },
-    label: {
-        fontFamily: FontFamily.mono,
-        fontSize: FontSize.caption,
-        fontWeight: FontWeight.bold,
-        color: Colors.ink,
-        letterSpacing: 1.2,
-        textTransform: "uppercase",
+    labelRow: {
+        position: "absolute",
+        top: -LABEL_OFFSET,
+        left: 0,
+        right: 0,
+        alignItems: "center",
     },
-    empty: { fontSize: FontSize.bodyXs, color: Colors.inkSecondary },
+    // Opaque, to hide the border behind it.
+    // alignSelf overrides the badge's own flex-start.
+    label: { backgroundColor: Colors.canvas, alignSelf: "center" },
+    emptyContainer: { alignItems: "center", gap: Spacing.sm },
+    empty: { fontSize: FontSize.bodySm, color: Colors.inkSecondary },
     choices: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.xs },
 });

@@ -2,11 +2,12 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Colors, Spacing } from "../../../constants/theme";
-import { formatNumericDate } from "../../../lib/date";
+import { countReadingDays, formatNumericDate } from "../../../lib/date";
 import type { BookPage, UserBookStatus } from "../../../types";
 import { DetailRow } from "../../ui/DetailRow";
 import { ReadingActions, type ReadingRef } from "./ReadingActions";
 import { ReadingCard } from "./ReadingCard";
+import { ReadingProgressPanel } from "./ReadingProgressPanel";
 import { WorkRating } from "./WorkRating";
 import { workTextStyles } from "./workTextStyles";
 import { SectionCard } from "../../ui/SectionCard";
@@ -25,6 +26,19 @@ function dateTile(readAt: string | null) {
         value: readAt ? formatNumericDate(readAt) : "—",
         color: Colors.blockYellow,
     };
+}
+
+// How long the reading took, when it was started from the app.
+function durationTiles(startedAt?: string | null, readAt?: string | null) {
+    if (!startedAt || !readAt) return [];
+    const days = countReadingDays(startedAt, readAt);
+    return [
+        {
+            label: "Lu en",
+            value: `${days} jour${days > 1 ? "s" : ""}`,
+            color: Colors.blockBlue,
+        },
+    ];
 }
 
 export function MyFootprint({
@@ -68,6 +82,7 @@ export function MyFootprint({
                                     color: Colors.blockGreen,
                                 },
                                 dateTile(cell.read_at),
+                                ...durationTiles(cell.started_at, cell.read_at),
                             ]}
                             side={{
                                 label: "Thème",
@@ -83,6 +98,22 @@ export function MyFootprint({
                     {my_user_books.map((userBook) => {
                         const onActions = () =>
                             setReading({ kind: "userBook", id: userBook.id });
+                        const { current_page } = userBook;
+                        if (
+                            userBook.status === "reading" &&
+                            current_page != null
+                        ) {
+                            return (
+                                <ReadingCard
+                                    key={userBook.id}
+                                    onActions={onActions}
+                                >
+                                    <ReadingProgressPanel
+                                        reading={{ ...userBook, current_page }}
+                                    />
+                                </ReadingCard>
+                            );
+                        }
                         return userBook.status === "read" ? (
                             <ReadingCard
                                 key={userBook.id}
@@ -94,6 +125,10 @@ export function MyFootprint({
                                         color: Colors.blockGreen,
                                     },
                                     dateTile(userBook.read_at),
+                                    ...durationTiles(
+                                        userBook.started_at,
+                                        userBook.read_at,
+                                    ),
                                 ]}
                             />
                         ) : (

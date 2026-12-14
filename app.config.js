@@ -19,7 +19,7 @@ export const expo = {
     name: variant.name,
     slug: "bibliobingo",
     scheme: "bibliobingo",
-    version: "1.0.7",
+    version: "1.0.71",
     orientation: "portrait",
     icon: "./assets/icon.png",
     userInterfaceStyle: "automatic",

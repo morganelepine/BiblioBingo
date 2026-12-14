@@ -1,0 +1,246 @@
+import { Image } from "expo-image";
+import { useState } from "react";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+    BorderRadius,
+    Colors,
+    FontFamily,
+    FontSize,
+    FontWeight,
+    Spacing,
+} from "../../constants/theme";
+import { useReadingMonth } from "../../hooks/reading/useReadingStreak";
+import { formatMonth, getLocalMonth, getLocalToday } from "../../lib/date";
+import { SectionCard } from "../ui/SectionCard";
+import { TabSwitcher } from "../ui/TabSwitcher";
+import { MonthBarChart } from "./MonthBarChart";
+import {
+    dayText,
+    type MonthDay,
+    type MonthDaysViewProps,
+    plural,
+} from "./monthDays";
+import { PeriodNav } from "./PeriodNav";
+
+const WEEKDAYS = ["L", "M", "M", "J", "V", "S", "D"];
+// How far back the arrows go, in months.
+const HISTORY_MONTHS = 24;
+
+type MonthView = "calendar" | "chart";
+
+/** The pages read each day of a month, as a calendar or a bar chart. */
+export function ReadingMonthCalendar() {
+    const [offset, setOffset] = useState(0);
+    const [view, setView] = useState<MonthView>("calendar");
+    const [selected, setSelected] = useState<number | null>(null);
+    const month = getLocalMonth(offset);
+    const { data } = useReadingMonth(month);
+    const monthName = formatMonth(month);
+    const monthWord = monthName.split(" ")[0].toLowerCase();
+
+    const logByDay = new Map(data?.days.map((d) => [d.day, d]));
+    const [year, monthIndex] = month.split("-").map(Number);
+    const dayCount = new Date(year, monthIndex, 0).getDate();
+    const today = getLocalToday();
+    const days: MonthDay[] = Array.from({ length: dayCount }, (_, i) => {
+        const key = `${month}-${String(i + 1).padStart(2, "0")}`;
+        return {
+            dayNumber: i + 1,
+            label: `${i + 1} ${monthWord}`,
+            pages: logByDay.get(key)?.pages,
+            bookTitle: logByDay.get(key)?.book_title ?? null,
+            coverUrl: logByDay.get(key)?.cover_url ?? null,
+            isToday: key === today,
+            // YYYY-MM-DD strings sort as dates.
+            isFuture: key > today,
+        };
+    });
+    const monthPages = data?.pages ?? 0;
+    const selectedDay = selected === null ? null : days[selected - 1];
+
+    function changeMonth(step: number) {
+        setOffset((o) => o + step);
+        setSelected(null);
+    }
+
+    const viewProps: MonthDaysViewProps = {
+        days,
+        selected,
+        onSelect: (dayNumber) =>
+            setSelected((current) =>
+                current === dayNumber ? null : dayNumber,
+            ),
+    };
+
+    return (
+        <SectionCard
+            label={
+                <PeriodNav
+                    title={`Mes pages — ${monthName}`}
+                    previousLabel="Mois précédent"
+                    nextLabel="Mois suivant"
+                    onPrevious={() => changeMonth(-1)}
+                    onNext={() => changeMonth(1)}
+                    canGoToPrevious={offset > -HISTORY_MONTHS}
+                    canGoToNext={offset < 0}
+                />
+            }
+        >
+            <TabSwitcher
+                style={styles.switcher}
+                active={view}
+                onChange={setView}
+                tabs={[
+                    {
+                        key: "calendar",
+                        label: "Calendrier",
+                        icon: "calendar-outline",
+                    },
+                    {
+                        key: "chart",
+                        label: "Graphique",
+                        icon: "bar-chart-outline",
+                    },
+                ]}
+            />
+            {view === "calendar" ? (
+                <CalendarGrid
+                    {...viewProps}
+                    // Monday first: blanks before the 1st.
+                    leading={
+                        (new Date(year, monthIndex - 1, 1).getDay() + 6) % 7
+                    }
+                />
+            ) : (
+                <MonthBarChart {...viewProps} />
+            )}
+            {/* Announced when it changes: it answers the tap on a day. */}
+            <Text style={styles.total} accessibilityLiveRegion="polite">
+                {selectedDay
+                    ? `${selectedDay.label} : ${dayText(selectedDay)}`
+                    : `${plural(monthPages, "page")} ${
+                          monthPages > 1 ? "lues" : "lue"
+                      } sur ${plural(data?.days.length ?? 0, "jour")} de lecture`}
+            </Text>
+        </SectionCard>
+    );
+}
+
+function CalendarGrid({
+    days,
+    selected,
+    onSelect,
+    leading,
+}: Readonly<MonthDaysViewProps & { leading: number }>) {
+    return (
+        <View style={styles.grid}>
+            {WEEKDAYS.map((letter, i) => (
+                <Text
+                    key={`weekday-${i}`}
+                    style={[styles.cell, styles.weekday]}
+                    accessibilityElementsHidden
+                    importantForAccessibility="no"
+                >
+                    {letter}
+                </Text>
+            ))}
+            {Array.from({ length: leading }, (_, i) => (
+                <View key={`blank-${i}`} style={styles.cell} />
+            ))}
+            {days.map((day) => (
+                <DayCell
+                    key={day.dayNumber}
+                    day={day}
+                    isSelected={selected === day.dayNumber}
+                    onPress={() => onSelect(day.dayNumber)}
+                />
+            ))}
+        </View>
+    );
+}
+
+function DayCell({
+    day,
+    isSelected,
+    onPress,
+}: Readonly<{ day: MonthDay; isSelected: boolean; onPress: () => void }>) {
+    const read = day.pages !== undefined;
+    return (
+        <TouchableOpacity
+            style={styles.cell}
+            onPress={onPress}
+            disabled={day.isFuture}
+            accessibilityRole="button"
+            accessibilityLabel={`${day.label} : ${dayText(day)}`}
+            accessibilityState={{
+                selected: isSelected,
+                disabled: day.isFuture,
+            }}
+        >
+            <View
+                style={[
+                    styles.day,
+                    read && styles.readDay,
+                    day.isFuture && styles.future,
+                ]}
+            >
+                {day.coverUrl ? (
+                    // The day's book stands in for its number.
+                    <Image
+                        source={{ uri: day.coverUrl }}
+                        style={StyleSheet.absoluteFill}
+                        contentFit="cover"
+                        accessible={false}
+                    />
+                ) : (
+                    <Text style={[styles.dayNumber, read && styles.readNumber]}>
+                        {day.dayNumber}
+                    </Text>
+                )}
+                {/* Over the cover, so the outline stays visible. */}
+                <View
+                    style={[
+                        styles.ring,
+                        day.isToday && styles.today,
+                        isSelected && styles.selected,
+                    ]}
+                    pointerEvents="none"
+                />
+            </View>
+        </TouchableOpacity>
+    );
+}
+
+const styles = StyleSheet.create({
+    switcher: { alignSelf: "center" },
+    grid: { flexDirection: "row", flexWrap: "wrap" },
+    cell: { width: `${100 / 7}%`, aspectRatio: 1, padding: 2 },
+    weekday: {
+        aspectRatio: undefined,
+        textAlign: "center",
+        fontFamily: FontFamily.mono,
+        fontSize: FontSize.bodyXxs,
+        color: Colors.inkFaint,
+        paddingBottom: Spacing.xxs,
+    },
+    day: {
+        flex: 1,
+        borderRadius: BorderRadius.sm,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: Colors.surfaceSoft,
+        overflow: "hidden",
+    },
+    ring: { ...StyleSheet.absoluteFillObject, borderRadius: BorderRadius.sm },
+    readDay: { backgroundColor: Colors.blockBlue },
+    future: { opacity: 0.35 },
+    today: { borderWidth: 1, borderColor: Colors.ink },
+    selected: { borderWidth: 2.5, borderColor: Colors.textBlue },
+    dayNumber: { fontSize: FontSize.caption, color: Colors.inkSecondary },
+    readNumber: { color: Colors.ink, fontWeight: FontWeight.bold },
+    total: {
+        textAlign: "center",
+        fontSize: FontSize.bodyXs,
+        color: Colors.inkSecondary,
+    },
+});

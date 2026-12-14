@@ -7,7 +7,7 @@ import { AppAlert } from "../../../lib/appAlert";
 import { FormActionButtons } from "../sections/FormActionButtons";
 import { formStyles } from "../../ui/formStyles";
 import { SectionCard, sectionRowStyle } from "../sections/SectionCard";
-import { TextActionLink } from "../sections/TextActionLink";
+import { TextActionLink } from "../../ui/TextActionLink";
 
 // Same limit as the API (PATCH /me).
 const USERNAME_MAX_LENGTH = 40;

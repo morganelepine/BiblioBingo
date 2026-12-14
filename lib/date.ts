@@ -20,6 +20,32 @@ export function getLocalToday(): string {
     return toLocalDateString(new Date());
 }
 
+/** A month as YYYY-MM, `offset` months from the current one. */
+export function getLocalMonth(offset = 0): string {
+    const now = new Date();
+    const date = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}`;
+}
+
+/** "Décembre 2026", from YYYY-MM. */
+export function formatMonth(month: string): string {
+    const label = parseIsoDate(`${month}-01`).toLocaleDateString("fr-FR", {
+        month: "long",
+        year: "numeric",
+    });
+    return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+/** Calendar days a reading took, both ends included: same day is 1. */
+export function countReadingDays(startedAt: string, readAt: string): number {
+    const start = parseIsoDate(toLocalDateString(new Date(startedAt)));
+    const end = parseIsoDate(toLocalDateString(new Date(readAt)));
+    return Math.max(
+        1,
+        Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1,
+    );
+}
+
 /** Calendar year of the device's local date today. */
 export function getCurrentYear(): number {
     return new Date().getFullYear();

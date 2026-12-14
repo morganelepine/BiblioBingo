@@ -7,7 +7,13 @@ import {
 import { api } from "../../lib/api";
 import { UserBook, UserBookStatus } from "../../types";
 import { useAuth } from "../useAuth";
-import { BINGO_QUERY_KEY, USER_BOOKS_QUERY_KEY } from "../../query/keys";
+import {
+    BINGO_QUERY_KEY,
+    READING_MONTH_QUERY_KEY,
+    READING_STREAK_QUERY_KEY,
+    USER_BOOKS_QUERY_KEY,
+} from "../../query/keys";
+import { getLocalToday } from "../../lib/date";
 import { invalidateWorkReadings } from "../../query/workReadings";
 
 export { USER_BOOKS_QUERY_KEY };
@@ -165,6 +171,44 @@ function withStatus(book: UserBook, changed: UserBook): UserBook {
         return { ...book, status: "idea" };
     }
     return book;
+}
+
+type ReadingProgressInput = {
+    id: string;
+    current_page?: number;
+    page_total?: number | null;
+    started_at?: string;
+};
+
+/** The page reached in the book in progress (and its total, if known),
+ * or the day it was started. */
+export function useSetReadingProgress() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        // A page noted logs the pages read on the reader's day.
+        mutationFn: ({ id, ...progress }: ReadingProgressInput) =>
+            api<UserBook>("PUT", `/user-books/${id}/progress`, {
+                ...progress,
+                ...(progress.current_page !== undefined && {
+                    today: getLocalToday(),
+                }),
+            }),
+        onSuccess: (data) => {
+            queryClient.setQueryData<UserBook[]>(
+                USER_BOOKS_QUERY_KEY,
+                (current) =>
+                    current?.map((book) => (book.id === data.id ? data : book)),
+            );
+            invalidateWorkReadings(queryClient, { shared: false });
+            for (const queryKey of [
+                READING_MONTH_QUERY_KEY,
+                READING_STREAK_QUERY_KEY,
+            ]) {
+                void queryClient.invalidateQueries({ queryKey });
+            }
+        },
+    });
 }
 
 type FinishUserBookInput = {

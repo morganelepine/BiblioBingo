@@ -1,6 +1,6 @@
 import { Linking } from "react-native";
 import { SectionCard } from "../sections/SectionCard";
-import { TextActionLink } from "../sections/TextActionLink";
+import { TextActionLink } from "../../ui/TextActionLink";
 
 function openPrivacyPolicy() {
     Linking.openURL("https://bibliobingo.fr/confidentialite.html");

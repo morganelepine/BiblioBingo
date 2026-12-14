@@ -36,7 +36,7 @@ export function TopAuthorsChart({ authors }: Readonly<Props>) {
                     <TrackBar
                         count={count}
                         max={max}
-                        color={Colors.blockBlue}
+                        color={Colors.blockMauve}
                     />
                     <Text style={styles.count}>{count}</Text>
                 </View>

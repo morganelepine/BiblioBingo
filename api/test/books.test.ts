@@ -65,6 +65,7 @@ describe("GET /books", () => {
         ]);
         const theme = await prisma.theme.findUniqueOrThrow({ where: { id: themeIds[0]! } });
         expect(res.body[1]).toEqual({
+            book: null,
             user_bingo_cell_id: older,
             user_bingo_id: bingoId,
             user_bingo_title: expect.any(String),

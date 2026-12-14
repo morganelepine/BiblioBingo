@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { assertCurrentDay, parseDay } from "../services/readingStreak.js";
 
 export const optionalText = (max: number) =>
     z
@@ -16,6 +17,13 @@ export const orNull = <T extends z.ZodType>(schema: T) =>
 export const bookRating = z.number().min(0.5).max(5).multipleOf(0.5);
 
 export const readAt = z.iso.datetime({ offset: true }).pipe(z.coerce.date());
+
+// The client's local date: the server can't know the reader's time zone.
+export const localDay = z.iso.date().transform((day) => {
+    const date = parseDay(day);
+    assertCurrentDay(date);
+    return date;
+});
 
 // A book as the user logs it, on a cell or in their library.
 // Same limits as the database CHECKs where there is one (rating, note).

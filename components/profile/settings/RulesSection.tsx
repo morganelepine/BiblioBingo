@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { SectionCard } from "../sections/SectionCard";
-import { TextActionLink } from "../sections/TextActionLink";
+import { TextActionLink } from "../../ui/TextActionLink";
 
 export function RulesSection() {
     const router = useRouter();

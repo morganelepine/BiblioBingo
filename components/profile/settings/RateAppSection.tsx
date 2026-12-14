@@ -1,5 +1,5 @@
 import { SectionCard } from "../sections/SectionCard";
-import { TextActionLink } from "../sections/TextActionLink";
+import { TextActionLink } from "../../ui/TextActionLink";
 import { openStoreListing } from "../../../lib/storeReview";
 
 export function RateAppSection() {

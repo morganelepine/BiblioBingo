@@ -7,7 +7,7 @@ export function CoverThumb({ uri }: Readonly<{ uri: string | null }>) {
     return uri ? (
         <Image
             source={{ uri }}
-            style={styles.cover}
+            style={[styles.cover, styles.outlined]}
             contentFit="cover"
             accessible={false}
         />
@@ -22,4 +22,6 @@ const styles = StyleSheet.create({
         borderRadius: BorderRadius.xs,
         backgroundColor: Colors.hairline,
     },
+    // Keeps a white cover from melting into a white background.
+    outlined: { borderWidth: 1, borderColor: Colors.hairline },
 });

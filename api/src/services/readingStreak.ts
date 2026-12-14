@@ -1,4 +1,5 @@
 import type { Db } from "../db/prisma.js";
+import type { Prisma } from "../generated/prisma/client.js";
 import { HttpError } from "../lib/httpError.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -69,6 +70,35 @@ export async function checkIn(db: Db, userId: string, day: Date) {
         update: {},
     });
     return getReadingStreak(db, userId, day);
+}
+
+// Pages read today count as a check-in too.
+export async function logPages(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    day: Date,
+    pages: number,
+    book: { book_title: string; cover_url: string | null },
+) {
+    await tx.readingDay.upsert({
+        where: { user_id_day: { user_id: userId, day } },
+        create: { user_id: userId, day, pages, ...book },
+        update: { pages: { increment: pages }, ...book },
+    });
+}
+
+// `month` is YYYY-MM; days without a check-in are left out.
+export async function getReadingMonth(db: Db, userId: string, month: string) {
+    const first = parseDay(`${month}-01`);
+    const next = new Date(first);
+    next.setUTCMonth(next.getUTCMonth() + 1);
+    const days = await db.readingDay.findMany({
+        where: { user_id: userId, day: { gte: first, lt: next } },
+        orderBy: { day: "asc" },
+        select: { day: true, pages: true, book_title: true, cover_url: true },
+    });
+    const pages = days.reduce((sum, day) => sum + day.pages, 0);
+    return { days, pages };
 }
 
 export async function undoCheckIn(db: Db, userId: string, day: Date) {

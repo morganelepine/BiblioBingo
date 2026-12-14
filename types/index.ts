@@ -76,9 +76,22 @@ export type BookEntry = {
     read_at?: string;
     theme_label?: string;
     theme_category?: ThemeCategory;
+    book?: { page_count: number | null } | null;
 };
 
 export type UserBookStatus = "read" | "idea" | "reading";
+
+/** Pages logged each day of a month (days with a check-in only). */
+export type ReadingMonth = {
+    days: {
+        day: string;
+        pages: number;
+        /** The last book noted that day. */
+        book_title: string | null;
+        cover_url: string | null;
+    }[];
+    pages: number;
+};
 
 /** Consecutive days checked in as read; `current` survives until today ends. */
 export type ReadingStreak = {
@@ -97,6 +110,12 @@ export type UserBook = {
     book_note?: string;
     cover_url?: string;
     read_at?: string;
+    /** Progress of the book in progress; page_total may be unknown. */
+    current_page?: number | null;
+    page_total?: number | null;
+    started_at?: string | null;
+    /** The edition's length, when the book is in the catalogue. */
+    book?: { page_count: number | null } | null;
     linked_cell_id?: string;
     created_at: string;
 };
@@ -277,6 +296,12 @@ export type WorkEdition = {
     cover_url: string | null;
 };
 
+/** How far the reader is in a book in progress, and since when. */
+export type ReadingProgress = Pick<
+    UserBook,
+    "id" | "current_page" | "page_total" | "started_at" | "book"
+>;
+
 type MyReading = {
     id: string;
     book_id: string;
@@ -299,11 +324,12 @@ export type BookPage = {
     genres: { code: string; label: string }[];
     editions: WorkEdition[];
     my_cells: (MyReading & {
+        started_at: string | null;
         user_bingo_id: string;
         user_bingo_title: string;
         theme_label: string;
     })[];
-    my_user_books: (MyReading & { status: UserBookStatus })[];
+    my_user_books: (MyReading & ReadingProgress & { status: UserBookStatus })[];
     community: {
         readers: number;
         ratings: number;

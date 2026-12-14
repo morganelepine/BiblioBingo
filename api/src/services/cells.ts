@@ -15,6 +15,8 @@ export type Book = {
     book_note?: string | null;
     cover_url?: string | null;
     read_at?: Date | null;
+    /** Only carried over from the library, never set by the client. */
+    started_at?: Date | null;
 };
 
 export type Suggestion = {
@@ -133,6 +135,7 @@ const NO_BOOK = {
     book_note: null,
     cover_url: null,
     read_at: null,
+    started_at: null,
 };
 
 // Completes an empty cell of an open grid, with a book or with a joker
@@ -159,7 +162,7 @@ export async function completeCell(
         (await withWorkReview(tx, userId, workId, catalogued.book));
     const data = {
         ...(book
-            ? { ...book, completion_source: null }
+            ? { started_at: null, ...book, completion_source: null }
             : { ...NO_BOOK, completion_source: "joker" }),
         ...NO_SUGGESTION,
         completed: true,
@@ -269,6 +272,7 @@ export const bookOf = (cell: Omit<Book, "book_title">) => ({
     book_note: cell.book_note,
     cover_url: cell.cover_url,
     read_at: cell.read_at,
+    started_at: cell.started_at,
 });
 
 // Copies the books of the matching cells to the library, as read books not yet placed,

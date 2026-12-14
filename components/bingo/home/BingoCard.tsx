@@ -1,17 +1,11 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import {
-    BorderRadius,
-    Colors,
-    FontFamily,
-    FontSize,
-    FontWeight,
-    Spacing,
-} from "../../../constants/theme";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { BorderRadius, Colors, Spacing } from "../../../constants/theme";
 import { getDaysUntil } from "../../../lib/date";
 import { Bingo } from "../../../types";
 import { CardHeader } from "./CardHeader";
 import { ProgressBar } from "./ProgressBar";
 import { CardCaption } from "./CardCaption";
+import { PillBadge } from "../../ui/PillBadge";
 
 type Props = {
     bingo: Bingo;
@@ -57,7 +51,7 @@ export function BingoCard({ bingo, onPress, accent }: Readonly<Props>) {
         >
             {bingo.kind === "thematic" && (
                 <View style={styles.badge}>
-                    <Text style={styles.badgeText}>Thématique</Text>
+                    <PillBadge label="Thématique" />
                 </View>
             )}
 
@@ -88,22 +82,5 @@ const styles = StyleSheet.create({
         padding: Spacing.lg,
         marginBottom: Spacing.xs,
     },
-    badge: {
-        backgroundColor: "rgba(255,255,255,0.15)",
-        borderRadius: BorderRadius.pill,
-        paddingHorizontal: Spacing.xs,
-        paddingVertical: 3,
-        alignSelf: "flex-start",
-        marginBottom: Spacing.sm,
-        borderWidth: 1,
-        borderColor: Colors.primary,
-    },
-    badgeText: {
-        fontFamily: FontFamily.mono,
-        fontSize: FontSize.caption,
-        fontWeight: FontWeight.bold,
-        color: Colors.primary,
-        letterSpacing: 1.2,
-        textTransform: "uppercase",
-    },
+    badge: { marginBottom: Spacing.sm },
 });

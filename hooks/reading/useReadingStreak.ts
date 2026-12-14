@@ -1,8 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../lib/api";
 import { getLocalToday } from "../../lib/date";
-import { READING_STREAK_QUERY_KEY } from "../../query/keys";
-import type { ReadingStreak } from "../../types";
+import {
+    READING_MONTH_QUERY_KEY,
+    READING_STREAK_QUERY_KEY,
+} from "../../query/keys";
+import type { ReadingMonth, ReadingStreak } from "../../types";
 import { useAuth } from "../useAuth";
 
 /** Keyed by the local date, so the streak refetches when the day changes. */
@@ -14,6 +17,16 @@ export function useReadingStreak() {
         enabled: !!user,
         queryFn: () =>
             api<ReadingStreak>("GET", `/reading-streak?today=${today}`),
+    });
+}
+
+/** Pages logged each day of `month` (YYYY-MM). */
+export function useReadingMonth(month: string) {
+    const { user } = useAuth();
+    return useQuery({
+        queryKey: [...READING_MONTH_QUERY_KEY, month],
+        enabled: !!user,
+        queryFn: () => api<ReadingMonth>("GET", `/reading-days?month=${month}`),
     });
 }
 
@@ -32,6 +45,9 @@ export function useToggleReadToday() {
                 [...READING_STREAK_QUERY_KEY, getLocalToday()],
                 streak,
             );
+            void queryClient.invalidateQueries({
+                queryKey: READING_MONTH_QUERY_KEY,
+            });
         },
     });
 }

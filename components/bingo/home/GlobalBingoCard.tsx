@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     badge: {
         backgroundColor: "rgba(255,255,255,0.15)",
         borderRadius: BorderRadius.pill,
-        paddingHorizontal: Spacing.xs,
+        paddingHorizontal: Spacing.sm,
         paddingVertical: 3,
         alignSelf: "flex-start",
         marginBottom: Spacing.sm,

@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import type { ReactNode } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Colors, Spacing } from "../../../constants/theme";
 import { StatTile } from "../../ui/StatTile";
@@ -11,6 +12,8 @@ type Props = {
     tiles?: ReadingTile[];
     /** A single line in place of the tiles. */
     text?: string;
+    /** Free content in place of the tiles. */
+    children?: ReactNode;
     /** On the right, as tall as the stack. */
     side?: ReadingTile;
     onPress?: () => void;
@@ -18,29 +21,51 @@ type Props = {
     onActions: () => void;
 };
 
+// Four tiles read better two by two than as a tall stack beside one.
+function tileRows(tiles: ReadingTile[], side?: ReadingTile) {
+    if (!side || tiles.length !== 3) return null;
+    const [first, ...rest] = tiles;
+    return [[first, side], rest];
+}
+
 export function ReadingCard({
     tiles = [],
     text,
+    children,
     side,
     onPress,
     pressLabel,
     onActions,
 }: Readonly<Props>) {
-    const content = text ? (
-        <Text style={workTextStyles.body}>{text}</Text>
-    ) : (
-        <View style={styles.tiles}>
+    const rows = tileRows(tiles, side);
+    const content =
+        children ??
+        (text ? (
+            <Text style={workTextStyles.body}>{text}</Text>
+        ) : rows ? (
             <View style={styles.stack}>
-                {tiles.map((tile) => (
-                    <StatTile key={tile.label} {...tile} detail />
+                {rows.map((row) => (
+                    <View key={row[0].label} style={styles.tiles}>
+                        {row.map((tile) => (
+                            <StatTile key={tile.label} {...tile} detail />
+                        ))}
+                    </View>
                 ))}
             </View>
-            {side ? <StatTile {...side} detail /> : null}
-        </View>
-    );
+        ) : (
+            <View style={styles.tiles}>
+                <View style={styles.stack}>
+                    {tiles.map((tile) => (
+                        <StatTile key={tile.label} {...tile} detail />
+                    ))}
+                </View>
+                {side ? <StatTile {...side} detail /> : null}
+            </View>
+        ));
 
     return (
-        <View style={styles.row}>
+        // Beside free content, the actions sit in the top corner.
+        <View style={[styles.row, children ? styles.rowTop : null]}>
             {onPress ? (
                 <TouchableOpacity
                     style={styles.press}
@@ -71,6 +96,7 @@ export function ReadingCard({
 
 const styles = StyleSheet.create({
     row: { flexDirection: "row", alignItems: "center", gap: Spacing.xs },
+    rowTop: { alignItems: "flex-start" },
     press: { flex: 1 },
     tiles: { flexDirection: "row", gap: Spacing.xs },
     stack: { flex: 1, gap: Spacing.xs },

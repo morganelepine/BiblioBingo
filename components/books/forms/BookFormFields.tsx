@@ -1,13 +1,10 @@
-import DateTimePicker, {
-    DateTimePickerEvent,
-} from "@react-native-community/datetimepicker";
-import { Platform, Text, TextInput, TouchableOpacity } from "react-native";
+import { Text, TextInput, TouchableOpacity } from "react-native";
 import { Colors } from "../../../constants/theme";
-import { formatLongDate } from "../../../lib/date";
 import { useBookFormFields } from "../../../hooks/books/useBookFormFields";
 import { StarPicker } from "../../bingo/detail/StarPicker";
 import { BookSearchBar } from "../search/BookSearchBar";
 import { bookFormStyles as styles } from "./bookFormLayout";
+import { DateField } from "./DateField";
 
 // DB constraints
 const NOTE_MAX_LENGTH = 500;
@@ -52,43 +49,15 @@ export function BookFormFields({
                         accessibilityLabel="Mon avis sur ce livre"
                     />
 
-                    <Text style={styles.fieldLabel}>Date de lecture</Text>
-                    <TouchableOpacity
-                        style={styles.dateButton}
-                        onPress={() => form.setShowPicker((v) => !v)}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Date de lecture : ${formatLongDate(form.readAt)}`}
-                    >
-                        <Text style={styles.dateButtonText}>
-                            {formatLongDate(form.readAt)}
-                        </Text>
-                    </TouchableOpacity>
-                    {form.showPicker && (
-                        <DateTimePicker
-                            value={form.readAt}
-                            mode="date"
-                            display={
-                                Platform.OS === "ios" ? "spinner" : "default"
-                            }
-                            style={
-                                Platform.OS === "ios"
-                                    ? styles.picker
-                                    : undefined
-                            }
-                            textColor={
-                                Platform.OS === "ios" ? Colors.ink : undefined
-                            }
-                            themeVariant="light"
-                            onChange={(_: DateTimePickerEvent, date?: Date) => {
-                                if (Platform.OS === "android")
-                                    form.setShowPicker(false);
-                                if (date) form.setReadAt(date);
-                            }}
-                            minimumDate={dateBounds.minimumDate}
-                            maximumDate={dateBounds.maximumDate}
-                            locale="fr-FR"
-                        />
-                    )}
+                    <DateField
+                        label="Date de lecture"
+                        value={form.readAt}
+                        onChange={form.setReadAt}
+                        open={form.showPicker}
+                        setOpen={form.setShowPicker}
+                        minimumDate={dateBounds.minimumDate}
+                        maximumDate={dateBounds.maximumDate}
+                    />
                 </>
             )}
         </>

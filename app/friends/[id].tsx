@@ -34,6 +34,7 @@ import {
     countBooksByMonth,
     countBooksByRating,
     countBooksInYear,
+    countPagesInYear,
     findTopAuthors,
     normalizeReadBooks,
 } from "../../lib/stats";
@@ -242,8 +243,11 @@ export default function FriendDetailScreen() {
                     ) : (
                         <>
                             <StatsOverview
-                                totalBookCount={readBooks.length}
                                 yearBookCount={countBooksInYear(
+                                    readBooks,
+                                    currentYear,
+                                )}
+                                yearPageCount={countPagesInYear(
                                     readBooks,
                                     currentYear,
                                 )}

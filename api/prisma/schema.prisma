@@ -458,6 +458,7 @@ model UserBingoCell {
   book_note             String?
   cover_url             String?
   read_at               DateTime?  @db.Timestamptz(6)
+  started_at            DateTime?  @db.Timestamptz(6)
   suggested_book_title  String?
   suggested_book_author String?
   suggested_cover_url   String?
@@ -490,6 +491,10 @@ model UserBook {
   book_note      String?
   cover_url      String?
   read_at        DateTime?      @db.Timestamptz(6)
+  // Progress of the book in progress; page_total defaults to the edition's.
+  current_page   Int?           @db.SmallInt
+  page_total     Int?           @db.SmallInt
+  started_at     DateTime?      @db.Timestamptz(6)
   linked_cell_id String?        @db.Uuid
   linked_cell    UserBingoCell? @relation(fields: [linked_cell_id], references: [id], onDelete: SetNull)
   book_id        String?        @db.Uuid
@@ -518,6 +523,9 @@ model ReadingDay {
   user_id    String   @db.Uuid
   user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
   day        DateTime @db.Date
+  pages      Int      @default(0)
+  book_title String?
+  cover_url  String?
   created_at DateTime @default(now()) @db.Timestamptz(6)
 
   @@id([user_id, day])

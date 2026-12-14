@@ -6,6 +6,9 @@ type ReadBookLike = {
     read_at?: string;
     book_rating?: number;
     book_author?: string;
+    /** The reader's own count, set while it was in progress. */
+    page_total?: number | null;
+    book?: { page_count: number | null } | null;
 };
 
 /** Every book the user has actually finished */
@@ -26,6 +29,16 @@ export function countBooksInYear(
 ): number {
     return readBooks.filter((b) => (getDateYear(b.read_at) ?? year) === year)
         .length;
+}
+
+/** Pages of the books read during `year`, as far as their length is known. */
+export function countPagesInYear(
+    readBooks: ReadBookLike[],
+    year: number,
+): number {
+    return readBooks
+        .filter((b) => (getDateYear(b.read_at) ?? year) === year)
+        .reduce((sum, b) => sum + (b.page_total ?? b.book?.page_count ?? 0), 0);
 }
 
 /** Books read per calendar month of `year`, index 0 = January. */

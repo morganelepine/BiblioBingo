@@ -4,3 +4,4 @@ export const BOOKS_QUERY_KEY = ["books"] as const;
 export const USER_BOOKS_QUERY_KEY = ["user_books"] as const;
 export const CATALOGUE_BOOK_QUERY_KEY = ["catalogue", "book"] as const;
 export const READING_STREAK_QUERY_KEY = ["reading_streak"] as const;
+export const READING_MONTH_QUERY_KEY = ["reading_month"] as const;

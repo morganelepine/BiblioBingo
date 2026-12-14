@@ -10,6 +10,7 @@ import {
     listGridBooks,
     listUserBooks,
     setAsideUserBook,
+    setReadingProgress,
     startUserBook,
     updateUserBook,
 } from "../services/books.js";
@@ -18,6 +19,7 @@ import {
     bookFields,
     bookRating,
     cellTarget,
+    localDay,
     optionalText,
     readAt,
     uuidParam,
@@ -108,5 +110,39 @@ bookRoutes.post("/user-books/:id/finish", requireAuth, async (req, res) => {
     const { id } = uuidParam.parse(req.params);
     res.json(
         await finishUserBook(prisma, currentUser(req).id, id, finished.parse(req.body)),
+    );
+});
+
+// SMALLINT columns.
+const pageNumber = z.number().int().max(32767);
+
+const progress = z
+    .object({
+        current_page: pageNumber.min(0).optional(),
+        page_total: pageNumber.min(1).nullish(),
+        started_at: readAt
+            .refine((date) => date <= new Date(), "started_at is in the future")
+            .optional(),
+        today: localDay.optional(),
+    })
+    .strict()
+    .refine(
+        (body) => body.current_page !== undefined || body.started_at,
+        "Nothing to update",
+    )
+    .refine(
+        (body) => body.current_page === undefined || body.today,
+        "today is required with current_page",
+    );
+
+bookRoutes.put("/user-books/:id/progress", requireAuth, async (req, res) => {
+    const { id } = uuidParam.parse(req.params);
+    res.json(
+        await setReadingProgress(
+            prisma,
+            currentUser(req).id,
+            id,
+            progress.parse(req.body),
+        ),
     );
 });

@@ -10,6 +10,7 @@ import {
     writeSuggestion,
 } from "./cells.js";
 import { refreshDefaultBook } from "./bookCatalogue.js";
+import { logPages } from "./readingStreak.js";
 import { shareWorkReview, withWorkReview, workIdOf } from "./workReview.js";
 
 type Viewer = "owner" | "friend";
@@ -34,6 +35,8 @@ export async function listGridBooks(db: Db, userId: string, viewer: Viewer) {
             book_note: viewer === "owner",
             cover_url: true,
             read_at: true,
+            // The edition's length, for the pages read in the stats.
+            book: { select: { page_count: true } },
             user_bingo: { select: { title: true } },
             theme: { select: { label: true, category: true } },
         },
@@ -58,6 +61,11 @@ const userBookSelect = (viewer: Viewer) =>
         book_note: viewer === "owner",
         cover_url: true,
         read_at: true,
+        current_page: true,
+        page_total: true,
+        started_at: true,
+        // The edition's length, offered when the reader has no total yet.
+        book: { select: { page_count: true } },
         linked_cell_id: true,
         created_at: true,
     }) satisfies Prisma.UserBookSelect;
@@ -108,9 +116,10 @@ export function addUserBook(
             status === "read"
                 ? await withWorkReview(tx, userId, workId, withBook)
                 : withBook;
+        const started = status === "reading" ? { started_at: new Date() } : {};
         if (status === "reading") await setAsideCurrentReading(tx, userId);
         const created = await tx.userBook.create({
-            data: { ...data, status, user_id: userId },
+            data: { ...data, ...started, status, user_id: userId },
             select: OWN_USER_BOOK_SELECT,
         });
         if (status === "read") {
@@ -166,13 +175,17 @@ async function ownUserBookIn(
 }
 
 // An idea becomes the book in progress; it stays suggested on its cell.
+// A book set aside then resumed keeps its first start date.
 export function startUserBook(db: Db, userId: string, id: string) {
     return db.$transaction(async (tx) => {
-        await ownUserBookIn(tx, userId, id, "idea");
+        const idea = await ownUserBookIn(tx, userId, id, "idea");
         await setAsideCurrentReading(tx, userId);
         return tx.userBook.update({
             where: { id },
-            data: { status: "reading" },
+            data: {
+                status: "reading",
+                started_at: idea.started_at ?? new Date(),
+            },
             select: OWN_USER_BOOK_SELECT,
         });
     });
@@ -210,13 +223,88 @@ export function finishUserBook(
         const data = await withWorkReview(tx, userId, workId, review);
         const finished = await tx.userBook.update({
             where: { id },
-            data: { ...data, status: "read" },
+            data: { ...data, status: "read", current_page: null },
             select: OWN_USER_BOOK_SELECT,
         });
         await shareWorkReview(tx, userId, workId, finished);
         await refreshDefaultBook(tx, workId);
         return finished;
     });
+}
+
+export type Progress = {
+    current_page?: number;
+    page_total?: number | null;
+    started_at?: Date;
+    /** The reader's local day, required with current_page: it logs the pages. */
+    today?: Date;
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Pages read since the last note. The first note of a book started days ago
+// only sets where the reader is: those pages weren't all read today.
+function pagesRead(
+    userBook: { current_page: number | null; started_at: Date | null },
+    currentPage: number,
+    today: Date,
+) {
+    const previous = userBook.current_page;
+    if (previous === null) {
+        const recent =
+            !userBook.started_at ||
+            userBook.started_at.getTime() >= today.getTime() - DAY_MS;
+        return recent ? currentPage : 0;
+    }
+    return Math.max(0, currentPage - previous);
+}
+
+// The page reached in the book in progress, and when it was started.
+// Without a total of its own, the page count is the edition's, when the catalogue knows it.
+export function setReadingProgress(
+    db: Db,
+    userId: string,
+    id: string,
+    { current_page, page_total, started_at, today }: Progress,
+) {
+    return db.$transaction(async (tx) => {
+        const userBook = await ownUserBookIn(tx, userId, id, "reading");
+        const pages: Prisma.UserBookUpdateInput = {};
+        if (current_page !== undefined) {
+            const total =
+                page_total ??
+                userBook.page_total ??
+                (await editionPageCount(tx, userBook.book_id));
+            if (total != null && current_page > total) {
+                throw new HttpError(400, "current_page is past page_total");
+            }
+            Object.assign(pages, { current_page, page_total: total });
+            if (today) {
+                const read = pagesRead(userBook, current_page, today);
+                await logPages(tx, userId, today, read, {
+                    book_title: userBook.book_title,
+                    cover_url: userBook.cover_url,
+                });
+            }
+        }
+        return tx.userBook.update({
+            where: { id },
+            data: { ...pages, started_at },
+            select: OWN_USER_BOOK_SELECT,
+        });
+    });
+}
+
+async function editionPageCount(
+    tx: Prisma.TransactionClient,
+    bookId: string | null,
+) {
+    if (!bookId) return null;
+    const book = await tx.book.findUnique({
+        where: { id: bookId },
+        select: { page_count: true },
+    });
+    return book?.page_count ?? null;
 }
 
 // Deleting an idea or the book in progress also unpins it from the cell it

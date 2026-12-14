@@ -73,6 +73,7 @@ export async function getBookPage(db: Db, userId: string, bookId: string) {
             orderBy: { read_at: { sort: "desc", nulls: "last" } },
             select: {
                 ...reading,
+                started_at: true,
                 user_bingo: { select: { id: true, title: true } },
                 theme: { select: { label: true } },
             },
@@ -81,7 +82,14 @@ export async function getBookPage(db: Db, userId: string, bookId: string) {
             // Ideas included: the page lists them too.
             where: { book: { work_id: workId }, user_id: userId },
             orderBy: { read_at: { sort: "desc", nulls: "last" } },
-            select: { ...reading, status: true },
+            select: {
+                ...reading,
+                status: true,
+                current_page: true,
+                page_total: true,
+                started_at: true,
+                book: { select: { page_count: true } },
+            },
         }),
         communityOf(db, workId),
     ]);

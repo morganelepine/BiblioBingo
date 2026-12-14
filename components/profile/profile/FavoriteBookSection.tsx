@@ -7,7 +7,7 @@ import { showBadgeToasts } from "../../../lib/appToast";
 import { FormActionButtons } from "../sections/FormActionButtons";
 import { formStyles } from "../../ui/formStyles";
 import { SectionCard, sectionRowStyle } from "../sections/SectionCard";
-import { TextActionLink } from "../sections/TextActionLink";
+import { TextActionLink } from "../../ui/TextActionLink";
 
 interface Props {
     title?: string;

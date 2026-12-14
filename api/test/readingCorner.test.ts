@@ -17,7 +17,7 @@ const BOOK = { book_title: "Titre", book_author: "Autrice" };
 
 function createUserBook(
     userId: string,
-    data: { status?: "read" | "idea" | "reading"; linked_cell_id?: string; book_id?: string } = {},
+    data: { status?: "read" | "idea" | "reading"; linked_cell_id?: string; book_id?: string; started_at?: Date } = {},
 ) {
     return prisma.userBook.create({
         data: { ...BOOK, status: "idea", ...data, user_id: userId },
@@ -38,6 +38,7 @@ describe("signed-out requests", () => {
         ["post", `/user-books/${id}/start`],
         ["post", `/user-books/${id}/set-aside`],
         ["post", `/user-books/${id}/finish`],
+        ["put", `/user-books/${id}/progress`],
         ["get", `/reading-streak?today=${today()}`],
         ["put", `/reading-days/${today()}`],
         ["delete", `/reading-days/${today()}`],
@@ -150,6 +151,168 @@ describe("the book in progress", () => {
     });
 });
 
+describe("reading progress", () => {
+    const progressOf = (id: string) =>
+        prisma.userBook.findUniqueOrThrow({
+            where: { id },
+            select: { current_page: true, page_total: true },
+        });
+
+    it("takes the edition's page count when no total is given", async () => {
+        const user = await createSignedInUser();
+        const { bookIds } = await createTestWork(1);
+        await prisma.book.update({ where: { id: bookIds[0]! }, data: { page_count: 320 } });
+        const reading = await createUserBook(user.id, { status: "reading", book_id: bookIds[0]! });
+
+        const listed = await user.agent.get("/user-books").expect(200);
+        expect(listed.body[0]).toMatchObject({ page_total: null, book: { page_count: 320 } });
+
+        const res = await user.agent
+            .put(`/user-books/${reading.id}/progress`)
+            .send({ current_page: 120, today: today() })
+            .expect(200);
+
+        expect(res.body).toMatchObject({ current_page: 120, page_total: 320 });
+    });
+
+    it("keeps the reader's own total over the edition's", async () => {
+        const user = await createSignedInUser();
+        const reading = await createUserBook(user.id, { status: "reading" });
+
+        await user.agent.put(`/user-books/${reading.id}/progress`).send({ current_page: 10, page_total: 250, today: today() }).expect(200);
+        await user.agent.put(`/user-books/${reading.id}/progress`).send({ current_page: 40, today: today() }).expect(200);
+
+        expect(await progressOf(reading.id)).toEqual({ current_page: 40, page_total: 250 });
+    });
+
+    it("works without any total", async () => {
+        const user = await createSignedInUser();
+        const reading = await createUserBook(user.id, { status: "reading" });
+
+        await user.agent.put(`/user-books/${reading.id}/progress`).send({ current_page: 15, today: today() }).expect(200);
+
+        expect(await progressOf(reading.id)).toEqual({ current_page: 15, page_total: null });
+    });
+
+    it("refuses a page past the total, or out of range", async () => {
+        const user = await createSignedInUser();
+        const reading = await createUserBook(user.id, { status: "reading" });
+        const url = `/user-books/${reading.id}/progress`;
+
+        await user.agent.put(url).send({ current_page: 300, page_total: 200, today: today() }).expect(400);
+        await user.agent.put(url).send({ current_page: -1, today: today() }).expect(400);
+        await user.agent.put(url).send({ current_page: 1, page_total: 0, today: today() }).expect(400);
+        await user.agent.put(url).send({ current_page: 1, extra: true, today: today() }).expect(400);
+        expect(await progressOf(reading.id)).toEqual({ current_page: null, page_total: null });
+    });
+
+    it("only tracks the caller's book in progress", async () => {
+        const user = await createSignedInUser();
+        const others = await createUserBook((await createTestUser()).id, { status: "reading" });
+        const idea = await createUserBook(user.id);
+
+        await user.agent.put(`/user-books/${others.id}/progress`).send({ current_page: 5, today: today() }).expect(404);
+        await user.agent.put(`/user-books/${idea.id}/progress`).send({ current_page: 5, today: today() }).expect(409);
+        expect(await progressOf(others.id)).toEqual({ current_page: null, page_total: null });
+    });
+
+    it("dates a book from when it is started, keeping it when resumed", async () => {
+        const user = await createSignedInUser();
+        const created = await user.agent.post("/user-books").send({ ...BOOK, status: "reading" }).expect(201);
+        expect(created.body.started_at).toEqual(expect.any(String));
+
+        const resumed = await createUserBook(user.id, { started_at: new Date("2026-11-02T08:00:00.000Z") });
+        const res = await user.agent.post(`/user-books/${resumed.id}/start`).expect(200);
+        expect(res.body.started_at).toBe("2026-11-02T08:00:00.000Z");
+    });
+
+    it("changes the start date, never into the future", async () => {
+        const user = await createSignedInUser();
+        const reading = await createUserBook(user.id, { status: "reading" });
+        const url = `/user-books/${reading.id}/progress`;
+        const tomorrow = new Date(Date.now() + 86_400_000).toISOString();
+
+        await user.agent.put(url).send({ started_at: "2026-12-01T09:00:00.000Z" }).expect(200);
+        await user.agent.put(url).send({ started_at: tomorrow }).expect(400);
+        await user.agent.put(url).send({}).expect(400);
+
+        const saved = await prisma.userBook.findUniqueOrThrow({ where: { id: reading.id } });
+        expect(saved.started_at?.toISOString()).toBe("2026-12-01T09:00:00.000Z");
+        expect(saved.current_page).toBeNull();
+    });
+
+    it("shows on the book page", async () => {
+        const user = await createSignedInUser();
+        const { bookIds } = await createTestWork(1);
+        await prisma.book.update({ where: { id: bookIds[0]! }, data: { page_count: 200 } });
+        const reading = await createUserBook(user.id, { status: "reading", book_id: bookIds[0]! });
+        await user.agent.put(`/user-books/${reading.id}/progress`).send({ current_page: 50, today: today() }).expect(200);
+
+        const res = await user.agent.get(`/catalogue/books/${bookIds[0]}`).expect(200);
+
+        expect(res.body.my_user_books).toEqual([
+            expect.objectContaining({ id: reading.id, current_page: 50, page_total: 200, book: { page_count: 200 } }),
+        ]);
+    });
+
+    it("logs the pages read today, and needs the reader's day", async () => {
+        const user = await createSignedInUser();
+        const reading = await createUserBook(user.id, { status: "reading", started_at: new Date() });
+        const url = `/user-books/${reading.id}/progress`;
+
+        await user.agent.put(url).send({ current_page: 30 }).expect(400);
+        await user.agent.put(url).send({ current_page: 30, today: today() }).expect(200);
+        await user.agent.put(url).send({ current_page: 50, today: today() }).expect(200);
+        // Going back a page doesn't take pages off the day.
+        await user.agent.put(url).send({ current_page: 45, today: today() }).expect(200);
+
+        const day = await prisma.readingDay.findUniqueOrThrow({
+            where: { user_id_day: { user_id: user.id, day: parseDay(today()) } },
+        });
+        expect(day).toMatchObject({ pages: 50, book_title: "Titre" });
+    });
+
+    it("only sets the starting point when a book started days ago gets its first page", async () => {
+        const user = await createSignedInUser();
+        const reading = await createUserBook(user.id, {
+            status: "reading",
+            started_at: new Date(Date.now() - 10 * 86_400_000),
+        });
+
+        await user.agent.put(`/user-books/${reading.id}/progress`).send({ current_page: 200, today: today() }).expect(200);
+
+        const day = await prisma.readingDay.findUniqueOrThrow({
+            where: { user_id_day: { user_id: user.id, day: parseDay(today()) } },
+        });
+        expect(day.pages).toBe(0);
+    });
+
+    it("carries its start date to the cell it is placed on", async () => {
+        const user = await createSignedInUser();
+        const { bingoId } = await createTestGrid(user.id);
+        const startedAt = new Date("2026-11-20T08:00:00.000Z");
+        const read = await createUserBook(user.id, { status: "read", started_at: startedAt });
+
+        await user.agent.post(`/user-books/${read.id}/apply`).send({ user_bingo_id: bingoId, position: 0 }).expect(200);
+
+        const cell = await prisma.userBingoCell.findFirstOrThrow({ where: { user_bingo_id: bingoId, position: 0 } });
+        expect(cell.started_at?.toISOString()).toBe(startedAt.toISOString());
+    });
+
+    it("is cleared once the book is finished", async () => {
+        const user = await createSignedInUser();
+        const reading = await createUserBook(user.id, { status: "reading" });
+        await user.agent.put(`/user-books/${reading.id}/progress`).send({ current_page: 50, page_total: 100, today: today() }).expect(200);
+
+        await user.agent
+            .post(`/user-books/${reading.id}/finish`)
+            .send({ read_at: "2026-12-01T10:00:00.000Z" })
+            .expect(200);
+
+        expect(await progressOf(reading.id)).toEqual({ current_page: null, page_total: 100 });
+    });
+});
+
 describe("reading streak", () => {
     it("checks in today, idempotently, and undoes it", async () => {
         const user = await createSignedInUser();
@@ -182,6 +345,40 @@ describe("reading streak", () => {
         const user = await createSignedInUser();
         await user.agent.put(`/reading-days/${dayOf(today())}`).expect(400);
         expect(await prisma.readingDay.count({ where: { user_id: user.id } })).toBe(0);
+    });
+});
+
+describe("reading month", () => {
+    it("lists the caller's pages per day of the month", async () => {
+        const user = await createSignedInUser();
+        const other = await createTestUser();
+        await prisma.readingDay.createMany({
+            data: [
+                { user_id: user.id, day: parseDay("2026-11-30"), pages: 99 },
+                { user_id: user.id, day: parseDay("2026-12-02"), pages: 20 },
+                { user_id: user.id, day: parseDay("2026-12-05"), pages: 0 },
+                { user_id: user.id, day: parseDay("2026-12-31"), pages: 15 },
+                { user_id: other.id, day: parseDay("2026-12-03"), pages: 40 },
+            ],
+        });
+
+        const res = await user.agent.get("/reading-days?month=2026-12").expect(200);
+
+        expect(res.body).toEqual({
+            days: [
+                { day: "2026-12-02", pages: 20, book_title: null, cover_url: null },
+                { day: "2026-12-05", pages: 0, book_title: null, cover_url: null },
+                { day: "2026-12-31", pages: 15, book_title: null, cover_url: null },
+            ],
+            pages: 35,
+        });
+    });
+
+    it("refuses a malformed month, or a signed-out caller", async () => {
+        const user = await createSignedInUser();
+        await user.agent.get("/reading-days?month=2026-13").expect(400);
+        await user.agent.get("/reading-days").expect(400);
+        await request(app).get("/reading-days?month=2026-12").expect(401);
     });
 });
 
