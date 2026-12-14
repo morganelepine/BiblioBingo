@@ -1,5 +1,5 @@
 import { Bingo, BingoCell, ThematicTemplate } from "../types";
-import { isBingoExpired, isDateWithinRange } from "./date";
+import { isBingoExpired, isDateWithinRange, toLocalDateString } from "./date";
 
 /** Identifies a cell even before it has a row (its `id` is null until then). */
 export function cellKey(
@@ -24,14 +24,38 @@ export function getThematicTemplateStatus(
 }
 
 /**
- * True unless `readAt` falls outside `bingo`'s own valid_from/valid_until window
+ * First day (YYYY-MM-DD) a book can count on `bingo`: its `valid_from`, or the
+ * day it was added if earlier (a grid unlocked early with an avant-première card).
+ */
+export function getBingoStartDate(
+    bingo: Pick<Bingo, "valid_from" | "created_at">,
+): string | undefined {
+    if (!bingo.valid_from) return undefined;
+    const addedOn = toLocalDateString(new Date(bingo.created_at));
+    return new Date(
+        Math.min(
+            Date.parse(`${addedOn}T00:00:00Z`),
+            Date.parse(`${bingo.valid_from}T00:00:00Z`),
+        ),
+    )
+        .toISOString()
+        .slice(0, 10);
+}
+
+/**
+ * True unless `readAt` falls outside `bingo`'s own window
+ * (from getBingoStartDate to valid_until).
  * Jokers and not-yet-read ideas (no `readAt`) are always eligible.
  */
 export function isBingoEligibleForBookDate(
-    bingo: Pick<Bingo, "valid_from" | "valid_until">,
+    bingo: Pick<Bingo, "valid_from" | "valid_until" | "created_at">,
     readAt?: string,
 ): boolean {
-    return isDateWithinRange(readAt, bingo.valid_from, bingo.valid_until);
+    return isDateWithinRange(
+        readAt,
+        getBingoStartDate(bingo),
+        bingo.valid_until,
+    );
 }
 
 /**
@@ -39,7 +63,7 @@ export function isBingoEligibleForBookDate(
  * a current grid whose dates don't cover it, with a free case left.
  */
 export function isFlashbackTarget(
-    bingo: Pick<Bingo, "valid_from" | "valid_until" | "cells">,
+    bingo: Pick<Bingo, "valid_from" | "valid_until" | "created_at" | "cells">,
     readAt?: string,
 ): boolean {
     return (

@@ -160,6 +160,7 @@ export function playFlashbackCard(
         const bingo = await tx.userBingo.findFirst({
             where: { id: target.bingoId, user_id: userId },
             select: {
+                created_at: true,
                 extended_until: true,
                 template: { select: { valid_from: true, valid_until: true } },
             },
@@ -168,9 +169,16 @@ export function playFlashbackCard(
         // Compared as UTC calendar dates; the app compares in the device's
         // timezone, so a book read near midnight may be judged differently:
         // at worst the card is refused, never spent for nothing.
-        const readOn = new Date(userBook.read_at.toISOString().slice(0, 10));
+        const utcDay = (date: Date) => new Date(date.toISOString().slice(0, 10));
+        const readOn = utcDay(userBook.read_at);
+        // A grid unlocked early (avant-première card) counts from the day it was added.
+        const addedOn = utcDay(bingo.created_at);
+        const validFrom =
+            addedOn < bingo.template.valid_from
+                ? addedOn
+                : bingo.template.valid_from;
         const validUntil = bingo.extended_until ?? bingo.template.valid_until;
-        if (readOn >= bingo.template.valid_from && readOn <= validUntil) {
+        if (readOn >= validFrom && readOn <= validUntil) {
             throw new HttpError(
                 409,
                 "This book was read within the grid's dates",

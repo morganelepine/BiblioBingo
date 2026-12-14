@@ -11,7 +11,7 @@ function parseIsoDate(dateStr: string): Date {
 }
 
 /** `date`'s calendar date in the device's local timezone, as YYYY-MM-DD. */
-function toLocalDateString(date: Date): string {
+export function toLocalDateString(date: Date): string {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 

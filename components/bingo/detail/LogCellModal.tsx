@@ -22,7 +22,7 @@ import {
     useAvailableJokerCount,
     useConfirmUseJokerCard,
 } from "../../../hooks/profile/useCards";
-import { cellKey } from "../../../lib/bingo";
+import { cellKey, getBingoStartDate } from "../../../lib/bingo";
 import { getGridDateBounds } from "../../../lib/date";
 import { reportError } from "../../../lib/reportError";
 import { Bingo, BingoCell } from "../../../types";
@@ -32,8 +32,8 @@ import { bookFormStyles as styles } from "../../books/forms/bookFormLayout";
 interface LogCellModalProps {
     cell: BingoCell | null;
     onClose: () => void;
-    // valid_from/valid_until to bound the date picker
-    bingo?: Pick<Bingo, "valid_from" | "valid_until">;
+    // Its dates bound the date picker
+    bingo?: Pick<Bingo, "valid_from" | "valid_until" | "created_at">;
 }
 
 export function LogCellModal({
@@ -44,7 +44,10 @@ export function LogCellModal({
     const updateCell = useUpdateCell();
     const jokerCount = useAvailableJokerCount();
     const useJokerCard = useConfirmUseJokerCard();
-    const dateBounds = getGridDateBounds(bingo?.valid_from, bingo?.valid_until);
+    const dateBounds = getGridDateBounds(
+        bingo && getBingoStartDate(bingo),
+        bingo?.valid_until,
+    );
     const form = useBookFormFields();
     const isSaving = form.isImporting || updateCell.isPending;
 

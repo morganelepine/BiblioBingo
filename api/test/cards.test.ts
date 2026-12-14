@@ -421,6 +421,33 @@ describe("POST /cards/flashback/play", () => {
         expect(await cardStatus(card.id)).toBe("available");
     });
 
+    it("on a grid unlocked early, refuses a book read since it was added and places one read before", async () => {
+        const user = await createSignedInUser();
+        const card = await giveTestCard(user.id, "flashback");
+        const { bingoId } = await createTestGrid(user.id, {
+            validFrom: daysFromNow(10),
+            validUntil: daysFromNow(40),
+        });
+        const sinceAdded = await readBook(user.id, new Date());
+        const beforeAdded = await readBook(user.id, daysFromNow(-2));
+
+        const play = (userBookId: string) =>
+            user.agent
+                .post("/cards/flashback/play")
+                .send({
+                    user_book_id: userBookId,
+                    user_bingo_id: bingoId,
+                    position: 0,
+                });
+        await play(sinceAdded.id).expect(409, {
+            error: "This book was read within the grid's dates",
+        });
+        expect(await cardStatus(card.id)).toBe("available");
+
+        await play(beforeAdded.id).expect(200);
+        expect(await cardStatus(card.id)).toBe("used");
+    });
+
     it("refuses an expired grid or a completed cell, keeping the book", async () => {
         const user = await createSignedInUser();
         await giveTestCard(user.id, "flashback");
