@@ -19,8 +19,10 @@ import { useAuth } from "../useAuth";
 import {
     BINGO_QUERY_KEY,
     BOOKS_QUERY_KEY,
+    PROFILE_QUERY_KEY,
     USER_BOOKS_QUERY_KEY,
 } from "../../query/keys";
+import { PERSISTED_QUERY } from "../../query/persistence";
 import { invalidateWorkReadings } from "../../query/workReadings";
 import {
     Badge,
@@ -51,6 +53,7 @@ function shuffleCells(bingo: Bingo): Bingo {
 export function useBingosQuery() {
     const { user } = useAuth();
     return useQuery({
+        ...PERSISTED_QUERY,
         queryKey: BINGO_QUERY_KEY,
         enabled: !!user,
         queryFn: async () =>
@@ -445,7 +448,7 @@ export function useUpgradeMainBingo() {
             api<void>("PATCH", "/bingos/main", { grid_size: newSize }),
         onSuccess: () => {
             void queryClient.invalidateQueries({ queryKey: BINGO_QUERY_KEY });
-            void queryClient.invalidateQueries({ queryKey: ["profile"] });
+            void queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY });
             void queryClient.invalidateQueries({
                 queryKey: USER_BOOKS_QUERY_KEY,
             });

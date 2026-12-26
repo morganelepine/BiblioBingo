@@ -5,6 +5,7 @@ import {
     READING_MONTH_QUERY_KEY,
     READING_STREAK_QUERY_KEY,
 } from "../../query/keys";
+import { PERSISTED_QUERY } from "../../query/persistence";
 import type { ReadingMonth, ReadingStreak } from "../../types";
 import { useAuth } from "../useAuth";
 
@@ -13,6 +14,7 @@ export function useReadingStreak() {
     const { user } = useAuth();
     const today = getLocalToday();
     return useQuery({
+        ...PERSISTED_QUERY,
         queryKey: [...READING_STREAK_QUERY_KEY, today],
         enabled: !!user,
         queryFn: () =>
@@ -24,6 +26,7 @@ export function useReadingStreak() {
 export function useReadingMonth(month: string) {
     const { user } = useAuth();
     return useQuery({
+        ...PERSISTED_QUERY,
         queryKey: [...READING_MONTH_QUERY_KEY, month],
         enabled: !!user,
         queryFn: () => api<ReadingMonth>("GET", `/reading-days?month=${month}`),

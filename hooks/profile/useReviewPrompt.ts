@@ -1,8 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../lib/api";
+import { PROFILE_QUERY_KEY } from "../../query/keys";
 import { useProfileQuery } from "./useProfile";
-
-const PROFILE_KEY = ["profile"] as const;
 
 /**
  * Whether the "Tu aimes BiblioBingo ?" popup should be shown:
@@ -34,7 +33,7 @@ export function useRespondToReviewPrompt() {
                 feedback: feedback ?? null,
             }),
         onSuccess: (_data, { liked }) => {
-            void queryClient.invalidateQueries({ queryKey: PROFILE_KEY });
+            void queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY });
             if (liked) {
                 // Literal key rather than importing CARDS_QUERY_KEY from
                 // useCards: that file imports BINGO_QUERY_KEY from

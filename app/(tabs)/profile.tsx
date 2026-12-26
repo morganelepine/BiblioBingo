@@ -62,7 +62,7 @@ function ProfileScreenContent() {
     const {
         data: profile,
         isLoading: isProfileLoading,
-        isError: isProfileError,
+        isLoadingError: isProfileError,
         refetch: refetchProfile,
     } = useProfileQuery();
 

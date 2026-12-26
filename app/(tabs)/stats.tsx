@@ -43,7 +43,9 @@ function StatsScreenContent() {
         userBooksQuery.isLoading ||
         bingosQuery.isLoading;
     const isError =
-        booksQuery.isError || userBooksQuery.isError || bingosQuery.isError;
+        booksQuery.isLoadingError ||
+        userBooksQuery.isLoadingError ||
+        bingosQuery.isLoadingError;
 
     if (isLoading) {
         return <LoadingIndicator />;

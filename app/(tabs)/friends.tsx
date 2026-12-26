@@ -51,7 +51,7 @@ function FriendsScreenContent() {
     const {
         data: friendships,
         isLoading,
-        isError,
+        isLoadingError: isError,
         refetch,
     } = useFriendshipsQuery();
     const respondToRequest = useRespondToFriendRequest();

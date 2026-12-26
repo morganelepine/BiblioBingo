@@ -6,16 +6,17 @@ import {
     getPendingPushToken,
 } from "../../lib/pendingPushToken";
 import { queryClient as globalQueryClient } from "../../query/queryClient";
+import { PROFILE_QUERY_KEY } from "../../query/keys";
+import { PERSISTED_QUERY } from "../../query/persistence";
 import { BADGES_QUERY_KEY } from "./useBadges";
 import { Badge, Profile } from "../../types";
 import { useAuth } from "../useAuth";
 
-const PROFILE_KEY = ["profile"] as const;
-
 export function useProfileQuery() {
     const { user } = useAuth();
     return useQuery({
-        queryKey: PROFILE_KEY,
+        ...PERSISTED_QUERY,
+        queryKey: PROFILE_QUERY_KEY,
         enabled: !!user,
         queryFn: () => api<Profile>("GET", "/me"),
     });
@@ -39,7 +40,7 @@ function updateProfile(changes: ProfileChanges): Promise<Profile> {
 }
 
 function cacheProfile(profile: Profile) {
-    globalQueryClient.setQueryData(PROFILE_KEY, profile);
+    globalQueryClient.setQueryData(PROFILE_QUERY_KEY, profile);
 }
 
 /** 409 when the username is taken. */

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../lib/api";
 import { showBadgeToasts } from "../../lib/appToast";
 import { reportError } from "../../lib/reportError";
+import { PERSISTED_QUERY } from "../../query/persistence";
 import { Badge, FriendshipStatus, PublicProfile } from "../../types";
 import { BADGES_QUERY_KEY } from "../profile/useBadges";
 import { useAuth } from "../useAuth";
@@ -24,6 +25,7 @@ export type FriendshipRow = {
 export function useFriendshipsQuery() {
     const { user } = useAuth();
     return useQuery({
+        ...PERSISTED_QUERY,
         queryKey: FRIENDSHIPS_QUERY_KEY,
         enabled: !!user,
         queryFn: () => api<FriendshipRow[]>("GET", "/friendships"),

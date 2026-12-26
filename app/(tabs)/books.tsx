@@ -29,18 +29,18 @@ function BooksScreenContent() {
 
     const currentYear = getCurrentYear();
 
-    const { data: books, isLoading, isError, refetch } = useBooksQuery();
+    const { data: books, isLoading, isLoadingError: isError, refetch } = useBooksQuery();
     const { data: bingos } = useBingosQuery();
     const {
         data: userBooks,
         isLoading: isUserBooksLoading,
-        isError: isUserBooksError,
+        isLoadingError: isUserBooksError,
         refetch: refetchUserBooks,
     } = useUserBooksQuery();
     const {
         data: favoriteBooks,
         isLoading: isFavoritesLoading,
-        isError: isFavoritesError,
+        isLoadingError: isFavoritesError,
         refetch: refetchFavorites,
     } = useFavoriteBooksQuery();
 

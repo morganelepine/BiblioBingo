@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../lib/api";
 import { seededShuffle, uuidToSeed } from "../../lib/shuffle";
+import { PERSISTED_QUERY } from "../../query/persistence";
 import { Bingo, BingoCell, GridSize, Theme } from "../../types";
 
 export const GUEST_BINGO_QUERY_KEY = ["bingos", "guest-template"] as const;
@@ -21,6 +22,7 @@ type GuestTemplate = {
  */
 export function useGuestBingoTemplate() {
     return useQuery({
+        ...PERSISTED_QUERY,
         queryKey: GUEST_BINGO_QUERY_KEY,
         queryFn: async (): Promise<Bingo | null> => {
             const template = await api<GuestTemplate | null>(

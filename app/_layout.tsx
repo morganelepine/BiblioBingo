@@ -1,4 +1,5 @@
-import { QueryClientProvider } from "@tanstack/react-query";
+import { useIsRestoring } from "@tanstack/react-query";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
@@ -23,6 +24,7 @@ import { getBadgeImages } from "../lib/badgeImages";
 import { getReaderStatusImages } from "../lib/readerStatus";
 import { getSeason, loadSeasonalModePreference } from "../lib/season";
 import { reportError } from "../lib/reportError";
+import { persistOptions } from "../query/persistence";
 import { queryClient } from "../query/queryClient";
 
 SplashScreen.preventAutoHideAsync();
@@ -61,6 +63,7 @@ if (!isApiConfigured) {
 
 function AuthGuard() {
     const { session, loading } = useAuth();
+    const isRestoring = useIsRestoring();
     const segments = useSegments();
     const router = useRouter();
 
@@ -97,10 +100,10 @@ function AuthGuard() {
     }, [session, loading, segments]);
 
     useEffect(() => {
-        if (!loading) {
+        if (!loading && !isRestoring) {
             SplashScreen.hideAsync();
         }
-    }, [loading]);
+    }, [loading, isRestoring]);
 
     return (
         <Stack>
@@ -181,7 +184,10 @@ function RootLayout() {
         <SafeAreaProvider>
             <StatusBar style="dark" translucent backgroundColor="transparent" />
             <ErrorBoundary>
-                <QueryClientProvider client={queryClient}>
+                <PersistQueryClientProvider
+                    client={queryClient}
+                    persistOptions={persistOptions}
+                >
                     <AuthProvider>
                         <AuthGuard />
                         <SnowOverlay />
@@ -191,7 +197,7 @@ function RootLayout() {
                         <ReviewPromptHost />
                         <UpdateGateHost />
                     </AuthProvider>
-                </QueryClientProvider>
+                </PersistQueryClientProvider>
             </ErrorBoundary>
         </SafeAreaProvider>
     );

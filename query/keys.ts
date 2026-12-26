@@ -1,5 +1,6 @@
 // Keys shared across hook files; kept here so the hooks needn't import each other.
 export const BINGO_QUERY_KEY = ["bingos"] as const;
+export const PROFILE_QUERY_KEY = ["profile"] as const;
 export const BOOKS_QUERY_KEY = ["books"] as const;
 export const USER_BOOKS_QUERY_KEY = ["user_books"] as const;
 export const CATALOGUE_BOOK_QUERY_KEY = ["catalogue", "book"] as const;

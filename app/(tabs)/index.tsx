@@ -43,7 +43,7 @@ function AuthenticatedHomeScreen() {
         data: bingos,
         mainBingo,
         isLoading,
-        isError,
+        isLoadingError: isError,
         refetch,
     } = useMainBingo();
 

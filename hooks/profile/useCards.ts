@@ -20,6 +20,7 @@ import {
     UserBook,
     UserCard,
 } from "../../types";
+import { PERSISTED_QUERY } from "../../query/persistence";
 import { useAuth } from "../useAuth";
 
 export const CARDS_QUERY_KEY = ["cards"] as const;
@@ -28,6 +29,7 @@ export const CARDS_QUERY_KEY = ["cards"] as const;
 export function useCardsQuery() {
     const { user } = useAuth();
     return useQuery({
+        ...PERSISTED_QUERY,
         queryKey: CARDS_QUERY_KEY,
         enabled: !!user,
         queryFn: () => api<UserCard[]>("GET", "/me/cards"),

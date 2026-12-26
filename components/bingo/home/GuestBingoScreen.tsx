@@ -26,7 +26,7 @@ export function GuestBingoScreen() {
     const {
         data: bingo,
         isLoading,
-        isError,
+        isLoadingError: isError,
         refetch,
     } = useGuestBingoTemplate();
     const [showAddGrid, setShowAddGrid] = useState(false);

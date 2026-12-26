@@ -14,6 +14,7 @@ import {
     USER_BOOKS_QUERY_KEY,
 } from "../../query/keys";
 import { getLocalMonth, getLocalToday } from "../../lib/date";
+import { PERSISTED_QUERY } from "../../query/persistence";
 import { invalidateWorkReadings } from "../../query/workReadings";
 
 export { USER_BOOKS_QUERY_KEY };
@@ -22,6 +23,7 @@ export { USER_BOOKS_QUERY_KEY };
 function useUserBooksOptions() {
     const { user } = useAuth();
     return {
+        ...PERSISTED_QUERY,
         queryKey: USER_BOOKS_QUERY_KEY,
         enabled: !!user,
         queryFn: () => api<UserBook[]>("GET", "/user-books"),
