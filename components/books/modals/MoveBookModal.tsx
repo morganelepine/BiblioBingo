@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Alert } from "react-native";
 import { useMoveBook } from "../../../hooks/bingos/useBingos";
+import { useLetterWarning } from "../../../hooks/bingos/useLetterWarning";
 import { useMoveJokerCard } from "../../../hooks/profile/useCards";
 import { reportError } from "../../../lib/reportError";
 import { BingoCell } from "../../../types";
@@ -13,6 +14,7 @@ type Props = {
 
 export function MoveBookModal({ sourceCell, onClose }: Readonly<Props>) {
     const moveBook = useMoveBook();
+    const getLetterWarning = useLetterWarning();
     const moveJokerCard = useMoveJokerCard();
     const [isMoving, setIsMoving] = useState(false);
     const isJoker = sourceCell?.completion_source === "joker";
@@ -20,12 +22,16 @@ export function MoveBookModal({ sourceCell, onClose }: Readonly<Props>) {
     function handleSelectCell(targetCell: BingoCell) {
         if (!sourceCell) return;
         const targetLabel = targetCell.theme?.label ?? "cette case";
+        const warning = isJoker
+            ? undefined
+            : getLetterWarning(targetCell, sourceCell);
+        const question = isJoker
+            ? `Déplacer le joker vers "${targetLabel}" ?`
+            : `Déplacer "${sourceCell.book_title}" vers "${targetLabel}" ?`;
 
         Alert.alert(
             "Changer de case",
-            isJoker
-                ? `Déplacer le joker vers "${targetLabel}" ?`
-                : `Déplacer "${sourceCell.book_title}" vers "${targetLabel}" ?`,
+            warning ? `${warning}\n\n${question}` : question,
             [
                 {
                     text: "Déplacer",

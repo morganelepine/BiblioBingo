@@ -3,12 +3,14 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { app } from "../src/app.js";
 import { prisma } from "../src/db/prisma.js";
+import { completeCell } from "../src/services/cells.js";
 import {
     createSignedInUser,
     createTestBingo,
     createTestTemplate,
     createTestTheme,
     createTestUser,
+    ensureCardCatalogue,
     trackForCleanup,
 } from "./fixtures.js";
 
@@ -152,6 +154,43 @@ describe("grids (templates)", () => {
             .send({ valid_until: "2099-02-28" })
             .expect(200);
         expect(updated.body.valid_until).toBe("2099-02-28");
+    });
+
+    it("publishes a 26-cell grid that players can fill to the last cell", async () => {
+        const admin = await createAdmin();
+        const themeId = await createTestTheme("title");
+        const created = await admin.agent
+            .post("/admin/templates")
+            .send({
+                ...TEMPLATE,
+                title: label(),
+                grid_size: 26,
+                valid_from: "2020-01-01",
+            })
+            .expect(201);
+        const templateId = created.body.id;
+        trackForCleanup("templates", templateId);
+        await admin.agent
+            .post(`/admin/templates/${templateId}/cells`)
+            .send({ theme_ids: Array(26).fill(themeId), start_position: 0 })
+            .expect(201);
+
+        await ensureCardCatalogue();
+        const player = await createSignedInUser();
+        const bingo = await player.agent
+            .post("/bingos/thematic")
+            .send({ template_id: templateId })
+            .expect(201);
+        await prisma.$transaction((tx) =>
+            completeCell(tx, player.id, bingo.body.id, 25, {
+                book_title: "Zazie dans le métro",
+            }),
+        );
+
+        const { body } = await player.agent.get("/bingos").expect(200);
+        const grid = body.find((b: { id: string }) => b.id === bingo.body.id);
+        expect(grid.cells).toHaveLength(26);
+        expect(grid.cells[25]).toMatchObject({ position: 25, completed: true });
     });
 
     it("refuses an invalid size or dates in the wrong order", async () => {

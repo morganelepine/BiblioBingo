@@ -17,6 +17,7 @@ import {
     Spacing,
 } from "../../../constants/theme";
 import { useUpdateCell } from "../../../hooks/bingos/useBingos";
+import { useLetterWarning } from "../../../hooks/bingos/useLetterWarning";
 import { useBookFormFields } from "../../../hooks/books/useBookFormFields";
 import {
     useAvailableJokerCount,
@@ -42,6 +43,7 @@ export function LogCellModal({
     bingo,
 }: Readonly<LogCellModalProps>) {
     const updateCell = useUpdateCell();
+    const getLetterWarning = useLetterWarning();
     const jokerCount = useAvailableJokerCount();
     const useJokerCard = useConfirmUseJokerCard();
     const dateBounds = getGridDateBounds(
@@ -75,13 +77,34 @@ export function LogCellModal({
         useJokerCard.confirm(cell, onClose);
     }
 
-    async function handleSubmit() {
+    function handleSubmit() {
         if (!cell) return;
         if (!form.bookTitle.trim()) {
             Alert.alert("Titre requis", "Renseigne au moins le titre du livre");
             return;
         }
 
+        // Editing a note or a rating shouldn't question an author already accepted.
+        const isSameAuthor =
+            cell.completed &&
+            (cell.book_author ?? "") === form.bookAuthor.trim();
+        const warning = isSameAuthor
+            ? undefined
+            : getLetterWarning(cell, {
+                  book_title: form.bookTitle.trim(),
+                  book_author: form.bookAuthor,
+              });
+        if (!warning) {
+            save(cell);
+            return;
+        }
+        Alert.alert("Est-ce la bonne lettre\u00A0?", warning, [
+            { text: "Modifier", style: "cancel" },
+            { text: "Valider quand même", onPress: () => save(cell) },
+        ]);
+    }
+
+    async function save(cell: BingoCell) {
         try {
             await updateCell.mutateAsync({
                 cell,

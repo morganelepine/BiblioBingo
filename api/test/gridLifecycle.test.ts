@@ -364,11 +364,11 @@ describe("PATCH /bingos/main", () => {
             .expect(409);
     });
 
-    it("refuses a size that isn't a main grid size", async () => {
+    it.each([9, 26])("refuses %i, not a main grid size", async (grid_size) => {
         const user = await createSignedInUser();
         await user.agent
             .patch("/bingos/main")
-            .send({ grid_size: 9 })
+            .send({ grid_size })
             .expect(400);
     });
 });

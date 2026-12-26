@@ -11,6 +11,7 @@ import {
     useExtendExpiredBingo,
     usePlayFlashbackCard,
 } from "../bingos/useBingos";
+import { useLetterWarning } from "../bingos/useLetterWarning";
 import {
     Bingo,
     BingoCell,
@@ -248,15 +249,17 @@ ${
 export function useConfirmUseFlashbackCard() {
     const playFlashback = usePlayFlashbackCard();
     const flashbackCardCount = useAvailableFlashbackCardCount();
+    const getLetterWarning = useLetterWarning();
 
     function confirm(
-        userBook: Pick<UserBook, "id" | "book_title">,
+        userBook: Pick<UserBook, "id" | "book_title" | "book_author">,
         cell: Pick<BingoCell, "user_bingo_id" | "position" | "theme">,
         onSuccess: () => void,
     ) {
         const remaining = flashbackCardCount - 1;
         const label = cell.theme?.label ?? "Case";
-        const message = `"${userBook.book_title}" sera placé sur la case "${label}".
+        const warning = getLetterWarning(cell, userBook);
+        const message = `${warning ? `${warning}\n\n` : ""}"${userBook.book_title}" sera placé sur la case "${label}".
 ${
     remaining > 0
         ? `Il te restera encore ${remaining} carte${remaining > 1 ? "s" : ""} "Flashback".`

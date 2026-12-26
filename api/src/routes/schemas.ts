@@ -41,7 +41,7 @@ export const bookFields = {
 export const uuidParam = z.object({ id: z.uuid() });
 
 // Every grid size a published grid can have (same list as the database CHECK).
-export const GRID_SIZES = [3, 6, 9, 12, 24, 36, 48, 60] as const;
+export const GRID_SIZES = [3, 6, 9, 12, 24, 26, 36, 48, 60] as const;
 export const gridSize = z.union(GRID_SIZES.map((size) => z.literal(size)));
 
 // A cell position: 0 up to the largest grid size (60) minus one.

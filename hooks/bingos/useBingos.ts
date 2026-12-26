@@ -10,6 +10,7 @@ import { showCelebration } from "../../lib/celebration";
 import { getDaysSince } from "../../lib/date";
 import { api } from "../../lib/api";
 import { reportError } from "../../lib/reportError";
+import { isAlphabetGrid } from "../../lib/alphabetGrid";
 import { seededShuffle, uuidToSeed } from "../../lib/shuffle";
 import { showReviewPrompt } from "../../lib/reviewPrompt";
 import { useShouldShowReviewPrompt } from "../profile/useReviewPrompt";
@@ -42,7 +43,9 @@ export { BINGO_QUERY_KEY };
 const REVIEW_PROMPT_DELAY_MS = 600;
 
 // Fixed per grid, so a cell keeps its place between renders and devices.
+// The alphabet grid stays in order, from A to Z.
 function shuffleCells(bingo: Bingo): Bingo {
+    if (isAlphabetGrid(bingo)) return bingo;
     return {
         ...bingo,
         cells: seededShuffle(bingo.cells, uuidToSeed(bingo.id)),

@@ -1,6 +1,7 @@
 import { Image } from "expo-image";
 import { StyleSheet, TouchableOpacity } from "react-native";
 import { BorderRadius, Colors, Spacing } from "../../../constants/theme";
+import { getEditionYear } from "../../../lib/date";
 import { useSeason } from "../../../lib/season";
 import { Bingo } from "../../../types";
 import { CardHeader } from "./CardHeader";
@@ -20,7 +21,8 @@ export function GlobalBingoCard({ mainBingo, onPress }: Readonly<Props>) {
     const total = mainBingo ? mainBingo.grid_size : 0;
     const progress = total > 0 ? completed / total : 0;
 
-    const title = mainBingo ? mainBingo.title : "Le challenge 2026";
+    const year = getEditionYear(mainBingo?.valid_from);
+    const title = mainBingo ? mainBingo.title : `Le challenge ${year}`;
     const a11yLabel = `${title}, ${completed} sur ${total} cases complétées`;
     const season = useSeason();
 
@@ -43,7 +45,7 @@ export function GlobalBingoCard({ mainBingo, onPress }: Readonly<Props>) {
             )}
 
             <PillBadge
-                label="Challenge 2026"
+                label={`Challenge ${year}`}
                 tone="onDark"
                 style={pillBadgeStyles.leading}
             />

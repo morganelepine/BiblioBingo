@@ -1,4 +1,4 @@
-export type GridSize = 3 | 6 | 9 | 12 | 24 | 36 | 48 | 60;
+export type GridSize = 3 | 6 | 9 | 12 | 24 | 26 | 36 | 48 | 60;
 
 export type ThemeCategory =
     | "author"

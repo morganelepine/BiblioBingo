@@ -50,6 +50,11 @@ export function getCurrentYear(): number {
     return new Date().getFullYear();
 }
 
+/** The year a grid's edition starts in, or the current one if unknown. */
+export function getEditionYear(validFrom?: string): number {
+    return validFrom ? Number(validFrom.slice(0, 4)) : getCurrentYear();
+}
+
 /**
  * Whole calendar days between today and `dateStr` (YYYY-MM-DD), both in the
  * device's local timezone. 0 means `dateStr` is today, negative means it's

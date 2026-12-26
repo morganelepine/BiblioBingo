@@ -1,6 +1,12 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { LayoutChangeEvent, StyleSheet, View } from "react-native";
 import { Spacing } from "../../../constants/theme";
+import {
+    exampleAuthorAt,
+    isAlphabetGrid,
+    letterAt,
+    letterColors,
+} from "../../../lib/alphabetGrid";
 import { Bingo, BingoCell as BingoCellType } from "../../../types";
 import { BingoCell } from "./BingoCell";
 
@@ -27,6 +33,11 @@ export function BingoGrid({
         numColumns = 2;
     }
     const shouldExpand = expand;
+    const isAlphabet = isAlphabetGrid(bingo);
+    const colors = useMemo(
+        () => (isAlphabet ? letterColors(bingo.id, numColumns) : undefined),
+        [isAlphabet, bingo.id, numColumns],
+    );
 
     // Combining `aspectRatio` with `flex: 1` on a row's children is
     // unreliable in Yoga — cells with different content (text vs. an
@@ -66,6 +77,15 @@ export function BingoGrid({
                         <BingoCell
                             key={cell.position}
                             cell={cell}
+                            letter={
+                                isAlphabet ? letterAt(cell.position) : undefined
+                            }
+                            example={
+                                isAlphabet
+                                    ? exampleAuthorAt(cell.position)
+                                    : undefined
+                            }
+                            color={colors?.[cell.position]}
                             onPress={onCellPress}
                             shouldExpand={shouldExpand}
                             square={isStacked}

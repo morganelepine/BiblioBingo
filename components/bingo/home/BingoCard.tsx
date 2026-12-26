@@ -1,6 +1,7 @@
 import { StyleSheet, TouchableOpacity } from "react-native";
 import { BorderRadius, Colors, Spacing } from "../../../constants/theme";
-import { getDaysUntil } from "../../../lib/date";
+import { isAlphabetGrid } from "../../../lib/alphabetGrid";
+import { getDaysUntil, getEditionYear } from "../../../lib/date";
 import { Bingo } from "../../../types";
 import { CardHeader } from "./CardHeader";
 import { ProgressBar, progressBarStyles } from "./ProgressBar";
@@ -23,6 +24,13 @@ function getDaySuffix(days: number | null): string | undefined {
     return `${days} jour${plural} restant${plural}`;
 }
 
+function getKindLabel(bingo: Bingo): string | undefined {
+    if (isAlphabetGrid(bingo)) {
+        return `Abécédaire ${getEditionYear(bingo.valid_from)}`;
+    }
+    return bingo.kind === "thematic" ? "Thématique" : undefined;
+}
+
 export function BingoCard({ bingo, onPress, accent }: Readonly<Props>) {
     const completed = bingo.cells.filter((c) => c.completed).length;
     const total = bingo.grid_size;
@@ -33,7 +41,9 @@ export function BingoCard({ bingo, onPress, accent }: Readonly<Props>) {
         : null;
     const daySuffix = getDaySuffix(daysRemaining);
 
+    const kindLabel = getKindLabel(bingo);
     const a11yLabel = [
+        kindLabel,
         bingo.title,
         `${completed} sur ${total} cases complétées`,
         daySuffix,
@@ -49,8 +59,8 @@ export function BingoCard({ bingo, onPress, accent }: Readonly<Props>) {
             accessibilityRole="button"
             accessibilityLabel={a11yLabel}
         >
-            {bingo.kind === "thematic" && (
-                <PillBadge label="Thématique" style={pillBadgeStyles.leading} />
+            {kindLabel && (
+                <PillBadge label={kindLabel} style={pillBadgeStyles.leading} />
             )}
 
             <CardHeader title={bingo.title} progress={progress} />
