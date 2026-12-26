@@ -1,5 +1,6 @@
 import type { Db } from "../db/prisma.js";
 import { HttpError } from "../lib/httpError.js";
+import { getWorkReadingTime } from "./readingSessions.js";
 import { readingsOf, workIdOf } from "./workReview.js";
 
 const AUTHOR_WORKS_PAGE = 20;
@@ -64,7 +65,7 @@ export async function getBookPage(db: Db, userId: string, bookId: string) {
         read_at: true,
     } as const;
 
-    const [work, cells, userBooks, community] = await Promise.all([
+    const [work, cells, userBooks, community, readingTime] = await Promise.all([
         getWork(db, workId),
         db.userBingoCell.findMany({
             where: readingsOf(userId, workId).cells,
@@ -90,6 +91,7 @@ export async function getBookPage(db: Db, userId: string, bookId: string) {
             },
         }),
         communityOf(db, workId),
+        getWorkReadingTime(db, userId, workId),
     ]);
 
     return {
@@ -102,6 +104,7 @@ export async function getBookPage(db: Db, userId: string, bookId: string) {
             theme_label: theme.label,
         })),
         my_user_books: userBooks,
+        my_reading_time: readingTime,
         community,
     };
 }

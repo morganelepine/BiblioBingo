@@ -167,6 +167,14 @@ function AuthGuard() {
                 }}
             />
             <Stack.Screen
+                name="reading-timer"
+                options={{
+                    headerShown: false,
+                    presentation: "fullScreenModal",
+                    animation: "slide_from_bottom",
+                }}
+            />
+            <Stack.Screen
                 name="friends/[id]"
                 options={{
                     headerStyle: { backgroundColor: Colors.canvas },

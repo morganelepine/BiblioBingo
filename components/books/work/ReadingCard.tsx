@@ -18,7 +18,8 @@ type Props = {
     side?: ReadingTile;
     onPress?: () => void;
     pressLabel?: string;
-    onActions: () => void;
+    /** Without it, the actions are offered elsewhere (the section's corner). */
+    onActions?: () => void;
 };
 
 // Four tiles read better two by two than as a tall stack beside one.
@@ -78,19 +79,28 @@ export function ReadingCard({
             ) : (
                 <View style={styles.press}>{content}</View>
             )}
-            <TouchableOpacity
-                onPress={onActions}
-                hitSlop={Spacing.sm}
-                accessibilityRole="button"
-                accessibilityLabel="Actions pour cette lecture"
-            >
-                <Ionicons
-                    name="ellipsis-vertical"
-                    size={20}
-                    color={Colors.inkSecondary}
-                />
-            </TouchableOpacity>
+            {onActions ? <ReadingActionsButton onPress={onActions} /> : null}
         </View>
+    );
+}
+
+export function ReadingActionsButton({
+    onPress,
+}: Readonly<{ onPress: () => void }>) {
+    return (
+        <TouchableOpacity
+            onPress={onPress}
+            hitSlop={Spacing.sm}
+            accessibilityRole="button"
+            accessibilityLabel="Actions pour cette lecture"
+        >
+            <Ionicons
+                name="ellipsis-vertical"
+                size={20}
+                color={Colors.inkSecondary}
+                accessible={false}
+            />
+        </TouchableOpacity>
     );
 }
 

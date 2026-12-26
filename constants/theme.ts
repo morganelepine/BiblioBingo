@@ -181,4 +181,5 @@ export const BorderRadius = {
 export const CoverSize = {
     thumb: { width: 58, height: 88 },
     hero: { width: 96, height: 144 },
+    focus: { width: 160, height: 240 },
 } as const;

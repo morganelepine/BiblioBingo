@@ -238,6 +238,13 @@ export type Progress = {
     /** The reader's local day comes with the page: it logs the pages read. */
     page?: { current_page: number; page_total?: number | null; today: Date };
     started_at?: Date;
+    /** A timed reading ending on this page. */
+    session?: {
+        started_at: Date;
+        ended_at: Date;
+        duration_seconds: number;
+        start_page: number;
+    };
 };
 
 // Pages read since the last note. The first note of a book started days ago
@@ -263,7 +270,7 @@ export function setReadingProgress(
     db: Db,
     userId: string,
     id: string,
-    { page, started_at }: Progress,
+    { page, started_at, session }: Progress,
 ) {
     return db.$transaction(async (tx) => {
         const userBook = await ownUserBookIn(tx, userId, id, "reading");
@@ -288,6 +295,18 @@ export function setReadingProgress(
                     cover_url: userBook.cover_url,
                 },
             );
+            if (session) {
+                const { start_page, ...times } = session;
+                await tx.readingSession.create({
+                    data: {
+                        ...times,
+                        user_id: userId,
+                        book_id: userBook.book_id,
+                        book_title: userBook.book_title,
+                        pages: current_page - start_page,
+                    },
+                });
+            }
         }
         return tx.userBook.update({
             where: { id },

@@ -1,9 +1,15 @@
 import { useEffect } from "react";
-import { StyleSheet, Text, View } from "react-native";
-import { Spacing } from "../../constants/theme";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Colors, FontSize, Spacing } from "../../constants/theme";
 import { useSetReadingProgress } from "../../hooks/books/useUserBooks";
 import { useReadingProgressFields } from "../../hooks/reading/useReadingProgressFields";
+import {
+    timerElapsedMs,
+    timerSession,
+    useReadingTimer,
+} from "../../hooks/reading/useReadingTimer";
 import { AppAlert } from "../../lib/appAlert";
+import { formatDuration } from "../../lib/date";
 import type { ReadingProgress } from "../../types";
 import { formStyles } from "../ui/formStyles";
 import { ModalSheet } from "../ui/ModalSheet";
@@ -12,13 +18,21 @@ import { PageFields } from "./PageFields";
 
 type Props = {
     reading: ReadingProgress | null;
+    /** Opened by stopping the timer: the timed reading is saved with the page. */
+    timed?: boolean;
     onClose: () => void;
 };
 
 /** Asks which page the reader is on, and the book's length if unknown. */
-export function ReadingProgressModal({ reading, onClose }: Readonly<Props>) {
+export function ReadingProgressModal({
+    reading,
+    timed = false,
+    onClose,
+}: Readonly<Props>) {
     const setProgress = useSetReadingProgress();
     const fields = useReadingProgressFields();
+    const readingTimer = useReadingTimer(reading);
+    const timer = timed ? readingTimer.timer : null;
 
     useEffect(() => {
         if (reading) fields.reset(reading);
@@ -34,12 +48,30 @@ export function ReadingProgressModal({ reading, onClose }: Readonly<Props>) {
             );
             return;
         }
+        if (timer && result.pages.current_page < timer.start_page) {
+            AppAlert.alert(
+                "Oups",
+                `Tu étais page ${timer.start_page} en lançant le chrono.`,
+            );
+            return;
+        }
+        const session = timer ? timerSession(timer) : null;
         try {
-            await setProgress.mutateAsync({ id: reading.id, ...result.pages });
+            await setProgress.mutateAsync({
+                id: reading.id,
+                ...result.pages,
+                ...(session && { session }),
+            });
+            if (timer) readingTimer.discard();
             onClose();
         } catch {
             AppAlert.alert("Erreur", "Impossible d'enregistrer ta page.");
         }
+    }
+
+    function discardTimer() {
+        readingTimer.discard();
+        onClose();
     }
 
     return (
@@ -48,6 +80,11 @@ export function ReadingProgressModal({ reading, onClose }: Readonly<Props>) {
                 <Text style={formStyles.sheetTitle} accessibilityRole="header">
                     Où en es-tu&nbsp;?
                 </Text>
+                {timer && (
+                    <Text style={styles.duration}>
+                        Tu as lu {formatDuration(timerElapsedMs(timer) / 1000)}.
+                    </Text>
+                )}
                 <PageFields fields={fields} autoFocus />
                 <SubmitButton
                     label="Enregistrer"
@@ -55,6 +92,18 @@ export function ReadingProgressModal({ reading, onClose }: Readonly<Props>) {
                     onPress={save}
                     pending={setProgress.isPending}
                 />
+                {timer && (
+                    <TouchableOpacity
+                        style={formStyles.link}
+                        onPress={discardTimer}
+                        accessibilityRole="button"
+                        accessibilityLabel="Ne pas garder ce temps de lecture"
+                    >
+                        <Text style={formStyles.linkText}>
+                            Ne pas garder ce temps
+                        </Text>
+                    </TouchableOpacity>
+                )}
             </View>
         </ModalSheet>
     );
@@ -62,4 +111,5 @@ export function ReadingProgressModal({ reading, onClose }: Readonly<Props>) {
 
 const styles = StyleSheet.create({
     content: { padding: Spacing.lg, gap: Spacing.sm },
+    duration: { fontSize: FontSize.bodySm, color: Colors.inkSecondary },
 });

@@ -2,18 +2,26 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Colors, Spacing } from "../../../constants/theme";
-import { countReadingDays, formatNumericDate } from "../../../lib/date";
+import {
+    countReadingDays,
+    formatDuration,
+    formatNumericDate,
+} from "../../../lib/date";
 import { plural } from "../../../lib/plural";
 import type { BookPage, UserBookStatus } from "../../../types";
 import { DetailRow } from "../../ui/DetailRow";
 import { ReadingActions, type ReadingRef } from "./ReadingActions";
-import { ReadingCard } from "./ReadingCard";
+import { ReadingActionsButton, ReadingCard } from "./ReadingCard";
+import { InfoRows } from "./InfoRows";
 import { ReadingProgressPanel } from "./ReadingProgressPanel";
 import { WorkRating } from "./WorkRating";
 import { workTextStyles } from "./workTextStyles";
 import { SectionCard } from "../../ui/SectionCard";
 
-type Props = Pick<BookPage, "book_id" | "my_cells" | "my_user_books">;
+type Props = Pick<
+    BookPage,
+    "book_id" | "my_cells" | "my_user_books" | "my_reading_time"
+>;
 
 // Not read yet: one line instead of the grid and date tiles.
 const UNREAD_TEXT: Record<Exclude<UserBookStatus, "read">, string> = {
@@ -46,6 +54,7 @@ export function MyFootprint({
     book_id,
     my_cells,
     my_user_books,
+    my_reading_time,
 }: Readonly<Props>) {
     const router = useRouter();
     const [reading, setReading] = useState<ReadingRef | null>(null);
@@ -54,9 +63,29 @@ export function MyFootprint({
     // The API keeps one rating and one note per work, on every read reading.
     const readBooks = my_user_books.filter((book) => book.status === "read");
     const review = my_cells[0] ?? readBooks[0];
+    const readingTime = my_reading_time
+        ? formatDuration(my_reading_time.seconds)
+        : undefined;
+    // The book in progress shows its reading time with its progress, and its
+    // actions in the section's corner so the progress takes the full width.
+    const inProgress = my_user_books.find(
+        (book) => book.status === "reading" && book.current_page != null,
+    );
+    const showsProgress = !!inProgress;
 
     return (
-        <SectionCard label="Mon empreinte">
+        <SectionCard
+            label="Mon empreinte"
+            action={
+                inProgress ? (
+                    <ReadingActionsButton
+                        onPress={() =>
+                            setReading({ kind: "userBook", id: inProgress.id })
+                        }
+                    />
+                ) : null
+            }
+        >
             {isEmpty ? (
                 <Text style={workTextStyles.muted}>
                     Tu n'as pas encore noté ce livre. Il t'attend peut-être sur
@@ -105,12 +134,10 @@ export function MyFootprint({
                             current_page != null
                         ) {
                             return (
-                                <ReadingCard
-                                    key={userBook.id}
-                                    onActions={onActions}
-                                >
+                                <ReadingCard key={userBook.id}>
                                     <ReadingProgressPanel
                                         reading={{ ...userBook, current_page }}
+                                        readingTime={readingTime}
                                     />
                                 </ReadingCard>
                             );
@@ -140,6 +167,9 @@ export function MyFootprint({
                             />
                         );
                     })}
+                    {readingTime && !showsProgress ? (
+                        <InfoRows rows={[["Temps de lecture", readingTime]]} />
+                    ) : null}
                     {review?.book_note ? (
                         <DetailRow
                             label="Mon avis privé"

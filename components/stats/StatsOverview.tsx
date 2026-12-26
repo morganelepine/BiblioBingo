@@ -1,6 +1,6 @@
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import { Colors, Spacing } from "../../constants/theme";
-import { StatTile } from "../ui/StatTile";
+import { StatTile, StatTileRow } from "../ui/StatTile";
 
 type Props = {
     bookCount: number;
@@ -21,7 +21,7 @@ export function StatsOverview({
 }: Readonly<Props>) {
     return (
         <View style={{ marginBottom: Spacing.xs }}>
-            <View style={styles.row}>
+            <StatTileRow>
                 <StatTile
                     color={Colors.blockBlue}
                     value={bookCount}
@@ -41,8 +41,8 @@ export function StatsOverview({
                             : "Livres dans\nune grille"
                     }
                 />
-            </View>
-            <View style={styles.row}>
+            </StatTileRow>
+            <StatTileRow>
                 <StatTile
                     color={Colors.blockOrange}
                     value={completedBingoCount}
@@ -68,15 +68,7 @@ export function StatsOverview({
                         earnedBadgeCount < 2 ? "Badge\ngagné" : "Badges\ngagnés"
                     }
                 />
-            </View>
+            </StatTileRow>
         </View>
     );
 }
-
-const styles = StyleSheet.create({
-    row: {
-        flexDirection: "row",
-        gap: Spacing.xs,
-        marginBottom: Spacing.xs,
-    },
-});

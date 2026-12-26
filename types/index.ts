@@ -333,9 +333,31 @@ export type BookPage = {
         theme_label: string;
     })[];
     my_user_books: (MyReading & ReadingProgress & { status: UserBookStatus })[];
+    /** My timed readings of the work, any edition; null when never timed. */
+    my_reading_time: WorkReadingTime | null;
     community: {
         readers: number;
         ratings: number;
         average_rating: number | null;
     };
+};
+
+export type WorkReadingTime = { seconds: number; sessions: number };
+
+/** My timed readings started during a year; seconds_by_month[0] = January. */
+export type ReadingSessionStats = {
+    total_seconds: number;
+    session_count: number;
+    pages: number;
+    pages_per_hour: number | null;
+    average_session_seconds: number | null;
+    seconds_by_month: number[];
+};
+
+/** A timed reading of the book in progress, sent with the page reached. */
+export type ReadingSessionInput = {
+    started_at: string;
+    ended_at: string;
+    duration_seconds: number;
+    start_page: number;
 };

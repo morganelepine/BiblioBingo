@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import {
     BorderRadius,
@@ -40,7 +41,17 @@ export function StatTile({
     );
 }
 
+/** Tiles side by side, sharing the width. */
+export function StatTileRow({ children }: Readonly<{ children: ReactNode }>) {
+    return <View style={styles.row}>{children}</View>;
+}
+
 const styles = StyleSheet.create({
+    row: {
+        flexDirection: "row",
+        gap: Spacing.xs,
+        marginBottom: Spacing.xs,
+    },
     stat: {
         flex: 1,
         borderRadius: BorderRadius.md,

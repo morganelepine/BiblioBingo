@@ -10,6 +10,7 @@ import {
 } from "../services/readingStreak.js";
 import { assertFriendship } from "../services/friends.js";
 import { getReadGenres } from "../services/readingStats.js";
+import { getReadingSessionStats } from "../services/readingSessions.js";
 import { localDay, uuidParam } from "./schemas.js";
 
 export const readingRoutes = Router();
@@ -34,6 +35,12 @@ const yearQuery = z
 readingRoutes.get("/reading-genres", requireAuth, async (req, res) => {
     const { year } = yearQuery.parse(req.query);
     res.json(await getReadGenres(prisma, currentUser(req).id, year));
+});
+
+// Private: never offered on a friend's stats.
+readingRoutes.get("/reading-sessions/stats", requireAuth, async (req, res) => {
+    const { year } = yearQuery.parse(req.query);
+    res.json(await getReadingSessionStats(prisma, currentUser(req).id, year));
 });
 
 readingRoutes.get("/friends/:id/reading-genres", requireAuth, async (req, res) => {

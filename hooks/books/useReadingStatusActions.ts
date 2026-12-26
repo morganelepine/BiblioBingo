@@ -51,11 +51,20 @@ export function useReadingStatusActions() {
     /**
      * The status actions a book offers, worded the same everywhere: start an idea;
      * finish (via the caller's review form) or set aside the book in progress.
-     * `onDone` runs once the status has changed.
+     * `onDone` runs once the status has changed. `withSetAside: false` leaves
+     * setting aside to the book's page.
      */
     function actionsFor(
         book: UserBook,
-        { onFinish, onDone }: { onFinish: () => void; onDone?: () => void },
+        {
+            onFinish,
+            onDone,
+            withSetAside = true,
+        }: {
+            onFinish: () => void;
+            onDone?: () => void;
+            withSetAside?: boolean;
+        },
     ): SheetAction[] {
         if (book.status === "idea") {
             return [
@@ -67,8 +76,14 @@ export function useReadingStatusActions() {
             ];
         }
         if (book.status === "reading") {
+            const finish: SheetAction = {
+                label: "Je l'ai fini",
+                icon: "checkmark",
+                onPress: onFinish,
+            };
+            if (!withSetAside) return [finish];
             return [
-                { label: "Je l'ai fini", icon: "checkmark", onPress: onFinish },
+                finish,
                 {
                     label: "Mettre de côté",
                     icon: "pause-outline",

@@ -3,6 +3,7 @@ import { BooksByCategoryChart } from "./BooksByCategoryChart";
 import { BooksByMonthChart } from "./BooksByMonthChart";
 import { RatingDistributionChart } from "./RatingDistributionChart";
 import { ReadingMonthCalendar } from "./ReadingMonthCalendar";
+import { ReadingTimeStats } from "./ReadingTimeStats";
 import { StatsOverview } from "./StatsOverview";
 import { TopAuthorHighlight } from "./TopAuthorHighlight";
 import { TopAuthorsChart } from "./TopAuthorsChart";
@@ -77,7 +78,12 @@ export function YearStats({
             {/* Keyed by year: each block starts over (month shown, "voir plus"). */}
             <Fragment key={year}>
                 {/* Pages are logged before a book is finished. */}
-                {!friendId && <ReadingMonthCalendar year={year} />}
+                {!friendId && (
+                    <>
+                        <ReadingMonthCalendar year={year} />
+                        <ReadingTimeStats year={year} />
+                    </>
+                )}
 
                 {hasRead && (
                     <>

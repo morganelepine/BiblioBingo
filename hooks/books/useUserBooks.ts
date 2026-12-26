@@ -5,11 +5,12 @@ import {
     useQueryClient,
 } from "@tanstack/react-query";
 import { api } from "../../lib/api";
-import { UserBook, UserBookStatus } from "../../types";
+import { ReadingSessionInput, UserBook, UserBookStatus } from "../../types";
 import { useAuth } from "../useAuth";
 import {
     BINGO_QUERY_KEY,
     READING_MONTH_QUERY_KEY,
+    READING_SESSION_STATS_QUERY_KEY,
     READING_STREAK_QUERY_KEY,
     USER_BOOKS_QUERY_KEY,
 } from "../../query/keys";
@@ -174,6 +175,8 @@ type ReadingProgressInput = {
     current_page?: number;
     page_total?: number | null;
     started_at?: string;
+    /** A timed reading ending on this page. */
+    session?: ReadingSessionInput;
 };
 
 /** The page reached in the book in progress (and its total, if known),
@@ -190,9 +193,14 @@ export function useSetReadingProgress() {
                     today: getLocalToday(),
                 }),
             }),
-        onSuccess: (data) => {
+        onSuccess: (data, { session }) => {
             replaceUserBook(queryClient, data);
             invalidateWorkReadings(queryClient, { shared: false });
+            if (session) {
+                void queryClient.invalidateQueries({
+                    queryKey: READING_SESSION_STATS_QUERY_KEY,
+                });
+            }
             // Only today's log changed: this month, and the streak.
             for (const queryKey of [
                 [...READING_MONTH_QUERY_KEY, getLocalMonth()],

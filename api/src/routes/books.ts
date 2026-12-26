@@ -116,6 +116,29 @@ bookRoutes.post("/user-books/:id/finish", requireAuth, async (req, res) => {
 // SMALLINT columns.
 const pageNumber = z.number().int().max(32767);
 
+// The device's clock may run a little ahead of the server's.
+const CLOCK_SKEW_MS = 5 * 60 * 1000;
+const MAX_SESSION_SECONDS = 24 * 60 * 60;
+
+// A timed reading, timed on the device; pauses are left out of its duration.
+const readingSession = z
+    .object({
+        started_at: readAt,
+        ended_at: readAt.refine(
+            (date) => date.getTime() <= Date.now() + CLOCK_SKEW_MS,
+            "ended_at is in the future",
+        ),
+        duration_seconds: z.number().int().min(1).max(MAX_SESSION_SECONDS),
+        start_page: pageNumber.min(0),
+    })
+    .strict()
+    .refine(
+        (session) =>
+            session.duration_seconds * 1000 <=
+            session.ended_at.getTime() - session.started_at.getTime(),
+        "duration_seconds is longer than the session",
+    );
+
 const progress = z
     .object({
         current_page: pageNumber.min(0).optional(),
@@ -124,6 +147,7 @@ const progress = z
             .refine((date) => date <= new Date(), "started_at is in the future")
             .optional(),
         today: localDay.optional(),
+        session: readingSession.optional(),
     })
     .strict()
     .refine(
@@ -131,8 +155,17 @@ const progress = z
         "Nothing to update",
     )
     // The page and the reader's day travel together to the service.
-    .transform(({ current_page, page_total, today, started_at }, ctx) => {
-        if (current_page === undefined) return { started_at };
+    .transform(({ current_page, page_total, today, started_at, session }, ctx) => {
+        if (current_page === undefined) {
+            if (session) {
+                ctx.addIssue({
+                    code: "custom",
+                    message: "current_page is required with session",
+                });
+                return z.NEVER;
+            }
+            return { started_at };
+        }
         if (!today) {
             ctx.addIssue({
                 code: "custom",
@@ -140,7 +173,14 @@ const progress = z
             });
             return z.NEVER;
         }
-        return { started_at, page: { current_page, page_total, today } };
+        if (session && session.start_page > current_page) {
+            ctx.addIssue({
+                code: "custom",
+                message: "start_page is past current_page",
+            });
+            return z.NEVER;
+        }
+        return { started_at, page: { current_page, page_total, today }, session };
     });
 
 bookRoutes.put("/user-books/:id/progress", requireAuth, async (req, res) => {

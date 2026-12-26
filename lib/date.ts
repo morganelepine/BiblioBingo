@@ -155,3 +155,21 @@ export function isDateWithinRange(
     if (until && localDate > until) return false;
     return true;
 }
+
+/** "moins d'1 min", "42 min", "5 h", "5 h 20". */
+export function formatDuration(seconds: number): string {
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 1) return "moins d'1 min";
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    if (!hours) return `${rest} min`;
+    return rest ? `${hours}h${pad(rest)}` : `${hours}h`;
+}
+
+/** A running clock: "12:03", "1:02:03". */
+export function formatClock(ms: number): string {
+    const total = Math.floor(ms / 1000);
+    const hours = Math.floor(total / 3600);
+    const clock = `${pad(Math.floor(total / 60) % 60)}:${pad(total % 60)}`;
+    return hours ? `${hours}:${clock}` : clock;
+}

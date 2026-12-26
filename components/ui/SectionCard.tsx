@@ -11,10 +11,12 @@ import {
 type Props = {
     label: string | ReactNode;
     children: ReactNode;
+    /** In the top right corner, level with the title. */
+    action?: ReactNode;
 };
 
 /** Grey-bordered block with its title centred on top (stats, book page). */
-export function SectionCard({ label, children }: Readonly<Props>) {
+export function SectionCard({ label, children, action }: Readonly<Props>) {
     return (
         <View style={styles.card}>
             {typeof label === "string" ? (
@@ -24,6 +26,7 @@ export function SectionCard({ label, children }: Readonly<Props>) {
             ) : (
                 label
             )}
+            {action ? <View style={styles.action}>{action}</View> : null}
             {children}
         </View>
     );
@@ -47,4 +50,5 @@ const styles = StyleSheet.create({
         textAlign: "center",
         marginBottom: Spacing.xs,
     },
+    action: { position: "absolute", top: Spacing.sm, right: Spacing.sm },
 });

@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Colors, FontSize, Spacing } from "../../constants/theme";
@@ -8,6 +9,7 @@ import {
 } from "../../hooks/books/useUserBooks";
 import type { UserBook } from "../../types";
 import { useReadingStatusActions } from "../../hooks/books/useReadingStatusActions";
+import { useReadingTimer } from "../../hooks/reading/useReadingTimer";
 import { useUserBookModals } from "../books/modals/useUserBookModals";
 import { ActionSheet } from "../ui/ActionSheet";
 import { LegendCard } from "../ui/LegendCard";
@@ -15,6 +17,7 @@ import { PillButton } from "../ui/PillButton";
 import { CurrentReadingCard } from "./CurrentReadingCard";
 import { IdeaPickerModal } from "./IdeaPickerModal";
 import { ReadingProgressModal } from "./ReadingProgressModal";
+import { ReadingTimerRow } from "./ReadingTimerRow";
 // import { ReadingStreakRow } from "./ReadingStreakRow";
 
 /**
@@ -29,13 +32,32 @@ export function ReadingCorner() {
     const [pickingIdea, setPickingIdea] = useState(false);
     const [showingActions, setShowingActions] = useState(false);
     const [trackingPage, setTrackingPage] = useState<UserBook | null>(null);
+    const [stoppingTimer, setStoppingTimer] = useState(false);
 
     const { data: reading } = useCurrentReading();
+    const readingTimer = useReadingTimer(reading);
+    const router = useRouter();
+
+    function startTimer() {
+        readingTimer.start();
+        router.push("/reading-timer");
+    }
     const ideas = userBooks?.filter((book) => book.status === "idea") ?? [];
 
     // Catalogue books open their page; free-text ones the detail modal.
     function openReading(book: UserBook) {
         if (!openBookPage(book.book_id)) userBookModals.showDetail(book);
+    }
+
+    function trackPage(book: UserBook, timed: boolean) {
+        setStoppingTimer(timed);
+        setTrackingPage(book);
+    }
+
+    // Paused while the page is asked: closing without saving keeps the time.
+    function stopTimer(book: UserBook) {
+        readingTimer.pause();
+        trackPage(book, true);
     }
 
     return (
@@ -46,6 +68,15 @@ export function ReadingCorner() {
                         reading={reading}
                         onPress={() => setShowingActions(true)}
                     />
+                    {readingTimer.timer && (
+                        <ReadingTimerRow
+                            timer={readingTimer.timer}
+                            onPause={readingTimer.pause}
+                            onResume={readingTimer.resume}
+                            onStop={() => stopTimer(reading)}
+                            onExpand={() => router.push("/reading-timer")}
+                        />
+                    )}
                     {/* <ReadingStreakRow /> */}
                 </>
             ) : (
@@ -80,12 +111,23 @@ export function ReadingCorner() {
                     title={reading.book_title}
                     onClose={() => setShowingActions(false)}
                     actions={[
+                        // A running timer is stopped from its row, which asks for the page.
+                        ...(readingTimer.timer
+                            ? []
+                            : [
+                                  {
+                                      label: "Lancer le chrono",
+                                      icon: "timer-outline" as const,
+                                      onPress: startTimer,
+                                  },
+                              ]),
                         {
                             label: "Noter ma page",
                             icon: "bookmark-outline",
-                            onPress: () => setTrackingPage(reading),
+                            onPress: () => trackPage(reading, false),
                         },
                         ...readingStatus.actionsFor(reading, {
+                            withSetAside: false,
                             onFinish: () =>
                                 userBookModals.showForm({
                                     status: "read",
@@ -102,6 +144,7 @@ export function ReadingCorner() {
             )}
             <ReadingProgressModal
                 reading={trackingPage}
+                timed={stoppingTimer}
                 onClose={() => setTrackingPage(null)}
             />
             <IdeaPickerModal

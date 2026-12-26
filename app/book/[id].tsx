@@ -54,6 +54,7 @@ export default function BookScreen() {
                 book_id={page.book_id}
                 my_cells={page.my_cells}
                 my_user_books={page.my_user_books}
+                my_reading_time={page.my_reading_time}
             />
             <CommunityEcho community={page.community} />
             <WorkShelf

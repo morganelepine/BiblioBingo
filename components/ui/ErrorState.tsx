@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     },
     buttonText: {
         fontFamily: FontFamily.mono,
-        fontSize: FontSize.button,
+        fontSize: FontSize.bodyXs,
         color: Colors.onPrimary,
         letterSpacing: 0.5,
         textTransform: "uppercase",

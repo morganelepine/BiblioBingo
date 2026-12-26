@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.lg,
     },
     buttonText: {
-        fontSize: FontSize.button,
+        fontSize: FontSize.bodyXs,
         fontWeight: FontWeight.semibold,
         color: Colors.onPrimary,
     },

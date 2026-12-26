@@ -32,6 +32,7 @@ model User {
   user_badges       UserBadge[]
   user_cards        UserCard[]
   reading_days      ReadingDay[]
+  reading_sessions  ReadingSession[]
   created_templates BingoTemplate[]
   created_books     Book[]
 
@@ -352,6 +353,7 @@ model Book {
   user_bingo_cells      UserBingoCell[] @relation("CellBook")
   suggested_on_cells    UserBingoCell[] @relation("CellSuggestedBook")
   user_books            UserBook[]
+  reading_sessions      ReadingSession[]
   favorite_of           Profile[]
   recommended_by_themes Theme[]
 
@@ -531,6 +533,27 @@ model ReadingDay {
 
   @@id([user_id, day])
   @@map("reading_days")
+}
+
+// A timed reading of the book in progress, saved with the page reached.
+model ReadingSession {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id          String   @db.Uuid
+  user             User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  // The title is copied: the library row goes away once the book is placed on a grid; the edition gives the per-work stats.
+  book_id          String?  @db.Uuid
+  book             Book?    @relation(fields: [book_id], references: [id], onDelete: SetNull)
+  book_title       String
+  started_at       DateTime @db.Timestamptz(6)
+  ended_at         DateTime @db.Timestamptz(6)
+  // Time actually read: pauses are left out.
+  duration_seconds Int
+  pages            Int      @default(0)
+  created_at       DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([user_id, started_at], map: "idx_reading_sessions_user_started")
+  @@index([book_id], map: "idx_reading_sessions_book_id")
+  @@map("reading_sessions")
 }
 
 // One row per card instance; spending marks it used and records its target.
