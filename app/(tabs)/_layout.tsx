@@ -1,5 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
+import type { ComponentProps } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -13,99 +14,26 @@ import { useFriendshipsQuery } from "../../hooks/friends/useFriends";
 
 const ICON_SIZE = 20;
 
-function BingosIcon({ focused }: Readonly<{ focused: boolean }>) {
-    return (
-        <View
-            style={[
-                styles.pill,
-                focused && { backgroundColor: Colors.blockSalmon },
-            ]}
-        >
-            <Feather
-                name="grid"
-                size={ICON_SIZE}
-                color={focused ? Colors.ink : Colors.inkFaint}
-            />
-        </View>
-    );
+// Built once, outside the layout: a new function on each render would remount
+// the icons.
+function tabIcon(name: ComponentProps<typeof Feather>["name"]) {
+    return function TabIcon({
+        focused,
+        color,
+    }: Readonly<{ focused: boolean; color: string }>) {
+        return (
+            <View style={[styles.pill, focused && styles.pillActive]}>
+                <Feather name={name} size={ICON_SIZE} color={color} />
+            </View>
+        );
+    };
 }
 
-function BooksIcon({ focused }: Readonly<{ focused: boolean }>) {
-    return (
-        <View
-            style={[
-                styles.pill,
-                focused && { backgroundColor: Colors.blockSalmon },
-            ]}
-        >
-            <Feather
-                name="bookmark"
-                size={ICON_SIZE}
-                color={focused ? Colors.ink : Colors.inkFaint}
-            />
-        </View>
-    );
-}
-
-function FriendsIcon({ focused }: Readonly<{ focused: boolean }>) {
-    return (
-        <View
-            style={[
-                styles.pill,
-                focused && { backgroundColor: Colors.blockSalmon },
-            ]}
-        >
-            <Feather
-                name="heart"
-                size={ICON_SIZE}
-                color={focused ? Colors.ink : Colors.inkFaint}
-            />
-        </View>
-    );
-}
-
-function StatsIcon({ focused }: Readonly<{ focused: boolean }>) {
-    return (
-        <View
-            style={[
-                styles.pill,
-                focused && { backgroundColor: Colors.blockSalmon },
-            ]}
-        >
-            <Feather
-                name="activity"
-                size={ICON_SIZE}
-                color={focused ? Colors.ink : Colors.inkFaint}
-            />
-        </View>
-    );
-}
-
-function ProfileIcon({ focused }: Readonly<{ focused: boolean }>) {
-    return (
-        <View
-            style={[
-                styles.pill,
-                focused && { backgroundColor: Colors.blockSalmon },
-            ]}
-        >
-            <Feather
-                name="user"
-                size={ICON_SIZE}
-                color={focused ? Colors.ink : Colors.inkFaint}
-            />
-        </View>
-    );
-}
-
-// Not `navigation.isFocused()`: it is false for every tab under a pushed screen.
-function isActive(
-    navigation: { getState: () => { index: number; routes: { key: string }[] } },
-    route: { key: string },
-) {
-    const { index, routes } = navigation.getState();
-    return routes[index].key === route.key;
-}
+const BingosIcon = tabIcon("grid");
+const BooksIcon = tabIcon("bookmark");
+const FriendsIcon = tabIcon("heart");
+const StatsIcon = tabIcon("activity");
+const ProfileIcon = tabIcon("user");
 
 export default function TabLayout() {
     const insets = useSafeAreaInsets();
@@ -117,8 +45,8 @@ export default function TabLayout() {
 
     return (
         <Tabs
-            screenOptions={({ navigation, route }) => ({
-                tabBarActiveTintColor: Colors.ink,
+            screenOptions={{
+                tabBarActiveTintColor: Colors.textBrick,
                 tabBarInactiveTintColor: Colors.inkFaint,
                 tabBarStyle: {
                     backgroundColor: Colors.canvas,
@@ -128,14 +56,12 @@ export default function TabLayout() {
                     height: 68 + insets.bottom,
                 },
                 tabBarLabelStyle: {
-                    fontFamily: isActive(navigation, route)
-                        ? FontFamily.bodyBold
-                        : FontFamily.body,
+                    fontFamily: FontFamily.bodyBold,
                     fontSize: FontSize.caption,
                 },
                 headerShown: false,
                 sceneStyle: { backgroundColor: Colors.paper },
-            })}
+            }}
         >
             <Tabs.Screen
                 name="index"
@@ -189,4 +115,5 @@ const styles = StyleSheet.create({
         justifyContent: "center",
         marginBottom: Spacing.xxs,
     },
+    pillActive: { backgroundColor: Colors.blockSalmon },
 });
