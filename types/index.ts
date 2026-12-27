@@ -141,7 +141,6 @@ export type Profile = {
     favorite_book_title?: string;
     favorite_book_author?: string;
     notifications_enabled?: boolean;
-    show_book_covers?: boolean;
     review_prompt_responded_at?: string;
     review_prompt_liked?: boolean;
 };

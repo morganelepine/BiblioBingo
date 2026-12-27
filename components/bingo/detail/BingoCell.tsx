@@ -24,7 +24,6 @@ type Props = {
     onPress?: (cell: BingoCellType) => void;
     width: number;
     height: number;
-    showCover?: boolean;
     /** Tilts the books read less. */
     calm?: boolean;
 };
@@ -37,7 +36,6 @@ export const BingoCell = memo(function BingoCell({
     onPress,
     width,
     height,
-    showCover = true,
     calm,
 }: Readonly<Props>) {
     const { completed, theme } = cell;
@@ -76,12 +74,14 @@ export const BingoCell = memo(function BingoCell({
             {completed ? (
                 <BookPhoto
                     title={cell.book_title ?? (isJoker ? "Joker" : label)}
-                    coverUrl={showCover ? cell.cover_url : undefined}
+                    coverUrl={cell.cover_url}
                     isJoker={isJoker}
                     position={cell.position}
                     tapeColor={blockColor}
                     width={width}
                     height={height}
+                    // As large as the cells still to fill.
+                    fill
                     calm={calm}
                 />
             ) : (

@@ -29,7 +29,6 @@ type ProfileChanges = Partial<
         | "username"
         | "favorite_book_title"
         | "favorite_book_author"
-        | "show_book_covers"
         | "notifications_enabled"
     >
 > & { expo_push_token?: string };
@@ -89,14 +88,6 @@ export function useUpdateFavoriteBook() {
                 });
             }
         },
-    });
-}
-
-export function useUpdateShowBookCovers() {
-    return useMutation({
-        mutationFn: (enabled: boolean) =>
-            updateProfile({ show_book_covers: enabled }),
-        onSuccess: cacheProfile,
     });
 }
 

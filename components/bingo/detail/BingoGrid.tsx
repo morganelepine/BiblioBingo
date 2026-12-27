@@ -8,20 +8,21 @@ import {
     letterColors,
 } from "../../../lib/alphabetGrid";
 import { Bingo, BingoCell as BingoCellType } from "../../../types";
+import { COVER_RATIO } from "../../books/BookPhoto";
 import { BingoCell } from "./BingoCell";
 
-const GAP = Spacing.xs;
-// Slightly upright cells, for the covers to be large enough.
-const CELL_RATIO = 1.2;
+// The tapes stick out of the covers: they must clear the row above.
+const ROW_GAP = Spacing.md;
+// Just enough for two covers leaning towards each other.
+const COLUMN_GAP = Spacing.sm;
 const STACKED_WIDTH = 0.45;
 const LARGE_GRID = 24;
 
 type Props = {
     bingo: Bingo;
     onCellPress?: (cell: BingoCellType) => void;
-    /** Shares the height available between the rows, instead of scrolling. */
+    /** Fits the rows in the height available, instead of scrolling. */
     expand?: boolean;
-    showCovers?: boolean;
 };
 
 function getColumns(cellCount: number): number {
@@ -33,7 +34,6 @@ export function BingoGrid({
     bingo,
     onCellPress,
     expand = false,
-    showCovers = false,
 }: Readonly<Props>) {
     const numColumns = getColumns(bingo.cells.length);
     const isAlphabet = isAlphabetGrid(bingo);
@@ -65,10 +65,15 @@ export function BingoGrid({
         const cellWidth =
             numColumns === 1
                 ? width * STACKED_WIDTH
-                : (width - (numColumns - 1) * GAP) / numColumns;
+                : (width - (numColumns - 1) * COLUMN_GAP) / numColumns;
+        // The proportions of a cover, for the books read to fill their cell.
+        const coverHeight = cellWidth / COVER_RATIO;
         const cellHeight = expand
-            ? (height - (rows.length - 1) * GAP) / rows.length
-            : cellWidth * CELL_RATIO;
+            ? Math.min(
+                  (height - (rows.length - 1) * ROW_GAP) / rows.length,
+                  coverHeight,
+              )
+            : coverHeight;
         return { width: cellWidth, height: cellHeight };
     }
 
@@ -107,7 +112,6 @@ export function BingoGrid({
                                     onPress={onCellPress}
                                     width={cellSize.width}
                                     height={cellSize.height}
-                                    showCover={showCovers}
                                     calm={bingo.cells.length >= LARGE_GRID}
                                 />
                             ))}
@@ -120,8 +124,8 @@ export function BingoGrid({
 
 const styles = StyleSheet.create({
     margins: { paddingHorizontal: Spacing.md },
-    grid: { gap: GAP },
+    grid: { gap: ROW_GAP },
     expand: { flex: 1 },
-    row: { flexDirection: "row", gap: GAP },
+    row: { flexDirection: "row", gap: COLUMN_GAP },
     rowStacked: { justifyContent: "center" },
 });

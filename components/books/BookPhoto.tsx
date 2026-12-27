@@ -13,7 +13,7 @@ import { CardIcon, JOKER_CARD } from "../ui/CardIcon";
 import { Tape } from "../ui/Tape";
 import { Text } from "../ui/Text";
 
-const COVER_RATIO = 2 / 3;
+export const COVER_RATIO = 2 / 3;
 // Room around the photo for its shadow, its tilt and its tape.
 const MARGIN = 6;
 const JOKER_RATIO = 0.8;
@@ -33,6 +33,8 @@ type Props = {
     /** The room to fit in. */
     width: number;
     height: number;
+    /** Takes all the room given: there is already some around. */
+    fill?: boolean;
     /** Leans less, for the large grids: too many crooked photos look messy. */
     calm?: boolean;
 };
@@ -46,10 +48,14 @@ export function BookPhoto({
     position = 0,
     width,
     height,
+    fill = false,
     calm = false,
 }: Readonly<Props>) {
-    const frameHeight = height - 2 * MARGIN;
-    const frameWidth = Math.min(width - 2 * MARGIN, frameHeight * COVER_RATIO);
+    const margins = fill ? 0 : 2 * MARGIN;
+    const frameWidth = Math.min(
+        width - margins,
+        (height - margins) * COVER_RATIO,
+    );
     const tilt = tapeColor
         ? TILTS[position % TILTS.length] * (calm ? 0.5 : 1)
         : 0;

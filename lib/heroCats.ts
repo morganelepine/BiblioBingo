@@ -13,9 +13,9 @@ export type HeroCat = keyof typeof HERO_CATS;
 
 export const getHeroCats = withSeasonalOverrides(HERO_CATS, {
     christmas: {
-        books: require("../assets/cats/christmas/candy-cane.png"),
+        books: require("../assets/cats/christmas/string-lights.png"),
         friends: require("../assets/cats/christmas/gingerbread.png"),
         stats: require("../assets/cats/christmas/sleigh.png"),
-        profile: require("../assets/cats/christmas/angel.png"),
+        profile: require("../assets/cats/christmas/drummer.png"),
     },
 });

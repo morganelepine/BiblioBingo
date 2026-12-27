@@ -2,7 +2,6 @@ import { useState } from "react";
 import { KeyboardAvoidingView, ScrollView, StyleSheet } from "react-native";
 import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
 import { AppVersionLabel } from "../../components/profile/settings/AppVersionLabel";
-import { BookCoverDisplaySection } from "../../components/profile/settings/BookCoverDisplaySection";
 import { SeasonalModeSection } from "../../components/profile/settings/SeasonalModeSection";
 import { RulesSection } from "../../components/profile/settings/RulesSection";
 import { RateAppSection } from "../../components/profile/settings/RateAppSection";
@@ -145,10 +144,6 @@ function ProfileScreenContent() {
 
                             <NotificationsSection
                                 enabled={profile?.notifications_enabled}
-                            />
-
-                            <BookCoverDisplaySection
-                                enabled={profile?.show_book_covers}
                             />
 
                             <SeasonalModeSection />

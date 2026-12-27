@@ -30,7 +30,6 @@ import {
 } from "../../hooks/bingos/useBingos";
 import { useConfirmDeleteCell } from "../../hooks/bingos/useConfirmDeleteCell";
 import { useGuestBingoTemplate } from "../../hooks/bingos/useGuestBingo";
-import { useProfileQuery } from "../../hooks/profile/useProfile";
 import { useAuth } from "../../hooks/useAuth";
 import { AppAlert } from "../../lib/appAlert";
 import { isPastDate } from "../../lib/date";
@@ -57,7 +56,6 @@ export default function BingoDetailScreen() {
     const { data: ownBingos, isLoading: isOwnLoading } = useBingosQuery();
     const { data: friendBingos, isLoading: isFriendLoading } =
         useFriendBingosQuery(friendId);
-    const { data: profile } = useProfileQuery();
     const { data: guestBingo, isLoading: isGuestLoading } =
         useGuestBingoTemplate();
 
@@ -219,7 +217,6 @@ export default function BingoDetailScreen() {
                             bingo={bingo}
                             onCellPress={handleCellPress}
                             expand
-                            showCovers={!!profile?.show_book_covers}
                         />
                     </View>
                 ) : (
@@ -233,7 +230,6 @@ export default function BingoDetailScreen() {
                         <BingoGrid
                             bingo={bingo}
                             onCellPress={handleCellPress}
-                            showCovers={!!profile?.show_book_covers}
                         />
                     </ScrollView>
                 )}

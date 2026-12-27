@@ -1,19 +1,16 @@
 import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
 import { Spacing } from "../../constants/theme";
-import { useSeason } from "../../lib/season";
 
 // Cropped to the drawing: a blank edge would lift the cat off the block.
 const CAT = require("../../assets/cats/header.png");
-const CHRISTMAS_CAT = require("../../assets/cats/header-christmas.png");
 
 /** The cat lying across the reading block's edge. Decorative. */
 export function ReadingHeader() {
-    const isChristmas = useSeason() === "christmas";
     return (
         <View style={styles.header}>
             <Image
-                source={isChristmas ? CHRISTMAS_CAT : CAT}
+                source={CAT}
                 style={styles.cat}
                 contentFit="contain"
                 contentPosition="bottom"
