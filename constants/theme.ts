@@ -81,12 +81,15 @@ export const CategoryBlock: Record<string, string> = {
     reading: Colors.blockYellow,
 };
 
-// card_type.code → border color for the profile Cards tab's slot tiles.
+// card_type.code → color of the card's cat and of its tile in the profile.
 // Uses the darker text* variants (see BlockDarkColorList) rather than the blocks
 export const CardTypeBlock: Record<string, string> = {
     joker: Colors.textBlue,
     reco: Colors.textGreen,
     grid: Colors.textMauve,
+    late: Colors.textOrange,
+    flashback: Colors.textPink,
+    swap: Colors.textPink,
 };
 
 // ─── Typography ──────────────────────────────────────────────────────────────

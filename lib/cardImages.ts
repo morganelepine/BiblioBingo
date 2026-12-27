@@ -1,7 +1,8 @@
 import { ImageSourcePropType } from "react-native";
 import { withSeasonalOverrides } from "./season";
 
-// Local artwork for cards, keyed by the card's `code` column.
+// Local artwork for cards, keyed by the card's `code` column. Black line
+// drawings: CardIcon gives them their color.
 const BASE_CARD_IMAGES: Record<string, ImageSourcePropType> = {
     joker: require("../assets/cards/joker.png"),
     reco: require("../assets/cards/reco.png"),

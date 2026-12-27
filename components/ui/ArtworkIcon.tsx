@@ -8,6 +8,8 @@ type Props = {
     icon?: string;
     fallbackIcon: string;
     size: number;
+    /** Redraws the artwork in this color; its own colors by default. */
+    tintColor?: string;
 };
 
 /** Renders an entity's local artwork looked up by code,
@@ -19,6 +21,7 @@ export function ArtworkIcon({
     icon,
     fallbackIcon,
     size,
+    tintColor,
 }: Readonly<Props>) {
     const image = images[code];
 
@@ -28,6 +31,7 @@ export function ArtworkIcon({
                 source={image}
                 style={{ width: size, height: size }}
                 contentFit="contain"
+                tintColor={tintColor}
                 cachePolicy="memory"
                 accessible={false}
             />
