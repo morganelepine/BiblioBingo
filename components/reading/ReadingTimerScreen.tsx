@@ -5,11 +5,10 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { BookPhoto } from "../books/BookPhoto";
 import { Text } from "../ui/Text";
 import {
-    BorderRadius,
     Colors,
-    CoverSize,
     FontFamily,
     FontSize,
     Spacing,
@@ -20,7 +19,14 @@ import { ReadingProgressModal } from "./ReadingProgressModal";
 import { TimerButton } from "./TimerButton";
 import { TimerClock } from "./TimerClock";
 
-/** The timer of the book in progress, full screen: big figures, big buttons. */
+const READING_CAT = require("../../assets/cats/timer-reading.png");
+const ASLEEP_CAT = require("../../assets/cats/timer-paused.png");
+const PHOTO_SIZE = { width: 72, height: 102 };
+
+/**
+ * The timer of the book in progress, full screen, with a cat reading along: it
+ * falls asleep when the timer is paused.
+ */
 export function ReadingTimerScreen() {
     const router = useRouter();
     const { data: reading, isSuccess } = useCurrentReading();
@@ -69,24 +75,33 @@ export function ReadingTimerScreen() {
 
             <View style={styles.book}>
                 {reading.cover_url ? (
-                    <Image
-                        source={{ uri: reading.cover_url }}
-                        style={styles.cover}
-                        contentFit="cover"
-                        accessible={false}
+                    <BookPhoto
+                        coverUrl={reading.cover_url}
+                        width={PHOTO_SIZE.width}
+                        height={PHOTO_SIZE.height}
                     />
                 ) : null}
-                <Text
-                    style={styles.title}
-                    numberOfLines={2}
-                    accessibilityRole="header"
-                >
-                    {reading.book_title}
-                </Text>
-                {reading.book_author ? (
-                    <Text style={styles.author}>{reading.book_author}</Text>
-                ) : null}
+                <View style={styles.texts}>
+                    <Text
+                        style={styles.title}
+                        numberOfLines={3}
+                        accessibilityRole="header"
+                    >
+                        {reading.book_title}
+                    </Text>
+                    {reading.book_author ? (
+                        <Text style={styles.author}>{reading.book_author}</Text>
+                    ) : null}
+                </View>
             </View>
+
+            <Image
+                source={paused ? ASLEEP_CAT : READING_CAT}
+                style={styles.cat}
+                contentFit="contain"
+                cachePolicy="memory"
+                accessible={false}
+            />
 
             <TimerClock timer={timer} large />
             {paused ? null : <KeepScreenOn />}
@@ -132,28 +147,23 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.paper,
         paddingHorizontal: Spacing.lg,
         paddingBottom: Spacing.xl,
-        justifyContent: "space-between",
+        gap: Spacing.lg,
     },
     running: { backgroundColor: Colors.blockBlue },
-    paused: { backgroundColor: Colors.blockOrange },
+    paused: { backgroundColor: Colors.blockCoral },
     reduce: { alignSelf: "flex-start", paddingTop: Spacing.sm },
-    book: { alignItems: "center", gap: Spacing.xs },
-    cover: {
-        ...CoverSize.focus,
-        borderRadius: BorderRadius.sm,
-        backgroundColor: Colors.hairline,
-        marginBottom: Spacing.xs,
-    },
+    book: { flexDirection: "row", alignItems: "center", gap: Spacing.sm },
+    texts: { flexShrink: 1, gap: Spacing.xxs },
+    // Whatever height is left, so that the buttons stay on small screens.
+    cat: { flex: 1, minHeight: 0 },
     title: {
-        fontSize: FontSize.bodyLg,
+        fontSize: FontSize.body,
         fontFamily: FontFamily.heading,
         color: Colors.ink,
-        textAlign: "center",
     },
     author: { fontSize: FontSize.bodySm, color: Colors.inkSecondary },
     buttons: {
         flexDirection: "row",
         justifyContent: "center",
-        gap: Spacing.xxl,
     },
 });

@@ -26,6 +26,8 @@ export const Colors = {
     // had in the former pastel palette.
     blockGreen: "#A6D3FF",
     blockOrange: "#FF8573",
+    // Halfway between the coral and the salmon.
+    blockCoral: "#FFA496",
     blockYellow: "#E6E9FB",
     blockMauve: "#9FAFFF",
     blockBlue: "#BCC7FF",
@@ -199,5 +201,4 @@ export const CoverSize = {
     thumb: { width: 58, height: 88 },
     card: { width: 76, height: 114 },
     hero: { width: 96, height: 144 },
-    focus: { width: 160, height: 240 },
 } as const;

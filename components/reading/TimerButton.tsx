@@ -29,7 +29,7 @@ export function TimerButton({
 }: Readonly<Props>) {
     return (
         <TouchableOpacity
-            style={styles.button}
+            style={[styles.button, !compact && styles.column]}
             onPress={onPress}
             activeOpacity={0.7}
             hitSlop={compact ? Spacing.xxs : undefined}
@@ -58,6 +58,9 @@ export function TimerButton({
 
 const styles = StyleSheet.create({
     button: { alignItems: "center", gap: Spacing.xs },
+    // Same width whatever the label: "Pause" turning into "Reprendre" must not
+    // shift the button next to it.
+    column: { width: SIZE + Spacing.xxl },
     circle: {
         width: SIZE,
         height: SIZE,
