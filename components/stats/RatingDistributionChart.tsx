@@ -23,7 +23,7 @@ export function RatingDistributionChart({ ratings }: Readonly<Props>) {
                     label={`${rating} sur 5`}
                     count={count}
                     max={max}
-                    color={Colors.blockGreen}
+                    color={Colors.blockSky}
                 >
                     <Hearts rating={rating} />
                 </BarRow>

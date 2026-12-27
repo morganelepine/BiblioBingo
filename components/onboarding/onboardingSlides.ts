@@ -18,7 +18,7 @@ export type OnboardingSlideContent = {
 export const ONBOARDING_SLIDES: OnboardingSlideContent[] = [
     {
         cat: require("../../assets/cats/onboarding/dancing.png"),
-        color: Colors.blockMauve,
+        color: Colors.blockPeriwinkle,
         title: "Bienvenue sur BiblioBingo",
         body: "Ici, tes lectures prennent la forme d'une grille où chaque case est un défi de lecture.\n\nPrêt·e à jouer ?",
         detailedBody:
@@ -27,7 +27,7 @@ export const ONBOARDING_SLIDES: OnboardingSlideContent[] = [
 
     {
         cat: require("../../assets/cats/onboarding/pencil.png"),
-        color: Colors.blockGreen,
+        color: Colors.blockSky,
         title: "Une grille annuelle",
         body: "Ta grille de départ comporte 12 cases = 12 livres à lire au cours de l'année.\n\nEnvie d'un plus grand défi ?\nChange la taille de ta grille depuis ton profil.",
         detailedBody:
@@ -35,7 +35,7 @@ export const ONBOARDING_SLIDES: OnboardingSlideContent[] = [
     },
     {
         cat: require("../../assets/cats/onboarding/finished.png"),
-        color: Colors.blockYellow,
+        color: Colors.blockLavender,
         title: "1 case = 1 thème = 1 livre",
         body: "Quand un livre que tu as lu correspond à un thème, ouvre la case et renseigne le titre pour la valider.",
         detailedBody:
@@ -43,7 +43,7 @@ export const ONBOARDING_SLIDES: OnboardingSlideContent[] = [
     },
     {
         cat: require("../../assets/cats/onboarding/resting.png"),
-        color: Colors.blockBlue,
+        color: Colors.blockPowder,
         title: "Suis tes lectures",
         body: "Chaque livre que tu valides dans une case se retrouve dans l'onglet Bibli pour garder un suivi de tes lectures.\n\nActive les rappels pour ne pas oublier de compléter ta grille !",
         detailedBody:
@@ -52,7 +52,7 @@ export const ONBOARDING_SLIDES: OnboardingSlideContent[] = [
     },
     {
         cat: require("../../assets/cats/onboarding/pile.png"),
-        color: Colors.blockPink,
+        color: Colors.blockSalmon,
         title: "Relève des défis",
         body: "En plus de ta grille annuelle, tu peux ajouter des grilles thématiques bonus pour les saisons ou les fêtes.\n\nPlus tu lis, plus tu as de chance de gagner des badges et des cartes à jouer : retrouve-les dans ton profil !",
         detailedBody:
@@ -60,7 +60,7 @@ export const ONBOARDING_SLIDES: OnboardingSlideContent[] = [
     },
     {
         cat: require("../../assets/cats/onboarding/together.png"),
-        color: Colors.blockOrange,
+        color: Colors.blockCoral,
         title: "Partage tes lectures",
         body: "Ajoute tes proches pour suivre leurs lectures et trouver de l'inspiration pour tes propres grilles.",
         detailedBody:

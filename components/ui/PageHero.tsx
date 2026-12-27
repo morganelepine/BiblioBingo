@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
     hero: {
         flexDirection: "row",
         alignItems: "flex-end",
-        backgroundColor: Colors.blockPink,
+        backgroundColor: Colors.blockSalmon,
         borderRadius: BorderRadius.sm,
         paddingHorizontal: Spacing.md,
         // Leaves room for the ears, which stick out of the block.

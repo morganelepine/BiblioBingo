@@ -34,7 +34,7 @@ export default function ForgotPasswordScreen() {
 
     return (
         <AuthScreen
-            color={Colors.blockBlue}
+            color={Colors.blockPowder}
             cat="profile"
             description={
                 sent

@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
         padding: Spacing.xxl,
     },
     card: {
-        backgroundColor: Colors.blockBlue,
+        backgroundColor: Colors.blockPowder,
         borderRadius: BorderRadius.lg,
         padding: Spacing.lg,
         minWidth: "100%",
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
         flexShrink: 1,
         fontSize: FontSize.bodyXs,
         fontWeight: FontWeight.medium,
-        color: Colors.textBlue,
+        color: Colors.textPowder,
         textAlign: "center",
     },
     closeButton: {

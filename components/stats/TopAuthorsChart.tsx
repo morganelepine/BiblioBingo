@@ -15,7 +15,7 @@ export function TopAuthorsChart({ authors }: Readonly<Props>) {
                 label: author,
                 count,
             }))}
-            color={Colors.blockMauve}
+            color={Colors.blockPeriwinkle}
             noun="auteur·ice·s"
         />
     );

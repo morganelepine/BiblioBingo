@@ -124,7 +124,7 @@ function FriendsScreenContent() {
 
                 <TapeButton
                     label="Ajouter un·e proche"
-                    color={Colors.blockGreen}
+                    color={Colors.blockSky}
                     onPress={handleSearchPress}
                 />
 
@@ -152,7 +152,7 @@ function FriendsScreenContent() {
                                     })
                                 }
                                 declineAccessibilityLabel={`Refuser la demande de @${request.profile.username}`}
-                                color={Colors.blockBlue}
+                                color={Colors.blockPowder}
                             />
                         ))}
                     </View>
@@ -176,7 +176,7 @@ function FriendsScreenContent() {
                                     })
                                 }
                                 declineAccessibilityLabel={`Annuler la demande envoyée à @${request.profile.username}`}
-                                color={Colors.blockGreen}
+                                color={Colors.blockSky}
                             />
                         ))}
                     </View>

@@ -17,7 +17,7 @@ export function TopGenresChart({ year, friendId }: Readonly<Props>) {
                 label,
                 count,
             }))}
-            color={Colors.blockPink}
+            color={Colors.blockSalmon}
             noun="genres"
         />
     );

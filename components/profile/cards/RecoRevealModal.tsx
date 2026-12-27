@@ -28,7 +28,7 @@ export function RecoRevealModal({ reco, onClose }: Readonly<Props>) {
                 <Ionicons
                     name="arrow-down-outline"
                     size={26}
-                    color={Colors.textGreen}
+                    color={Colors.textSky}
                 />
 
                 <Text style={styles.book}>{reco?.recommended_book_title}</Text>
@@ -45,7 +45,7 @@ export function RecoRevealModal({ reco, onClose }: Readonly<Props>) {
 const styles = StyleSheet.create({
     eyebrow: {
         fontSize: FontSize.bodySm,
-        color: Colors.textGreen,
+        color: Colors.textSky,
         textTransform: "uppercase",
         letterSpacing: 0.5,
     },

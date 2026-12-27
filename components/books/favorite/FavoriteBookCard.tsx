@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         flexWrap: "wrap",
         alignItems: "center",
-        backgroundColor: `${Colors.blockBlue}66`,
+        backgroundColor: `${Colors.blockPowder}66`,
     },
     title: {
         fontSize: FontSize.bodySm,

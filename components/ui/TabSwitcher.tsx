@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.ink,
     },
     tabButtonSecondary: {
-        backgroundColor: Colors.blockPink,
+        backgroundColor: Colors.blockSalmon,
     },
     tabButtonIcon: {
         flex: 0,

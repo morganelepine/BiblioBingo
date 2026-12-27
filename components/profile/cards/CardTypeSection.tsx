@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
         justifyContent: "center",
     },
     comingSoonBadge: {
-        backgroundColor: Colors.blockYellow,
+        backgroundColor: Colors.blockLavender,
         borderRadius: BorderRadius.pill,
         paddingHorizontal: Spacing.md,
         paddingVertical: Spacing.xxs,

@@ -20,7 +20,7 @@ export function LoadingIndicator() {
             />
             <ActivityIndicator
                 size="large"
-                color={isChristmas ? Colors.christmasRed : Colors.blockMauve}
+                color={isChristmas ? Colors.christmasRed : Colors.blockPeriwinkle}
             />
         </View>
     );

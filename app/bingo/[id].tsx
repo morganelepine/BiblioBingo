@@ -92,7 +92,7 @@ export default function BingoDetailScreen() {
     const accent =
         bingo?.kind === "constant"
             ? Colors.blockNavy
-            : (accentByBingoId.get(id) ?? Colors.blockMauve);
+            : (accentByBingoId.get(id) ?? Colors.blockPeriwinkle);
 
     const handleRemoveBingo = useCallback(() => {
         AppAlert.alert(

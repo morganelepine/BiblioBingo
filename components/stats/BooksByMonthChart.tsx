@@ -17,7 +17,7 @@ export function BooksByMonthChart({ counts }: Readonly<Props>) {
         <ByMonthChart
             label="Livres lus par mois"
             values={counts}
-            color={Colors.blockBlue}
+            color={Colors.blockPowder}
             format={formatBooks}
         />
     );

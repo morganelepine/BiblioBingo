@@ -36,7 +36,7 @@ export function BingoCardGrid({
                             onPress={onPress}
                             accent={
                                 accentByBingoId.get(bingo.id) ??
-                                Colors.blockMauve
+                                Colors.blockPeriwinkle
                             }
                             rank={Math.max(creationOrder.indexOf(bingo.id), 0)}
                             leansRight={index === 1}

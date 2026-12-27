@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
         borderRadius: BorderRadius.pill,
     },
     eyebrowComingSoon: {
-        backgroundColor: Colors.blockBlue,
+        backgroundColor: Colors.blockPowder,
     },
     cardBody: {
         flexDirection: "row",

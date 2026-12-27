@@ -168,9 +168,9 @@ export function ReadingCorner() {
 
 const styles = StyleSheet.create({
     card: {
-        backgroundColor: Colors.blockYellow,
+        backgroundColor: Colors.blockLavender,
         borderWidth: 0.5,
-        borderColor: Colors.blockBlue,
+        borderColor: Colors.blockPowder,
     },
     // Clear of the cat lying across the top edge.
     emptyContainer: { gap: Spacing.sm, paddingTop: Spacing.lg },

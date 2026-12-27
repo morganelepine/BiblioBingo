@@ -18,7 +18,7 @@ export function ProfileStats({
     return (
         <View style={styles.row}>
             <StatTile
-                color={Colors.blockBlue}
+                color={Colors.blockPowder}
                 value={
                     completedBingoCount > 0 ? completedBingoCount : bingoCount
                 }
@@ -33,12 +33,12 @@ export function ProfileStats({
                 }
             />
             <StatTile
-                color={Colors.blockPink}
+                color={Colors.blockSalmon}
                 value={bookCount}
                 label={bookCount < 2 ? "Livre\ndévoré" : "Livres\ndévorés"}
             />
             <StatTile
-                color={Colors.blockOrange}
+                color={Colors.blockCoral}
                 value={badgeCount}
                 label={badgeCount < 2 ? "Badge\ngagné" : "Badges\ngagnés"}
             />

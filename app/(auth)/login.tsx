@@ -68,7 +68,7 @@ export default function LoginScreen() {
 
     return (
         <AuthScreen
-            color={Colors.blockBlue}
+            color={Colors.blockPowder}
             title="Connexion"
             error={error}
             success={

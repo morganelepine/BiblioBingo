@@ -11,7 +11,7 @@ type Props = {
 /** A block's title on a strip of tape, astride the top edge of its parent. */
 export function TapeLabel({
     label,
-    color = Colors.blockPink,
+    color = Colors.blockSalmon,
 }: Readonly<Props>) {
     return (
         <View style={styles.row} pointerEvents="none">

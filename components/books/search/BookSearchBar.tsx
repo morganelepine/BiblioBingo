@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
     },
     noResults: {
         fontSize: FontSize.caption,
-        color: Colors.textOrange,
+        color: Colors.textBrick,
         marginTop: Spacing.xs,
         fontStyle: "italic",
     },

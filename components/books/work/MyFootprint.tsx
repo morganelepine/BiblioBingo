@@ -37,7 +37,7 @@ function dateTile(readAt: string | null) {
     return {
         label: "Date",
         value: readAt ? formatNumericDate(readAt) : "—",
-        color: Colors.blockMauve,
+        color: Colors.blockPeriwinkle,
     };
 }
 
@@ -49,7 +49,7 @@ function durationTiles(startedAt?: string | null, readAt?: string | null) {
         {
             label: "Lu en",
             value: plural(days, "jour"),
-            color: Colors.blockYellow,
+            color: Colors.blockLavender,
         },
     ];
 }
@@ -140,7 +140,7 @@ export function MyFootprint({
                                 {
                                     label: "Grille",
                                     value: cell.user_bingo_title,
-                                    color: Colors.blockGreen,
+                                    color: Colors.blockSky,
                                 },
                                 dateTile(cell.read_at),
                                 ...durationTiles(cell.started_at, cell.read_at),
@@ -148,7 +148,7 @@ export function MyFootprint({
                             side={{
                                 label: "Thème",
                                 value: cell.theme_label,
-                                color: Colors.blockPink,
+                                color: Colors.blockSalmon,
                             }}
                             onPress={() =>
                                 router.push(`/bingo/${cell.user_bingo_id}`)
@@ -187,7 +187,7 @@ export function MyFootprint({
                                     {
                                         label: "Grille",
                                         value: "Hors grille",
-                                        color: Colors.blockGreen,
+                                        color: Colors.blockSky,
                                     },
                                     dateTile(userBook.read_at),
                                     ...durationTiles(

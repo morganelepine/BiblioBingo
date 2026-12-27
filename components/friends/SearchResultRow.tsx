@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
-        backgroundColor: Colors.blockOrange,
+        backgroundColor: Colors.blockCoral,
         borderRadius: BorderRadius.md,
         padding: Spacing.md,
         marginBottom: Spacing.xs,

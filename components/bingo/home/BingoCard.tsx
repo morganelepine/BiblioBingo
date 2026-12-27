@@ -97,7 +97,7 @@ export function BingoCard({
                 <ProgressBar
                     completed={completed}
                     total={total}
-                    backgroundColor={Colors.blockYellow}
+                    backgroundColor={Colors.blockLavender}
                     style={styles.progress}
                 />
             </View>

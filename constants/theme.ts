@@ -22,25 +22,23 @@ export const Colors = {
     hairline: "#DDE0F2",
     hairlineSoft: "#ECEEF9",
 
-    // Blocks: tints of the ink and of a coral accent. Names are the hues they
-    // had in the former pastel palette.
-    blockGreen: "#A6D3FF",
-    blockOrange: "#FF8573",
+    // Blocks: tints of the ink and of a coral accent.
+    blockSky: "#A6D3FF",
+    blockCoral: "#FF8573",
     // Halfway between the coral and the salmon.
-    blockCoral: "#FFA496",
-    blockYellow: "#E6E9FB",
-    blockMauve: "#9FAFFF",
-    blockBlue: "#BCC7FF",
-    blockPink: "#FFC2B8",
+    blockPeach: "#FFA496",
+    blockLavender: "#E6E9FB",
+    blockPeriwinkle: "#9FAFFF",
+    blockPowder: "#BCC7FF",
+    blockSalmon: "#FFC2B8",
     blockNavy: "#2c2684",
 
     // Colorful texts
-    textGreen: "#3FA9F5",
-    textOrange: "#D63E2A",
-    textMauve: "#5E6BEA",
-    textBlue: "#8FA2FF",
-    textYellow: "#FF6B57",
-    textPink: "#FF6B57",
+    textSky: "#3FA9F5",
+    textBrick: "#D63E2A",
+    textPeriwinkle: "#5E6BEA",
+    textPowder: "#8FA2FF",
+    textCoral: "#FF6B57",
 
     // Accents
     // Hearts: 3:1 on white, which the coral block does not reach.
@@ -74,23 +72,23 @@ export function pickBlockDarkColor(id: string): string {
 
 // Category → block color for bingo cells
 export const CategoryBlock: Record<string, string> = {
-    author: Colors.blockMauve,
-    title: Colors.blockOrange,
-    cover: Colors.blockGreen,
-    genre: Colors.blockPink,
-    theme: Colors.blockBlue,
-    reading: Colors.blockYellow,
+    author: Colors.blockPeriwinkle,
+    title: Colors.blockCoral,
+    cover: Colors.blockSky,
+    genre: Colors.blockSalmon,
+    theme: Colors.blockPowder,
+    reading: Colors.blockLavender,
 };
 
 // card_type.code → color of the card's cat and of its tile in the profile.
 // Uses the darker text* variants (see BlockDarkColorList) rather than the blocks
 export const CardTypeBlock: Record<string, string> = {
-    joker: Colors.textGreen,
-    reco: Colors.textPink,
-    grid: Colors.textMauve,
-    late: Colors.textOrange,
-    flashback: Colors.textBlue,
-    swap: Colors.textGreen,
+    joker: Colors.textSky,
+    reco: Colors.textCoral,
+    grid: Colors.textPeriwinkle,
+    late: Colors.textBrick,
+    flashback: Colors.textPowder,
+    swap: Colors.textSky,
 };
 
 // ─── Typography ──────────────────────────────────────────────────────────────
@@ -145,12 +143,12 @@ export const Spacing = {
 
 // Strongest first: they color a user's first grids.
 export const BlockColorList = [
-    Colors.blockMauve,
-    Colors.blockOrange,
-    Colors.blockBlue,
-    Colors.blockPink,
-    Colors.blockGreen,
-    Colors.blockYellow,
+    Colors.blockPeriwinkle,
+    Colors.blockCoral,
+    Colors.blockPowder,
+    Colors.blockSalmon,
+    Colors.blockSky,
+    Colors.blockLavender,
 ] as const;
 
 // Assigns each item a color by its position in `orderedIds` (index 0 = first
@@ -170,10 +168,10 @@ export function assignBlockColorsByOrder(
 }
 
 export const BlockDarkColorList = [
-    Colors.textGreen,
-    Colors.textMauve,
-    Colors.textBlue,
-    Colors.textOrange,
+    Colors.textSky,
+    Colors.textPeriwinkle,
+    Colors.textPowder,
+    Colors.textBrick,
 ] as const;
 
 // ─── Border Radius ───────────────────────────────────────────────────────────

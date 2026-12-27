@@ -55,7 +55,7 @@ export const MiniGrid = memo(function MiniGrid({ cells }: Readonly<Props>) {
 
 function squareColor(cell: BingoCell): string {
     const category = cell.theme?.category;
-    return (category && CategoryBlock[category]) ?? Colors.blockYellow;
+    return (category && CategoryBlock[category]) ?? Colors.blockLavender;
 }
 
 const styles = StyleSheet.create({

@@ -20,7 +20,7 @@ export function TapeButton({
     label,
     accessibilityLabel,
     onPress,
-    color = Colors.blockPink,
+    color = Colors.blockSalmon,
     compact = false,
     style,
 }: Readonly<Props>) {

@@ -145,7 +145,7 @@ function DetailAction({
             <Ionicons
                 name={icon}
                 size={14}
-                color={destructive ? Colors.textOrange : Colors.ink}
+                color={destructive ? Colors.textBrick : Colors.ink}
             />
             <Text
                 style={[

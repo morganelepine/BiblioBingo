@@ -32,7 +32,7 @@ export function WorkHero({
         <View style={styles.hero}>
             <BookPhoto
                 coverUrl={coverUrl ?? undefined}
-                tapeColor={tapeColor(Colors.blockBlue)}
+                tapeColor={tapeColor(Colors.blockPowder)}
                 width={PHOTO_SIZE.width}
                 height={PHOTO_SIZE.height}
             />
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         gap: Spacing.md,
-        backgroundColor: Colors.blockBlue,
+        backgroundColor: Colors.blockPowder,
         borderRadius: BorderRadius.sm,
         padding: Spacing.md,
         marginBottom: Spacing.md,

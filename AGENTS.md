@@ -99,7 +99,7 @@ See [types/index.ts](types/index.ts) (app) and [api/prisma/schema.prisma](api/pr
 
 See [DESIGN.md](DESIGN.md) for the full token specification.
 
-- **Palette:** navy ink on white, plus blocks in tints of the ink and of a coral accent (`Colors.block*`, still named after the former pastel hues).
+- **Palette:** navy ink on white, plus blocks in tints of the ink and of a coral accent (`Colors.block*`).
 - `pickBlockColor(id)` in `constants/theme.ts` deterministically picks a block color from a string id.
 - `CategoryBlock` maps theme categories to their canonical block color.
 - Typography: DM Mono for titles, Nunito for the rest (static files in `assets/fonts/`, OFL). `DESIGN.md` still describes the previous monochrome / `figmaSans` look.

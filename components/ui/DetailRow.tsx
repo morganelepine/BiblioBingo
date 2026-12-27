@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
         marginTop: Spacing.md,
     },
     quoteBox: {
-        backgroundColor: `${Colors.blockPink}33`,
+        backgroundColor: `${Colors.blockSalmon}33`,
         borderWidth: 1,
         borderColor: Colors.hairline,
         borderRadius: BorderRadius.sm,

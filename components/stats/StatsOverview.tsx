@@ -23,17 +23,17 @@ export function StatsOverview({
         <View style={{ marginBottom: Spacing.xs }}>
             <StatTileRow>
                 <StatTile
-                    color={Colors.blockBlue}
+                    color={Colors.blockPowder}
                     value={bookCount}
                     label={bookCount < 2 ? "Livre\nlu" : "Livres\nlus"}
                 />
                 <StatTile
-                    color={Colors.blockYellow}
+                    color={Colors.blockLavender}
                     value={pageCount.toLocaleString("fr-FR")}
                     label={pageCount < 2 ? "Page\nlue" : "Pages\nlues"}
                 />
                 <StatTile
-                    color={Colors.blockCoral}
+                    color={Colors.blockPeach}
                     value={gridBookCount}
                     label={
                         gridBookCount < 2
@@ -44,7 +44,7 @@ export function StatsOverview({
             </StatTileRow>
             <StatTileRow>
                 <StatTile
-                    color={Colors.blockPink}
+                    color={Colors.blockSalmon}
                     value={completedBingoCount}
                     label={
                         completedBingoCount < 2
@@ -53,7 +53,7 @@ export function StatsOverview({
                     }
                 />
                 <StatTile
-                    color={Colors.blockGreen}
+                    color={Colors.blockSky}
                     value={
                         averageRating === undefined
                             ? "–"
@@ -62,7 +62,7 @@ export function StatsOverview({
                     label={"Note\nmoyenne"}
                 />
                 <StatTile
-                    color={Colors.blockMauve}
+                    color={Colors.blockPeriwinkle}
                     value={earnedBadgeCount}
                     label={
                         earnedBadgeCount < 2 ? "Badge\ngagné" : "Badges\ngagnés"

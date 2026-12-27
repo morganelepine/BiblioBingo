@@ -25,17 +25,17 @@ export function ReadingTimeStats({ year }: Readonly<Props>) {
         <View style={styles.container}>
             <StatTileRow>
                 <StatTile
-                    color={Colors.blockGreen}
+                    color={Colors.blockSky}
                     value={formatDuration(data.total_seconds)}
                     label={"Temps de\nlecture"}
                 />
                 <StatTile
-                    color={Colors.blockYellow}
+                    color={Colors.blockLavender}
                     value={data.pages_per_hour ?? "–"}
                     label={"Pages\npar heure"}
                 />
                 <StatTile
-                    color={Colors.blockMauve}
+                    color={Colors.blockPeriwinkle}
                     value={formatDuration(data.average_session_seconds ?? 0)}
                     label={"Session\nmoyenne"}
                 />
@@ -43,7 +43,7 @@ export function ReadingTimeStats({ year }: Readonly<Props>) {
             <ByMonthChart
                 label="Temps de lecture par mois"
                 values={data.seconds_by_month}
-                color={Colors.blockGreen}
+                color={Colors.blockSky}
                 format={formatMonthTime}
             />
         </View>

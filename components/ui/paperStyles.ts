@@ -14,7 +14,7 @@ export const paperStyles = StyleSheet.create({
         backgroundColor: Colors.canvas,
         borderRadius: BorderRadius.sm,
         borderWidth: 0.5,
-        borderColor: Colors.blockBlue,
+        borderColor: Colors.blockPowder,
         boxShadow: Shadow.paper,
         padding: Spacing.md,
     },

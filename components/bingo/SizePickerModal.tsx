@@ -20,31 +20,31 @@ export const GRID_LEVELS: {
         size: 12,
         name: "Le chapitre",
         subtitle: "12 cases = 1 livre par mois",
-        color: Colors.blockMauve,
+        color: Colors.blockPeriwinkle,
     },
     {
         size: 24,
         name: "La nouvelle",
         subtitle: "24 cases = 2 livres par mois",
-        color: Colors.blockOrange,
+        color: Colors.blockCoral,
     },
     {
         size: 36,
         name: "Le roman",
         subtitle: "36 cases = 3 livres par mois",
-        color: Colors.blockGreen,
+        color: Colors.blockSky,
     },
     {
         size: 48,
         name: "La saga",
         subtitle: "48 cases = 4 livres par mois",
-        color: Colors.blockPink,
+        color: Colors.blockSalmon,
     },
     {
         size: 60,
         name: "La bibliothèque",
         subtitle: "60 cases = 5 livres par mois",
-        color: Colors.blockBlue,
+        color: Colors.blockPowder,
     },
 ];
 

@@ -245,10 +245,10 @@ const styles = StyleSheet.create({
         overflow: "hidden",
     },
     ring: { ...StyleSheet.absoluteFillObject, borderRadius: BorderRadius.sm },
-    readDay: { backgroundColor: Colors.blockYellow },
+    readDay: { backgroundColor: Colors.blockLavender },
     future: { opacity: 0.35 },
     today: { borderWidth: 1, borderColor: Colors.ink },
-    selected: { borderWidth: 2.5, borderColor: Colors.textYellow },
+    selected: { borderWidth: 2.5, borderColor: Colors.textCoral },
     dayNumber: { fontSize: FontSize.caption, color: Colors.inkSecondary },
     readNumber: { color: Colors.ink, fontWeight: FontWeight.bold },
     total: {

@@ -61,7 +61,7 @@ export function HighlightedBook({
             </View>
             <TapeLabel
                 label={label}
-                color={favorite ? Colors.blockGreen : Colors.blockPink}
+                color={favorite ? Colors.blockSky : Colors.blockSalmon}
             />
         </PaperCard>
     );
@@ -77,8 +77,8 @@ const styles = StyleSheet.create({
         marginTop: Spacing.xs,
         marginBottom: Spacing.md,
     },
-    reading: { backgroundColor: Colors.blockMauve },
-    favorite: { backgroundColor: Colors.blockPink },
+    reading: { backgroundColor: Colors.blockPeriwinkle },
+    favorite: { backgroundColor: Colors.blockSalmon },
     // As large as the photos below, for the titles to line up.
     heart: {
         width: PHOTO_AREA.width - Spacing.sm,

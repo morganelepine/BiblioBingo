@@ -9,7 +9,7 @@ import {
 
 export const bookDetailStyles = StyleSheet.create({
     hero: {
-        backgroundColor: Colors.blockBlue,
+        backgroundColor: Colors.blockPowder,
         marginHorizontal: Spacing.lg,
         padding: Spacing.md,
         gap: Spacing.sm,
@@ -47,6 +47,6 @@ export const bookDetailStyles = StyleSheet.create({
         letterSpacing: 0.5,
     },
     deleteText: {
-        color: Colors.textOrange,
+        color: Colors.textBrick,
     },
 });

@@ -53,7 +53,7 @@ export default function ResetPasswordScreen() {
     if (!token) {
         return (
             <AuthScreen
-                color={Colors.blockPink}
+                color={Colors.blockSalmon}
                 cat="stats"
                 error={INVALID_LINK}
             >
@@ -69,7 +69,7 @@ export default function ResetPasswordScreen() {
 
     return (
         <AuthScreen
-            color={Colors.blockPink}
+            color={Colors.blockSalmon}
             cat="stats"
             description="Choisis un nouveau mot de passe d'au moins 10 caractères."
             error={error}

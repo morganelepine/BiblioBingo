@@ -50,7 +50,7 @@ export default function RegisterScreen() {
     }
 
     return (
-        <AuthScreen color={Colors.blockGreen} title="Inscription" error={error}>
+        <AuthScreen color={Colors.blockSky} title="Inscription" error={error}>
             <TextInput
                 style={formStyles.input}
                 placeholder="Email"
