@@ -10,112 +10,118 @@ import {
 import { Bingo, BingoCell as BingoCellType } from "../../../types";
 import { BingoCell } from "./BingoCell";
 
+const GAP = Spacing.xs;
+// Slightly upright cells, for the covers to be large enough.
+const CELL_RATIO = 1.2;
+const STACKED_WIDTH = 0.45;
+const LARGE_GRID = 24;
+
 type Props = {
     bingo: Bingo;
     onCellPress?: (cell: BingoCellType) => void;
+    /** Shares the height available between the rows, instead of scrolling. */
     expand?: boolean;
     showCovers?: boolean;
-    accent?: string;
 };
+
+function getColumns(cellCount: number): number {
+    if (cellCount === 3) return 1;
+    return cellCount === 6 ? 2 : 3;
+}
 
 export function BingoGrid({
     bingo,
     onCellPress,
     expand = false,
     showCovers = false,
-    accent,
 }: Readonly<Props>) {
-    const isStacked = bingo.cells.length === 3;
-    let numColumns = 3;
-    if (isStacked) {
-        numColumns = 1;
-    } else if (bingo.cells.length === 6) {
-        numColumns = 2;
-    }
-    const shouldExpand = expand;
+    const numColumns = getColumns(bingo.cells.length);
     const isAlphabet = isAlphabetGrid(bingo);
     const colors = useMemo(
         () => (isAlphabet ? letterColors(bingo.id, numColumns) : undefined),
         [isAlphabet, bingo.id, numColumns],
     );
 
-    // Combining `aspectRatio` with `flex: 1` on a row's children is
-    // unreliable in Yoga — cells with different content (text vs. an
-    // absolutely-positioned cover image) can end up with different
-    // computed widths instead of splitting the row evenly. Measuring the
-    // row's actual width and deriving a fixed pixel cell size sidesteps
-    // that entirely.
-    const [rowWidth, setRowWidth] = useState<number | null>(null);
-    const cellSize =
-        !isStacked && rowWidth
-            ? (rowWidth - (numColumns - 1) * Spacing.xs) / numColumns
-            : undefined;
-
-    function handleRowLayout(event: LayoutChangeEvent) {
-        const width = event.nativeEvent.layout.width;
-        setRowWidth((current) => (current === width ? current : width));
-    }
-
     const rows: BingoCellType[][] = [];
     for (let i = 0; i < bingo.cells.length; i += numColumns) {
         rows.push(bingo.cells.slice(i, i + numColumns));
     }
 
+    // Cells get a size in pixels: a cover keeps its proportions in both
+    // directions, which flex alone can't do.
+    const [area, setArea] = useState<{ width: number; height: number }>();
+
+    function handleLayout(event: LayoutChangeEvent) {
+        const { width, height } = event.nativeEvent.layout;
+        setArea((current) =>
+            // Without `expand`, the height follows from the cells themselves.
+            current?.width === width && (!expand || current.height === height)
+                ? current
+                : { width, height },
+        );
+    }
+
+    function getCellSize({ width, height }: NonNullable<typeof area>) {
+        const cellWidth =
+            numColumns === 1
+                ? width * STACKED_WIDTH
+                : (width - (numColumns - 1) * GAP) / numColumns;
+        const cellHeight = expand
+            ? (height - (rows.length - 1) * GAP) / rows.length
+            : cellWidth * CELL_RATIO;
+        return { width: cellWidth, height: cellHeight };
+    }
+
+    const cellSize = area && getCellSize(area);
+
     return (
-        <View style={[styles.grid, shouldExpand && styles.gridExpand]}>
-            {rows.map((row) => (
-                <View
-                    key={row[0].position}
-                    style={[
-                        styles.row,
-                        shouldExpand && styles.rowExpand,
-                        isStacked && styles.rowStacked,
-                    ]}
-                    onLayout={isStacked ? undefined : handleRowLayout}
-                >
-                    {row.map((cell) => (
-                        <BingoCell
-                            key={cell.position}
-                            cell={cell}
-                            letter={
-                                isAlphabet ? letterAt(cell.position) : undefined
-                            }
-                            example={
-                                isAlphabet
-                                    ? exampleAuthorAt(cell.position)
-                                    : undefined
-                            }
-                            color={colors?.[cell.position]}
-                            onPress={onCellPress}
-                            shouldExpand={shouldExpand}
-                            square={isStacked}
-                            size={cellSize}
-                            showCover={showCovers}
-                            accent={accent}
-                        />
+        <View style={[styles.margins, expand && styles.expand]}>
+            <View
+                style={[styles.grid, expand && styles.expand]}
+                onLayout={handleLayout}
+            >
+                {cellSize &&
+                    rows.map((row) => (
+                        <View
+                            key={row[0].position}
+                            style={[
+                                styles.row,
+                                numColumns === 1 && styles.rowStacked,
+                            ]}
+                        >
+                            {row.map((cell) => (
+                                <BingoCell
+                                    key={cell.position}
+                                    cell={cell}
+                                    letter={
+                                        isAlphabet
+                                            ? letterAt(cell.position)
+                                            : undefined
+                                    }
+                                    example={
+                                        isAlphabet
+                                            ? exampleAuthorAt(cell.position)
+                                            : undefined
+                                    }
+                                    color={colors?.[cell.position]}
+                                    onPress={onCellPress}
+                                    width={cellSize.width}
+                                    height={cellSize.height}
+                                    showCover={showCovers}
+                                    calm={bingo.cells.length >= LARGE_GRID}
+                                />
+                            ))}
+                        </View>
                     ))}
-                </View>
-            ))}
+            </View>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    grid: {
-        gap: Spacing.xs,
-        paddingHorizontal: Spacing.sm,
-    },
-    gridExpand: {
-        flex: 1,
-    },
-    row: {
-        flexDirection: "row",
-        gap: Spacing.xs,
-    },
-    rowExpand: {
-        flex: 1,
-    },
-    rowStacked: {
-        justifyContent: "center",
-    },
+    margins: { paddingHorizontal: Spacing.md },
+    grid: { gap: GAP },
+    expand: { flex: 1 },
+    row: { flexDirection: "row", gap: GAP },
+    rowStacked: { justifyContent: "center" },
 });

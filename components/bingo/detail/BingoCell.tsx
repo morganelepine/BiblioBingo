@@ -1,17 +1,17 @@
 import { memo } from "react";
-import { Ionicons } from "@expo/vector-icons";
-import { Image } from "expo-image";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity } from "react-native";
 import { Text } from "../../ui/Text";
 import {
     BorderRadius,
     CategoryBlock,
     Colors,
     FontSize,
+    FontWeight,
     Spacing,
 } from "../../../constants/theme";
 import { ExampleAuthor } from "../../../lib/alphabetGrid";
 import { BingoCell as BingoCellType } from "../../../types";
+import { ReadBook } from "./ReadBook";
 
 type Props = {
     cell: BingoCellType;
@@ -22,11 +22,11 @@ type Props = {
     /** Background while not completed; the theme category's color by default. */
     color?: string;
     onPress?: (cell: BingoCellType) => void;
-    shouldExpand?: boolean;
-    square?: boolean;
-    size?: number;
+    width: number;
+    height: number;
     showCover?: boolean;
-    accent?: string;
+    /** Tilts the books read less. */
+    calm?: boolean;
 };
 
 export const BingoCell = memo(function BingoCell({
@@ -35,11 +35,10 @@ export const BingoCell = memo(function BingoCell({
     example,
     color,
     onPress,
-    shouldExpand,
-    square = false,
-    size,
+    width,
+    height,
     showCover = true,
-    accent,
+    calm,
 }: Readonly<Props>) {
     const { completed, theme } = cell;
     const categoryColor = theme?.category
@@ -49,10 +48,13 @@ export const BingoCell = memo(function BingoCell({
 
     const label = theme?.label ?? "Case sans thème";
     const stateLabel = completed ? "case complétée avec" : "case non complétée";
-    const coverUrl = completed && showCover ? cell.cover_url : undefined;
+    const isJoker = cell.completion_source === "joker";
+    const authorLabel = cell.book_author ? ` de ${cell.book_author}` : "";
     const bookLabel = cell.book_title
-        ? `${cell.book_title}${cell.book_author ? ` de ${cell.book_author}` : ""}`
-        : "";
+        ? `${cell.book_title}${authorLabel}`
+        : isJoker
+          ? "un joker"
+          : "";
     const suggestion = !completed ? cell.suggested_book_title : undefined;
     const suggestionLabel = suggestion ? `; idée proposée : ${suggestion}` : "";
 
@@ -61,24 +63,12 @@ export const BingoCell = memo(function BingoCell({
         ? `; par exemple ${[hint.firstName, hint.lastName].filter(Boolean).join(" ")}`
         : "";
 
-    const height = size !== undefined && !shouldExpand ? size : undefined;
-    const flexibleContainerStyle =
-        size !== undefined
-            ? { width: size, height: height }
-            : styles.containerFlexible;
-    const containerStyle = square
-        ? styles.containerSquare
-        : flexibleContainerStyle;
-
     return (
         <TouchableOpacity
             style={[
-                styles.container,
-                containerStyle,
-                coverUrl && styles.containerCover,
-                !coverUrl && {
-                    backgroundColor: completed ? Colors.blockNavy : blockColor,
-                },
+                styles.cell,
+                { width, height },
+                !completed && [styles.empty, { backgroundColor: blockColor }],
             ]}
             onPress={() => onPress?.(cell)}
             activeOpacity={0.8}
@@ -86,32 +76,20 @@ export const BingoCell = memo(function BingoCell({
             accessibilityLabel={`${label} : ${stateLabel} ${bookLabel}${suggestionLabel}${hintLabel}`}
             accessibilityState={{ selected: completed }}
         >
-            {coverUrl && (
-                <Image
-                    source={{ uri: coverUrl }}
-                    style={styles.cover}
-                    contentFit="cover"
-                    contentPosition="top"
-                    cachePolicy="memory-disk"
-                    accessible={false}
+            {completed ? (
+                <ReadBook
+                    title={cell.book_title ?? (isJoker ? "Joker" : label)}
+                    coverUrl={showCover ? cell.cover_url : undefined}
+                    isJoker={isJoker}
+                    position={cell.position}
+                    tapeColor={blockColor}
+                    width={width}
+                    height={height}
+                    calm={calm}
                 />
-            )}
-            {completed && (
-                <View style={styles.check}>
-                    <Ionicons
-                        name="checkmark-circle"
-                        size={18}
-                        color={accent ?? Colors.blockNavy}
-                    />
-                </View>
-            )}
-            {!coverUrl && (
+            ) : (
                 <Text
-                    style={[
-                        styles.label,
-                        letter && styles.letter,
-                        completed && styles.labelCompleted,
-                    ]}
+                    style={[styles.label, letter && styles.letter]}
                     numberOfLines={letter ? 1 : suggestion ? 4 : 6}
                     // The letter is already large: more would overflow the cell.
                     maxFontSizeMultiplier={letter ? 1.2 : undefined}
@@ -125,7 +103,7 @@ export const BingoCell = memo(function BingoCell({
                     numberOfLines={4}
                     maxFontSizeMultiplier={1.2}
                 >
-                    {`comme ${hint.lastName}`}
+                    {`comme\n${hint.lastName}`}
                     {hint.firstName && `\n(${hint.firstName})`}
                 </Text>
             )}
@@ -139,58 +117,26 @@ export const BingoCell = memo(function BingoCell({
 });
 
 const styles = StyleSheet.create({
-    container: {
-        borderRadius: BorderRadius.sm,
-        borderWidth: 1,
-        borderColor: Colors.hairline,
-        padding: Spacing.xs,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    containerFlexible: {
-        flex: 1,
-        aspectRatio: 1,
-    },
-    containerSquare: {
-        alignSelf: "center",
-        width: "45%",
-        height: "100%",
-    },
-    containerCover: {
-        padding: 0,
-        overflow: "hidden",
-    },
-    cover: {
-        ...StyleSheet.absoluteFillObject,
-    },
-    check: {
-        position: "absolute",
-        top: Spacing.micro,
-        right: Spacing.micro,
-        backgroundColor: Colors.blockNavy,
-        borderRadius: BorderRadius.pill,
-    },
+    cell: { alignItems: "center", justifyContent: "center" },
+    empty: { borderRadius: BorderRadius.sm, padding: Spacing.xs },
     label: {
-        fontSize: FontSize.caption,
-        color: Colors.ink,
+        fontSize: FontSize.bodyXs,
+        fontWeight: FontWeight.bold,
         textAlign: "center",
-        lineHeight: 15,
+        lineHeight: 18,
     },
     letter: {
         fontSize: FontSize.displaySm,
         lineHeight: FontSize.displaySm * 1.15,
     },
-    labelCompleted: {
-        color: Colors.inverseInk,
-    },
     hint: {
-        fontSize: FontSize.bodyXxs,
-        lineHeight: 12,
+        fontSize: FontSize.caption,
+        lineHeight: 14,
         textAlign: "center",
         color: Colors.inkSecondary,
     },
     suggestion: {
-        fontSize: 10,
+        fontSize: FontSize.bodyXxs,
         textAlign: "center",
         color: Colors.inkSubtle,
         marginTop: Spacing.xxs,

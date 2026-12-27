@@ -6,6 +6,7 @@ import {
     Colors,
     FontFamily,
     FontSize,
+    FontWeight,
     Spacing,
 } from "../../../constants/theme";
 import {
@@ -13,10 +14,12 @@ import {
     useJokerCardType,
 } from "../../../hooks/profile/useCards";
 import { CardInfoModal } from "../../ui/CardInfoModal";
+import { ProgressBar } from "../home/ProgressBar";
 
 interface BingoDetailHeroProps {
     gridSize: number;
     completed: number;
+    /** The block's color, dark for the main grid as on its home card. */
     accent: string;
     readOnly: boolean;
 }
@@ -30,26 +33,41 @@ export function BingoDetailHero({
     const jokerCount = useAvailableJokerCount();
     const jokerCardType = useJokerCardType();
     const [showJokerInfo, setShowJokerInfo] = useState(false);
-    const percent = gridSize > 0 ? Math.round((completed / gridSize) * 100) : 0;
-    const remaining = gridSize - completed;
-    const isComplete = gridSize > 0 && remaining === 0;
-    const plural = remaining > 1 ? "s" : "";
-    const bookLabel = completed > 1 ? "livres lus" : "livre lu";
-    const subLabel = isComplete
-        ? "Bingo terminé !"
-        : `${completed} ${bookLabel} · ${remaining} case${plural} restante${plural}`;
+    const isComplete = gridSize > 0 && completed === gridSize;
+    const jokerLabel = `${jokerCount} joker${jokerCount > 1 ? "s" : ""}`;
+    const isDark = accent === Colors.blockNavy;
+    const ink = isDark ? Colors.inverseInk : Colors.ink;
 
     return (
         <View style={[styles.hero, { backgroundColor: accent }]}>
-            {!readOnly && jokerCount > 0 && (
-                <TouchableOpacity
-                    style={styles.jokerBadge}
-                    onPress={() => setShowJokerInfo(true)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${jokerCount} joker${jokerCount > 1 ? "s" : ""} disponible${jokerCount > 1 ? "s" : ""}. Voir le détail`}
-                >
-                    <Text>🃏</Text>
-                </TouchableOpacity>
+            <View style={styles.line}>
+                <Text style={[styles.title, { color: ink }]}>
+                    {isComplete
+                        ? "Bingo terminé !"
+                        : `${completed} case${completed > 1 ? "s" : ""} sur ${gridSize}`}
+                </Text>
+                {!readOnly && jokerCount > 0 && (
+                    <TouchableOpacity
+                        onPress={() => setShowJokerInfo(true)}
+                        hitSlop={Spacing.sm}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${jokerLabel} disponible${jokerCount > 1 ? "s" : ""}. Voir le détail`}
+                    >
+                        <Text style={[styles.joker, { color: ink }]}>
+                            🃏 {jokerLabel}
+                        </Text>
+                    </TouchableOpacity>
+                )}
+            </View>
+            {!isComplete && (
+                <ProgressBar
+                    completed={completed}
+                    total={gridSize}
+                    color={ink}
+                    backgroundColor={
+                        isDark ? Colors.outlineOnDark : Colors.canvas
+                    }
+                />
             )}
             <CardInfoModal
                 cardType={
@@ -58,69 +76,23 @@ export function BingoDetailHero({
                 count={jokerCount}
                 onClose={() => setShowJokerInfo(false)}
             />
-            {!isComplete && (
-                <>
-                    <Text style={styles.percent}>{percent} %</Text>
-                    <View style={styles.progressTrack}>
-                        <View
-                            style={[
-                                styles.progressFill,
-                                { width: `${percent}%` },
-                            ]}
-                        />
-                    </View>
-                </>
-            )}
-            <Text style={isComplete ? styles.completed : styles.sub}>
-                {subLabel}
-            </Text>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
     hero: {
-        margin: Spacing.sm,
-        padding: Spacing.lg,
-        borderRadius: BorderRadius.lg,
+        gap: Spacing.xs,
+        marginHorizontal: Spacing.md,
+        marginBottom: Spacing.md,
+        padding: Spacing.md,
+        borderRadius: BorderRadius.sm,
+    },
+    title: { fontSize: FontSize.bodyLg, fontFamily: FontFamily.heading },
+    line: {
+        flexDirection: "row",
         alignItems: "center",
+        justifyContent: "space-between",
     },
-    jokerBadge: {
-        position: "absolute",
-        top: Spacing.sm,
-        right: Spacing.sm,
-        backgroundColor: "rgba(255,255,255,0.55)",
-        borderRadius: BorderRadius.pill,
-        padding: Spacing.sm,
-    },
-    percent: {
-        fontSize: FontSize.displaySm,
-        fontFamily: FontFamily.heading,
-        color: Colors.ink,
-        marginBottom: Spacing.xxs,
-    },
-    progressTrack: {
-        width: "100%",
-        height: 8,
-        backgroundColor: "rgba(0,0,0,0.12)",
-        borderRadius: BorderRadius.full,
-        overflow: "hidden",
-        marginBottom: Spacing.sm,
-    },
-    progressFill: {
-        height: "100%",
-        backgroundColor: Colors.ink,
-        borderRadius: BorderRadius.full,
-    },
-    sub: {
-        fontSize: FontSize.caption,
-        color: Colors.inkSubtle,
-        textTransform: "uppercase",
-        letterSpacing: 0.6,
-    },
-    completed: {
-        fontSize: FontSize.body,
-        textTransform: "uppercase",
-        letterSpacing: 0.6,
-    },
+    joker: { fontSize: FontSize.bodyXs, fontWeight: FontWeight.bold },
 });

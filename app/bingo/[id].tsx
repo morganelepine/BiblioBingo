@@ -22,7 +22,6 @@ import {
     Colors,
     FontSize,
     Spacing,
-    pickBlockColor,
 } from "../../constants/theme";
 import {
     useBingosQuery,
@@ -90,11 +89,10 @@ export default function BingoDetailScreen() {
     const accentByBingoId = assignBlockColorsByOrder(
         (nonConstantBingos ?? []).map((b) => b.id),
     );
-    const accent = bingo
-        ? bingo?.kind === "constant"
-            ? pickBlockColor(bingo.id)
-            : (accentByBingoId.get(bingo.id) ?? Colors.blockMauve)
-        : Colors.blockMauve;
+    const accent =
+        bingo?.kind === "constant"
+            ? Colors.blockNavy
+            : (accentByBingoId.get(id) ?? Colors.blockMauve);
 
     const handleRemoveBingo = useCallback(() => {
         AppAlert.alert(
@@ -222,7 +220,6 @@ export default function BingoDetailScreen() {
                             onCellPress={handleCellPress}
                             expand
                             showCovers={!!profile?.show_book_covers}
-                            accent={accent}
                         />
                     </View>
                 ) : (
@@ -237,7 +234,6 @@ export default function BingoDetailScreen() {
                             bingo={bingo}
                             onCellPress={handleCellPress}
                             showCovers={!!profile?.show_book_covers}
-                            accent={accent}
                         />
                     </ScrollView>
                 )}
