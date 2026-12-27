@@ -33,11 +33,7 @@ export function TapeButton({
             accessibilityRole="button"
             accessibilityLabel={accessibilityLabel ?? label}
         >
-            <Tape
-                color={color}
-                stripes={compact ? 12 : 16}
-                style={styles.tape}
-            />
+            <Tape color={color} stripes={compact ? 12 : 16} fill />
             <Ionicons
                 name="add-outline"
                 size={compact ? 16 : 20}
@@ -63,15 +59,6 @@ const styles = StyleSheet.create({
         transform: [{ rotate: "-1.5deg" }],
     },
     compact: { minHeight: 32, minWidth: 0, gap: Spacing.xxs },
-    // Fills the button, whatever the length of its label.
-    tape: {
-        top: 0,
-        right: 0,
-        bottom: 0,
-        left: 0,
-        width: "auto",
-        height: "auto",
-    },
     label: {
         flexShrink: 1,
         fontFamily: FontFamily.heading,

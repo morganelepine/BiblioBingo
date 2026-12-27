@@ -1,6 +1,13 @@
 import { StyleSheet, View } from "react-native";
+import { Tape } from "./Tape";
 import { Text } from "./Text";
-import { BorderRadius, Colors, FontSize, Spacing } from "../../constants/theme";
+import {
+    BorderRadius,
+    Colors,
+    FontFamily,
+    FontSize,
+    Spacing,
+} from "../../constants/theme";
 
 type Props = {
     label: string;
@@ -16,7 +23,10 @@ export function DetailRow({ label, value, quote = false }: Readonly<Props>) {
                     <Text style={styles.quoteValue}>{value}</Text>
                 </View>
                 <View style={styles.quoteTagRow} pointerEvents="none">
-                    <Text style={styles.quoteTag}>{label}</Text>
+                    <View style={styles.quoteTag}>
+                        <Tape color={Colors.blockPink} stripes={10} fill />
+                        <Text style={styles.quoteTagText}>{label}</Text>
+                    </View>
                 </View>
             </View>
         );
@@ -50,7 +60,7 @@ const styles = StyleSheet.create({
         backgroundColor: `${Colors.blockPink}33`,
         borderWidth: 1,
         borderColor: Colors.hairline,
-        borderRadius: BorderRadius.md,
+        borderRadius: BorderRadius.sm,
         paddingHorizontal: Spacing.sm,
         paddingVertical: Spacing.sm,
     },
@@ -63,18 +73,19 @@ const styles = StyleSheet.create({
     },
     quoteTagRow: {
         position: "absolute",
-        top: -9,
+        top: -12,
         left: 0,
         right: 0,
         alignItems: "center",
     },
     quoteTag: {
-        fontSize: FontSize.bodyXs,
-        textTransform: "uppercase",
-        letterSpacing: 0.6,
-        backgroundColor: Colors.blockPink,
-        borderRadius: BorderRadius.pill,
-        paddingHorizontal: Spacing.sm,
-        paddingVertical: 2,
+        paddingHorizontal: Spacing.md,
+        paddingVertical: Spacing.xxs,
+        transform: [{ rotate: "-1.5deg" }],
+    },
+    quoteTagText: {
+        fontSize: FontSize.caption,
+        fontFamily: FontFamily.heading,
+        color: Colors.ink,
     },
 });

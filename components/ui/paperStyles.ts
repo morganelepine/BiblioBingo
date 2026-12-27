@@ -13,6 +13,8 @@ export const paperStyles = StyleSheet.create({
     card: {
         backgroundColor: Colors.canvas,
         borderRadius: BorderRadius.sm,
+        borderWidth: 0.5,
+        borderColor: Colors.blockBlue,
         boxShadow: Shadow.paper,
         padding: Spacing.md,
     },

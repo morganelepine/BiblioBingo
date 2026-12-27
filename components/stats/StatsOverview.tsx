@@ -33,7 +33,7 @@ export function StatsOverview({
                     label={pageCount < 2 ? "Page\nlue" : "Pages\nlues"}
                 />
                 <StatTile
-                    color={Colors.blockPink}
+                    color={Colors.blockCoral}
                     value={gridBookCount}
                     label={
                         gridBookCount < 2

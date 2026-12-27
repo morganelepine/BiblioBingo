@@ -1,12 +1,13 @@
-import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
+import { tapeColor } from "../../../lib/gridArtwork";
 import { Text } from "../../ui/Text";
+import { BookPhoto } from "../BookPhoto";
 import {
     BorderRadius,
     Colors,
-    CoverSize,
     FontFamily,
     FontSize,
+    FontWeight,
     Spacing,
 } from "../../../constants/theme";
 
@@ -16,6 +17,8 @@ type Props = {
     coverUrl: string | null;
     status: "read" | "reading" | null;
 };
+
+const PHOTO_SIZE = { width: 116, height: 168 };
 
 const STATUS_LABEL = { read: "Livre lu", reading: "En cours" } as const;
 
@@ -27,14 +30,12 @@ export function WorkHero({
 }: Readonly<Props>) {
     return (
         <View style={styles.hero}>
-            {coverUrl ? (
-                <Image
-                    source={{ uri: coverUrl }}
-                    style={styles.cover}
-                    contentFit="cover"
-                    accessible={false}
-                />
-            ) : null}
+            <BookPhoto
+                coverUrl={coverUrl ?? undefined}
+                tapeColor={tapeColor(Colors.blockBlue)}
+                width={PHOTO_SIZE.width}
+                height={PHOTO_SIZE.height}
+            />
             <View style={styles.text}>
                 {status ? (
                     <Text style={styles.badge}>{STATUS_LABEL[status]}</Text>
@@ -56,14 +57,9 @@ const styles = StyleSheet.create({
         alignItems: "center",
         gap: Spacing.md,
         backgroundColor: Colors.blockBlue,
-        borderRadius: BorderRadius.lg,
+        borderRadius: BorderRadius.sm,
         padding: Spacing.md,
         marginBottom: Spacing.md,
-    },
-    cover: {
-        ...CoverSize.hero,
-        borderRadius: BorderRadius.sm,
-        backgroundColor: Colors.hairline,
     },
     text: {
         flex: 1,
@@ -71,18 +67,17 @@ const styles = StyleSheet.create({
         alignItems: "flex-start",
     },
     badge: {
-        fontSize: FontSize.bodyXxs,
-        color: Colors.onPrimary,
-        backgroundColor: Colors.primary,
-        borderRadius: BorderRadius.pill,
-        paddingHorizontal: Spacing.sm,
+        fontSize: FontSize.caption,
+        fontWeight: FontWeight.bold,
+        color: Colors.ink,
+        backgroundColor: Colors.canvas,
+        borderRadius: BorderRadius.xs,
+        paddingHorizontal: Spacing.xs,
         paddingVertical: Spacing.xxs,
         overflow: "hidden",
-        textTransform: "uppercase",
-        letterSpacing: 0.5,
     },
     title: {
-        fontSize: FontSize.bodyXl,
+        fontSize: FontSize.bodyLg,
         fontFamily: FontFamily.heading,
         color: Colors.ink,
     },

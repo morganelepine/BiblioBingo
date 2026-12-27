@@ -25,12 +25,12 @@ export function CommunityEcho({ community }: Readonly<Props>) {
                 <StatTile
                     value={average}
                     label="Note moyenne"
-                    color={Colors.blockPink}
+                    color={Colors.blockCoral}
                 />
                 <StatTile
                     value={readers}
                     label={readersLabel(readers)}
-                    color={Colors.blockOrange}
+                    color={Colors.blockBlue}
                 />
             </View>
             {average_rating === null ? (

@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -24,6 +25,8 @@ type Props = Pick<
     "book_id" | "my_cells" | "my_user_books" | "my_reading_time"
 >;
 
+const ASLEEP_CAT = require("../../../assets/cats/asleep.png");
+
 // Not read yet: one line instead of the grid and date tiles.
 const UNREAD_TEXT: Record<Exclude<UserBookStatus, "read">, string> = {
     reading: "En cours de lecture",
@@ -34,7 +37,7 @@ function dateTile(readAt: string | null) {
     return {
         label: "Date",
         value: readAt ? formatNumericDate(readAt) : "—",
-        color: Colors.blockBlue,
+        color: Colors.blockMauve,
     };
 }
 
@@ -49,6 +52,18 @@ function durationTiles(startedAt?: string | null, readAt?: string | null) {
             color: Colors.blockYellow,
         },
     ];
+}
+
+function getCornerReading(
+    cells: Props["my_cells"],
+    userBooks: Props["my_user_books"],
+    inProgress?: { id: string },
+): ReadingRef | null {
+    if (inProgress) return { kind: "userBook", id: inProgress.id };
+    if (cells.length + userBooks.length !== 1) return null;
+    return cells[0]
+        ? { kind: "cell", id: cells[0].id }
+        : { kind: "userBook", id: userBooks[0].id };
 }
 
 export function MyFootprint({
@@ -67,31 +82,40 @@ export function MyFootprint({
     const readingTime = my_reading_time
         ? formatDuration(my_reading_time.seconds)
         : undefined;
-    // The book in progress shows its reading time with its progress, and its
-    // actions in the section's corner so the progress takes the full width.
+    // The book in progress shows its reading time with its progress.
     const inProgress = my_user_books.find(
         (book) => book.status === "reading" && book.current_page != null,
     );
     const showsProgress = !!inProgress;
+    // Actions in the section's corner, for the content to take the full width:
+    // those of the progress, or of the only reading there is.
+    const cornerReading = getCornerReading(my_cells, my_user_books, inProgress);
 
     return (
         <SectionCard
             label="Mon empreinte"
             action={
-                inProgress ? (
+                cornerReading ? (
                     <ReadingActionsButton
-                        onPress={() =>
-                            setReading({ kind: "userBook", id: inProgress.id })
-                        }
+                        onPress={() => setReading(cornerReading)}
                     />
                 ) : null
             }
         >
             {isEmpty ? (
-                <Text style={workTextStyles.muted}>
-                    Tu n'as pas encore noté ce livre. Il t'attend peut-être sur
-                    une case ?
-                </Text>
+                <View style={styles.empty}>
+                    <Image
+                        source={ASLEEP_CAT}
+                        style={styles.cat}
+                        contentFit="contain"
+                        cachePolicy="memory"
+                        accessible={false}
+                    />
+                    <Text style={[workTextStyles.muted, styles.emptyText]}>
+                        Tu n'as pas encore noté ce livre. Il t'attend peut-être
+                        sur une case ?
+                    </Text>
+                </View>
             ) : (
                 <View style={styles.list}>
                     {review ? (
@@ -103,8 +127,14 @@ export function MyFootprint({
                     {my_cells.map((cell) => (
                         <ReadingCard
                             key={cell.id}
-                            onActions={() =>
-                                setReading({ kind: "cell", id: cell.id })
+                            onActions={
+                                cornerReading?.id === cell.id
+                                    ? undefined
+                                    : () =>
+                                          setReading({
+                                              kind: "cell",
+                                              id: cell.id,
+                                          })
                             }
                             tiles={[
                                 {
@@ -118,7 +148,7 @@ export function MyFootprint({
                             side={{
                                 label: "Thème",
                                 value: cell.theme_label,
-                                color: Colors.blockMauve,
+                                color: Colors.blockPink,
                             }}
                             onPress={() =>
                                 router.push(`/bingo/${cell.user_bingo_id}`)
@@ -127,8 +157,14 @@ export function MyFootprint({
                         />
                     ))}
                     {my_user_books.map((userBook) => {
-                        const onActions = () =>
-                            setReading({ kind: "userBook", id: userBook.id });
+                        const onActions =
+                            cornerReading?.id === userBook.id
+                                ? undefined
+                                : () =>
+                                      setReading({
+                                          kind: "userBook",
+                                          id: userBook.id,
+                                      });
                         const { current_page } = userBook;
                         if (
                             userBook.status === "reading" &&
@@ -190,4 +226,7 @@ export function MyFootprint({
 
 const styles = StyleSheet.create({
     list: { gap: Spacing.sm },
+    empty: { alignItems: "center", gap: Spacing.xs },
+    emptyText: { textAlign: "center" },
+    cat: { width: 104, height: 78 },
 });

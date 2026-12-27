@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { SectionCard } from "../../ui/SectionCard";
 import { Text } from "../../ui/Text";
 import { Spacing } from "../../../constants/theme";
 import type { BookPage } from "../../../types";
@@ -16,7 +17,7 @@ export function WorkSummary({ description }: Readonly<Props>) {
     const isLong = (description?.length ?? 0) > LONG_SUMMARY;
 
     return (
-        <View style={styles.section}>
+        <SectionCard label="Résumé">
             {description ? (
                 <View style={styles.summary}>
                     <Text
@@ -49,11 +50,10 @@ export function WorkSummary({ description }: Readonly<Props>) {
                     Pas encore de résumé pour ce livre.
                 </Text>
             )}
-        </View>
+        </SectionCard>
     );
 }
 
 const styles = StyleSheet.create({
-    section: { marginBottom: Spacing.lg },
     summary: { gap: Spacing.xs },
 });

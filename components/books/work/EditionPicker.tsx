@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
         alignItems: "center",
         gap: Spacing.sm,
         padding: Spacing.xs,
-        borderRadius: BorderRadius.md,
+        borderRadius: BorderRadius.sm,
         borderWidth: 1,
         borderColor: Colors.hairline,
     },
