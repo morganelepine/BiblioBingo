@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { Text } from "./Text";
-import { BorderRadius, Colors, FontSize, Spacing } from "../../constants/theme";
+import { Spacing } from "../../constants/theme";
+import { paperStyles } from "./paperStyles";
 
 type Props = {
     label: string | ReactNode;
@@ -10,12 +11,15 @@ type Props = {
     action?: ReactNode;
 };
 
-/** Bordered block with its title centred on top (stats, book page). */
+/** Sheet of paper with its title centred on top (stats, book page). */
 export function SectionCard({ label, children, action }: Readonly<Props>) {
     return (
-        <View style={styles.card}>
+        <View style={[paperStyles.card, styles.card]}>
             {typeof label === "string" ? (
-                <Text style={styles.title} accessibilityRole="header">
+                <Text
+                    style={[paperStyles.title, styles.title]}
+                    accessibilityRole="header"
+                >
                     {label}
                 </Text>
             ) : (
@@ -29,19 +33,10 @@ export function SectionCard({ label, children, action }: Readonly<Props>) {
 
 const styles = StyleSheet.create({
     card: {
-        backgroundColor: Colors.canvas,
-        borderWidth: 1,
-        borderColor: Colors.hairline,
-        borderRadius: BorderRadius.md,
-        padding: Spacing.md,
         marginBottom: Spacing.md,
         gap: Spacing.sm,
     },
     title: {
-        fontSize: FontSize.bodyXs,
-        color: Colors.ink,
-        textTransform: "uppercase",
-        letterSpacing: 0.4,
         textAlign: "center",
         marginBottom: Spacing.xs,
     },

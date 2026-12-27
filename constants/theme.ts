@@ -41,7 +41,8 @@ export const Colors = {
     textPink: "#FF6B57",
 
     // Accents
-    accentMagenta: "#FF3D8B",
+    // Hearts: 3:1 on white, which the coral block does not reach.
+    accentCoral: "#F4553F",
     semanticSuccess: "#1EA64A",
     semanticError: "#CC0000",
     overlayScrim: "#000000",
@@ -84,12 +85,12 @@ export const CategoryBlock: Record<string, string> = {
 // card_type.code → color of the card's cat and of its tile in the profile.
 // Uses the darker text* variants (see BlockDarkColorList) rather than the blocks
 export const CardTypeBlock: Record<string, string> = {
-    joker: Colors.textBlue,
-    reco: Colors.textGreen,
+    joker: Colors.textGreen,
+    reco: Colors.textPink,
     grid: Colors.textMauve,
     late: Colors.textOrange,
-    flashback: Colors.textPink,
-    swap: Colors.textPink,
+    flashback: Colors.textBlue,
+    swap: Colors.textGreen,
 };
 
 // ─── Typography ──────────────────────────────────────────────────────────────

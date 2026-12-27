@@ -40,11 +40,7 @@ export function BooksHeader({
 }: Readonly<Props>) {
     return (
         <>
-            <PageHero
-                color={Colors.blockPink}
-                eyebrow="BiblioBingo"
-                title="Ma bibli"
-            />
+            <PageHero title="Ma bibli" cat="books" />
             <TabSwitcher
                 active={activeTab}
                 onChange={onActiveTabChange}
@@ -52,7 +48,8 @@ export function BooksHeader({
                     { key: "mine", label: "Mes livres" },
                     {
                         key: "favorites",
-                        label: "Coups de ❤",
+                        label: "Coups de",
+                        endsWithHeart: true,
                         accessibilityLabel: "Coups de cœur de la communauté",
                     },
                 ]}
@@ -64,6 +61,7 @@ export function BooksHeader({
                     active={mineSubTab}
                     onChange={onMineSubTabChange}
                     tabs={MINE_SUB_TABS}
+                    secondary
                     style={styles.spacer}
                 />
             )}

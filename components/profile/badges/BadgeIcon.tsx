@@ -1,3 +1,4 @@
+import { Colors } from "../../../constants/theme";
 import { getBadgeImages } from "../../../lib/badgeImages";
 import { useSeason } from "../../../lib/season";
 import { Badge } from "../../../types";
@@ -17,6 +18,7 @@ export function BadgeIcon({
             icon={badge.icon}
             fallbackIcon="🏅"
             size={size}
+            tintColor={Colors.ink}
         />
     );
 }

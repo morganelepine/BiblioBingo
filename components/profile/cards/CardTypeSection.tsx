@@ -12,6 +12,7 @@ import {
 import { describeGrantReason } from "../../../lib/cardGrantReason";
 import { CardType, UserCard } from "../../../types";
 import { CardIcon } from "../../ui/CardIcon";
+import { paperStyles } from "../../ui/paperStyles";
 import { CardInfoModal } from "../../ui/CardInfoModal";
 
 type CardTypeSectionProps = {
@@ -159,6 +160,7 @@ export function CardTypeSection({
         <View
             accessibilityLabel={cardType.label}
             style={[
+                paperStyles.card,
                 styles.section,
                 cardType.coming_soon && { backgroundColor: Colors.surfaceSoft },
             ]}
@@ -198,13 +200,8 @@ export function CardTypeSection({
 
 const styles = StyleSheet.create({
     section: {
-        backgroundColor: Colors.canvas,
-        borderRadius: BorderRadius.md,
         paddingVertical: Spacing.sm,
-        paddingHorizontal: Spacing.md,
         marginBottom: Spacing.md,
-        borderWidth: 1,
-        borderColor: Colors.hairline,
     },
     titleRow: {
         flexDirection: "row",
@@ -238,6 +235,7 @@ const styles = StyleSheet.create({
         borderColor: Colors.hairline,
         borderRadius: BorderRadius.md,
         paddingVertical: Spacing.xs,
+        paddingHorizontal: Spacing.xxs,
     },
     slotUsed: {
         opacity: 0.5,

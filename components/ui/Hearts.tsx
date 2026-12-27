@@ -24,7 +24,7 @@ export function Hearts({ rating, size = "sm" }: Readonly<Props>) {
                         key={i}
                         name={iconName}
                         size={iconSize}
-                        color={Colors.accentMagenta}
+                        color={Colors.accentCoral}
                     />
                 );
             })}

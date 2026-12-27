@@ -1,8 +1,8 @@
 import { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
+import { paperStyles } from "../../ui/paperStyles";
 import { Text } from "../../ui/Text";
 import {
-    BorderRadius,
     Colors,
     FontSize,
     FontWeight,
@@ -24,7 +24,7 @@ export function SectionCard({
 }: Readonly<Props>) {
     return (
         <View
-            style={[styles.section, inline && styles.inline]}
+            style={[paperStyles.card, styles.section, inline && styles.inline]}
             accessibilityLabel={accessibilityLabel}
         >
             {label && (
@@ -52,13 +52,8 @@ export const sectionRowStyle = StyleSheet.create({
 
 const styles = StyleSheet.create({
     section: {
-        backgroundColor: Colors.canvas,
-        borderRadius: BorderRadius.md,
         paddingVertical: Spacing.sm,
-        paddingHorizontal: Spacing.md,
         marginBottom: Spacing.md,
-        borderWidth: 1,
-        borderColor: Colors.hairline,
     },
     inline: {
         flexDirection: "row",

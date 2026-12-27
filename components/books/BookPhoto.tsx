@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
 import {
@@ -7,47 +8,52 @@ import {
     FontWeight,
     Shadow,
     Spacing,
-} from "../../../constants/theme";
-import { CardIcon } from "../../ui/CardIcon";
-import { Tape } from "../../ui/Tape";
-import { Text } from "../../ui/Text";
+} from "../../constants/theme";
+import { CardIcon } from "../ui/CardIcon";
+import { Tape } from "../ui/Tape";
+import { Text } from "../ui/Text";
 
 const COVER_RATIO = 2 / 3;
-// Room around the photo for its tilt and its tape.
+// Room around the photo for its shadow, its tilt and its tape.
 const MARGIN = 6;
 const JOKER = { code: "joker", icon: "🃏" };
 const JOKER_RATIO = 0.8;
 const TILTS = [-2.5, 2, -1.5, 2.5, -2];
 
 type Props = {
-    /** Written on a paper label, as large as a cover, when there is no cover to show. */
-    title: string;
+    /** Written on a paper label, as large as a cover, when there is no cover to
+     * show; a book is drawn on it instead when the title is already beside. */
+    title?: string;
     coverUrl?: string;
     /** Draws the joker card's cat above the title. */
     isJoker?: boolean;
-    position: number;
-    tapeColor: string;
-    /** The cell to fit in. */
+    /** Holds the photo on the page; without it, the photo stands straight. */
+    tapeColor?: string;
+    /** Varies the tilt from one taped photo to the next. */
+    position?: number;
+    /** The room to fit in. */
     width: number;
     height: number;
     /** Leans less, for the large grids: too many crooked photos look messy. */
     calm?: boolean;
 };
 
-/** A book read, taped on the page in place of its cell. Decorative. */
-export function ReadBook({
+/** A book as a photo, leaning when a tape holds it. Decorative. */
+export function BookPhoto({
     title,
     coverUrl,
     isJoker = false,
-    position,
     tapeColor,
+    position = 0,
     width,
     height,
     calm = false,
 }: Readonly<Props>) {
     const frameHeight = height - 2 * MARGIN;
     const frameWidth = Math.min(width - 2 * MARGIN, frameHeight * COVER_RATIO);
-    const tilt = TILTS[position % TILTS.length] * (calm ? 0.5 : 1);
+    const tilt = tapeColor
+        ? TILTS[position % TILTS.length] * (calm ? 0.5 : 1)
+        : 0;
 
     return (
         <View
@@ -77,12 +83,20 @@ export function ReadBook({
                             tintColor={Colors.inverseInk}
                         />
                     )}
-                    <Text style={styles.title} numberOfLines={5}>
-                        {title}
-                    </Text>
+                    {title ? (
+                        <Text style={styles.title} numberOfLines={5}>
+                            {title}
+                        </Text>
+                    ) : (
+                        <Ionicons
+                            name="book-outline"
+                            size={20}
+                            color={Colors.inverseInk}
+                        />
+                    )}
                 </>
             )}
-            <Tape color={tapeColor} style={styles.tape} />
+            {tapeColor && <Tape color={tapeColor} style={styles.tape} />}
         </View>
     );
 }

@@ -44,7 +44,7 @@ export function StatsOverview({
             </StatTileRow>
             <StatTileRow>
                 <StatTile
-                    color={Colors.blockOrange}
+                    color={Colors.blockPink}
                     value={completedBingoCount}
                     label={
                         completedBingoCount < 2

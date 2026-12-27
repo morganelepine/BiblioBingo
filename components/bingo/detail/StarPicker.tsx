@@ -65,7 +65,7 @@ export function StarPicker({
                             size={STAR_SIZE}
                             color={
                                 filled || half
-                                    ? Colors.accentMagenta
+                                    ? Colors.accentCoral
                                     : Colors.hairline
                             }
                         />

@@ -1,5 +1,4 @@
 import { Image } from "expo-image";
-import { type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { Text } from "./Text";
 import {
@@ -9,79 +8,64 @@ import {
     FontSize,
     Spacing,
 } from "../../constants/theme";
+import { getHeroCats, type HeroCat } from "../../lib/heroCats";
 import { useSeason } from "../../lib/season";
 
-const LOGO = require("../../assets/logo-white.png");
-const CHRISTMAS_LOGO = require("../../assets/seasonal/logo-white-christmas.png");
-
 type Props = {
-    color: string;
-    eyebrow?: string;
     title: string;
-    children?: ReactNode;
-    footer?: ReactNode;
+    /** Whose drawing stands on the block. */
+    cat: HeroCat;
+    subtitle?: string;
 };
 
-export function PageHero({
-    color,
-    eyebrow,
-    title,
-    children,
-    footer,
-}: Readonly<Props>) {
-    const isChristmas = useSeason() === "christmas";
+/** A tab's title, with its cat standing on the block's lower edge. */
+export function PageHero({ title, cat, subtitle }: Readonly<Props>) {
+    const cats = getHeroCats(useSeason());
 
     return (
-        <View style={[styles.hero, { backgroundColor: color }]}>
+        <View style={styles.hero}>
+            <View style={styles.texts}>
+                <Text style={styles.title} accessibilityRole="header">
+                    {title}
+                </Text>
+                {subtitle ? (
+                    <Text style={styles.subtitle}>{subtitle}</Text>
+                ) : null}
+            </View>
             <Image
-                source={isChristmas ? CHRISTMAS_LOGO : LOGO}
-                style={isChristmas ? styles.logoChristmas : styles.logo}
+                source={cats[cat]}
+                style={styles.cat}
                 contentFit="contain"
+                contentPosition="bottom"
                 cachePolicy="memory"
                 accessible={false}
             />
-            {children}
-            {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
-            <Text style={styles.title}>{title}</Text>
-            {footer}
         </View>
     );
 }
 
 const styles = StyleSheet.create({
     hero: {
-        borderRadius: BorderRadius.lg,
-        paddingHorizontal: Spacing.lg,
-        paddingTop: Spacing.xl,
-        paddingBottom: Spacing.lg,
+        flexDirection: "row",
+        alignItems: "flex-end",
+        backgroundColor: Colors.blockPink,
+        borderRadius: BorderRadius.sm,
+        paddingHorizontal: Spacing.md,
+        // Leaves room for the ears, which stick out of the block.
+        marginTop: Spacing.md,
         marginBottom: Spacing.md,
     },
-    eyebrow: {
-        fontSize: FontSize.caption,
-        color: Colors.inkSubtle,
-        textTransform: "uppercase",
-        letterSpacing: 0.6,
-        marginBottom: Spacing.sm,
-        paddingLeft: Spacing.xxs,
+    texts: {
+        flex: 1,
+        alignSelf: "center",
+        gap: Spacing.xxs,
+        paddingVertical: Spacing.md,
     },
     title: {
-        fontSize: FontSize.displaySm,
+        fontSize: FontSize.headline,
         fontFamily: FontFamily.heading,
         color: Colors.ink,
-        lineHeight: 44,
     },
-    logo: {
-        position: "absolute",
-        top: Spacing.md,
-        right: Spacing.md,
-        width: 36,
-        height: 36,
-    },
-    logoChristmas: {
-        position: "absolute",
-        top: Spacing.sm,
-        right: Spacing.xs,
-        width: 46,
-        height: 69,
-    },
+    subtitle: { fontSize: FontSize.caption, color: Colors.inkSubtle },
+    cat: { width: 108, height: 104, marginTop: -Spacing.md },
 });

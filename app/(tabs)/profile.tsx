@@ -42,8 +42,8 @@ export default function ProfileScreen() {
     if (!session) {
         return (
             <GuestGate
-                color={Colors.blockGreen}
                 title="Mon profil"
+                cat="profile"
                 message="Connecte-toi pour accéder à ton profil, tes badges et tes cartes."
             />
         );
@@ -91,9 +91,9 @@ function ProfileScreenContent() {
                     keyboardShouldPersistTaps="handled"
                 >
                     <PageHero
-                        color={Colors.blockPink}
-                        eyebrow={user?.email}
-                        title={"Mon profil"}
+                        title="Mon profil"
+                        cat="profile"
+                        subtitle={user?.email}
                     />
 
                     <TabSwitcher

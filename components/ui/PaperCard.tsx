@@ -1,16 +1,7 @@
-import { StyleSheet, View, type ViewProps } from "react-native";
-import { BorderRadius, Colors, Shadow, Spacing } from "../../constants/theme";
+import { View, type ViewProps } from "react-native";
+import { paperStyles } from "./paperStyles";
 
 /** A sheet of white paper laid on the screen. */
 export function PaperCard({ style, ...props }: Readonly<ViewProps>) {
-    return <View {...props} style={[styles.card, style]} />;
+    return <View {...props} style={[paperStyles.card, style]} />;
 }
-
-const styles = StyleSheet.create({
-    card: {
-        backgroundColor: Colors.canvas,
-        borderRadius: BorderRadius.sm,
-        boxShadow: Shadow.paper,
-        padding: Spacing.md,
-    },
-});

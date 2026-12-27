@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { StyleSheet, TouchableOpacity } from "react-native";
+import { BookPhoto } from "../../books/BookPhoto";
 import { Text } from "../../ui/Text";
 import {
     BorderRadius,
@@ -11,7 +12,6 @@ import {
 } from "../../../constants/theme";
 import { ExampleAuthor } from "../../../lib/alphabetGrid";
 import { BingoCell as BingoCellType } from "../../../types";
-import { ReadBook } from "./ReadBook";
 
 type Props = {
     cell: BingoCellType;
@@ -77,7 +77,7 @@ export const BingoCell = memo(function BingoCell({
             accessibilityState={{ selected: completed }}
         >
             {completed ? (
-                <ReadBook
+                <BookPhoto
                     title={cell.book_title ?? (isJoker ? "Joker" : label)}
                     coverUrl={showCover ? cell.cover_url : undefined}
                     isJoker={isJoker}

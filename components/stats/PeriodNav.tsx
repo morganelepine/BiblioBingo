@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { paperStyles } from "../ui/paperStyles";
 import { Text } from "../ui/Text";
 import { Colors, Spacing } from "../../constants/theme";
 
@@ -38,7 +39,10 @@ export function PeriodNav({
                     color={canGoToPrevious ? Colors.ink : Colors.hairline}
                 />
             </TouchableOpacity>
-            <Text style={styles.title} accessibilityRole="header">
+            <Text
+                style={[paperStyles.title, styles.title]}
+                accessibilityRole="header"
+            >
                 {title}
             </Text>
             <TouchableOpacity
@@ -66,10 +70,6 @@ const styles = StyleSheet.create({
         gap: Spacing.md,
     },
     title: {
-        fontSize: 13,
-        color: Colors.ink,
-        textTransform: "uppercase",
-        letterSpacing: 0.4,
         textAlign: "center",
         marginBottom: Spacing.micro,
     },

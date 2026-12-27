@@ -1,10 +1,10 @@
 import { StyleSheet, TouchableOpacity, View } from "react-native";
-import { Image } from "expo-image";
 import { Hearts } from "../ui/Hearts";
 import { formatNumericDate } from "../../lib/date";
+import { paperStyles } from "../ui/paperStyles";
 import { Text } from "../ui/Text";
+import { BookPhoto } from "./BookPhoto";
 import {
-    BorderRadius,
     Colors,
     FontSize,
     FontWeight,
@@ -26,7 +26,6 @@ type Props = {
 };
 
 export function BookCard({ item, linkedLabel, onPress }: Readonly<Props>) {
-    const coverUrl = item.cover_url;
     const authorLabel = item.book_author ? `, ${item.book_author}` : "";
     const starSuffix = item.book_rating && item.book_rating > 1 ? "s" : "";
     const ratingLabel = item.book_rating
@@ -42,23 +41,17 @@ export function BookCard({ item, linkedLabel, onPress }: Readonly<Props>) {
 
     return (
         <Container
-            style={styles.card}
+            style={[paperStyles.card, styles.card]}
             onPress={onPress}
             activeOpacity={onPress ? 0.8 : undefined}
             accessibilityRole={onPress ? "button" : undefined}
             accessibilityLabel={a11yLabel}
         >
-            {coverUrl ? (
-                <Image
-                    source={{ uri: coverUrl }}
-                    style={styles.cover}
-                    contentFit="cover"
-                    cachePolicy="memory-disk"
-                    accessible={false}
-                />
-            ) : (
-                <View style={styles.coverPlaceholder} />
-            )}
+            <BookPhoto
+                coverUrl={item.cover_url}
+                width={COVER_AREA.width}
+                height={COVER_AREA.height}
+            />
 
             <View style={styles.left}>
                 <Text style={styles.title} numberOfLines={3}>
@@ -86,33 +79,17 @@ export function BookCard({ item, linkedLabel, onPress }: Readonly<Props>) {
     );
 }
 
-const COVER_W = 56;
-const COVER_H = 86;
+const COVER_AREA = { width: 70, height: 98 };
 
 const styles = StyleSheet.create({
     card: {
-        backgroundColor: Colors.canvas,
-        borderRadius: BorderRadius.md,
-        borderWidth: 1,
-        borderColor: Colors.hairline,
-        padding: Spacing.xs,
+        paddingVertical: Spacing.xs,
+        paddingHorizontal: Spacing.sm,
         marginBottom: Spacing.sm,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
         gap: Spacing.sm,
-    },
-    cover: {
-        width: COVER_W,
-        height: COVER_H,
-        borderRadius: 3,
-        backgroundColor: Colors.hairline,
-    },
-    coverPlaceholder: {
-        width: COVER_W,
-        height: COVER_H,
-        borderRadius: 3,
-        backgroundColor: Colors.hairline,
     },
     left: {
         flex: 1,

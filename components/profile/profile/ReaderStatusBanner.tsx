@@ -29,6 +29,7 @@ export function ReaderStatusBanner({
                         source={status.image}
                         style={styles.image}
                         contentFit="contain"
+                        tintColor={Colors.ink}
                         cachePolicy="memory"
                         accessible={false}
                     />

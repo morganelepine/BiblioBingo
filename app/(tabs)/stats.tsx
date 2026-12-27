@@ -22,8 +22,8 @@ export default function statsScreen() {
     if (!session) {
         return (
             <GuestGate
-                color={Colors.blockOrange}
                 title="Mes stats"
+                cat="stats"
                 message="Connecte-toi pour voir tes statistiques de lecture."
             />
         );
@@ -71,9 +71,8 @@ function StatsScreenContent() {
                 keyboardShouldPersistTaps="handled"
             >
                 <PageHero
-                    color={Colors.blockPink}
-                    eyebrow="BiblioBingo"
                     title="Mes stats"
+                    cat="stats"
                 />
 
                 <YearStats

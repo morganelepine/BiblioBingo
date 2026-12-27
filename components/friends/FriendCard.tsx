@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { paperStyles } from "../ui/paperStyles";
 import { Text } from "../ui/Text";
 import {
     BorderRadius,
@@ -22,7 +23,7 @@ export function FriendCard({ profile, onPress, onRemove }: Readonly<Props>) {
 
     return (
         <TouchableOpacity
-            style={styles.card}
+            style={[paperStyles.card, styles.card]}
             onPress={() => onPress(profile)}
             activeOpacity={0.8}
             accessibilityRole="button"
@@ -55,15 +56,11 @@ export function FriendCard({ profile, onPress, onRemove }: Readonly<Props>) {
 
 const styles = StyleSheet.create({
     card: {
-        backgroundColor: Colors.canvas,
         flexDirection: "row",
         alignItems: "center",
         gap: Spacing.sm,
-        borderWidth: 1,
-        borderColor: Colors.hairline,
-        borderRadius: BorderRadius.md,
         padding: Spacing.sm,
-        marginBottom: Spacing.xs,
+        marginBottom: Spacing.sm,
     },
     avatar: {
         width: 40,

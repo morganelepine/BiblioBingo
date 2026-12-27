@@ -1,37 +1,28 @@
-import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
 import { Text } from "./Text";
 import { Screen } from "./Screen";
+import type { HeroCat } from "../../lib/heroCats";
 import { Colors, FontSize, Spacing } from "../../constants/theme";
 import { AuthCTAButtons } from "./AuthCTAButtons";
 import { PageHero } from "./PageHero";
 
 type Props = {
-    color: string;
-    eyebrow?: string;
     title: string;
+    cat: HeroCat;
     message: string;
 };
 
 export function GuestGate({
-    color,
-    eyebrow = "BiblioBingo",
     title,
+    cat,
     message,
 }: Readonly<Props>) {
     return (
         <Screen edges={["top"]}>
             <View style={styles.container}>
-                <PageHero color={color} eyebrow={eyebrow} title={title} />
+                <PageHero title={title} cat={cat} />
 
                 <View style={styles.body}>
-                    <Image
-                        source={require("../../assets/badges/12-bingo.png")}
-                        style={styles.image}
-                        contentFit="contain"
-                        cachePolicy="memory"
-                        accessible={false}
-                    />
                     <Text style={styles.message}>{message}</Text>
                     <AuthCTAButtons />
                 </View>
@@ -47,10 +38,6 @@ const styles = StyleSheet.create({
         justifyContent: "center",
         alignItems: "center",
         gap: Spacing.md,
-    },
-    image: {
-        width: 100,
-        height: 100,
     },
     message: {
         fontSize: FontSize.bodyXs,

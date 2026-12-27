@@ -8,6 +8,7 @@ import { FriendRequestCard } from "../../components/friends/FriendRequestCard";
 import { AuthPromptModal } from "../../components/ui/AuthPromptModal";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { ErrorState } from "../../components/ui/ErrorState";
+import { paperStyles } from "../../components/ui/paperStyles";
 import { PageHero } from "../../components/ui/PageHero";
 import { Text } from "../../components/ui/Text";
 import { Screen } from "../../components/ui/Screen";
@@ -117,9 +118,8 @@ function FriendsScreenContent() {
                 keyboardShouldPersistTaps="handled"
             >
                 <PageHero
-                    color={Colors.blockPink}
-                    eyebrow="BiblioBingo"
                     title="Ma commu"
+                    cat="friends"
                 />
 
                 <TouchableOpacity
@@ -141,7 +141,7 @@ function FriendsScreenContent() {
 
                 {incoming.length > 0 && (
                     <View style={styles.section}>
-                        <Text style={styles.sectionLabel}>
+                        <Text style={[paperStyles.title, styles.sectionLabel]}>
                             {incoming.length > 1
                                 ? `Demandes reçues (${incoming.length})`
                                 : `Demande reçue (${incoming.length})`}
@@ -171,7 +171,7 @@ function FriendsScreenContent() {
 
                 {outgoing.length > 0 && (
                     <View style={styles.section}>
-                        <Text style={styles.sectionLabel}>
+                        <Text style={[paperStyles.title, styles.sectionLabel]}>
                             {outgoing.length > 1
                                 ? `Demandes envoyées (${outgoing.length})`
                                 : `Demande envoyée (${outgoing.length})`}
@@ -203,7 +203,7 @@ function FriendsScreenContent() {
                     {friends.length > 0 && (
                         <>
                             {(outgoing.length > 0 || incoming.length > 0) && (
-                                <Text style={styles.sectionLabel}>
+                                <Text style={[paperStyles.title, styles.sectionLabel]}>
                                     Ma communauté ({friends.length})
                                 </Text>
                             )}
@@ -238,20 +238,14 @@ const styles = StyleSheet.create({
     scroll: { padding: Spacing.md, flexGrow: 1 },
     center: { flex: 1, alignItems: "center", justifyContent: "center" },
     section: { marginTop: Spacing.md },
-    sectionLabel: {
-        fontSize: FontSize.caption,
-        color: Colors.inkSecondary,
-        textTransform: "uppercase",
-        letterSpacing: 0.4,
-        marginBottom: Spacing.xs,
-    },
+    sectionLabel: { marginBottom: Spacing.xs },
     addButton: {
         flexDirection: "row",
         gap: Spacing.xs,
         borderStyle: "dashed",
         borderWidth: 2,
         borderColor: Colors.hairline,
-        borderRadius: BorderRadius.lg,
+        borderRadius: BorderRadius.sm,
         padding: Spacing.md,
         alignItems: "center",
         justifyContent: "center",

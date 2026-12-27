@@ -6,7 +6,14 @@ import {
     ActivityIndicator,
 } from "react-native";
 import { Text } from "../../ui/Text";
-import { Colors, Spacing } from "../../../constants/theme";
+import {
+    BorderRadius,
+    Colors,
+    FontSize,
+    FontWeight,
+    Spacing,
+    assignBlockColorsByOrder,
+} from "../../../constants/theme";
 import { useAllBadgesQuery } from "../../../hooks/profile/useBadges";
 import { Badge, UserBadge } from "../../../types";
 import { BadgeDetailModal } from "./BadgeDetailModal";
@@ -28,6 +35,8 @@ export function BadgesSection({
         return <ActivityIndicator color={Colors.primary} />;
     }
 
+    const colors = assignBlockColorsByOrder(allBadges.map((b) => b.id));
+
     return (
         <View style={styles.grid} accessibilityLabel="Badges">
             {allBadges.map((badge) => {
@@ -40,7 +49,16 @@ export function BadgesSection({
                         accessibilityRole="button"
                         accessibilityLabel={`${badge.label} : ${badge.description}${earnedAt ? "" : " (pas encore obtenu)"}`}
                     >
-                        <BadgeIcon badge={badge} size={40} />
+                        <View
+                            style={[
+                                styles.disc,
+                                !!earnedAt && {
+                                    backgroundColor: colors.get(badge.id),
+                                },
+                            ]}
+                        >
+                            <BadgeIcon badge={badge} size={48} />
+                        </View>
                         <Text
                             style={[
                                 styles.badgeLabel,
@@ -74,18 +92,24 @@ const styles = StyleSheet.create({
         alignItems: "center",
         paddingHorizontal: Spacing.xs,
         paddingVertical: Spacing.xxs,
-        gap: Spacing.micro,
+        gap: Spacing.xxs,
     },
     badgeLocked: {
-        opacity: 0.2,
+        opacity: 0.45,
+    },
+    disc: {
+        width: 72,
+        height: 72,
+        borderRadius: BorderRadius.full,
+        alignItems: "center",
+        justifyContent: "center",
     },
     badgeLabel: {
-        fontSize: 10,
+        fontSize: FontSize.bodyXs,
         color: Colors.ink,
         textAlign: "center",
-        letterSpacing: -0.4,
     },
     badgeLabelUnlocked: {
-        // color: Colors.textOrange,
+        fontWeight: FontWeight.bold,
     },
 });

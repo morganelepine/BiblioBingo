@@ -2,7 +2,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { ComponentProps } from "react";
 import { StyleSheet, TouchableOpacity, View, ViewStyle } from "react-native";
 import { Text } from "./Text";
-import { BorderRadius, Colors, FontSize, Spacing } from "../../constants/theme";
+import {
+    BorderRadius,
+    Colors,
+    FontSize,
+    FontWeight,
+    Spacing,
+} from "../../constants/theme";
 
 export type TabItem<T extends string> = {
     key: T;
@@ -11,12 +17,17 @@ export type TabItem<T extends string> = {
     /** Renders this Ionicons glyph instead of the text label — `label`/
      * `accessibilityLabel` still back the accessible name. */
     icon?: ComponentProps<typeof Ionicons>["name"];
+    /** Ends the label with the same heart as the ratings: needs an
+     * `accessibilityLabel` spelling it out. */
+    endsWithHeart?: boolean;
 };
 
 type Props<T extends string> = {
     tabs: TabItem<T>[];
     active: T;
     onChange: (tab: T) => void;
+    /** Tabs within a tab: a lighter selection. */
+    secondary?: boolean;
     style?: ViewStyle;
 };
 
@@ -24,18 +35,23 @@ export function TabSwitcher<T extends string>({
     tabs,
     active,
     onChange,
+    secondary = false,
     style,
 }: Readonly<Props<T>>) {
     return (
         <View style={[styles.tabRow, style]}>
             {tabs.map((tab) => {
                 const selected = tab.key === active;
+                const isDark = selected && !secondary;
                 return (
                     <TouchableOpacity
                         key={tab.key}
                         style={[
                             styles.tabButton,
-                            selected && styles.tabButtonActive,
+                            selected &&
+                                (secondary
+                                    ? styles.tabButtonSecondary
+                                    : styles.tabButtonActive),
                             tab.icon && styles.tabButtonIcon,
                         ]}
                         onPress={() => onChange(tab.key)}
@@ -47,17 +63,25 @@ export function TabSwitcher<T extends string>({
                             <Ionicons
                                 name={tab.icon}
                                 size={18}
-                                color={selected ? Colors.onPrimary : Colors.ink}
+                                color={isDark ? Colors.onPrimary : Colors.ink}
                             />
                         ) : (
                             <Text
                                 style={[
                                     styles.tabButtonText,
-                                    selected && styles.tabButtonTextActive,
+                                    selected && styles.tabButtonTextSelected,
+                                    isDark && styles.tabButtonTextActive,
                                 ]}
                             >
                                 {tab.label}
                             </Text>
+                        )}
+                        {tab.endsWithHeart && (
+                            <Ionicons
+                                name="heart"
+                                size={14}
+                                color={Colors.accentCoral}
+                            />
                         )}
                     </TouchableOpacity>
                 );
@@ -73,6 +97,8 @@ const styles = StyleSheet.create({
     },
     tabButton: {
         flex: 1,
+        flexDirection: "row",
+        gap: Spacing.xxs,
         borderRadius: BorderRadius.pill,
         paddingVertical: Spacing.xs,
         alignItems: "center",
@@ -81,6 +107,9 @@ const styles = StyleSheet.create({
     },
     tabButtonActive: {
         backgroundColor: Colors.ink,
+    },
+    tabButtonSecondary: {
+        backgroundColor: Colors.blockPink,
     },
     tabButtonIcon: {
         flex: 0,
@@ -91,6 +120,9 @@ const styles = StyleSheet.create({
         color: Colors.ink,
         textTransform: "uppercase",
         letterSpacing: 0.4,
+    },
+    tabButtonTextSelected: {
+        fontWeight: FontWeight.bold,
     },
     tabButtonTextActive: {
         color: Colors.onPrimary,
