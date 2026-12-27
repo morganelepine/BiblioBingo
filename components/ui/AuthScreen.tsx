@@ -8,27 +8,43 @@ import {
     View,
 } from "react-native";
 import { Text } from "./Text";
+import { PaperCard } from "./PaperCard";
 import { Screen } from "./Screen";
 import { Colors, FontFamily, FontSize, Spacing } from "../../constants/theme";
+import { getHeroCats, type HeroCat } from "../../lib/heroCats";
+import { useSeason } from "../../lib/season";
 import { formStyles } from "./formStyles";
 
 type Props = {
-    heroColor: string;
-    title: string;
+    /** Fills the screen, around the sheet of paper. */
+    color: string;
+    /** Stands on the sheet's top edge; the logo is shown without it. */
+    cat?: HeroCat;
+    /** Left out when the navigation bar already shows it. */
+    title?: string;
+    description?: string;
     error?: string | null;
     success?: string | null;
     children: ReactNode;
 };
 
+/** Signing in, signing up and the password: a form on a sheet of paper. */
 export function AuthScreen({
-    heroColor,
+    color,
+    cat,
     title,
+    description,
     error,
     success,
     children,
 }: Readonly<Props>) {
+    const cats = getHeroCats(useSeason());
+
     return (
-        <Screen edges={["top"]}>
+        <Screen
+            edges={title ? ["top", "bottom"] : ["bottom"]}
+            style={{ backgroundColor: color }}
+        >
             <KeyboardAvoidingView
                 style={styles.flex}
                 behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -37,19 +53,41 @@ export function AuthScreen({
                     contentContainerStyle={styles.scroll}
                     keyboardShouldPersistTaps="handled"
                 >
-                    <View style={[styles.hero, { backgroundColor: heroColor }]}>
+                    {cat ? (
                         <Image
-                            source={require("../../assets/new-logo-full-white.png")}
-                            style={styles.logoFull}
+                            source={cats[cat]}
+                            style={styles.cat}
+                            contentFit="contain"
+                            contentPosition="bottom"
                             cachePolicy="memory"
                             accessible={false}
                         />
-                        <Text style={styles.title}>{title}</Text>
-                    </View>
-                    <View style={styles.form}>
+                    ) : (
+                        <Image
+                            source={require("../../assets/new-logo-full-white.png")}
+                            style={styles.logo}
+                            contentFit="contain"
+                            cachePolicy="memory"
+                            accessible={false}
+                        />
+                    )}
+                    <PaperCard style={styles.sheet}>
+                        {title ? (
+                            <Text
+                                style={styles.title}
+                                accessibilityRole="header"
+                            >
+                                {title}
+                            </Text>
+                        ) : null}
+                        {description ? (
+                            <Text style={styles.description}>
+                                {description}
+                            </Text>
+                        ) : null}
                         {error ? (
                             <Text
-                                style={[formStyles.formError, styles.banner]}
+                                style={formStyles.formError}
                                 accessibilityRole="alert"
                                 accessibilityLiveRegion="assertive"
                             >
@@ -58,7 +96,7 @@ export function AuthScreen({
                         ) : null}
                         {success ? (
                             <Text
-                                style={[formStyles.formSuccess, styles.banner]}
+                                style={formStyles.formSuccess}
                                 accessibilityRole="alert"
                                 accessibilityLiveRegion="polite"
                             >
@@ -66,7 +104,7 @@ export function AuthScreen({
                             </Text>
                         ) : null}
                         {children}
-                    </View>
+                    </PaperCard>
                 </ScrollView>
             </KeyboardAvoidingView>
         </Screen>
@@ -75,32 +113,28 @@ export function AuthScreen({
 
 const styles = StyleSheet.create({
     flex: { flex: 1 },
-    scroll: { flexGrow: 1 },
-    hero: {
-        paddingHorizontal: Spacing.xl,
-        paddingTop: Spacing.xl,
-        paddingBottom: Spacing.xxl,
+    scroll: { flexGrow: 1, padding: Spacing.md, paddingBottom: Spacing.xxl },
+    logo: {
+        width: 200,
+        height: 140,
+        alignSelf: "center",
+        marginVertical: Spacing.lg,
     },
-    logoFull: {
-        width: 140,
-        height: 100,
-        marginBottom: Spacing.sm,
+    cat: {
+        width: 132,
+        height: 124,
+        alignSelf: "flex-end",
+        marginRight: Spacing.sm,
     },
+    sheet: { padding: Spacing.lg, gap: Spacing.md },
     title: {
-        fontSize: FontSize.displayMd,
+        fontSize: FontSize.headline,
         fontFamily: FontFamily.heading,
         color: Colors.ink,
-        lineHeight: 54,
     },
-    form: {
-        flex: 1,
-        paddingHorizontal: Spacing.xl,
-        paddingTop: Spacing.xl,
-        paddingBottom: Spacing.xxl,
-        gap: Spacing.md,
-    },
-    banner: {
-        textAlign: "center",
-        marginBottom: Spacing.sm,
+    description: {
+        fontSize: FontSize.bodySm,
+        color: Colors.inkSubtle,
+        lineHeight: 22,
     },
 });

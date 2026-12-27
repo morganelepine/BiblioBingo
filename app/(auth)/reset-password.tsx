@@ -1,20 +1,10 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import {
-    ActivityIndicator,
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    TouchableOpacity,
-    View,
-} from "react-native";
+import { AuthScreen } from "../../components/ui/AuthScreen";
 import { PasswordInput } from "../../components/ui/PasswordInput";
-import { formStyles } from "../../components/ui/formStyles";
-import { Text } from "../../components/ui/Text";
+import { SubmitButton } from "../../components/ui/SubmitButton";
 import { TextInput } from "../../components/ui/TextInput";
-import { Screen } from "../../components/ui/Screen";
-import { Colors, FontSize, Spacing } from "../../constants/theme";
+import { Colors } from "../../constants/theme";
 import { resetPassword, translateAuthError } from "../../lib/auth";
 import { clearCredentials } from "../../lib/credentials";
 
@@ -26,7 +16,6 @@ export default function ResetPasswordScreen() {
     const { token } = useLocalSearchParams<{ token?: string }>();
     const router = useRouter();
 
-    const ready = Boolean(token);
     const [password, setPassword] = useState("");
     const [confirm, setConfirm] = useState("");
     const [loading, setLoading] = useState(false);
@@ -61,120 +50,57 @@ export default function ResetPasswordScreen() {
         }
     }
 
-    return (
-        <Screen edges={["bottom"]}>
-            <KeyboardAvoidingView
-                style={styles.flex}
-                behavior={Platform.OS === "ios" ? "padding" : "height"}
+    if (!token) {
+        return (
+            <AuthScreen
+                color={Colors.blockPink}
+                cat="stats"
+                error={INVALID_LINK}
             >
-                <ScrollView
-                    contentContainerStyle={styles.scroll}
-                    keyboardShouldPersistTaps="handled"
-                >
-                    <View style={styles.container}>
-                        {ready ? null : (
-                            <>
-                                <Text
-                                    style={formStyles.formError}
-                                    accessibilityRole="alert"
-                                    accessibilityLiveRegion="assertive"
-                                >
-                                    {INVALID_LINK}
-                                </Text>
-                                <TouchableOpacity
-                                    style={formStyles.button}
-                                    onPress={() =>
-                                        router.replace(
-                                            "/(auth)/forgot-password",
-                                        )
-                                    }
-                                    accessibilityRole="button"
-                                    accessibilityLabel="Renvoyer un lien"
-                                >
-                                    <Text style={formStyles.buttonText}>
-                                        Renvoyer un lien
-                                    </Text>
-                                </TouchableOpacity>
-                            </>
-                        )}
-                        {ready ? (
-                            <>
-                                <Text style={styles.description}>
-                                    Choisis un nouveau mot de passe d'au moins
-                                    10 caractères.
-                                </Text>
-                                {error ? (
-                                    <Text
-                                        style={formStyles.formError}
-                                        accessibilityRole="alert"
-                                        accessibilityLiveRegion="assertive"
-                                    >
-                                        {error}
-                                    </Text>
-                                ) : null}
-                                <PasswordInput
-                                    value={password}
-                                    onChangeText={setPassword}
-                                    placeholder="Nouveau mot de passe"
-                                    accessibilityLabel="Nouveau mot de passe"
-                                    autoComplete="new-password"
-                                    textContentType="newPassword"
-                                    returnKeyType="next"
-                                    onSubmitEditing={() =>
-                                        confirmRef.current?.focus()
-                                    }
-                                />
-                                <PasswordInput
-                                    ref={confirmRef}
-                                    value={confirm}
-                                    onChangeText={setConfirm}
-                                    placeholder="Confirmer le mot de passe"
-                                    accessibilityLabel="Confirmer le mot de passe"
-                                    autoComplete="new-password"
-                                    textContentType="newPassword"
-                                    returnKeyType="done"
-                                    onSubmitEditing={handleUpdate}
-                                />
-                                <TouchableOpacity
-                                    style={formStyles.button}
-                                    onPress={handleUpdate}
-                                    disabled={loading}
-                                    accessibilityRole="button"
-                                    accessibilityLabel="Enregistrer le nouveau mot de passe"
-                                    accessibilityState={{ disabled: loading }}
-                                >
-                                    {loading ? (
-                                        <ActivityIndicator
-                                            color={Colors.onPrimary}
-                                        />
-                                    ) : (
-                                        <Text style={formStyles.buttonText}>
-                                            Enregistrer
-                                        </Text>
-                                    )}
-                                </TouchableOpacity>
-                            </>
-                        ) : null}
-                    </View>
-                </ScrollView>
-            </KeyboardAvoidingView>
-        </Screen>
+                <SubmitButton
+                    label="Renvoyer un lien"
+                    accessibilityLabel="Renvoyer un lien"
+                    onPress={() => router.replace("/(auth)/forgot-password")}
+                    pending={false}
+                />
+            </AuthScreen>
+        );
+    }
+
+    return (
+        <AuthScreen
+            color={Colors.blockPink}
+            cat="stats"
+            description="Choisis un nouveau mot de passe d'au moins 10 caractères."
+            error={error}
+        >
+            <PasswordInput
+                value={password}
+                onChangeText={setPassword}
+                placeholder="Nouveau mot de passe"
+                accessibilityLabel="Nouveau mot de passe"
+                autoComplete="new-password"
+                textContentType="newPassword"
+                returnKeyType="next"
+                onSubmitEditing={() => confirmRef.current?.focus()}
+            />
+            <PasswordInput
+                ref={confirmRef}
+                value={confirm}
+                onChangeText={setConfirm}
+                placeholder="Confirmer le mot de passe"
+                accessibilityLabel="Confirmer le mot de passe"
+                autoComplete="new-password"
+                textContentType="newPassword"
+                returnKeyType="done"
+                onSubmitEditing={handleUpdate}
+            />
+            <SubmitButton
+                label="Enregistrer"
+                accessibilityLabel="Enregistrer le nouveau mot de passe"
+                onPress={handleUpdate}
+                pending={loading}
+            />
+        </AuthScreen>
     );
 }
-
-const styles = StyleSheet.create({
-    flex: { flex: 1 },
-    scroll: { flexGrow: 1 },
-    container: {
-        flex: 1,
-        paddingHorizontal: Spacing.xl,
-        paddingTop: Spacing.lg,
-        paddingBottom: Spacing.xxl,
-        gap: Spacing.md,
-    },
-    description: {
-        fontSize: FontSize.bodySm,
-        color: Colors.inkSubtle,
-        lineHeight: 22,
-    },
-});

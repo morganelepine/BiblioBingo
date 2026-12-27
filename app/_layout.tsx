@@ -131,6 +131,7 @@ function AuthGuard() {
                 name="(auth)/reset-password"
                 options={{
                     title: "Nouveau mot de passe",
+                    headerStyle: { backgroundColor: Colors.blockPink },
                     headerBackButtonDisplayMode: "minimal",
                 }}
             />
@@ -138,6 +139,7 @@ function AuthGuard() {
                 name="(auth)/forgot-password"
                 options={{
                     title: "Mot de passe oublié",
+                    headerStyle: { backgroundColor: Colors.blockBlue },
                     headerBackTitle: "Connexion",
                 }}
             />

@@ -45,7 +45,7 @@ export const Colors = {
     // Accents
     // Hearts: 3:1 on white, which the coral block does not reach.
     accentCoral: "#F4553F",
-    semanticSuccess: "#1EA64A",
+    semanticSuccess: "#127A35",
     semanticError: "#CC0000",
     // Behind the modals: a deeper ink, for the screen to fade away.
     overlayScrim: "rgba(24, 20, 78, 0.65)",

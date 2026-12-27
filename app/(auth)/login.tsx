@@ -1,10 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Link, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, TouchableOpacity } from "react-native";
+import { TouchableOpacity } from "react-native";
 import { AuthScreen } from "../../components/ui/AuthScreen";
 import { PasswordInput } from "../../components/ui/PasswordInput";
 import { formStyles } from "../../components/ui/formStyles";
+import { SubmitButton } from "../../components/ui/SubmitButton";
 import { Text } from "../../components/ui/Text";
 import { TextInput } from "../../components/ui/TextInput";
 import { Colors, FontSize, Spacing } from "../../constants/theme";
@@ -67,7 +68,7 @@ export default function LoginScreen() {
 
     return (
         <AuthScreen
-            heroColor={Colors.blockMauve}
+            color={Colors.blockBlue}
             title="Connexion"
             error={error}
             success={
@@ -129,20 +130,12 @@ export default function LoginScreen() {
                 <Text style={styles.rememberText}>Se souvenir de moi</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity
-                style={formStyles.button}
-                onPress={handleLogin}
-                disabled={loading}
-                accessibilityRole="button"
+            <SubmitButton
+                label="Se connecter"
                 accessibilityLabel="Se connecter"
-                accessibilityState={{ disabled: loading }}
-            >
-                {loading ? (
-                    <ActivityIndicator color={Colors.onPrimary} />
-                ) : (
-                    <Text style={formStyles.buttonText}>Se connecter</Text>
-                )}
-            </TouchableOpacity>
+                onPress={handleLogin}
+                pending={loading}
+            />
 
             <Link href="/(auth)/register" asChild>
                 <TouchableOpacity

@@ -1,9 +1,8 @@
-import { ComponentProps } from "react";
-import { Ionicons } from "@expo/vector-icons";
+import type { ImageSourcePropType } from "react-native";
 import { Colors } from "../../constants/theme";
 
 export type OnboardingSlideContent = {
-    icon: ComponentProps<typeof Ionicons>["name"];
+    cat: ImageSourcePropType;
     color: string;
     title: string;
     body: string;
@@ -18,7 +17,7 @@ export type OnboardingSlideContent = {
 
 export const ONBOARDING_SLIDES: OnboardingSlideContent[] = [
     {
-        icon: "library-outline",
+        cat: require("../../assets/cats/onboarding/dancing.png"),
         color: Colors.blockMauve,
         title: "Bienvenue sur BiblioBingo",
         body: "Ici, tes lectures prennent la forme d'une grille où chaque case est un défi de lecture.\n\nPrêt·e à jouer ?",
@@ -27,7 +26,7 @@ export const ONBOARDING_SLIDES: OnboardingSlideContent[] = [
     },
 
     {
-        icon: "grid-outline",
+        cat: require("../../assets/cats/onboarding/pencil.png"),
         color: Colors.blockGreen,
         title: "Une grille annuelle",
         body: "Ta grille de départ comporte 12 cases = 12 livres à lire au cours de l'année.\n\nEnvie d'un plus grand défi ?\nChange la taille de ta grille depuis ton profil.",
@@ -35,15 +34,15 @@ export const ONBOARDING_SLIDES: OnboardingSlideContent[] = [
             "Ta grille de départ comporte 12 cases mais tu peux choisir entre 5 tailles différentes : 12, 24, 36, 48 ou 60 cases.\n\nChaque grille plus grande reprend les thèmes de la précédente et en ajoute de nouveaux, tu peux donc changer de taille en cours d'année depuis ton profil tout en conservant les cases déjà cochées.\n\nAttention : si tu repasses à une grille plus petite, les cases déjà cochées qui n'existent plus dans cette grille seront perdues.",
     },
     {
-        icon: "checkmark-done-outline",
+        cat: require("../../assets/cats/onboarding/finished.png"),
         color: Colors.blockYellow,
         title: "1 case = 1 thème = 1 livre",
         body: "Quand un livre que tu as lu correspond à un thème, ouvre la case et renseigne le titre pour la valider.",
         detailedBody:
-            "Quand un livre que tu as lu correspond à un thème, ouvre la case et renseigne le titre pour la valider.\n\nSi tu lis finalement un livre qui correspond mieux à cette case, tu pourras le changer de case plus tard.\n\nChaque case appartient à une catégorie : thème sur l'auteur·ice (cases roses), sur le titre (cases vertes), sur la couverture (cases mauves), sur l'histoire (cases bleues), sur le genre (cases oranges) ou sur la lecture (cases jaunes).",
+            "Quand un livre que tu as lu correspond à un thème, ouvre la case et renseigne le titre pour la valider.\n\nSi tu lis finalement un livre qui correspond mieux à cette case, tu pourras le changer de case plus tard.\n\nChaque case appartient à une catégorie, qui a sa propre couleur : thème sur l'auteur·ice, sur le titre, sur la couverture, sur l'histoire, sur le genre ou sur la lecture.",
     },
     {
-        icon: "bookmark-outline",
+        cat: require("../../assets/cats/onboarding/resting.png"),
         color: Colors.blockBlue,
         title: "Suis tes lectures",
         body: "Chaque livre que tu valides dans une case se retrouve dans l'onglet Bibli pour garder un suivi de tes lectures.\n\nActive les rappels pour ne pas oublier de compléter ta grille !",
@@ -52,7 +51,7 @@ export const ONBOARDING_SLIDES: OnboardingSlideContent[] = [
         notificationCta: true,
     },
     {
-        icon: "sparkles-outline",
+        cat: require("../../assets/cats/onboarding/pile.png"),
         color: Colors.blockPink,
         title: "Relève des défis",
         body: "En plus de ta grille annuelle, tu peux ajouter des grilles thématiques bonus pour les saisons ou les fêtes.\n\nPlus tu lis, plus tu as de chance de gagner des badges et des cartes à jouer : retrouve-les dans ton profil !",
@@ -60,7 +59,7 @@ export const ONBOARDING_SLIDES: OnboardingSlideContent[] = [
             'En plus de ta grille annuelle, tu peux rejoindre des grilles thématiques ponctuelles (3 à 9 cases) pour les saisons ou les fêtes.\n\nUne fois leur date de validité dépassée, elles restent consultables mais ne peuvent plus être modifiées.\n\nPlus tu lis, plus tu as de chance de gagner des badges et des cartes à jouer : compléter une grille, cocher 15 cases de thème "couverture", avoir 12 auteur·ice·s différent·e·s dans une grille...\n\nRetrouve les 15 badges dans l\'onglet Badges de ton profil !',
     },
     {
-        icon: "people-outline",
+        cat: require("../../assets/cats/onboarding/together.png"),
         color: Colors.blockOrange,
         title: "Partage tes lectures",
         body: "Ajoute tes proches pour suivre leurs lectures et trouver de l'inspiration pour tes propres grilles.",

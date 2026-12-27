@@ -1,9 +1,10 @@
 import { Link, useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { ActivityIndicator, TouchableOpacity } from "react-native";
+import { TouchableOpacity } from "react-native";
 import { AuthScreen } from "../../components/ui/AuthScreen";
 import { PasswordInput } from "../../components/ui/PasswordInput";
 import { formStyles } from "../../components/ui/formStyles";
+import { SubmitButton } from "../../components/ui/SubmitButton";
 import { Text } from "../../components/ui/Text";
 import { TextInput } from "../../components/ui/TextInput";
 import { Colors } from "../../constants/theme";
@@ -49,11 +50,7 @@ export default function RegisterScreen() {
     }
 
     return (
-        <AuthScreen
-            heroColor={Colors.blockBlue}
-            title="Inscription"
-            error={error}
-        >
+        <AuthScreen color={Colors.blockGreen} title="Inscription" error={error}>
             <TextInput
                 style={formStyles.input}
                 placeholder="Email"
@@ -92,20 +89,12 @@ export default function RegisterScreen() {
                 onSubmitEditing={handleRegister}
             />
 
-            <TouchableOpacity
-                style={formStyles.button}
-                onPress={handleRegister}
-                disabled={loading}
-                accessibilityRole="button"
+            <SubmitButton
+                label="S'inscrire"
                 accessibilityLabel="S'inscrire"
-                accessibilityState={{ disabled: loading }}
-            >
-                {loading ? (
-                    <ActivityIndicator color={Colors.onPrimary} />
-                ) : (
-                    <Text style={formStyles.buttonText}>S'inscrire</Text>
-                )}
-            </TouchableOpacity>
+                onPress={handleRegister}
+                pending={loading}
+            />
 
             <Link href="/(auth)/login" asChild>
                 <TouchableOpacity

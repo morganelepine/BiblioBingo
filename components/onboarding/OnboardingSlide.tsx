@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
 import { Text } from "../ui/Text";
 import { Colors, FontFamily, FontSize, Spacing } from "../../constants/theme";
@@ -15,9 +15,13 @@ export function OnboardingSlide({ slide, detailedBody }: Readonly<Props>) {
     return (
         <View style={styles.container}>
             {!detailedBody && (
-                <View style={styles.badge} accessible={false}>
-                    <Ionicons name={slide.icon} size={64} color={Colors.ink} />
-                </View>
+                <Image
+                    source={slide.cat}
+                    style={styles.cat}
+                    contentFit="contain"
+                    cachePolicy="memory"
+                    accessible={false}
+                />
             )}
             <Text style={styles.title}>{slide.title}</Text>
             <Text style={styles.body}>{detailedBody ?? slide.body}</Text>
@@ -32,16 +36,11 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
         paddingHorizontal: Spacing.xl,
+        paddingBottom: Spacing.md,
         gap: Spacing.lg,
     },
-    badge: {
-        width: 140,
-        height: 140,
-        borderRadius: 70,
-        backgroundColor: `${Colors.canvas}88`,
-        alignItems: "center",
-        justifyContent: "center",
-    },
+    // Gives way to the text on small screens.
+    cat: { width: 240, height: 220, flexShrink: 1 },
     title: {
         fontSize: FontSize.headline,
         fontFamily: FontFamily.heading,
