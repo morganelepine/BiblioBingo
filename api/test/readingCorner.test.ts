@@ -18,7 +18,13 @@ const BOOK = { book_title: "Titre", book_author: "Autrice" };
 
 function createUserBook(
     userId: string,
-    data: { status?: "read" | "idea" | "reading"; linked_cell_id?: string; book_id?: string; started_at?: Date } = {},
+    data: {
+        status?: "read" | "idea" | "reading";
+        linked_cell_id?: string;
+        book_id?: string;
+        book_title?: string;
+        started_at?: Date;
+    } = {},
 ) {
     return prisma.userBook.create({
         data: { ...BOOK, status: "idea", ...data, user_id: userId },
@@ -122,6 +128,35 @@ describe("the book in progress", () => {
         const shared = await prisma.userBook.findUniqueOrThrow({ where: { id: earlier.id } });
         expect(Number(shared.book_rating)).toBe(4.5);
         expect(shared.book_note).toBe("Super");
+    });
+
+    it("logs the last pages when finished today, and only then", async () => {
+        const user = await createSignedInUser();
+        const reading = await createUserBook(user.id, { status: "reading", started_at: new Date() });
+        const next = await createUserBook(user.id);
+        await user.agent
+            .put(`/user-books/${reading.id}/progress`)
+            .send({ current_page: 180, page_total: 250, today: today() })
+            .expect(200);
+
+        await user.agent
+            .post(`/user-books/${reading.id}/finish`)
+            .send({ read_at: new Date().toISOString(), today: today() })
+            .expect(200);
+
+        const pagesToday = async () =>
+            (
+                await prisma.readingDay.findFirstOrThrow({ where: { user_id: user.id, day: parseDay(today()) } })
+            ).pages;
+        expect(await pagesToday()).toBe(250);
+
+        // Finished another day: today's log is left alone.
+        await user.agent.post(`/user-books/${next.id}/start`).expect(200);
+        await user.agent
+            .post(`/user-books/${next.id}/finish`)
+            .send({ read_at: "2026-12-01T10:00:00.000Z" })
+            .expect(200);
+        expect(await pagesToday()).toBe(250);
     });
 
     it("only finishes the caller's book in progress", async () => {
@@ -267,9 +302,7 @@ describe("reading progress", () => {
         // Going back a page doesn't take pages off the day.
         await user.agent.put(url).send({ current_page: 45, today: today() }).expect(200);
 
-        const day = await prisma.readingDay.findUniqueOrThrow({
-            where: { user_id_day: { user_id: user.id, day: parseDay(today()) } },
-        });
+        const day = await prisma.readingDay.findFirstOrThrow({ where: { user_id: user.id, day: parseDay(today()) } });
         expect(day).toMatchObject({ pages: 50, book_title: "Titre" });
     });
 
@@ -282,9 +315,7 @@ describe("reading progress", () => {
 
         await user.agent.put(`/user-books/${reading.id}/progress`).send({ current_page: 200, today: today() }).expect(200);
 
-        const day = await prisma.readingDay.findUniqueOrThrow({
-            where: { user_id_day: { user_id: user.id, day: parseDay(today()) } },
-        });
+        const day = await prisma.readingDay.findFirstOrThrow({ where: { user_id: user.id, day: parseDay(today()) } });
         expect(day.pages).toBe(0);
     });
 
@@ -365,14 +396,107 @@ describe("reading month", () => {
 
         const res = await user.agent.get("/reading-days?month=2026-12").expect(200);
 
+        const bare = { book_title: null, cover_url: null, books: [], added_later: false };
         expect(res.body).toEqual({
             days: [
-                { day: "2026-12-02", pages: 20, book_title: null, cover_url: null },
-                { day: "2026-12-05", pages: 0, book_title: null, cover_url: null },
-                { day: "2026-12-31", pages: 15, book_title: null, cover_url: null },
+                { day: "2026-12-02", pages: 20, ...bare },
+                { day: "2026-12-05", pages: 0, ...bare },
+                { day: "2026-12-31", pages: 15, ...bare },
             ],
             pages: 35,
         });
+    });
+
+    it("splits a day between the books read that day", async () => {
+        const user = await createSignedInUser();
+        const first = await createUserBook(user.id, {
+            status: "reading",
+            book_title: "Premier",
+            started_at: new Date(),
+        });
+        await user.agent.put(`/reading-days/${today()}`).expect(200);
+        await user.agent
+            .put(`/user-books/${first.id}/progress`)
+            .send({ current_page: 170, page_total: 250, today: today() })
+            .expect(200);
+        await user.agent
+            .post(`/user-books/${first.id}/finish`)
+            .send({ read_at: new Date().toISOString(), today: today() })
+            .expect(200);
+        const second = await createUserBook(user.id, { book_title: "Second" });
+        await user.agent.post(`/user-books/${second.id}/start`).expect(200);
+        await user.agent
+            .put(`/user-books/${second.id}/progress`)
+            .send({ current_page: 20, today: today() })
+            .expect(200);
+
+        const res = await user.agent.get(`/reading-days?month=${today().slice(0, 7)}`).expect(200);
+
+        expect(res.body.days).toEqual([
+            {
+                day: today(),
+                pages: 270,
+                book_title: "Second",
+                cover_url: null,
+                books: [
+                    { book_title: "Premier", pages: 250 },
+                    { book_title: "Second", pages: 20 },
+                ],
+                added_later: false,
+            },
+        ]);
+        const streak = await user.agent.get(`/reading-streak?today=${today()}`).expect(200);
+        expect(streak.body).toMatchObject({ current: 1, read_today: true });
+    });
+
+    it("is added afterwards, shown in the month but not in the streak", async () => {
+        const user = await createSignedInUser();
+        const yesterday = shift(today(), -1);
+
+        await user.agent
+            .put(`/reading-days/${yesterday}/late`)
+            .send({ pages: 30, book_title: "Oublié" })
+            .expect(204);
+
+        const month = await user.agent.get(`/reading-days?month=${yesterday.slice(0, 7)}`).expect(200);
+        expect(month.body.days).toEqual([
+            expect.objectContaining({ day: yesterday, pages: 30, book_title: "Oublié", added_later: true }),
+        ]);
+        const streak = await user.agent.get(`/reading-streak?today=${today()}`).expect(200);
+        expect(streak.body).toEqual({ current: 0, best: 0, read_today: false });
+    });
+
+    it("is refused on a day already read, in the future or malformed", async () => {
+        const user = await createSignedInUser();
+        const yesterday = shift(today(), -1);
+        await prisma.readingDay.create({ data: { user_id: user.id, day: parseDay(yesterday) } });
+
+        await user.agent.put(`/reading-days/${yesterday}/late`).send({}).expect(409);
+        await user.agent.put(`/reading-days/${shift(today(), 2)}/late`).send({}).expect(400);
+        await user.agent.put(`/reading-days/hier/late`).send({}).expect(400);
+        await user.agent.put(`/reading-days/${shift(today(), -5)}/late`).send({ pages: -1 }).expect(400);
+        expect(await prisma.readingDay.count({ where: { user_id: user.id } })).toBe(1);
+    });
+
+    it("is removed by its owner only, leaving a day read for real", async () => {
+        const user = await createSignedInUser();
+        const other = await createSignedInUser();
+        const late = shift(today(), -10);
+        const real = shift(today(), -1);
+        await prisma.readingDay.createMany({
+            data: [
+                { user_id: user.id, day: parseDay(late), added_later: true },
+                { user_id: user.id, day: parseDay(real) },
+            ],
+        });
+
+        await other.agent.delete(`/reading-days/${late}/late`).expect(204);
+        expect(await prisma.readingDay.count({ where: { user_id: user.id } })).toBe(2);
+
+        await user.agent.delete(`/reading-days/${late}/late`).expect(204);
+        await user.agent.delete(`/reading-days/${real}/late`).expect(204);
+        const left = await prisma.readingDay.findMany({ where: { user_id: user.id } });
+        expect(left.map((row) => row.day.toISOString().slice(0, 10))).toEqual([real]);
     });
 
     it("refuses a malformed month, or a signed-out caller", async () => {

@@ -53,7 +53,7 @@ export default function FriendSearchScreen() {
                 />
             </View>
 
-            <ScrollView contentContainerStyle={styles.scroll}>
+            <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
                 {isLoading && (
                     <ActivityIndicator
                         size="small"

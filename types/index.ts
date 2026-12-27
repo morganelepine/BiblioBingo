@@ -89,6 +89,10 @@ export type ReadingMonth = {
         /** The last book noted that day. */
         book_title: string | null;
         cover_url: string | null;
+        /** Each book's share of the day's pages. */
+        books: { book_title: string; pages: number }[];
+        /** A forgotten day, logged afterwards: not in the streak. */
+        added_later: boolean;
     }[];
     pages: number;
 };

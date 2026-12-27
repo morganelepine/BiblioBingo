@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { assertCurrentDay, parseDay } from "../lib/day.js";
+import { assertCurrentDay, assertPastDay, parseDay } from "../lib/day.js";
 
 export const optionalText = (max: number) =>
     z
@@ -22,6 +22,13 @@ export const readAt = z.iso.datetime({ offset: true }).pipe(z.coerce.date());
 export const localDay = z.iso.date().transform((day) => {
     const date = parseDay(day);
     assertCurrentDay(date);
+    return date;
+});
+
+// A local date before today, for a reading logged afterwards.
+export const pastDay = z.iso.date().transform((day) => {
+    const date = parseDay(day);
+    assertPastDay(date);
     return date;
 });
 

@@ -3,15 +3,17 @@ import { z } from "zod";
 import { prisma } from "../db/prisma.js";
 import { currentUser, requireAuth } from "../middleware/auth.js";
 import {
+    addLateDay,
     checkIn,
     getReadingMonth,
     getReadingStreak,
+    removeLateDay,
     undoCheckIn,
 } from "../services/readingStreak.js";
 import { assertFriendship } from "../services/friends.js";
 import { getReadGenres } from "../services/readingStats.js";
 import { getReadingSessionStats } from "../services/readingSessions.js";
-import { localDay, uuidParam } from "./schemas.js";
+import { localDay, pastDay, uuidParam } from "./schemas.js";
 
 export const readingRoutes = Router();
 
@@ -58,4 +60,31 @@ readingRoutes.put("/reading-days/:day", requireAuth, async (req, res) => {
 readingRoutes.delete("/reading-days/:day", requireAuth, async (req, res) => {
     const { day } = z.object({ day: localDay }).parse(req.params);
     res.json(await undoCheckIn(prisma, currentUser(req).id, day));
+});
+
+// A forgotten day: in the stats, not in the streak.
+const lateDayParam = z.object({ day: pastDay });
+const lateDay = z
+    .object({
+        pages: z.number().int().min(0).max(32767).default(0),
+        book_title: z.string().trim().min(1).max(300).nullish(),
+        cover_url: z.url().max(2000).nullish(),
+    })
+    .strict()
+    .transform(({ pages, book_title, cover_url }) => ({
+        pages,
+        book_title: book_title ?? null,
+        cover_url: book_title ? (cover_url ?? null) : null,
+    }));
+
+readingRoutes.put("/reading-days/:day/late", requireAuth, async (req, res) => {
+    const { day } = lateDayParam.parse(req.params);
+    await addLateDay(prisma, currentUser(req).id, day, lateDay.parse(req.body));
+    res.status(204).end();
+});
+
+readingRoutes.delete("/reading-days/:day/late", requireAuth, async (req, res) => {
+    const { day } = lateDayParam.parse(req.params);
+    await removeLateDay(prisma, currentUser(req).id, day);
+    res.status(204).end();
 });

@@ -66,7 +66,7 @@ function StatsScreenContent() {
 
     return (
         <SafeAreaView style={styles.safe} edges={["top"]}>
-            <ScrollView contentContainerStyle={styles.container}>
+            <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
                 <PageHero
                     color={Colors.blockOrange}
                     eyebrow="BiblioBingo"

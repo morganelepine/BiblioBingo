@@ -33,6 +33,36 @@ export function useReadingMonth(month: string) {
     });
 }
 
+export type LateDayInput = {
+    /** YYYY-MM-DD, before today. */
+    day: string;
+    pages: number;
+    book_title?: string | null;
+    cover_url?: string | null;
+};
+
+/** A forgotten day, logged afterwards (or removed):
+ * its month only, never the streak. */
+export function useLateDay() {
+    const queryClient = useQueryClient();
+    const onSuccess = (_: unknown, { day }: { day: string }) =>
+        queryClient.invalidateQueries({
+            queryKey: [...READING_MONTH_QUERY_KEY, day.slice(0, 7)],
+        });
+
+    const add = useMutation({
+        mutationFn: ({ day, ...entry }: LateDayInput) =>
+            api<void>("PUT", `/reading-days/${day}/late`, entry),
+        onSuccess,
+    });
+    const remove = useMutation({
+        mutationFn: ({ day }: { day: string }) =>
+            api<void>("DELETE", `/reading-days/${day}/late`),
+        onSuccess,
+    });
+    return { add, remove };
+}
+
 /** Checks today in as read, or undoes it; the API returns the new streak. */
 export function useToggleReadToday() {
     const queryClient = useQueryClient();

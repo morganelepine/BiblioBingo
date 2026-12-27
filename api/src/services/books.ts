@@ -211,14 +211,27 @@ export type Review = Pick<Book, "book_rating" | "book_note"> & {
 
 // The book in progress is read: it joins the library's read books, with the
 // rating and note shared by the caller's other readings of the work.
+// Finished `today`, the pages from the last one noted to the end are logged.
 export function finishUserBook(
     db: Db,
     userId: string,
     id: string,
-    review: Review,
+    { today, ...review }: Review & { today?: Date },
 ) {
     return db.$transaction(async (tx) => {
         const userBook = await ownUserBookIn(tx, userId, id, "reading");
+        if (today) {
+            const total =
+                userBook.page_total ??
+                (await editionPageCount(tx, userBook.book_id));
+            await logPages(
+                tx,
+                userId,
+                today,
+                total == null ? 0 : pagesRead(userBook, total, today),
+                { book_title: userBook.book_title, cover_url: userBook.cover_url },
+            );
+        }
         const workId = userBook.book_id
             ? await workIdOf(tx, userBook.book_id)
             : null;

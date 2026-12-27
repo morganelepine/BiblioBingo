@@ -25,6 +25,8 @@ type Props = {
     footer?: ReactNode;
     testID?: string;
     addCloseButton?: boolean;
+    /** Once the sheet is on screen: the moment a field can take the focus. */
+    onShow?: () => void;
 };
 
 export function ModalSheet({
@@ -34,6 +36,7 @@ export function ModalSheet({
     footer,
     testID,
     addCloseButton = true,
+    onShow,
 }: Readonly<Props>) {
     const insets = useSafeAreaInsets();
     const keyboardHeight = useKeyboardHeight();
@@ -44,6 +47,7 @@ export function ModalSheet({
             transparent
             animationType="slide"
             onRequestClose={onClose}
+            onShow={onShow}
             testID={testID}
             accessibilityViewIsModal
             statusBarTranslucent

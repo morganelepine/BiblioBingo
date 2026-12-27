@@ -42,6 +42,7 @@ export default function BookScreen() {
         <ScrollView
             style={styles.screen}
             contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
         >
             <WorkHero
                 title={page.title}

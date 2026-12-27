@@ -27,6 +27,7 @@ type ReadBookLike = {
     book_title: string;
     book_rating?: number;
     book_author?: string;
+    cover_url?: string;
     /** The reader's own count, set while it was in progress. */
     page_total?: number | null;
     book?: { page_count: number | null; work_id?: string } | null;

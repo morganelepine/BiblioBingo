@@ -48,8 +48,11 @@ export function useReadingProgressFields() {
         };
     }
 
-    /** The pages to save, null when none is typed, or an error to show. */
-    function pages(): { pages: Pages | null } | { error: string } {
+    /** The pages to save, null when none is typed, or an error to show.
+     * `forwardOnly` refuses a page before the last one noted; editing the
+     * book can still correct it. */
+    function pages({ forwardOnly = false } = {}):
+        { pages: Pages | null } | { error: string } {
         const currentPage = toPage(current);
         const pageTotal = toPage(total);
         if (currentPage === null) return { pages: null };
@@ -60,7 +63,15 @@ export function useReadingProgressFields() {
             return { error: "Indique un nombre de pages valide." };
         }
         if (pageTotal !== null && currentPage > pageTotal) {
-            return { error: "Ta page dépasse le nombre de pages du livre." };
+            return {
+                error: `Ton livre n'a que ${pageTotal} pages. Corrige ta page ou le nombre de pages.`,
+            };
+        }
+        const lastPage = toPage(initial.current.current);
+        if (forwardOnly && lastPage !== null && currentPage < lastPage) {
+            return {
+                error: `Tu en étais déjà page ${lastPage}. Pour corriger, modifie le livre en cours.`,
+            };
         }
         return { pages: { current_page: currentPage, page_total: pageTotal } };
     }

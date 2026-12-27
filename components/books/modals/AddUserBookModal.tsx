@@ -23,6 +23,7 @@ import {
 } from "../../../hooks/books/useUserBooks";
 import { useBookFormFields } from "../../../hooks/books/useBookFormFields";
 import { useReadingProgressFields } from "../../../hooks/reading/useReadingProgressFields";
+import { getLocalToday, toLocalDateString } from "../../../lib/date";
 import { reportError } from "../../../lib/reportError";
 import { UserBook, UserBookStatus } from "../../../types";
 import { ModalSheet } from "../../ui/ModalSheet";
@@ -88,6 +89,9 @@ export function AddUserBookModal({
             book_rating: form.rating > 0 ? form.rating : null,
             book_note: form.note.trim() || null,
             read_at: form.readAt.toISOString(),
+            ...(toLocalDateString(form.readAt) === getLocalToday() && {
+                today: getLocalToday(),
+            }),
         });
     }
 

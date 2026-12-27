@@ -227,7 +227,7 @@ export default function BingoDetailScreen() {
                         />
                     </View>
                 ) : (
-                    <ScrollView contentContainerStyle={styles.scroll}>
+                    <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
                         <BingoDetailHero
                             gridSize={bingo.grid_size}
                             completed={completed}

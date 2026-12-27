@@ -93,7 +93,7 @@ function AuthenticatedHomeScreen() {
 
     return (
         <SafeAreaView style={styles.safe} edges={["top"]}>
-            <ScrollView contentContainerStyle={styles.scroll}>
+            <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
                 <PageHero
                     color={Colors.blockBlue}
                     eyebrow="BiblioBingo"

@@ -103,6 +103,8 @@ const finished = z
         book_rating: bookRating.nullish(),
         book_note: optionalText(500),
         read_at: readAt,
+        // Sent when finished today: the last pages count in today's log.
+        today: localDay.optional(),
     })
     .strict();
 

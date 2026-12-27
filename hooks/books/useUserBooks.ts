@@ -201,15 +201,19 @@ export function useSetReadingProgress() {
                     queryKey: READING_SESSION_STATS_QUERY_KEY,
                 });
             }
-            // Only today's log changed: this month, and the streak.
-            for (const queryKey of [
-                [...READING_MONTH_QUERY_KEY, getLocalMonth()],
-                READING_STREAK_QUERY_KEY,
-            ]) {
-                void queryClient.invalidateQueries({ queryKey });
-            }
+            invalidateTodayLog(queryClient);
         },
     });
+}
+
+// Only today's log changed: this month, and the streak.
+function invalidateTodayLog(queryClient: QueryClient) {
+    for (const queryKey of [
+        [...READING_MONTH_QUERY_KEY, getLocalMonth()],
+        READING_STREAK_QUERY_KEY,
+    ]) {
+        void queryClient.invalidateQueries({ queryKey });
+    }
 }
 
 type FinishUserBookInput = {
@@ -217,6 +221,8 @@ type FinishUserBookInput = {
     book_rating?: number | null;
     book_note?: string | null;
     read_at: string;
+    /** The reader's day, when finished today. */
+    today?: string;
 };
 
 /** The book in progress is read: it joins the read books still to place. */
@@ -226,9 +232,10 @@ export function useFinishUserBook() {
     return useMutation({
         mutationFn: ({ id, ...review }: FinishUserBookInput) =>
             api<UserBook>("POST", `/user-books/${id}/finish`, review),
-        onSuccess: (data) => {
+        onSuccess: (data, { today }) => {
             replaceUserBook(queryClient, data);
             invalidateAfter(queryClient, data);
+            if (today) invalidateTodayLog(queryClient);
         },
     });
 }

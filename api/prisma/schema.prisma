@@ -522,16 +522,21 @@ model UserBadge {
 }
 
 // A day the user checked in as having read; `day` is their local date.
+// One row per book read that day, or a single bare check-in without a book
+// (partial unique index in the migration).
 model ReadingDay {
-  user_id    String   @db.Uuid
-  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  day        DateTime @db.Date
-  pages      Int      @default(0)
-  book_title String?
-  cover_url  String?
-  created_at DateTime @default(now()) @db.Timestamptz(6)
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     String   @db.Uuid
+  user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  day         DateTime @db.Date
+  pages       Int      @default(0)
+  book_title  String?
+  cover_url   String?
+  // A forgotten day logged afterwards: shown in the stats, never in the streak.
+  added_later Boolean  @default(false)
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
 
-  @@id([user_id, day])
+  @@unique([user_id, day, book_title], map: "reading_days_user_day_book_key")
   @@map("reading_days")
 }
 

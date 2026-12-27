@@ -1,5 +1,11 @@
-import { useEffect } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useEffect, useRef } from "react";
+import {
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
+} from "react-native";
 import { Colors, FontSize, Spacing } from "../../constants/theme";
 import { useSetReadingProgress } from "../../hooks/books/useUserBooks";
 import { useReadingProgressFields } from "../../hooks/reading/useReadingProgressFields";
@@ -33,6 +39,15 @@ export function ReadingProgressModal({
     const fields = useReadingProgressFields();
     const readingTimer = useReadingTimer(reading);
     const timer = timed ? readingTimer.timer : null;
+    const pageInput = useRef<TextInput>(null);
+    const focusDelay = useRef<ReturnType<typeof setTimeout>>(undefined);
+    useEffect(() => () => clearTimeout(focusDelay.current), []);
+
+    // Focused at once, Android shows the caret but not the keyboard: its
+    // window isn't active yet when the sheet reports it is shown.
+    function focusPage() {
+        focusDelay.current = setTimeout(() => pageInput.current?.focus(), 150);
+    }
 
     useEffect(() => {
         if (reading) fields.reset(reading);
@@ -40,7 +55,7 @@ export function ReadingProgressModal({
 
     async function save() {
         if (!reading) return;
-        const result = fields.pages();
+        const result = fields.pages({ forwardOnly: true });
         if ("error" in result || !result.pages) {
             AppAlert.alert(
                 "Oups",
@@ -75,7 +90,7 @@ export function ReadingProgressModal({
     }
 
     return (
-        <ModalSheet visible={!!reading} onClose={onClose}>
+        <ModalSheet visible={!!reading} onClose={onClose} onShow={focusPage}>
             <View style={styles.content}>
                 <Text style={formStyles.sheetTitle} accessibilityRole="header">
                     Où en es-tu&nbsp;?
@@ -85,7 +100,7 @@ export function ReadingProgressModal({
                         Tu as lu {formatDuration(timerElapsedMs(timer) / 1000)}.
                     </Text>
                 )}
-                <PageFields fields={fields} autoFocus />
+                <PageFields fields={fields} pageRef={pageInput} />
                 <SubmitButton
                     label="Enregistrer"
                     accessibilityLabel="Enregistrer ma page"

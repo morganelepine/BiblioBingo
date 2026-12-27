@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { Colors, FontSize, Spacing } from "../../constants/theme";
 import type { ReadingProgressFields } from "../../hooks/reading/useReadingProgressFields";
@@ -5,18 +6,19 @@ import { formStyles } from "../ui/formStyles";
 
 type Props = {
     fields: ReadingProgressFields;
-    autoFocus?: boolean;
+    /** The page field, focused by the sheet once shown. */
+    pageRef?: Ref<TextInput>;
 };
 
 /** "Page … / Nombre de pages …", side by side. */
-export function PageFields({ fields, autoFocus }: Readonly<Props>) {
+export function PageFields({ fields, pageRef }: Readonly<Props>) {
     return (
         <View style={styles.fields}>
             <PageField
                 label="Page"
                 value={fields.current}
                 onChange={fields.setCurrent}
-                autoFocus={autoFocus}
+                inputRef={pageRef}
             />
             <Text style={styles.of} accessibilityElementsHidden>
                 /
@@ -36,13 +38,13 @@ function PageField({
     value,
     onChange,
     placeholder,
-    autoFocus,
+    inputRef,
 }: Readonly<{
     label: string;
     value: string;
     onChange: (text: string) => void;
     placeholder?: string;
-    autoFocus?: boolean;
+    inputRef?: Ref<TextInput>;
 }>) {
     return (
         <View style={styles.field}>
@@ -55,7 +57,7 @@ function PageField({
                 placeholderTextColor={Colors.inkSubtle}
                 keyboardType="number-pad"
                 maxLength={5}
-                autoFocus={autoFocus}
+                ref={inputRef}
                 accessibilityLabel={label}
             />
         </View>

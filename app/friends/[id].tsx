@@ -109,7 +109,7 @@ export default function FriendDetailScreen() {
 
     return (
         <SafeAreaView style={styles.safe} edges={["bottom"]}>
-            <ScrollView contentContainerStyle={styles.scroll}>
+            <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
                 <TabSwitcher
                     active={activeTab}
                     onChange={setActiveTab}

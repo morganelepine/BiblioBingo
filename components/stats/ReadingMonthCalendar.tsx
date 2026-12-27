@@ -15,6 +15,7 @@ import { pagesRead, plural } from "../../lib/plural";
 import { SectionCard } from "../ui/SectionCard";
 import { TabSwitcher } from "../ui/TabSwitcher";
 import { MonthBarChart } from "./MonthBarChart";
+import { LateDayActions } from "./LateDayActions";
 import { dayText, type MonthDay, type MonthDaysViewProps } from "./monthDays";
 import { PeriodNav } from "./PeriodNav";
 
@@ -52,11 +53,14 @@ export function ReadingMonthCalendar({ year: shownYear }: Readonly<Props>) {
             const key = `${month}-${String(i + 1).padStart(2, "0")}`;
             const log = logByDay.get(key);
             return {
+                key,
                 dayNumber: i + 1,
                 label: `${i + 1} ${monthWord}`,
                 pages: log?.pages,
                 bookTitle: log?.book_title ?? null,
                 coverUrl: log?.cover_url ?? null,
+                books: log?.books ?? [],
+                addedLater: log?.added_later ?? false,
                 isToday: key === today,
                 // YYYY-MM-DD strings sort as dates.
                 isFuture: key > today,
@@ -131,6 +135,7 @@ export function ReadingMonthCalendar({ year: shownYear }: Readonly<Props>) {
                           "jour",
                       )} de lecture`}
             </Text>
+            {selectedDay && <LateDayActions day={selectedDay} />}
         </SectionCard>
     );
 }
