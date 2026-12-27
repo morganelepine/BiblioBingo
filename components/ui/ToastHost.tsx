@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Text } from "./Text";
 import {
     BorderRadius,
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
@@ -51,7 +51,6 @@ const styles = StyleSheet.create({
     },
     message: {
         flexShrink: 1,
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXs,
         fontWeight: FontWeight.semibold,
         color: Colors.inverseInk,

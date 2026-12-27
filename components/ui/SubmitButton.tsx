@@ -1,4 +1,5 @@
-import { ActivityIndicator, Text, TouchableOpacity } from "react-native";
+import { ActivityIndicator, TouchableOpacity } from "react-native";
+import { Text } from "./Text";
 import { Colors } from "../../constants/theme";
 import { formStyles } from "./formStyles";
 

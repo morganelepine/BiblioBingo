@@ -6,13 +6,13 @@ import {
     Platform,
     ScrollView,
     StyleSheet,
-    Text,
-    TextInput,
     TouchableOpacity,
     View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { formStyles } from "../../components/ui/formStyles";
+import { Text } from "../../components/ui/Text";
+import { TextInput } from "../../components/ui/TextInput";
+import { Screen } from "../../components/ui/Screen";
 import { Colors, FontSize, Spacing } from "../../constants/theme";
 import { requestPasswordReset, translateAuthError } from "../../lib/auth";
 
@@ -40,7 +40,7 @@ export default function ForgotPasswordScreen() {
     }
 
     return (
-        <SafeAreaView style={styles.flex} edges={["bottom"]}>
+        <Screen edges={["bottom"]}>
             <KeyboardAvoidingView
                 style={styles.flex}
                 behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -90,7 +90,7 @@ export default function ForgotPasswordScreen() {
                                 <TextInput
                                     style={formStyles.input}
                                     placeholder="Email"
-                                    placeholderTextColor={`${Colors.ink}55`}
+                                    placeholderTextColor={Colors.inkFaint}
                                     value={email}
                                     onChangeText={setEmail}
                                     keyboardType="email-address"
@@ -125,12 +125,12 @@ export default function ForgotPasswordScreen() {
                     </View>
                 </ScrollView>
             </KeyboardAvoidingView>
-        </SafeAreaView>
+        </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    flex: { flex: 1, backgroundColor: Colors.canvas },
+    flex: { flex: 1 },
     scroll: { flexGrow: 1 },
     container: {
         flex: 1,

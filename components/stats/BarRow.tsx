@@ -1,13 +1,8 @@
 import type { ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { TrackBar } from "./TrackBar";
-import {
-    Colors,
-    FontFamily,
-    FontSize,
-    FontWeight,
-    Spacing,
-} from "../../constants/theme";
+import { Text } from "../ui/Text";
+import { Colors, FontSize, FontWeight, Spacing } from "../../constants/theme";
 import { plural } from "../../lib/plural";
 
 type Props = {
@@ -60,7 +55,6 @@ const styles = StyleSheet.create({
     },
     label: { width: 92 },
     labelText: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.ink,
     },

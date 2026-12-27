@@ -1,11 +1,6 @@
-import { StyleSheet, Text, View } from "react-native";
-import {
-    BorderRadius,
-    Colors,
-    FontFamily,
-    FontSize,
-    Spacing,
-} from "../../constants/theme";
+import { StyleSheet, View } from "react-native";
+import { Text } from "./Text";
+import { BorderRadius, Colors, FontSize, Spacing } from "../../constants/theme";
 
 type Props = {
     label: string;
@@ -38,7 +33,6 @@ export function DetailRow({ label, value, quote = false }: Readonly<Props>) {
 const styles = StyleSheet.create({
     row: { gap: 2 },
     rowLabel: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXs,
         color: Colors.inkFaint,
         textTransform: "uppercase",
@@ -75,7 +69,6 @@ const styles = StyleSheet.create({
         alignItems: "center",
     },
     quoteTag: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXs,
         textTransform: "uppercase",
         letterSpacing: 0.6,

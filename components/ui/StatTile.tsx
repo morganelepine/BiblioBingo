@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "./Text";
 import {
     BorderRadius,
     Colors,
@@ -66,11 +67,10 @@ const styles = StyleSheet.create({
     },
     number: {
         fontSize: FontSize.bodyLg,
-        fontWeight: FontWeight.bold,
+        fontFamily: FontFamily.heading,
         color: Colors.ink,
     },
     label: {
-        fontFamily: FontFamily.mono,
         fontSize: 11,
         color: Colors.inkSecondary,
         marginTop: 2,

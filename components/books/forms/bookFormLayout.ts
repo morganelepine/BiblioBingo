@@ -4,7 +4,6 @@ import {
     Colors,
     FontFamily,
     FontSize,
-    FontWeight,
     Spacing,
 } from "../../../constants/theme";
 
@@ -17,9 +16,8 @@ export const bookFormStyles = StyleSheet.create({
     },
     title: {
         fontSize: FontSize.bodyLg,
-        fontWeight: FontWeight.semibold,
+        fontFamily: FontFamily.heading,
         color: Colors.ink,
-        letterSpacing: -0.16,
         marginBottom: Spacing.xs,
     },
     toggleManual: {
@@ -27,12 +25,10 @@ export const bookFormStyles = StyleSheet.create({
         marginTop: Spacing.xs,
     },
     toggleManualText: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXs,
         color: Colors.inkSubtle,
     },
     fieldLabel: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXs,
         color: Colors.ink,
         textTransform: "uppercase",

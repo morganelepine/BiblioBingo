@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../ui/Text";
+import { TextInput } from "../ui/TextInput";
 import { Colors, FontSize, Spacing } from "../../constants/theme";
 import { useBooksQuery } from "../../hooks/books/useBooks";
 import { useUserBooksQuery } from "../../hooks/books/useUserBooks";

@@ -70,6 +70,7 @@ api/
 
 ## Key Conventions
 
+- **Shared text** — use `Text` / `TextInput` from `components/ui/`, never from `react-native`: they pick the font file matching `fontWeight`. Titles set `fontFamily: FontFamily.heading` and no `fontWeight`. Screens use `Screen` (paper background) as their root.
 - **Theme tokens only** — never hardcode colors, font sizes or spacing; always import from `constants/theme.ts`.
 - **No style duplication** — extract repeated `StyleSheet` declarations into shared style objects or into `components/ui/` primitives. Never copy-paste style blocks between components.
 - **No code duplication** — extract any logic or JSX repeated across two or more files into a shared hook (`hooks/`) or component (`components/ui/`). Prefer composition over copy-paste.
@@ -98,8 +99,8 @@ See [types/index.ts](types/index.ts) (app) and [api/prisma/schema.prisma](api/pr
 
 See [DESIGN.md](DESIGN.md) for the full token specification.
 
-- **Palette:** monochrome base (black/white) + pastel block colors (green, orange, cream, mauve, blue, yellow, navy).
+- **Palette:** navy ink on warm paper, white cards + pastel block colors (green, orange, cream, mauve, blue, yellow, navy).
 - `pickBlockColor(id)` in `constants/theme.ts` deterministically picks a block color from a string id.
 - `CategoryBlock` maps theme categories to their canonical pastel color.
-- Typography uses `figmaSans` variable font weight (approximated with system font in RN).
+- Typography: Grandstander for titles, Nunito for the rest (static files in `assets/fonts/`, OFL). `DESIGN.md` still describes the previous monochrome / `figmaSans` look.
 - Border radius uses pill shapes (`BorderRadius.pill = 50`) for CTAs.

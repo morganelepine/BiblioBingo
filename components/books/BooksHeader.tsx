@@ -1,12 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, TouchableOpacity } from "react-native";
-import {
-    BorderRadius,
-    Colors,
-    FontFamily,
-    FontSize,
-    Spacing,
-} from "../../constants/theme";
+import { StyleSheet, TouchableOpacity } from "react-native";
+import { Text } from "../ui/Text";
+import { BorderRadius, Colors, FontSize, Spacing } from "../../constants/theme";
 import { PageHero } from "../ui/PageHero";
 import { SearchBar } from "../ui/SearchBar";
 import { TabSwitcher } from "../ui/TabSwitcher";
@@ -107,7 +102,6 @@ export function BooksHeader({
 const styles = StyleSheet.create({
     spacer: { marginBottom: Spacing.md },
     description: {
-        fontFamily: FontFamily.mono,
         color: Colors.inkSubtle,
         textTransform: "uppercase",
         letterSpacing: 0.6,
@@ -128,7 +122,6 @@ const styles = StyleSheet.create({
         marginBottom: Spacing.md,
     },
     addButtonText: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.ink,
         textTransform: "uppercase",

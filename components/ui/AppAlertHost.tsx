@@ -3,10 +3,10 @@ import {
     Modal,
     Pressable,
     StyleSheet,
-    Text,
     TouchableOpacity,
     View,
 } from "react-native";
+import { Text } from "./Text";
 import {
     BorderRadius,
     Colors,
@@ -104,12 +104,11 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: FontSize.bodyLg,
-        fontWeight: FontWeight.bold,
+        fontFamily: FontFamily.heading,
         color: Colors.ink,
         textAlign: "center",
     },
     message: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXs,
         color: Colors.inkSubtle,
         textAlign: "center",

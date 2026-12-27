@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import {
     SearchResultRow,
     SearchResultStatus,
 } from "../../components/friends/SearchResultRow";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { SearchBar } from "../../components/ui/SearchBar";
+import { Screen } from "../../components/ui/Screen";
 import { Colors, Spacing } from "../../constants/theme";
 import {
     useFriendshipsQuery,
@@ -42,7 +42,7 @@ export default function FriendSearchScreen() {
     }
 
     return (
-        <SafeAreaView style={styles.safe} edges={["bottom"]}>
+        <Screen edges={["bottom"]}>
             <View style={styles.searchBar}>
                 <SearchBar
                     value={query}
@@ -77,12 +77,11 @@ export default function FriendSearchScreen() {
                     />
                 ))}
             </ScrollView>
-        </SafeAreaView>
+        </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    safe: { flex: 1, backgroundColor: Colors.canvas },
     searchBar: { padding: Spacing.md, paddingBottom: Spacing.xs },
     scroll: { padding: Spacing.md, paddingTop: 0, flexGrow: 1 },
     loader: { marginTop: Spacing.md },

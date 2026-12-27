@@ -1,13 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { ComponentProps } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import {
-    BorderRadius,
-    Colors,
-    FontFamily,
-    FontSize,
-    Spacing,
-} from "../../constants/theme";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../ui/Text";
+import { BorderRadius, Colors, FontSize, Spacing } from "../../constants/theme";
 
 const SIZE = 70;
 // Still above the 44 pt touch target with its hit slop.
@@ -75,7 +70,6 @@ const styles = StyleSheet.create({
     outline: { borderWidth: 2, borderColor: Colors.ink },
     compactOutline: { borderWidth: 1 },
     label: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.ink,
         textTransform: "uppercase",

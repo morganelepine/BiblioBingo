@@ -1,8 +1,8 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../../ui/Text";
 import {
     BorderRadius,
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
@@ -130,7 +130,6 @@ const styles = StyleSheet.create({
         alignItems: "center",
     },
     theme: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkMuted,
         textTransform: "uppercase",
@@ -154,7 +153,6 @@ const styles = StyleSheet.create({
         textAlign: "center",
     },
     date: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkFaint,
         textAlign: "center",

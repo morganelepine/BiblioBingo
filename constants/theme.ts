@@ -1,23 +1,26 @@
 // ─── Colors ──────────────────────────────────────────────────────────────────
 export const Colors = {
-    // Core monochrome
-    primary: "#000000",
+    // Core
+    primary: "#2c2684",
     onPrimary: "#FFFFFF",
-    ink: "#000000",
+    ink: "#2c2684",
+    // Screens lie on paper; cards, sheets and modals are canvas laid over it.
+    paper: "#FFF8EF",
     canvas: "#FFFFFF",
-    inverseCanvas: "#000000",
+    inverseCanvas: "#2c2684",
     inverseInk: "#FFFFFF",
 
-    // Ink opacity variants
-    inkSecondary: "rgba(0, 0, 0, 0.6)",
-    inkSubtle: "rgba(0, 0, 0, 0.55)",
-    inkMuted: "rgba(0, 0, 0, 0.5)",
-    inkFaint: "rgba(0, 0, 0, 0.45)",
+    // Ink opacity variants. 0.75 is the floor for 4.5:1 on paper and on most
+    // pastel blocks: don't go lower for text.
+    inkSecondary: "rgba(44, 38, 132, 0.85)",
+    inkSubtle: "rgba(44, 38, 132, 0.8)",
+    inkMuted: "rgba(44, 38, 132, 0.75)",
+    inkFaint: "rgba(44, 38, 132, 0.75)",
 
     // Surfaces
-    surfaceSoft: "#F7F7F5",
-    hairline: "#E6E6E6",
-    hairlineSoft: "#F1F1F1",
+    surfaceSoft: "#FBF2E6",
+    hairline: "#E8DCCB",
+    hairlineSoft: "#F3EADE",
 
     // Pastel blocks
     blockGreen: "#B2EEC9",
@@ -101,7 +104,6 @@ export const FontSize = {
     bodyXxs: 10,
 } as const;
 
-// Approximating figmaSans variable weights with RN standard weights
 export const FontWeight = {
     light: "300" as const,
     regular: "400" as const,
@@ -110,11 +112,12 @@ export const FontWeight = {
     bold: "700" as const,
 } as const;
 
-import { Platform } from "react-native";
-
+// Names registered in app/_layout.tsx, one per file: a loaded font has a single
+// weight, so components/ui/Text.tsx turns fontWeight into the matching family.
 export const FontFamily = {
-    sans: undefined as string | undefined,
-    mono: Platform.select({ ios: "Menlo", android: "monospace" }) as string,
+    heading: "Grandstander-Bold",
+    body: "Nunito-Medium",
+    bodyBold: "Nunito-Bold",
 } as const;
 
 // ─── Spacing (8px base) ──────────────────────────────────────────────────────

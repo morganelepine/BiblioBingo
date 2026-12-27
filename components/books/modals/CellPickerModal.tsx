@@ -4,15 +4,14 @@ import {
     ActivityIndicator,
     ScrollView,
     StyleSheet,
-    Text,
     TouchableOpacity,
     View,
 } from "react-native";
+import { Text } from "../../ui/Text";
 import {
     BorderRadius,
     CategoryBlock,
     Colors,
-    FontFamily,
     FontSize,
     Spacing,
 } from "../../../constants/theme";
@@ -277,7 +276,6 @@ const styles = StyleSheet.create({
         gap: Spacing.sm,
     },
     subheading: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXs,
         color: Colors.inkFaint,
         letterSpacing: 0.4,
@@ -329,7 +327,6 @@ const styles = StyleSheet.create({
         borderRadius: 5,
     },
     emptyText: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXs,
         color: Colors.inkFaint,
         textAlign: "center",

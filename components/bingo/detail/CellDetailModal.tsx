@@ -1,10 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../../ui/Text";
 import {
     BorderRadius,
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
@@ -129,7 +129,6 @@ const styles = StyleSheet.create({
         marginBottom: Spacing.xs,
     },
     theme: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkMuted,
         textTransform: "uppercase",
@@ -161,7 +160,6 @@ const styles = StyleSheet.create({
         opacity: 0.6,
     },
     actionText: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.ink,
         textTransform: "uppercase",

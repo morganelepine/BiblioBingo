@@ -4,18 +4,12 @@ import {
     Modal,
     Pressable,
     StyleSheet,
-    Text,
     TouchableOpacity,
     View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import {
-    BorderRadius,
-    Colors,
-    FontFamily,
-    FontSize,
-    Spacing,
-} from "../../constants/theme";
+import { Text } from "./Text";
+import { BorderRadius, Colors, FontSize, Spacing } from "../../constants/theme";
 import { useKeyboardHeight } from "../../hooks/useKeyboardHeight";
 
 type Props = {
@@ -112,7 +106,6 @@ const styles = StyleSheet.create({
         alignItems: "center",
     },
     closeText: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkMuted,
         textTransform: "uppercase",

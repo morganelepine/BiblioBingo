@@ -1,12 +1,7 @@
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
-import {
-    Colors,
-    FontFamily,
-    FontSize,
-    FontWeight,
-    Spacing,
-} from "../../constants/theme";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../ui/Text";
+import { Colors, FontSize, FontWeight, Spacing } from "../../constants/theme";
 import {
     timerElapsedMs,
     type ReadingTimer,
@@ -62,14 +57,12 @@ export function TimerClock({ timer, large = false }: Readonly<Props>) {
 const styles = StyleSheet.create({
     centered: { alignItems: "center", gap: Spacing.xs },
     clock: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXl,
         fontWeight: FontWeight.bold,
         color: Colors.ink,
     },
     largeClock: { fontSize: FontSize.displayLg },
     paused: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkSecondary,
         textTransform: "uppercase",

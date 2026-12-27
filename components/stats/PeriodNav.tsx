@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Colors, FontFamily, Spacing } from "../../constants/theme";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../ui/Text";
+import { Colors, Spacing } from "../../constants/theme";
 
 type Props = {
     title: string;
@@ -65,7 +66,6 @@ const styles = StyleSheet.create({
         gap: Spacing.md,
     },
     title: {
-        fontFamily: FontFamily.mono,
         fontSize: 13,
         color: Colors.ink,
         textTransform: "uppercase",

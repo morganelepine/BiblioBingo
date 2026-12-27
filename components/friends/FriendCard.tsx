@@ -1,9 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../ui/Text";
 import {
     BorderRadius,
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
@@ -55,6 +55,7 @@ export function FriendCard({ profile, onPress, onRemove }: Readonly<Props>) {
 
 const styles = StyleSheet.create({
     card: {
+        backgroundColor: Colors.canvas,
         flexDirection: "row",
         alignItems: "center",
         gap: Spacing.sm,
@@ -72,7 +73,6 @@ const styles = StyleSheet.create({
         justifyContent: "center",
     },
     avatarText: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.body,
         fontWeight: FontWeight.bold,
         color: Colors.ink,

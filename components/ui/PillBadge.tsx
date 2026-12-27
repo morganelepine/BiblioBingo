@@ -1,8 +1,8 @@
-import { StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { StyleSheet, View, type ViewStyle } from "react-native";
+import { Text } from "./Text";
 import {
     BorderRadius,
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
@@ -76,7 +76,6 @@ const styles = StyleSheet.create({
         paddingVertical: 3,
     },
     text: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         fontWeight: FontWeight.bold,
         letterSpacing: 1.2,

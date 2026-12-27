@@ -1,12 +1,7 @@
 import type { ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
-import {
-    BorderRadius,
-    Colors,
-    FontFamily,
-    FontSize,
-    Spacing,
-} from "../../constants/theme";
+import { StyleSheet, View } from "react-native";
+import { Text } from "./Text";
+import { BorderRadius, Colors, FontSize, Spacing } from "../../constants/theme";
 
 type Props = {
     label: string | ReactNode;
@@ -15,7 +10,7 @@ type Props = {
     action?: ReactNode;
 };
 
-/** Grey-bordered block with its title centred on top (stats, book page). */
+/** Bordered block with its title centred on top (stats, book page). */
 export function SectionCard({ label, children, action }: Readonly<Props>) {
     return (
         <View style={styles.card}>
@@ -34,6 +29,7 @@ export function SectionCard({ label, children, action }: Readonly<Props>) {
 
 const styles = StyleSheet.create({
     card: {
+        backgroundColor: Colors.canvas,
         borderWidth: 1,
         borderColor: Colors.hairline,
         borderRadius: BorderRadius.md,
@@ -42,7 +38,6 @@ const styles = StyleSheet.create({
         gap: Spacing.sm,
     },
     title: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXs,
         color: Colors.ink,
         textTransform: "uppercase",

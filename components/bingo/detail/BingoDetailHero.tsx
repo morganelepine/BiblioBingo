@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../../ui/Text";
 import {
     BorderRadius,
     Colors,
     FontFamily,
     FontSize,
-    FontWeight,
     Spacing,
 } from "../../../constants/theme";
 import {
@@ -95,9 +95,8 @@ const styles = StyleSheet.create({
     },
     percent: {
         fontSize: FontSize.displaySm,
-        fontWeight: FontWeight.bold,
+        fontFamily: FontFamily.heading,
         color: Colors.ink,
-        letterSpacing: -1,
         marginBottom: Spacing.xxs,
     },
     progressTrack: {
@@ -114,14 +113,12 @@ const styles = StyleSheet.create({
         borderRadius: BorderRadius.full,
     },
     sub: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkSubtle,
         textTransform: "uppercase",
         letterSpacing: 0.6,
     },
     completed: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.body,
         textTransform: "uppercase",
         letterSpacing: 0.6,

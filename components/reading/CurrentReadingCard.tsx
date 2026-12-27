@@ -1,12 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import {
-    Colors,
-    FontFamily,
-    FontSize,
-    FontWeight,
-    Spacing,
-} from "../../constants/theme";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../ui/Text";
+import { Colors, FontFamily, FontSize, Spacing } from "../../constants/theme";
 import type { UserBook } from "../../types";
 import { ProgressBar } from "../bingo/home/ProgressBar";
 import { CoverThumb } from "../ui/CoverThumb";
@@ -74,12 +69,11 @@ const styles = StyleSheet.create({
     bookText: { flex: 1, gap: Spacing.micro },
     title: {
         fontSize: FontSize.bodySm,
-        fontWeight: FontWeight.semibold,
+        fontFamily: FontFamily.heading,
         color: Colors.ink,
     },
     progress: { gap: Spacing.xxs, marginTop: Spacing.sm },
     pages: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkSecondary,
     },

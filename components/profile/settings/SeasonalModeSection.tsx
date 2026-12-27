@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import {
     getCalendarSeason,
     setSeasonalModeEnabled,
@@ -6,6 +6,7 @@ import {
 } from "../../../lib/season";
 import { PreferenceSwitch } from "../../ui/PreferenceSwitch";
 import { SectionCard } from "../sections/SectionCard";
+import { Text } from "../../ui/Text";
 
 export function SeasonalModeSection() {
     const enabled = useSeason() !== null;

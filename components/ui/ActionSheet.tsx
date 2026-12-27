@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { ComponentProps } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "./Text";
 import { Colors, FontSize, Spacing } from "../../constants/theme";
 import { formStyles } from "./formStyles";
 import { ModalSheet } from "./ModalSheet";

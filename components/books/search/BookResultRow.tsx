@@ -1,7 +1,7 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../../ui/Text";
 import {
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
@@ -57,7 +57,6 @@ const styles = StyleSheet.create({
         color: Colors.ink,
     },
     resultAuthor: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkSubtle,
     },

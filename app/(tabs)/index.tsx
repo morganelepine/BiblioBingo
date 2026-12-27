@@ -2,7 +2,6 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { AddGridButton } from "../../components/bingo/home/AddGridButton";
 import { AddGridModal } from "../../components/bingo/thematic/AddGridModal";
 import { BingoCard } from "../../components/bingo/home/BingoCard";
@@ -12,6 +11,7 @@ import { GuestBingoScreen } from "../../components/bingo/home/GuestBingoScreen";
 import { ReadingCorner } from "../../components/reading/ReadingCorner";
 import { ErrorState } from "../../components/ui/ErrorState";
 import { PageHero } from "../../components/ui/PageHero";
+import { Screen } from "../../components/ui/Screen";
 import {
     assignBlockColorsByOrder,
     Colors,
@@ -92,7 +92,7 @@ function AuthenticatedHomeScreen() {
     }
 
     return (
-        <SafeAreaView style={styles.safe} edges={["top"]}>
+        <Screen edges={["top"]}>
             <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
                 <PageHero
                     color={Colors.blockBlue}
@@ -134,12 +134,11 @@ function AuthenticatedHomeScreen() {
                 visible={showAddGrid}
                 onClose={() => setShowAddGrid(false)}
             />
-        </SafeAreaView>
+        </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    safe: { flex: 1, backgroundColor: Colors.canvas },
     scroll: {
         padding: Spacing.md,
         flexGrow: 1,

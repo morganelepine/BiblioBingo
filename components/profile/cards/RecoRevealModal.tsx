@@ -1,9 +1,9 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { Text } from "../../ui/Text";
 import {
     BorderRadius,
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
@@ -52,14 +52,12 @@ const styles = StyleSheet.create({
         alignItems: "center",
     },
     eyebrow: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodySm,
         color: Colors.textGreen,
         textTransform: "uppercase",
         letterSpacing: 0.5,
     },
     theme: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkMuted,
         textTransform: "uppercase",

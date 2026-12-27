@@ -1,9 +1,9 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { SectionCard } from "../ui/SectionCard";
+import { Text } from "../ui/Text";
 import {
     BorderRadius,
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
@@ -117,7 +117,6 @@ const styles = StyleSheet.create({
         borderTopRightRadius: BorderRadius.xs,
     },
     monthLabel: {
-        fontFamily: FontFamily.mono,
         fontSize: 10,
         color: Colors.inkFaint,
         textTransform: "uppercase",

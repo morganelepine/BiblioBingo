@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, View } from "react-native";
 import { useBingosQuery } from "../../../hooks/bingos/useBingos";
 import { useUserBooksQuery } from "../../../hooks/books/useUserBooks";
 import { useConfirmUseFlashbackCard } from "../../../hooks/profile/useCards";
+import { Text } from "../../ui/Text";
 import { Colors } from "../../../constants/theme";
 import { isFlashbackTarget } from "../../../lib/bingo";
 import { BingoCell, UserBook } from "../../../types";

@@ -1,10 +1,10 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../ui/Text";
 import {
     BorderRadius,
     Colors,
     FontFamily,
     FontSize,
-    FontWeight,
     Spacing,
 } from "../../constants/theme";
 import { GridSize } from "../../types";
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     },
     heading: {
         fontSize: FontSize.headline,
-        fontWeight: FontWeight.bold,
+        fontFamily: FontFamily.heading,
         color: Colors.ink,
         textAlign: "center",
     },
@@ -133,7 +133,6 @@ const styles = StyleSheet.create({
         padding: Spacing.sm,
     },
     optionName: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodySm,
         color: Colors.ink,
         marginBottom: 6,
@@ -141,7 +140,6 @@ const styles = StyleSheet.create({
         textAlign: "center",
     },
     optionSubtitle: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkMuted,
         letterSpacing: 0.4,

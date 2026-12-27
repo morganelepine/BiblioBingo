@@ -3,14 +3,15 @@ import { Image } from "expo-image";
 import { useKeepAwake } from "expo-keep-awake";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Text } from "../ui/Text";
 import {
     BorderRadius,
     Colors,
     CoverSize,
+    FontFamily,
     FontSize,
-    FontWeight,
     Spacing,
 } from "../../constants/theme";
 import { useCurrentReading } from "../../hooks/books/useUserBooks";
@@ -128,7 +129,7 @@ function KeepScreenOn() {
 const styles = StyleSheet.create({
     screen: {
         flex: 1,
-        backgroundColor: Colors.canvas,
+        backgroundColor: Colors.paper,
         paddingHorizontal: Spacing.lg,
         paddingBottom: Spacing.xl,
         justifyContent: "space-between",
@@ -145,7 +146,7 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: FontSize.bodyLg,
-        fontWeight: FontWeight.bold,
+        fontFamily: FontFamily.heading,
         color: Colors.ink,
         textAlign: "center",
     },

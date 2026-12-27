@@ -1,5 +1,5 @@
 import { FlatList } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Screen } from "../../ui/Screen";
 import { FavoriteBook } from "../../../types";
 import { EmptyState } from "../../ui/EmptyState";
 import { bookListStyles } from "../lists/bookListLayout";
@@ -31,7 +31,7 @@ export function FavoritesList({
     );
 
     return (
-        <SafeAreaView style={bookListStyles.safe} edges={["top"]}>
+        <Screen edges={["top"]}>
             <FlatList
                 data={favoriteBooks}
                 keyExtractor={(item, index) => `${item.book_title}-${index}`}
@@ -42,6 +42,6 @@ export function FavoritesList({
                     <EmptyState message="Personne n'a encore renseigné de coup de cœur 💔" />
                 }
             />
-        </SafeAreaView>
+        </Screen>
     );
 }

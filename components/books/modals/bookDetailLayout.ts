@@ -4,7 +4,6 @@ import {
     Colors,
     FontFamily,
     FontSize,
-    FontWeight,
     Spacing,
 } from "../../../constants/theme";
 
@@ -20,7 +19,7 @@ export const bookDetailStyles = StyleSheet.create({
     heroTitle: {
         textAlign: "center",
         fontSize: FontSize.headline,
-        fontWeight: FontWeight.bold,
+        fontFamily: FontFamily.heading,
         color: Colors.ink,
     },
     body: { padding: Spacing.lg, gap: Spacing.md },
@@ -42,7 +41,6 @@ export const bookDetailStyles = StyleSheet.create({
         opacity: 0.6,
     },
     actionButtonText: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.ink,
         textTransform: "uppercase",

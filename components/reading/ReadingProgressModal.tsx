@@ -1,11 +1,7 @@
 import { useEffect, useRef } from "react";
-import {
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
-} from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../ui/Text";
+import { TextInput } from "../ui/TextInput";
 import { Colors, FontSize, Spacing } from "../../constants/theme";
 import { useSetReadingProgress } from "../../hooks/books/useUserBooks";
 import { useReadingProgressFields } from "../../hooks/reading/useReadingProgressFields";

@@ -1,11 +1,11 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { Image } from "expo-image";
 import { Hearts } from "../ui/Hearts";
 import { formatNumericDate } from "../../lib/date";
+import { Text } from "../ui/Text";
 import {
     BorderRadius,
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
@@ -91,6 +91,7 @@ const COVER_H = 86;
 
 const styles = StyleSheet.create({
     card: {
+        backgroundColor: Colors.canvas,
         borderRadius: BorderRadius.md,
         borderWidth: 1,
         borderColor: Colors.hairline,
@@ -123,12 +124,10 @@ const styles = StyleSheet.create({
         letterSpacing: -0.18,
     },
     author: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkSubtle,
     },
     linked: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkFaint,
         paddingTop: Spacing.micro,
@@ -138,7 +137,6 @@ const styles = StyleSheet.create({
         gap: 4,
     },
     date: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkSubtle,
     },

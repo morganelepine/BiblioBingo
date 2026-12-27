@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { Colors, FontFamily, FontSize } from "../../../constants/theme";
+import { Colors, FontSize } from "../../../constants/theme";
 
 export const workTextStyles = StyleSheet.create({
     body: {
@@ -12,7 +12,6 @@ export const workTextStyles = StyleSheet.create({
         color: Colors.inkSecondary,
     },
     caption: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkFaint,
         textTransform: "uppercase",

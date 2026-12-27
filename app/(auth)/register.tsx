@@ -1,14 +1,11 @@
 import { Link, useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import {
-    ActivityIndicator,
-    Text,
-    TextInput,
-    TouchableOpacity,
-} from "react-native";
+import { ActivityIndicator, TouchableOpacity } from "react-native";
 import { AuthScreen } from "../../components/ui/AuthScreen";
 import { PasswordInput } from "../../components/ui/PasswordInput";
 import { formStyles } from "../../components/ui/formStyles";
+import { Text } from "../../components/ui/Text";
+import { TextInput } from "../../components/ui/TextInput";
 import { Colors } from "../../constants/theme";
 import { signUpWithEmail, translateAuthError } from "../../lib/auth";
 
@@ -60,7 +57,7 @@ export default function RegisterScreen() {
             <TextInput
                 style={formStyles.input}
                 placeholder="Email"
-                placeholderTextColor={`${Colors.ink}55`}
+                placeholderTextColor={Colors.inkFaint}
                 value={email}
                 onChangeText={setEmail}
                 keyboardType="email-address"

@@ -1,4 +1,6 @@
-import { Text, TextInput, TouchableOpacity } from "react-native";
+import { TouchableOpacity } from "react-native";
+import { Text } from "../../ui/Text";
+import { TextInput } from "../../ui/TextInput";
 import { Colors } from "../../../constants/theme";
 import { useBookFormFields } from "../../../hooks/books/useBookFormFields";
 import { StarPicker } from "../../bingo/detail/StarPicker";
@@ -40,7 +42,7 @@ export function BookFormFields({
                     <TextInput
                         style={styles.noteInput}
                         placeholder="Ce que je retiendrai de cette lecture"
-                        placeholderTextColor={`${Colors.ink}55`}
+                        placeholderTextColor={Colors.inkFaint}
                         value={form.note}
                         onChangeText={form.setNote}
                         multiline
@@ -109,7 +111,7 @@ function BookFields({
                     <TextInput
                         style={styles.input}
                         placeholder="Ex : La Nuit des temps"
-                        placeholderTextColor={`${Colors.ink}55`}
+                        placeholderTextColor={Colors.inkFaint}
                         value={form.bookTitle}
                         onChangeText={(text) => {
                             form.setBookTitle(text);
@@ -122,7 +124,7 @@ function BookFields({
                     <TextInput
                         style={styles.input}
                         placeholder="Ex : René Barjavel"
-                        placeholderTextColor={`${Colors.ink}55`}
+                        placeholderTextColor={Colors.inkFaint}
                         value={form.bookAuthor}
                         onChangeText={(text) => {
                             form.setBookAuthor(text);

@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { ActivityIndicator, Alert, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Alert, ScrollView, View } from "react-native";
 import {
     useAddThematicBingo,
     useBingosQuery,
     useThematicTemplates,
 } from "../../../hooks/bingos/useBingos";
 import { useAuth } from "../../../hooks/useAuth";
+import { Text } from "../../ui/Text";
 import { Colors } from "../../../constants/theme";
 import { getThematicTemplateStatus } from "../../../lib/bingo";
 import { reportError } from "../../../lib/reportError";

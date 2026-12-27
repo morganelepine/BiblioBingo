@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, TouchableOpacity } from "react-native";
+import { StyleSheet, TouchableOpacity } from "react-native";
+import { Text } from "../ui/Text";
 import { Colors, Spacing } from "../../constants/theme";
 import { useOpenBookPage } from "../../hooks/books/useOpenBookPage";
 import { formStyles } from "../ui/formStyles";

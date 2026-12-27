@@ -1,9 +1,9 @@
 import { Image } from "expo-image";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../../ui/Text";
 import {
     BorderRadius,
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
@@ -86,7 +86,6 @@ const styles = StyleSheet.create({
         marginTop: Spacing.xs,
     },
     hint: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkSecondary,
         marginTop: Spacing.xs,

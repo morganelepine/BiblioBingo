@@ -1,9 +1,9 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../../ui/Text";
 import {
     Colors,
     FontFamily,
     FontSize,
-    FontWeight,
     Spacing,
 } from "../../../constants/theme";
 
@@ -47,12 +47,10 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: FontSize.bodyXl,
-        fontWeight: FontWeight.bold,
+        fontFamily: FontFamily.heading,
     },
     progress: {
-        fontFamily: FontFamily.mono,
+        fontFamily: FontFamily.heading,
         fontSize: FontSize.bodyLg,
-        opacity: 0.7,
-        letterSpacing: 0.6,
     },
 });

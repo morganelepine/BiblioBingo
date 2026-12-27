@@ -1,9 +1,9 @@
 import { ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../../ui/Text";
 import {
     BorderRadius,
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
@@ -52,6 +52,7 @@ export const sectionRowStyle = StyleSheet.create({
 
 const styles = StyleSheet.create({
     section: {
+        backgroundColor: Colors.canvas,
         borderRadius: BorderRadius.md,
         paddingVertical: Spacing.sm,
         paddingHorizontal: Spacing.md,
@@ -65,7 +66,6 @@ const styles = StyleSheet.create({
         justifyContent: "space-between",
     },
     label: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkSecondary,
         textTransform: "uppercase",

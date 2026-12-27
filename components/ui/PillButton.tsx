@@ -4,9 +4,9 @@ import {
     type AccessibilityRole,
     type AccessibilityState,
     StyleSheet,
-    Text,
     TouchableOpacity,
 } from "react-native";
+import { Text } from "./Text";
 import {
     BorderRadius,
     Colors,
@@ -26,7 +26,7 @@ type Props = {
     accessibilityState?: AccessibilityState;
 };
 
-/** Compact pill CTA, filled (black) or outlined. */
+/** Compact pill CTA, filled or outlined. */
 export function PillButton({
     label,
     onPress,

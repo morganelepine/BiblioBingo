@@ -5,11 +5,9 @@ import {
     ActivityIndicator,
     ScrollView,
     StyleSheet,
-    Text,
     TouchableOpacity,
     View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { BingoDetailHero } from "../../components/bingo/detail/BingoDetailHero";
 import { BingoGrid } from "../../components/bingo/detail/BingoGrid";
 import { CellDetailModal } from "../../components/bingo/detail/CellDetailModal";
@@ -17,10 +15,11 @@ import { LogCellModal } from "../../components/bingo/detail/LogCellModal";
 import { MoveBookModal } from "../../components/books/modals/MoveBookModal";
 import { AuthPromptModal } from "../../components/ui/AuthPromptModal";
 import { ErrorBoundary } from "../../components/ui/ErrorBoundary";
+import { Text } from "../../components/ui/Text";
+import { Screen } from "../../components/ui/Screen";
 import {
     assignBlockColorsByOrder,
     Colors,
-    FontFamily,
     FontSize,
     Spacing,
     pickBlockColor,
@@ -208,7 +207,7 @@ export default function BingoDetailScreen() {
     const isCompact = bingo.grid_size <= 12;
 
     return (
-        <SafeAreaView style={styles.safe} edges={["bottom"]}>
+        <Screen edges={["bottom"]}>
             <ErrorBoundary message="Impossible d'afficher cette grille">
                 {isCompact ? (
                     <View style={styles.compact}>
@@ -270,17 +269,15 @@ export default function BingoDetailScreen() {
                 onClose={() => setShowAuthPrompt(false)}
                 message="Connecte-toi pour cocher cette case et suivre ta progression."
             />
-        </SafeAreaView>
+        </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    safe: { flex: 1, backgroundColor: Colors.canvas },
     scroll: { paddingBottom: Spacing.md },
     compact: { flex: 1, paddingBottom: Spacing.md },
     center: { flex: 1, alignItems: "center", justifyContent: "center" },
     errorText: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodySm,
         color: Colors.semanticError,
         textAlign: "center",

@@ -1,12 +1,12 @@
 import { useState } from "react";
 import {
     StyleSheet,
-    Text,
     TouchableOpacity,
     View,
     ActivityIndicator,
 } from "react-native";
-import { Colors, FontFamily, Spacing } from "../../../constants/theme";
+import { Text } from "../../ui/Text";
+import { Colors, Spacing } from "../../../constants/theme";
 import { useAllBadgesQuery } from "../../../hooks/profile/useBadges";
 import { Badge, UserBadge } from "../../../types";
 import { BadgeDetailModal } from "./BadgeDetailModal";
@@ -80,7 +80,6 @@ const styles = StyleSheet.create({
         opacity: 0.2,
     },
     badgeLabel: {
-        fontFamily: FontFamily.mono,
         fontSize: 10,
         color: Colors.ink,
         textAlign: "center",

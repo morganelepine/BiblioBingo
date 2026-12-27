@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, View } from "react-native";
-import { Colors, FontSize, FontWeight, Spacing } from "../../constants/theme";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../ui/Text";
+import { Colors, FontFamily, FontSize, Spacing } from "../../constants/theme";
 import { NotificationOnboardingCta } from "./NotificationOnboardingCta";
 import { OnboardingSlideContent } from "./onboardingSlides";
 
@@ -43,7 +44,7 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: FontSize.headline,
-        fontWeight: FontWeight.bold,
+        fontFamily: FontFamily.heading,
         color: Colors.ink,
         textAlign: "center",
     },

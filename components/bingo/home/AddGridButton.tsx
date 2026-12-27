@@ -1,9 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, TouchableOpacity } from "react-native";
+import { StyleSheet, TouchableOpacity } from "react-native";
+import { Text } from "../../ui/Text";
 import {
     BorderRadius,
     Colors,
-    FontFamily,
     FontSize,
     Spacing,
 } from "../../../constants/theme";
@@ -29,6 +29,7 @@ export function AddGridButton({ onPress }: Readonly<Props>) {
 
 const styles = StyleSheet.create({
     addButton: {
+        backgroundColor: Colors.canvas,
         display: "flex",
         flexDirection: "row",
         gap: Spacing.xs,
@@ -43,7 +44,6 @@ const styles = StyleSheet.create({
     },
     addButtonText: {
         fontSize: FontSize.button,
-        fontFamily: FontFamily.mono,
         color: Colors.inkMuted,
         letterSpacing: 0.5,
         textTransform: "uppercase",

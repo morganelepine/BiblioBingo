@@ -1,10 +1,10 @@
 import {
     ActivityIndicator,
     StyleSheet,
-    Text,
     TouchableOpacity,
     View,
 } from "react-native";
+import { Text } from "../../ui/Text";
 import {
     BorderRadius,
     Colors,

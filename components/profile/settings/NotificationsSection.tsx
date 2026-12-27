@@ -1,9 +1,10 @@
-import { Platform, View, Text } from "react-native";
+import { Platform, View } from "react-native";
 import { useEnableNotifications } from "../../../hooks/profile/useEnableNotifications";
 import { useUpdateNotificationsEnabled } from "../../../hooks/profile/useProfile";
 import { PreferenceSwitch } from "../../ui/PreferenceSwitch";
 import { SectionCard } from "../sections/SectionCard";
 import { preferenceRowStyles } from "./preferenceRowStyles";
+import { Text } from "../../ui/Text";
 
 interface Props {
     enabled?: boolean;

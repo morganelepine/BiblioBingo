@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FlatList } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Screen } from "../../ui/Screen";
 import { useBingosQuery } from "../../../hooks/bingos/useBingos";
 import { useOpenBookPage } from "../../../hooks/books/useOpenBookPage";
 import { useAuth } from "../../../hooks/useAuth";
@@ -100,7 +100,7 @@ export function UserBooksList({
     );
 
     return (
-        <SafeAreaView style={bookListStyles.safe} edges={["top"]}>
+        <Screen edges={["top"]}>
             <FlatList
                 data={current}
                 keyExtractor={(item) => item.id}
@@ -138,6 +138,6 @@ export function UserBooksList({
                 onClose={() => setShowAuthPrompt(false)}
                 message={AUTH_PROMPT_MESSAGE[mineSubTab]}
             />
-        </SafeAreaView>
+        </Screen>
     );
 }

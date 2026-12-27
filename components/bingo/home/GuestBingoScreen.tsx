@@ -1,13 +1,13 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { AddGridButton } from "./AddGridButton";
 import { GlobalBingoCard } from "./GlobalBingoCard";
 import { AddGridModal } from "../thematic/AddGridModal";
 import { ErrorState } from "../../ui/ErrorState";
 import { LoadingIndicator } from "../../ui/LoadingIndicator";
 import { PageHero } from "../../ui/PageHero";
+import { Screen } from "../../ui/Screen";
 import { Colors, Spacing } from "../../../constants/theme";
 import { useGuestBingoTemplate } from "../../../hooks/bingos/useGuestBingo";
 
@@ -46,7 +46,7 @@ export function GuestBingoScreen() {
     }
 
     return (
-        <SafeAreaView style={styles.safe} edges={["top"]}>
+        <Screen edges={["top"]}>
             <View style={styles.view}>
                 <PageHero
                     color={Colors.blockBlue}
@@ -67,12 +67,11 @@ export function GuestBingoScreen() {
                 visible={showAddGrid}
                 onClose={() => setShowAddGrid(false)}
             />
-        </SafeAreaView>
+        </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    safe: { flex: 1, backgroundColor: Colors.canvas },
     view: {
         padding: Spacing.md,
         flexGrow: 1,

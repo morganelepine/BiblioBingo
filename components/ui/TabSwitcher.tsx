@@ -1,19 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { ComponentProps } from "react";
-import {
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-    ViewStyle,
-} from "react-native";
-import {
-    BorderRadius,
-    Colors,
-    FontFamily,
-    FontSize,
-    Spacing,
-} from "../../constants/theme";
+import { StyleSheet, TouchableOpacity, View, ViewStyle } from "react-native";
+import { Text } from "./Text";
+import { BorderRadius, Colors, FontSize, Spacing } from "../../constants/theme";
 
 export type TabItem<T extends string> = {
     key: T;
@@ -88,7 +77,7 @@ const styles = StyleSheet.create({
         paddingVertical: Spacing.xs,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: `${Colors.ink}0D`,
+        backgroundColor: Colors.hairlineSoft,
     },
     tabButtonActive: {
         backgroundColor: Colors.ink,
@@ -98,7 +87,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.md,
     },
     tabButtonText: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.ink,
         textTransform: "uppercase",

@@ -1,8 +1,9 @@
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Hearts } from "../../ui/Hearts";
 import { ModalSheet } from "../../ui/ModalSheet";
 import { DetailRow } from "../../ui/DetailRow";
+import { Text } from "../../ui/Text";
 import { Colors } from "../../../constants/theme";
 import { formatLongDate } from "../../../lib/date";
 import { BookEntry } from "../../../types";

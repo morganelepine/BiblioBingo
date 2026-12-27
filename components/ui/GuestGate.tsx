@@ -1,7 +1,8 @@
 import { Image } from "expo-image";
-import { StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { Colors, FontFamily, FontSize, Spacing } from "../../constants/theme";
+import { StyleSheet, View } from "react-native";
+import { Text } from "./Text";
+import { Screen } from "./Screen";
+import { Colors, FontSize, Spacing } from "../../constants/theme";
 import { AuthCTAButtons } from "./AuthCTAButtons";
 import { PageHero } from "./PageHero";
 
@@ -19,7 +20,7 @@ export function GuestGate({
     message,
 }: Readonly<Props>) {
     return (
-        <SafeAreaView style={styles.safe} edges={["top"]}>
+        <Screen edges={["top"]}>
             <View style={styles.container}>
                 <PageHero color={color} eyebrow={eyebrow} title={title} />
 
@@ -35,12 +36,11 @@ export function GuestGate({
                     <AuthCTAButtons />
                 </View>
             </View>
-        </SafeAreaView>
+        </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    safe: { flex: 1, backgroundColor: Colors.canvas },
     container: { flex: 1, padding: Spacing.md },
     body: {
         flex: 1,
@@ -53,7 +53,6 @@ const styles = StyleSheet.create({
         height: 100,
     },
     message: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXs,
         color: Colors.inkFaint,
         textAlign: "center",

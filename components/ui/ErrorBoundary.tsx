@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/react-native";
 import { Component, type ErrorInfo, type ReactNode } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "./Text";
 import {
     BorderRadius,
     Colors,
@@ -71,16 +72,15 @@ const styles = StyleSheet.create({
         justifyContent: "center",
         padding: Spacing.xl,
         gap: Spacing.sm,
-        backgroundColor: Colors.canvas,
+        backgroundColor: Colors.paper,
     },
     title: {
         fontSize: FontSize.bodyLg,
-        fontWeight: FontWeight.bold,
+        fontFamily: FontFamily.heading,
         color: Colors.ink,
         textAlign: "center",
     },
     message: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodySm,
         color: Colors.inkSubtle,
         textAlign: "center",

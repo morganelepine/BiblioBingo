@@ -1,7 +1,8 @@
 import DateTimePicker, {
     DateTimePickerEvent,
 } from "@react-native-community/datetimepicker";
-import { Platform, Text, TouchableOpacity } from "react-native";
+import { Platform, TouchableOpacity } from "react-native";
+import { Text } from "../../ui/Text";
 import { Colors } from "../../../constants/theme";
 import { formatLongDate } from "../../../lib/date";
 import { bookFormStyles as styles } from "./bookFormLayout";

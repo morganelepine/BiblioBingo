@@ -1,8 +1,8 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../ui/Text";
 import {
     BorderRadius,
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
@@ -69,14 +69,12 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.sm,
     },
     buttonText: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.onPrimary,
         textTransform: "uppercase",
         letterSpacing: 0.4,
     },
     statusText: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkFaint,
         textTransform: "uppercase",

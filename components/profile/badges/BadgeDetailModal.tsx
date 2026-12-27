@@ -1,10 +1,10 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../../ui/Text";
 import {
     BorderRadius,
     Colors,
     FontFamily,
     FontSize,
-    FontWeight,
     Spacing,
 } from "../../../constants/theme";
 import { Badge } from "../../../types";
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     title: {
         textAlign: "center",
         fontSize: FontSize.body,
-        fontWeight: FontWeight.bold,
+        fontFamily: FontFamily.heading,
         color: Colors.ink,
     },
     description: {
@@ -70,7 +70,6 @@ const styles = StyleSheet.create({
         color: Colors.inkSecondary,
     },
     date: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkFaint,
         marginTop: Spacing.xs,

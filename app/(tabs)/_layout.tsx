@@ -6,6 +6,7 @@ import {
     BorderRadius,
     Colors,
     FontFamily,
+    FontSize,
     Spacing,
 } from "../../constants/theme";
 import { useFriendshipsQuery } from "../../hooks/friends/useFriends";
@@ -23,7 +24,7 @@ function BingosIcon({ focused }: Readonly<{ focused: boolean }>) {
             <Feather
                 name="grid"
                 size={ICON_SIZE}
-                color={focused ? Colors.ink : `${Colors.ink}44`}
+                color={focused ? Colors.ink : Colors.inkFaint}
             />
         </View>
     );
@@ -40,7 +41,7 @@ function BooksIcon({ focused }: Readonly<{ focused: boolean }>) {
             <Feather
                 name="bookmark"
                 size={ICON_SIZE}
-                color={focused ? Colors.ink : `${Colors.ink}44`}
+                color={focused ? Colors.ink : Colors.inkFaint}
             />
         </View>
     );
@@ -57,7 +58,7 @@ function FriendsIcon({ focused }: Readonly<{ focused: boolean }>) {
             <Feather
                 name="heart"
                 size={ICON_SIZE}
-                color={focused ? Colors.ink : `${Colors.ink}44`}
+                color={focused ? Colors.ink : Colors.inkFaint}
             />
         </View>
     );
@@ -74,7 +75,7 @@ function StatsIcon({ focused }: Readonly<{ focused: boolean }>) {
             <Feather
                 name="activity"
                 size={ICON_SIZE}
-                color={focused ? Colors.ink : `${Colors.ink}44`}
+                color={focused ? Colors.ink : Colors.inkFaint}
             />
         </View>
     );
@@ -91,7 +92,7 @@ function ProfileIcon({ focused }: Readonly<{ focused: boolean }>) {
             <Feather
                 name="user"
                 size={ICON_SIZE}
-                color={focused ? Colors.ink : `${Colors.ink}44`}
+                color={focused ? Colors.ink : Colors.inkFaint}
             />
         </View>
     );
@@ -109,21 +110,20 @@ export default function TabLayout() {
         <Tabs
             screenOptions={{
                 tabBarActiveTintColor: Colors.ink,
-                tabBarInactiveTintColor: `${Colors.ink}44`,
+                tabBarInactiveTintColor: Colors.inkFaint,
                 tabBarStyle: {
                     backgroundColor: Colors.canvas,
                     borderTopWidth: 1,
                     borderTopColor: Colors.hairline,
                     paddingTop: Spacing.xs,
-                    height: 60 + insets.bottom,
+                    height: 68 + insets.bottom,
                 },
                 tabBarLabelStyle: {
-                    fontFamily: FontFamily.mono,
-                    fontSize: 10,
-                    textTransform: "uppercase",
-                    letterSpacing: 0.4,
+                    fontFamily: FontFamily.bodyBold,
+                    fontSize: FontSize.caption,
                 },
                 headerShown: false,
+                sceneStyle: { backgroundColor: Colors.paper },
             }}
         >
             <Tabs.Screen

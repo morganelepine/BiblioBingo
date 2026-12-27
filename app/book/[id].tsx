@@ -7,7 +7,8 @@ import { WorkShelf } from "../../components/books/work/WorkShelf";
 import { WorkSummary } from "../../components/books/work/WorkSummary";
 import { ErrorState } from "../../components/ui/ErrorState";
 import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
-import { Colors, Spacing } from "../../constants/theme";
+import { Screen } from "../../components/ui/Screen";
+import { Spacing } from "../../constants/theme";
 import { useBookPage } from "../../hooks/books/useBookCatalogue";
 
 export default function BookScreen() {
@@ -39,32 +40,33 @@ export default function BookScreen() {
     );
 
     return (
-        <ScrollView
-            style={styles.screen}
-            contentContainerStyle={styles.content}
-            keyboardShouldPersistTaps="handled"
-        >
-            <WorkHero
-                title={page.title}
-                authors={page.authors.map((author) => author.name)}
-                coverUrl={edition?.cover_url ?? null}
-                status={heroStatus(isReading, hasRead)}
-            />
-            <WorkSummary description={page.description} />
-            <MyFootprint
-                book_id={page.book_id}
-                my_cells={page.my_cells}
-                my_user_books={page.my_user_books}
-                my_reading_time={page.my_reading_time}
-            />
-            <CommunityEcho community={page.community} />
-            <WorkShelf
-                editions={page.editions}
-                genres={page.genres}
-                canPickEdition={readings.length > 0}
-                edition={edition}
-            />
-        </ScrollView>
+        <Screen edges={[]}>
+            <ScrollView
+                contentContainerStyle={styles.content}
+                keyboardShouldPersistTaps="handled"
+            >
+                <WorkHero
+                    title={page.title}
+                    authors={page.authors.map((author) => author.name)}
+                    coverUrl={edition?.cover_url ?? null}
+                    status={heroStatus(isReading, hasRead)}
+                />
+                <WorkSummary description={page.description} />
+                <MyFootprint
+                    book_id={page.book_id}
+                    my_cells={page.my_cells}
+                    my_user_books={page.my_user_books}
+                    my_reading_time={page.my_reading_time}
+                />
+                <CommunityEcho community={page.community} />
+                <WorkShelf
+                    editions={page.editions}
+                    genres={page.genres}
+                    canPickEdition={readings.length > 0}
+                    edition={edition}
+                />
+            </ScrollView>
+        </Screen>
     );
 }
 
@@ -74,7 +76,6 @@ function heroStatus(isReading: boolean, hasRead: boolean) {
 }
 
 const styles = StyleSheet.create({
-    screen: { flex: 1, backgroundColor: Colors.canvas },
     content: {
         padding: Spacing.md,
         paddingBottom: Spacing.xxl,

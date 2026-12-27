@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
-import { Text, TouchableOpacity, StyleSheet } from "react-native";
+import { TouchableOpacity, StyleSheet } from "react-native";
 import { formStyles } from "./formStyles";
+import { Text } from "./Text";
 import { Spacing } from "../../constants/theme";
 
 export function AuthCTAButtons({

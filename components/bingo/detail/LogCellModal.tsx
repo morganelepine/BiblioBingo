@@ -4,11 +4,11 @@ import {
     Alert,
     ScrollView,
     StyleSheet,
-    Text,
     TouchableOpacity,
     View,
 } from "react-native";
 import { ModalSheet } from "../../ui/ModalSheet";
+import { Text } from "../../ui/Text";
 import {
     BorderRadius,
     Colors,

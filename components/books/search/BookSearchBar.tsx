@@ -3,12 +3,12 @@ import {
     ActivityIndicator,
     Image,
     StyleSheet,
-    Text,
     TouchableOpacity,
     View,
 } from "react-native";
 import { AntDesign } from "@expo/vector-icons";
 import { useDebouncedValue } from "../../../hooks/useDebouncedValue";
+import { Text } from "../../ui/Text";
 import { Colors, FontSize, Spacing } from "../../../constants/theme";
 import {
     MIN_BOOK_QUERY_LENGTH,

@@ -3,7 +3,6 @@ import {
     Colors,
     FontFamily,
     FontSize,
-    FontWeight,
     Spacing,
 } from "../../../constants/theme";
 
@@ -16,12 +15,11 @@ export const templateListStyles = StyleSheet.create({
     },
     heading: {
         fontSize: FontSize.headline,
-        fontWeight: FontWeight.bold,
+        fontFamily: FontFamily.heading,
         color: Colors.ink,
         textAlign: "center",
     },
     subheading: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXs,
         color: Colors.inkFaint,
         letterSpacing: 0.4,

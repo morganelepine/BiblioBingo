@@ -1,12 +1,7 @@
 import { ReactNode, Ref } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import {
-    StyleSheet,
-    TextInput,
-    TouchableOpacity,
-    View,
-    ViewStyle,
-} from "react-native";
+import { StyleSheet, TouchableOpacity, View, ViewStyle } from "react-native";
+import { TextInput } from "./TextInput";
 import { BorderRadius, Colors, FontSize, Spacing } from "../../constants/theme";
 
 type SearchBarProps = {
@@ -44,7 +39,7 @@ export function SearchBar({
                 ref={inputRef}
                 style={styles.input}
                 placeholder={placeholder}
-                placeholderTextColor={`${Colors.ink}55`}
+                placeholderTextColor={Colors.inkFaint}
                 value={value}
                 onChangeText={onChangeText}
                 returnKeyType="search"

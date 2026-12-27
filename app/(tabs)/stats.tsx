@@ -1,10 +1,10 @@
 import { ScrollView, StyleSheet } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { YearStats } from "../../components/stats/YearStats";
 import { ErrorState } from "../../components/ui/ErrorState";
 import { GuestGate } from "../../components/ui/GuestGate";
 import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
 import { PageHero } from "../../components/ui/PageHero";
+import { Screen } from "../../components/ui/Screen";
 import { Colors, Spacing } from "../../constants/theme";
 import { useAuth } from "../../hooks/useAuth";
 import { useBingosQuery } from "../../hooks/bingos/useBingos";
@@ -65,7 +65,7 @@ function StatsScreenContent() {
     }
 
     return (
-        <SafeAreaView style={styles.safe} edges={["top"]}>
+        <Screen edges={["top"]}>
             <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
                 <PageHero
                     color={Colors.blockOrange}
@@ -83,11 +83,10 @@ function StatsScreenContent() {
                     }
                 />
             </ScrollView>
-        </SafeAreaView>
+        </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    safe: { flex: 1, backgroundColor: Colors.canvas },
     container: { padding: Spacing.md },
 });

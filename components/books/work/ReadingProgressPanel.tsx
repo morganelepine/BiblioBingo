@@ -1,7 +1,7 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../../ui/Text";
 import {
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
@@ -60,7 +60,6 @@ const styles = StyleSheet.create({
     progress: { flexDirection: "row", alignItems: "center", gap: Spacing.sm },
     bar: { flex: 1 },
     percent: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodySm,
         fontWeight: FontWeight.bold,
         color: Colors.ink,

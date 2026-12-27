@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, Text, View } from "react-native";
+import { Alert, View } from "react-native";
 import { useRouter } from "expo-router";
 import { GRID_LEVELS, SizePickerModal } from "../../bingo/SizePickerModal";
 import { useUpgradeMainBingo } from "../../../hooks/bingos/useBingos";
@@ -8,6 +8,7 @@ import { AppAlert } from "../../../lib/appAlert";
 import { Bingo, GridSize } from "../../../types";
 import { SectionCard, sectionRowStyle } from "../sections/SectionCard";
 import { TextActionLink } from "../../ui/TextActionLink";
+import { Text } from "../../ui/Text";
 
 type Props = {
     mainBingo?: Bingo;

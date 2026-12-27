@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { ReactNode } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../../ui/Text";
 import { Colors, Spacing } from "../../../constants/theme";
 import { StatTile } from "../../ui/StatTile";
 import { workTextStyles } from "./workTextStyles";

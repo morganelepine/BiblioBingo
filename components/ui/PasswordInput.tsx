@@ -2,11 +2,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { forwardRef, useState } from "react";
 import {
     StyleSheet,
-    TextInput,
     TextInputProps,
     TouchableOpacity,
     View,
 } from "react-native";
+import { TextInput } from "./TextInput";
 import { Colors, Spacing } from "../../constants/theme";
 import { formStyles } from "./formStyles";
 
@@ -44,7 +44,7 @@ export const PasswordInput = forwardRef<TextInput, Readonly<Props>>(
                     value={value}
                     onChangeText={onChangeText}
                     placeholder={placeholder}
-                    placeholderTextColor={`${Colors.ink}55`}
+                    placeholderTextColor={Colors.inkFaint}
                     secureTextEntry={!show}
                     accessibilityLabel={accessibilityLabel}
                     autoComplete={autoComplete}

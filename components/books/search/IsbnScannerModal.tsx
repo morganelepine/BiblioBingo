@@ -1,15 +1,15 @@
 import { useRef } from "react";
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal, StyleSheet, TouchableOpacity, View } from "react-native";
 import {
     CameraView,
     useCameraPermissions,
     BarcodeScanningResult,
 } from "expo-camera";
 import { Ionicons } from "@expo/vector-icons";
+import { Text } from "../../ui/Text";
 import {
     BorderRadius,
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
@@ -123,7 +123,6 @@ const styles = StyleSheet.create({
         borderRadius: BorderRadius.md,
     },
     instructions: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXs,
         color: Colors.canvas,
         textTransform: "uppercase",

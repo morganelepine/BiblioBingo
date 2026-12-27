@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, ScrollView, StyleSheet } from "react-native";
 import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { AppVersionLabel } from "../../components/profile/settings/AppVersionLabel";
 import { BookCoverDisplaySection } from "../../components/profile/settings/BookCoverDisplaySection";
 import { SeasonalModeSection } from "../../components/profile/settings/SeasonalModeSection";
@@ -20,6 +19,7 @@ import { ErrorState } from "../../components/ui/ErrorState";
 import { GuestGate } from "../../components/ui/GuestGate";
 import { PageHero } from "../../components/ui/PageHero";
 import { TabSwitcher } from "../../components/ui/TabSwitcher";
+import { Screen } from "../../components/ui/Screen";
 import { Colors, Spacing } from "../../constants/theme";
 import { useAuth } from "../../hooks/useAuth";
 import { useBadgesQuery } from "../../hooks/profile/useBadges";
@@ -74,17 +74,17 @@ function ProfileScreenContent() {
 
     if (isProfileError) {
         return (
-            <SafeAreaView style={styles.safe} edges={["top"]}>
+            <Screen edges={["top"]}>
                 <ErrorState
                     message="Oops... Une erreur est survenue lors du chargement de ton profil"
                     onRetry={() => refetchProfile()}
                 />
-            </SafeAreaView>
+            </Screen>
         );
     }
 
     return (
-        <SafeAreaView style={styles.safe} edges={["top"]}>
+        <Screen edges={["top"]}>
             <KeyboardAvoidingView style={styles.flex} behavior="padding">
                 <ScrollView
                     contentContainerStyle={styles.container}
@@ -166,12 +166,11 @@ function ProfileScreenContent() {
                     )}
                 </ScrollView>
             </KeyboardAvoidingView>
-        </SafeAreaView>
+        </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    safe: { flex: 1, backgroundColor: Colors.canvas },
     flex: { flex: 1 },
     center: { flex: 1, alignItems: "center", justifyContent: "center" },
     container: {

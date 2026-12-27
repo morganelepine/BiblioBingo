@@ -1,12 +1,12 @@
 import { Image } from "expo-image";
 import { type ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "./Text";
 import {
     BorderRadius,
     Colors,
     FontFamily,
     FontSize,
-    FontWeight,
     Spacing,
 } from "../../constants/theme";
 import { useSeason } from "../../lib/season";
@@ -57,7 +57,6 @@ const styles = StyleSheet.create({
         marginBottom: Spacing.md,
     },
     eyebrow: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkSubtle,
         textTransform: "uppercase",
@@ -66,11 +65,10 @@ const styles = StyleSheet.create({
         paddingLeft: Spacing.xxs,
     },
     title: {
-        fontSize: FontSize.displayMd,
-        fontWeight: FontWeight.bold,
+        fontSize: FontSize.displaySm,
+        fontFamily: FontFamily.heading,
         color: Colors.ink,
-        letterSpacing: -2,
-        lineHeight: 54,
+        lineHeight: 44,
     },
     logo: {
         position: "absolute",

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FlatList } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Screen } from "../../ui/Screen";
 import { LogCellModal } from "../../bingo/detail/LogCellModal";
 import { Bingo, BingoCell, BookEntry } from "../../../types";
 import { EmptyState } from "../../ui/EmptyState";
@@ -97,7 +97,7 @@ export function MyGridBooksList({
     }
 
     return (
-        <SafeAreaView style={bookListStyles.safe} edges={["top"]}>
+        <Screen edges={["top"]}>
             <FlatList
                 data={filteredBooks}
                 keyExtractor={(item) => item.user_bingo_cell_id}
@@ -135,6 +135,6 @@ export function MyGridBooksList({
                 bingo={editingBingo}
                 onClose={() => setEditingCell(null)}
             />
-        </SafeAreaView>
+        </Screen>
     );
 }

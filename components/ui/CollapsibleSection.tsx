@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { ReactNode, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Colors, FontFamily, FontSize, Spacing } from "../../constants/theme";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "./Text";
+import { Colors, FontSize, Spacing } from "../../constants/theme";
 
 type Props = {
     /** e.g. "les grilles expirées" or "les livres lus en 2025"
@@ -62,7 +63,6 @@ const styles = StyleSheet.create({
         paddingVertical: Spacing.xs,
     },
     toggleText: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkFaint,
         letterSpacing: 0.4,

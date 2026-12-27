@@ -1,5 +1,6 @@
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { Text } from "./Text";
 import {
     BorderRadius,
     Colors,
@@ -93,7 +94,7 @@ const styles = StyleSheet.create({
     title: {
         textAlign: "center",
         fontSize: FontSize.headline,
-        fontWeight: FontWeight.bold,
+        fontFamily: FontFamily.heading,
         color: Colors.ink,
     },
     subtitle: {
@@ -101,7 +102,6 @@ const styles = StyleSheet.create({
         fontSize: FontSize.bodyXs,
         color: Colors.inkSecondary,
         lineHeight: 24,
-        fontFamily: FontFamily.mono,
         textTransform: "uppercase",
         letterSpacing: 0.4,
     },

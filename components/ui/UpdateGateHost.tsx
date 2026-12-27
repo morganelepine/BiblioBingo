@@ -5,11 +5,11 @@ import {
     Modal,
     Platform,
     StyleSheet,
-    Text,
     TouchableOpacity,
     View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Text } from "./Text";
 import {
     BorderRadius,
     Colors,
@@ -96,7 +96,7 @@ export function UpdateGateHost() {
 const styles = StyleSheet.create({
     screen: {
         flex: 1,
-        backgroundColor: Colors.canvas,
+        backgroundColor: Colors.paper,
         alignItems: "center",
         justifyContent: "center",
         gap: Spacing.lg,
@@ -108,13 +108,12 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: FontSize.body,
-        fontWeight: FontWeight.bold,
+        fontFamily: FontFamily.heading,
         color: Colors.ink,
         textAlign: "center",
     },
     message: {
         fontSize: FontSize.bodyXs,
-        fontFamily: FontFamily.mono,
         color: Colors.inkSubtle,
         textAlign: "center",
         textTransform: "uppercase",

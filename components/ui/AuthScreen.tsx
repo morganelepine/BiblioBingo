@@ -5,16 +5,11 @@ import {
     Platform,
     ScrollView,
     StyleSheet,
-    Text,
     View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import {
-    Colors,
-    FontSize,
-    FontWeight,
-    Spacing,
-} from "../../constants/theme";
+import { Text } from "./Text";
+import { Screen } from "./Screen";
+import { Colors, FontFamily, FontSize, Spacing } from "../../constants/theme";
 import { formStyles } from "./formStyles";
 
 type Props = {
@@ -33,7 +28,7 @@ export function AuthScreen({
     children,
 }: Readonly<Props>) {
     return (
-        <SafeAreaView style={styles.flex} edges={["top"]}>
+        <Screen edges={["top"]}>
             <KeyboardAvoidingView
                 style={styles.flex}
                 behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -74,12 +69,12 @@ export function AuthScreen({
                     </View>
                 </ScrollView>
             </KeyboardAvoidingView>
-        </SafeAreaView>
+        </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    flex: { flex: 1, backgroundColor: Colors.canvas },
+    flex: { flex: 1 },
     scroll: { flexGrow: 1 },
     hero: {
         paddingHorizontal: Spacing.xl,
@@ -92,11 +87,10 @@ const styles = StyleSheet.create({
         marginBottom: Spacing.sm,
     },
     title: {
-        fontSize: FontSize.displayLg,
-        fontWeight: FontWeight.bold,
+        fontSize: FontSize.displayMd,
+        fontFamily: FontFamily.heading,
         color: Colors.ink,
-        letterSpacing: -3.2,
-        lineHeight: 68,
+        lineHeight: 54,
     },
     form: {
         flex: 1,

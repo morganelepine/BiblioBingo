@@ -1,10 +1,6 @@
 import { useState } from "react";
-import {
-    ActivityIndicator,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-} from "react-native";
+import { ActivityIndicator, StyleSheet, TouchableOpacity } from "react-native";
+import { Text } from "../../ui/Text";
 import {
     BorderRadius,
     Colors,

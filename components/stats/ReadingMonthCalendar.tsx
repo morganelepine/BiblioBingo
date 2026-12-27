@@ -1,10 +1,10 @@
 import { Image } from "expo-image";
 import { useMemo, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../ui/Text";
 import {
     BorderRadius,
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
@@ -232,7 +232,6 @@ const styles = StyleSheet.create({
     weekday: {
         aspectRatio: undefined,
         textAlign: "center",
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXxs,
         color: Colors.inkFaint,
         paddingBottom: Spacing.xxs,

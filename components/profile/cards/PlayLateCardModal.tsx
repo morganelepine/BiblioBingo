@@ -1,6 +1,7 @@
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, View } from "react-native";
 import { useBingosQuery } from "../../../hooks/bingos/useBingos";
 import { useConfirmUseLateCard } from "../../../hooks/profile/useCards";
+import { Text } from "../../ui/Text";
 import { Colors } from "../../../constants/theme";
 import { isBingoExpired } from "../../../lib/date";
 import { Bingo } from "../../../types";

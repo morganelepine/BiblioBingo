@@ -1,11 +1,11 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { Text } from "../../ui/Text";
 import {
     BorderRadius,
     Colors,
     FontFamily,
     FontSize,
-    FontWeight,
     Spacing,
     pickBlockColor,
 } from "../../../constants/theme";
@@ -120,7 +120,6 @@ const styles = StyleSheet.create({
         gap: Spacing.xxs,
     },
     eyebrow: {
-        fontFamily: FontFamily.mono,
         fontSize: 10,
         letterSpacing: 1,
         textTransform: "uppercase",
@@ -143,13 +142,12 @@ const styles = StyleSheet.create({
     },
     cardTitle: {
         fontSize: FontSize.bodySm,
-        fontWeight: FontWeight.bold,
+        fontFamily: FontFamily.heading,
     },
     cardTitleDimmed: {
         opacity: 0.45,
     },
     cardSub: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.ink,
         letterSpacing: 0.3,

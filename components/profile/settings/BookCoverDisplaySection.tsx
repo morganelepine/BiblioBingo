@@ -1,8 +1,9 @@
-import { View, Text } from "react-native";
+import { View } from "react-native";
 import { useUpdateShowBookCovers } from "../../../hooks/profile/useProfile";
 import { PreferenceSwitch } from "../../ui/PreferenceSwitch";
 import { SectionCard } from "../sections/SectionCard";
 import { preferenceRowStyles } from "./preferenceRowStyles";
+import { Text } from "../../ui/Text";
 
 interface Props {
     enabled?: boolean;

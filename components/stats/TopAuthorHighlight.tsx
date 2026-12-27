@@ -1,8 +1,8 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../ui/Text";
 import {
     BorderRadius,
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
@@ -37,7 +37,6 @@ const styles = StyleSheet.create({
         alignItems: "center",
     },
     eyebrow: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkSecondary,
         textTransform: "uppercase",
@@ -51,7 +50,6 @@ const styles = StyleSheet.create({
         textAlign: "center",
     },
     count: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkSecondary,
         marginTop: Spacing.xxs,

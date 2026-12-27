@@ -1,10 +1,6 @@
-import { StyleSheet, Text } from "react-native";
-import {
-    Colors,
-    FontFamily,
-    FontSize,
-    FontWeight,
-} from "../../../constants/theme";
+import { StyleSheet } from "react-native";
+import { Text } from "../../ui/Text";
+import { Colors, FontSize } from "../../../constants/theme";
 
 type Props = {
     completed: number;
@@ -38,7 +34,6 @@ export function CardCaption({
 
 const styles = StyleSheet.create({
     caption: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         textTransform: "uppercase",
         letterSpacing: 0.5,

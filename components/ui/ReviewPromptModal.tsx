@@ -1,18 +1,13 @@
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";
-import {
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
-} from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ModalSheet } from "./ModalSheet";
+import { Text } from "./Text";
+import { TextInput } from "./TextInput";
 import {
     BorderRadius,
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
@@ -134,7 +129,7 @@ export function ReviewPromptModal({ visible, onClose }: Readonly<Props>) {
                         <TextInput
                             style={[formStyles.input, styles.feedbackInput]}
                             placeholder="Dis-nous en plus..."
-                            placeholderTextColor={`${Colors.ink}55`}
+                            placeholderTextColor={Colors.inkFaint}
                             value={feedback}
                             onChangeText={setFeedback}
                             multiline
@@ -178,7 +173,6 @@ const styles = StyleSheet.create({
     title: {
         textAlign: "center",
         fontSize: FontSize.bodySm,
-        fontFamily: FontFamily.mono,
         fontWeight: FontWeight.bold,
         textTransform: "uppercase",
         color: Colors.ink,

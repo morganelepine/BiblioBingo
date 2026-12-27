@@ -1,12 +1,12 @@
 import { Image } from "expo-image";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../../ui/Text";
 import {
     BorderRadius,
     Colors,
     CoverSize,
     FontFamily,
     FontSize,
-    FontWeight,
     Spacing,
 } from "../../../constants/theme";
 
@@ -71,7 +71,6 @@ const styles = StyleSheet.create({
         alignItems: "flex-start",
     },
     badge: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXxs,
         color: Colors.onPrimary,
         backgroundColor: Colors.primary,
@@ -84,9 +83,8 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: FontSize.bodyXl,
-        fontWeight: FontWeight.bold,
+        fontFamily: FontFamily.heading,
         color: Colors.ink,
-        letterSpacing: -0.5,
     },
     authors: {
         fontSize: FontSize.bodyXs,

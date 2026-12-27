@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../../ui/Text";
 import { Spacing } from "../../../constants/theme";
 import type { BookPage } from "../../../types";
 import { workTextStyles } from "./workTextStyles";

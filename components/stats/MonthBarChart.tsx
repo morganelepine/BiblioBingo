@@ -1,11 +1,6 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import {
-    BorderRadius,
-    Colors,
-    FontFamily,
-    FontSize,
-    Spacing,
-} from "../../constants/theme";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../ui/Text";
+import { BorderRadius, Colors, FontSize, Spacing } from "../../constants/theme";
 import { dayText, type MonthDaysViewProps } from "./monthDays";
 
 const CHART_HEIGHT = 120;
@@ -97,7 +92,6 @@ const styles = StyleSheet.create({
     tick: {
         width: 24,
         textAlign: "center",
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXxs,
         color: Colors.inkFaint,
     },

@@ -1,19 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from "react-native";
+import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../../ui/Text";
 import {
     BorderRadius,
     CardTypeBlock,
     Colors,
-    FontFamily,
     FontSize,
-    FontWeight,
     Spacing,
 } from "../../../constants/theme";
 import { describeGrantReason } from "../../../lib/cardGrantReason";
@@ -205,6 +198,7 @@ export function CardTypeSection({
 
 const styles = StyleSheet.create({
     section: {
+        backgroundColor: Colors.canvas,
         borderRadius: BorderRadius.md,
         paddingVertical: Spacing.sm,
         paddingHorizontal: Spacing.md,
@@ -220,7 +214,6 @@ const styles = StyleSheet.create({
         marginBottom: Spacing.sm,
     },
     title: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXs,
         color: Colors.ink,
         textTransform: "uppercase",
@@ -250,7 +243,6 @@ const styles = StyleSheet.create({
         opacity: 0.5,
     },
     grantLabel: {
-        fontFamily: FontFamily.mono,
         fontSize: 10,
         color: Colors.inkFaint,
         textAlign: "center",
@@ -279,7 +271,6 @@ const styles = StyleSheet.create({
         paddingVertical: Spacing.xxs,
     },
     comingSoonBadgeText: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.primary,
         letterSpacing: 0.6,

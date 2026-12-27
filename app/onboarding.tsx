@@ -1,14 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { OnboardingSlide } from "../components/onboarding/OnboardingSlide";
 import { ONBOARDING_SLIDES } from "../components/onboarding/onboardingSlides";
+import { Text } from "../components/ui/Text";
 import {
     BorderRadius,
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
@@ -137,7 +137,6 @@ const styles = StyleSheet.create({
         paddingTop: Spacing.sm,
     },
     skip: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodySm,
         color: Colors.inkSecondary,
         textTransform: "uppercase",

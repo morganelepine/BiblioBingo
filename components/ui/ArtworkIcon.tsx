@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
-import { ImageSourcePropType, StyleSheet, Text } from "react-native";
+import { ImageSourcePropType, StyleSheet } from "react-native";
+import { Text } from "./Text";
 
 type Props = {
     images: Record<string, ImageSourcePropType>;

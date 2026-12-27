@@ -1,9 +1,5 @@
-import {
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    type ViewStyle,
-} from "react-native";
+import { StyleSheet, TouchableOpacity, type ViewStyle } from "react-native";
+import { Text } from "./Text";
 import { Colors, FontSize, FontWeight } from "../../constants/theme";
 
 interface Props {

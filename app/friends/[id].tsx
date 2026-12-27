@@ -1,7 +1,6 @@
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useState, useEffect } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { BingoCard } from "../../components/bingo/home/BingoCard";
 import { ExpiredBingosSection } from "../../components/bingo/home/ExpiredBingosSection";
 import { BookCard, BookCardItem } from "../../components/books/BookCard";
@@ -11,6 +10,7 @@ import { YearStats } from "../../components/stats/YearStats";
 import { TabSwitcher } from "../../components/ui/TabSwitcher";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { ErrorState } from "../../components/ui/ErrorState";
+import { Screen } from "../../components/ui/Screen";
 import {
     assignBlockColorsByOrder,
     Colors,
@@ -108,7 +108,7 @@ export default function FriendDetailScreen() {
     );
 
     return (
-        <SafeAreaView style={styles.safe} edges={["bottom"]}>
+        <Screen edges={["bottom"]}>
             <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
                 <TabSwitcher
                     active={activeTab}
@@ -223,12 +223,11 @@ export default function FriendDetailScreen() {
                     <BadgesSection earnedBadges={badges} />
                 )}
             </ScrollView>
-        </SafeAreaView>
+        </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    safe: { flex: 1, backgroundColor: Colors.canvas },
     scroll: { padding: Spacing.md, flexGrow: 1 },
     center: { flex: 1, alignItems: "center", justifyContent: "center" },
     bingosView: { gap: Spacing.xxs, flexGrow: 1 },

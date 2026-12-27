@@ -1,12 +1,7 @@
 import { Image } from "expo-image";
-import { StyleSheet, Text, View } from "react-native";
-import {
-    BorderRadius,
-    Colors,
-    FontFamily,
-    FontSize,
-    Spacing,
-} from "../../constants/theme";
+import { StyleSheet, View } from "react-native";
+import { Text } from "./Text";
+import { BorderRadius, Colors, FontSize, Spacing } from "../../constants/theme";
 import { AuthCTAButtons } from "./AuthCTAButtons";
 import { CenteredModal } from "./CenteredModal";
 
@@ -55,7 +50,6 @@ const styles = StyleSheet.create({
     },
     message: {
         paddingTop: Spacing.sm,
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXs,
         color: Colors.inkFaint,
         textAlign: "center",

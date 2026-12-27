@@ -6,14 +6,14 @@ import {
     Platform,
     ScrollView,
     StyleSheet,
-    Text,
-    TextInput,
     TouchableOpacity,
     View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { PasswordInput } from "../../components/ui/PasswordInput";
 import { formStyles } from "../../components/ui/formStyles";
+import { Text } from "../../components/ui/Text";
+import { TextInput } from "../../components/ui/TextInput";
+import { Screen } from "../../components/ui/Screen";
 import { Colors, FontSize, Spacing } from "../../constants/theme";
 import { resetPassword, translateAuthError } from "../../lib/auth";
 import { clearCredentials } from "../../lib/credentials";
@@ -62,7 +62,7 @@ export default function ResetPasswordScreen() {
     }
 
     return (
-        <SafeAreaView style={styles.flex} edges={["bottom"]}>
+        <Screen edges={["bottom"]}>
             <KeyboardAvoidingView
                 style={styles.flex}
                 behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -158,12 +158,12 @@ export default function ResetPasswordScreen() {
                     </View>
                 </ScrollView>
             </KeyboardAvoidingView>
-        </SafeAreaView>
+        </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    flex: { flex: 1, backgroundColor: Colors.canvas },
+    flex: { flex: 1 },
     scroll: { flexGrow: 1 },
     container: {
         flex: 1,

@@ -1,28 +1,17 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from "react-native";
+import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { FriendCard } from "../../components/friends/FriendCard";
 import { FriendRequestCard } from "../../components/friends/FriendRequestCard";
 import { AuthPromptModal } from "../../components/ui/AuthPromptModal";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { ErrorState } from "../../components/ui/ErrorState";
 import { PageHero } from "../../components/ui/PageHero";
-import {
-    BorderRadius,
-    Colors,
-    FontFamily,
-    FontSize,
-    Spacing,
-} from "../../constants/theme";
+import { Text } from "../../components/ui/Text";
+import { Screen } from "../../components/ui/Screen";
+import { BorderRadius, Colors, FontSize, Spacing } from "../../constants/theme";
 import { useAuth } from "../../hooks/useAuth";
 import {
     useFriendshipsQuery,
@@ -122,7 +111,7 @@ function FriendsScreenContent() {
     }
 
     return (
-        <SafeAreaView style={styles.safe} edges={["top"]}>
+        <Screen edges={["top"]}>
             <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
                 <PageHero
                     color={Colors.blockMauve}
@@ -238,17 +227,15 @@ function FriendsScreenContent() {
                 onClose={() => setShowAuthPrompt(false)}
                 message="Connecte-toi pour ajouter un·e proche."
             />
-        </SafeAreaView>
+        </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    safe: { flex: 1, backgroundColor: Colors.canvas },
     scroll: { padding: Spacing.md, flexGrow: 1 },
     center: { flex: 1, alignItems: "center", justifyContent: "center" },
     section: { marginTop: Spacing.md },
     sectionLabel: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkSecondary,
         textTransform: "uppercase",
@@ -268,7 +255,6 @@ const styles = StyleSheet.create({
     },
     addButtonText: {
         fontSize: FontSize.button,
-        fontFamily: FontFamily.mono,
         color: Colors.inkMuted,
         letterSpacing: 0.5,
         textTransform: "uppercase",

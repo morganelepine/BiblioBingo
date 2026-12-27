@@ -1,5 +1,6 @@
 import { useIsRestoring } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { useFonts } from "expo-font";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
@@ -13,7 +14,7 @@ import { ReviewPromptHost } from "../components/ui/ReviewPromptHost";
 import { SnowOverlay } from "../components/ui/SnowOverlay";
 import { ToastHost } from "../components/ui/ToastHost";
 import { UpdateGateHost } from "../components/ui/UpdateGateHost";
-import { Colors } from "../constants/theme";
+import { Colors, FontFamily } from "../constants/theme";
 import { AuthProvider, useAuth } from "../hooks/useAuth";
 import { isApiConfigured } from "../lib/api";
 import { clearLegacySupabaseSession } from "../lib/legacySupabaseSession";
@@ -106,7 +107,16 @@ function AuthGuard() {
     }, [loading, isRestoring]);
 
     return (
-        <Stack>
+        <Stack
+            screenOptions={{
+                headerStyle: { backgroundColor: Colors.paper },
+                headerTintColor: Colors.ink,
+                headerTitleStyle: { fontFamily: FontFamily.heading },
+                headerBackTitle: "Retour",
+                headerShadowVisible: false,
+                contentStyle: { backgroundColor: Colors.paper },
+            }}
+        >
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="onboarding" options={{ headerShown: false }} />
             <Stack.Screen
@@ -121,9 +131,6 @@ function AuthGuard() {
                 name="(auth)/reset-password"
                 options={{
                     title: "Nouveau mot de passe",
-                    headerStyle: { backgroundColor: Colors.canvas },
-                    headerTintColor: Colors.ink,
-                    headerTitleStyle: { fontWeight: "700" },
                     headerBackButtonDisplayMode: "minimal",
                 }}
             />
@@ -131,40 +138,17 @@ function AuthGuard() {
                 name="(auth)/forgot-password"
                 options={{
                     title: "Mot de passe oublié",
-                    headerStyle: { backgroundColor: Colors.canvas },
-                    headerTintColor: Colors.ink,
-                    headerTitleStyle: { fontWeight: "700" },
                     headerBackTitle: "Connexion",
                 }}
             />
-            <Stack.Screen
-                name="bingo/[id]"
-                options={{
-                    headerStyle: { backgroundColor: Colors.canvas },
-                    headerTintColor: Colors.ink,
-                    headerTitleStyle: { fontWeight: "700" },
-                    headerBackTitle: "Retour",
-                }}
-            />
+            <Stack.Screen name="bingo/[id]" />
             <Stack.Screen
                 name="friends/search"
-                options={{
-                    title: "Ajouter un·e ami·e",
-                    headerStyle: { backgroundColor: Colors.canvas },
-                    headerTintColor: Colors.ink,
-                    headerTitleStyle: { fontWeight: "700" },
-                    headerBackTitle: "Retour",
-                }}
+                options={{ title: "Ajouter un·e ami·e" }}
             />
             <Stack.Screen
                 name="book/[id]"
-                options={{
-                    title: "Fiche du livre",
-                    headerStyle: { backgroundColor: Colors.canvas },
-                    headerTintColor: Colors.ink,
-                    headerTitleStyle: { fontWeight: "700" },
-                    headerBackTitle: "Retour",
-                }}
+                options={{ title: "Fiche du livre" }}
             />
             <Stack.Screen
                 name="reading-timer"
@@ -174,20 +158,26 @@ function AuthGuard() {
                     animation: "slide_from_bottom",
                 }}
             />
-            <Stack.Screen
-                name="friends/[id]"
-                options={{
-                    headerStyle: { backgroundColor: Colors.canvas },
-                    headerTintColor: Colors.ink,
-                    headerTitleStyle: { fontWeight: "700" },
-                    headerBackTitle: "Retour",
-                }}
-            />
+            <Stack.Screen name="friends/[id]" />
         </Stack>
     );
 }
 
 function RootLayout() {
+    const [fontsLoaded, fontError] = useFonts({
+        [FontFamily.heading]: require("../assets/fonts/Grandstander-Bold.ttf"),
+        [FontFamily.body]: require("../assets/fonts/Nunito-Medium.ttf"),
+        [FontFamily.bodyBold]: require("../assets/fonts/Nunito-Bold.ttf"),
+    });
+
+    useEffect(() => {
+        if (fontError) reportError("Error loading fonts:", fontError);
+    }, [fontError]);
+
+    // The splash screen still covers this. A text drawn before its font is
+    // loaded would keep the system one; on error, the system one will do.
+    if (!fontsLoaded && !fontError) return null;
+
     return (
         <SafeAreaProvider>
             <StatusBar style="dark" translucent backgroundColor="transparent" />

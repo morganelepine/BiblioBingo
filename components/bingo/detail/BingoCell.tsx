@@ -1,13 +1,13 @@
 import { memo } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../../ui/Text";
 import {
     BorderRadius,
     CategoryBlock,
     Colors,
     FontSize,
-    FontFamily,
     Spacing,
 } from "../../../constants/theme";
 import { ExampleAuthor } from "../../../lib/alphabetGrid";
@@ -172,7 +172,6 @@ const styles = StyleSheet.create({
     },
     label: {
         fontSize: FontSize.caption,
-        fontFamily: FontFamily.mono,
         color: Colors.ink,
         textAlign: "center",
         lineHeight: 15,
@@ -187,13 +186,11 @@ const styles = StyleSheet.create({
     hint: {
         fontSize: FontSize.bodyXxs,
         lineHeight: 12,
-        fontFamily: FontFamily.mono,
         textAlign: "center",
         color: Colors.inkSecondary,
     },
     suggestion: {
         fontSize: 10,
-        fontFamily: FontFamily.mono,
         textAlign: "center",
         color: Colors.inkSubtle,
         marginTop: Spacing.xxs,

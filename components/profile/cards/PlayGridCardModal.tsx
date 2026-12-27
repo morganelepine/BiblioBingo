@@ -1,9 +1,10 @@
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, View } from "react-native";
 import {
     useBingosQuery,
     useThematicTemplates,
 } from "../../../hooks/bingos/useBingos";
 import { useConfirmUseGridCard } from "../../../hooks/profile/useCards";
+import { Text } from "../../ui/Text";
 import { Colors } from "../../../constants/theme";
 import { getThematicTemplateStatus } from "../../../lib/bingo";
 import { getLocalToday } from "../../../lib/date";

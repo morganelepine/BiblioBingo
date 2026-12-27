@@ -1,11 +1,6 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import {
-    BorderRadius,
-    Colors,
-    FontFamily,
-    FontSize,
-    Spacing,
-} from "../../constants/theme";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "./Text";
+import { BorderRadius, Colors, FontSize, Spacing } from "../../constants/theme";
 
 type Props = {
     message: string;
@@ -43,7 +38,6 @@ const styles = StyleSheet.create({
         gap: Spacing.md,
     },
     message: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXs,
         color: Colors.inkFaint,
         textAlign: "center",
@@ -58,7 +52,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.lg,
     },
     buttonText: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.button,
         color: Colors.onPrimary,
         letterSpacing: 0.5,

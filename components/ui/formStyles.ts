@@ -10,7 +10,6 @@ import {
 
 export const formStyles = StyleSheet.create({
     fieldLabel: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.bodyXs,
         color: Colors.ink,
         textTransform: "uppercase",
@@ -54,12 +53,11 @@ export const formStyles = StyleSheet.create({
     },
     sheetTitle: {
         fontSize: FontSize.bodyLg,
-        fontWeight: FontWeight.bold,
+        fontFamily: FontFamily.heading,
         color: Colors.ink,
         marginBottom: Spacing.xs,
     },
     linkText: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.inkSubtle,
         textTransform: "uppercase" as const,
@@ -67,7 +65,6 @@ export const formStyles = StyleSheet.create({
         textAlign: "center" as const,
     },
     formError: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.semanticError,
         textTransform: "uppercase" as const,
@@ -75,7 +72,6 @@ export const formStyles = StyleSheet.create({
         textAlign: "center" as const,
     },
     formSuccess: {
-        fontFamily: FontFamily.mono,
         fontSize: FontSize.caption,
         color: Colors.semanticSuccess,
         textTransform: "uppercase" as const,

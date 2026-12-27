@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Text, TextInput, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../../ui/Text";
+import { TextInput } from "../../ui/TextInput";
 import { Colors } from "../../../constants/theme";
 import { useUpdateUsername } from "../../../hooks/profile/useProfile";
 import { ApiError } from "../../../lib/api";
