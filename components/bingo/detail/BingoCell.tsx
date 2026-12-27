@@ -4,13 +4,13 @@ import { BookPhoto } from "../../books/BookPhoto";
 import { Text } from "../../ui/Text";
 import {
     BorderRadius,
-    CategoryBlock,
     Colors,
     FontSize,
     FontWeight,
     Spacing,
 } from "../../../constants/theme";
 import { ExampleAuthor } from "../../../lib/alphabetGrid";
+import { getThemeColor } from "../../../lib/bingo";
 import { BingoCell as BingoCellType } from "../../../types";
 
 type Props = {
@@ -41,10 +41,7 @@ export const BingoCell = memo(function BingoCell({
     calm,
 }: Readonly<Props>) {
     const { completed, theme } = cell;
-    const categoryColor = theme?.category
-        ? CategoryBlock[theme.category]
-        : undefined;
-    const blockColor = color ?? categoryColor ?? Colors.surfaceSoft;
+    const blockColor = color ?? getThemeColor(theme);
 
     const label = theme?.label ?? "Case sans thème";
     const stateLabel = completed ? "case complétée avec" : "case non complétée";

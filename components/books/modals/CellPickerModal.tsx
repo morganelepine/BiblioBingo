@@ -10,19 +10,21 @@ import {
 import { Text } from "../../ui/Text";
 import {
     BorderRadius,
-    CategoryBlock,
     Colors,
     FontSize,
+    FontWeight,
     Spacing,
 } from "../../../constants/theme";
 import { useBingosQuery } from "../../../hooks/bingos/useBingos";
 import {
+    getThemeColor,
     isBingoEligibleForBookDate,
     isFlashbackTarget,
 } from "../../../lib/bingo";
 import { isBingoExpired } from "../../../lib/date";
 import { BingoCell } from "../../../types";
 import { ModalSheet } from "../../ui/ModalSheet";
+import { paperStyles } from "../../ui/paperStyles";
 
 type Props = {
     visible: boolean;
@@ -149,7 +151,12 @@ function renderHeader(noBingosAvailable: boolean, subheadingText: string) {
     if (noBingosAvailable) return null;
     return (
         <View style={styles.header}>
-            <Text style={styles.subheading}>{subheadingText}</Text>
+            <Text
+                style={[paperStyles.title, styles.subheading]}
+                accessibilityRole="header"
+            >
+                {subheadingText}
+            </Text>
         </View>
     );
 }
@@ -222,7 +229,7 @@ function renderCellList(
     return availableCells.map((cell) => (
         <TouchableOpacity
             key={cell.position}
-            style={styles.row}
+            style={[styles.row, { backgroundColor: getThemeColor(cell.theme) }]}
             onPress={() => onSelectCell(cell)}
             disabled={isBusy}
             accessibilityRole="button"
@@ -233,16 +240,6 @@ function renderCellList(
             )}
             accessibilityState={{ disabled: isBusy }}
         >
-            <View
-                style={[
-                    styles.dot,
-                    {
-                        backgroundColor: cell.theme?.category
-                            ? CategoryBlock[cell.theme.category]
-                            : Colors.hairline,
-                    },
-                ]}
-            />
             <Text style={styles.rowTitle}>{cell.theme?.label ?? "Case"}</Text>
         </TouchableOpacity>
     ));
@@ -276,10 +273,6 @@ const styles = StyleSheet.create({
         gap: Spacing.sm,
     },
     subheading: {
-        fontSize: FontSize.bodyXs,
-        color: Colors.inkFaint,
-        letterSpacing: 0.4,
-        textTransform: "uppercase",
         textAlign: "center",
         paddingTop: Spacing.xs,
         paddingBottom: Spacing.sm,
@@ -309,22 +302,16 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "space-between",
         backgroundColor: Colors.surfaceSoft,
-        borderWidth: 1,
-        borderColor: Colors.hairline,
-        borderRadius: BorderRadius.md,
+        borderRadius: BorderRadius.sm,
         paddingHorizontal: Spacing.md,
         paddingVertical: Spacing.sm + 2,
         gap: Spacing.sm,
     },
     rowTitle: {
         flex: 1,
-        fontSize: FontSize.body,
+        fontSize: FontSize.bodySm,
+        fontWeight: FontWeight.semibold,
         color: Colors.ink,
-    },
-    dot: {
-        width: 10,
-        height: 10,
-        borderRadius: 5,
     },
     emptyText: {
         fontSize: FontSize.bodyXs,

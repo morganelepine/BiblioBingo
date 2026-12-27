@@ -1,3 +1,4 @@
+import { CategoryBlock, Colors } from "../constants/theme";
 import { Bingo, BingoCell, ThematicTemplate } from "../types";
 import { isBingoExpired, isDateWithinRange, toLocalDateString } from "./date";
 
@@ -72,4 +73,9 @@ export function isFlashbackTarget(
         !isBingoEligibleForBookDate(bingo, readAt) &&
         bingo.cells.some((cell) => !cell.completed)
     );
+}
+
+/** A cell's color in its grid, from its theme's category. */
+export function getThemeColor(theme: BingoCell["theme"]): string {
+    return theme?.category ? CategoryBlock[theme.category] : Colors.surfaceSoft;
 }

@@ -48,7 +48,7 @@ export function CenteredModal({
 const styles = StyleSheet.create({
     overlay: {
         flex: 1,
-        backgroundColor: `${Colors.overlayScrim}66`,
+        backgroundColor: Colors.overlayScrim,
         alignItems: "center",
         justifyContent: "center",
     },

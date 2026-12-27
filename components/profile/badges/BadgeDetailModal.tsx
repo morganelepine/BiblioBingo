@@ -1,7 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { Text } from "../../ui/Text";
 import {
-    BorderRadius,
     Colors,
     FontFamily,
     FontSize,
@@ -9,6 +8,7 @@ import {
 } from "../../../constants/theme";
 import { Badge } from "../../../types";
 import { CenteredModal } from "../../ui/CenteredModal";
+import { paperStyles } from "../../ui/paperStyles";
 import { BadgeIcon } from "./BadgeIcon";
 
 type Props = {
@@ -28,7 +28,7 @@ export function BadgeDetailModal({
             onClose={onClose}
             inset={Spacing.xxl}
         >
-            <View style={styles.card}>
+            <View style={paperStyles.modal}>
                 {badge && <BadgeIcon badge={badge} size={80} />}
                 <Text style={styles.title}>{badge?.label}</Text>
                 <Text style={styles.description}>{badge?.description}</Text>
@@ -50,14 +50,6 @@ export function BadgeDetailModal({
 }
 
 const styles = StyleSheet.create({
-    card: {
-        backgroundColor: Colors.canvas,
-        borderRadius: BorderRadius.lg,
-        padding: Spacing.lg,
-        minWidth: "100%",
-        gap: Spacing.sm,
-        alignItems: "center",
-    },
     title: {
         textAlign: "center",
         fontSize: FontSize.body,

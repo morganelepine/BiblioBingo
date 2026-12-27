@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Image } from "expo-image";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "../../ui/Text";
 import {
@@ -9,9 +8,14 @@ import {
     FontWeight,
     Spacing,
 } from "../../../constants/theme";
+import { getThemeColor } from "../../../lib/bingo";
 import { BingoCell } from "../../../types";
+import { BookPhoto } from "../../books/BookPhoto";
 import { BookPageLink } from "../../books/BookPageLink";
 import { CenteredModal } from "../../ui/CenteredModal";
+import { paperStyles } from "../../ui/paperStyles";
+
+const PHOTO_SIZE = { width: 136, height: 196 };
 
 interface CellDetailModalProps {
     cell: BingoCell | null;
@@ -28,36 +32,42 @@ export function CellDetailModal({
     onDelete,
     readOnly = false,
 }: Readonly<CellDetailModalProps>) {
+    const isJoker = cell?.completion_source === "joker";
+    const color = getThemeColor(cell?.theme);
+
     return (
         <CenteredModal visible={cell !== null} onClose={onClose}>
-            <View style={styles.card}>
-                <Text style={styles.theme}>{cell?.theme?.label ?? "—"}</Text>
-                {cell?.completion_source === "joker" ? (
+            <View style={paperStyles.modal}>
+                <BookPhoto
+                    title={isJoker ? "Joker" : undefined}
+                    coverUrl={isJoker ? undefined : cell?.cover_url}
+                    isJoker={isJoker}
+                    tapeColor={color}
+                    position={cell?.position}
+                    width={PHOTO_SIZE.width}
+                    height={PHOTO_SIZE.height}
+                />
+                <Text style={[styles.theme, { backgroundColor: color }]}>
+                    {cell?.theme?.label ?? "—"}
+                </Text>
+                {isJoker ? (
                     <Text style={styles.book}>
-                        🃏 Case validée avec un Joker
+                        Case validée avec un joker
                     </Text>
                 ) : (
                     <>
-                        {cell?.cover_url ? (
-                            <Image
-                                source={{ uri: cell.cover_url }}
-                                style={styles.cover}
-                                contentFit="cover"
-                                accessible={false}
-                            />
-                        ) : null}
-                        <Text style={styles.book}>{cell?.book_title}</Text>
-                        {cell?.book_author ? (
-                            <Text style={styles.author}>
-                                {cell.book_author}
-                            </Text>
-                        ) : null}
-                        <View style={{ marginTop: Spacing.sm }}>
-                            <BookPageLink
-                                bookId={cell?.book_id}
-                                onNavigate={onClose}
-                            />
+                        <View>
+                            <Text style={styles.book}>{cell?.book_title}</Text>
+                            {cell?.book_author ? (
+                                <Text style={styles.author}>
+                                    {cell.book_author}
+                                </Text>
+                            ) : null}
                         </View>
+                        <BookPageLink
+                            bookId={cell?.book_id}
+                            onNavigate={onClose}
+                        />
                     </>
                 )}
 
@@ -70,7 +80,7 @@ export function CellDetailModal({
                                 onPress={onMove}
                                 accessibilityRole="button"
                                 accessibilityLabel={
-                                    cell?.completion_source === "joker"
+                                    isJoker
                                         ? "Changer ce joker de case"
                                         : "Changer ce livre de case"
                                 }
@@ -113,28 +123,15 @@ export function CellDetailModal({
 }
 
 const styles = StyleSheet.create({
-    card: {
-        backgroundColor: Colors.canvas,
-        borderRadius: BorderRadius.lg,
-        padding: Spacing.lg,
-        width: "100%",
-        gap: Spacing.xs,
-        alignItems: "center",
-    },
-    cover: {
-        width: 96,
-        height: 144,
-        borderRadius: BorderRadius.sm,
-        backgroundColor: Colors.hairline,
-        marginBottom: Spacing.xs,
-    },
     theme: {
-        fontSize: FontSize.caption,
-        color: Colors.inkMuted,
-        textTransform: "uppercase",
-        letterSpacing: 0.5,
+        fontSize: FontSize.bodyXs,
+        fontWeight: FontWeight.semibold,
+        color: Colors.ink,
         textAlign: "center",
-        marginBottom: Spacing.xs,
+        borderRadius: BorderRadius.xs,
+        overflow: "hidden",
+        paddingVertical: Spacing.xxs,
+        paddingHorizontal: Spacing.sm,
     },
     book: {
         textAlign: "center",
@@ -142,7 +139,11 @@ const styles = StyleSheet.create({
         fontWeight: FontWeight.bold,
         color: Colors.ink,
     },
-    author: { fontSize: FontSize.bodyXs, color: Colors.inkSecondary },
+    author: {
+        fontSize: FontSize.bodyXs,
+        color: Colors.inkSecondary,
+        textAlign: "center",
+    },
     separator: {
         height: 1,
         backgroundColor: Colors.hairline,
@@ -157,7 +158,6 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         gap: Spacing.xxs,
-        opacity: 0.6,
     },
     actionText: {
         fontSize: FontSize.caption,

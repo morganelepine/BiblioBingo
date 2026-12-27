@@ -1,7 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { Text } from "./Text";
 import {
-    BorderRadius,
     Colors,
     FontFamily,
     FontSize,
@@ -10,6 +9,7 @@ import {
 import { CardType } from "../../types";
 import { CardIcon } from "./CardIcon";
 import { CenteredModal } from "./CenteredModal";
+import { paperStyles } from "./paperStyles";
 
 type Props = {
     cardType: CardType | null;
@@ -37,7 +37,7 @@ export function CardInfoModal({ cardType, count, onClose }: Readonly<Props>) {
             onClose={onClose}
             inset={Spacing.xxl}
         >
-            <View style={styles.card}>
+            <View style={paperStyles.modal}>
                 {cardType && <CardIcon cardType={cardType} size={72} />}
                 <Text style={styles.title}>{cardType?.label}</Text>
                 <Text style={styles.description}>{cardType?.description}</Text>
@@ -48,14 +48,6 @@ export function CardInfoModal({ cardType, count, onClose }: Readonly<Props>) {
 }
 
 const styles = StyleSheet.create({
-    card: {
-        backgroundColor: Colors.canvas,
-        borderRadius: BorderRadius.lg,
-        padding: Spacing.lg,
-        width: "100%",
-        gap: Spacing.sm,
-        alignItems: "center",
-    },
     title: {
         textAlign: "center",
         fontSize: FontSize.body,

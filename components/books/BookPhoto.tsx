@@ -9,14 +9,13 @@ import {
     Shadow,
     Spacing,
 } from "../../constants/theme";
-import { CardIcon } from "../ui/CardIcon";
+import { CardIcon, JOKER_CARD } from "../ui/CardIcon";
 import { Tape } from "../ui/Tape";
 import { Text } from "../ui/Text";
 
 const COVER_RATIO = 2 / 3;
 // Room around the photo for its shadow, its tilt and its tape.
 const MARGIN = 6;
-const JOKER = { code: "joker", icon: "🃏" };
 const JOKER_RATIO = 0.8;
 const TILTS = [-2.5, 2, -1.5, 2.5, -2];
 
@@ -78,7 +77,7 @@ export function BookPhoto({
                 <>
                     {isJoker && (
                         <CardIcon
-                            cardType={JOKER}
+                            cardType={JOKER_CARD}
                             size={frameWidth * JOKER_RATIO}
                             tintColor={Colors.inverseInk}
                         />

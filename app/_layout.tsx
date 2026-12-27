@@ -144,7 +144,7 @@ function AuthGuard() {
             <Stack.Screen name="bingo/[id]" />
             <Stack.Screen
                 name="friends/search"
-                options={{ title: "Ajouter un·e ami·e" }}
+                options={{ title: "Ajouter un·e proche" }}
             />
             <Stack.Screen
                 name="book/[id]"

@@ -63,11 +63,7 @@ export function StarPicker({
                         <Ionicons
                             name={iconName}
                             size={STAR_SIZE}
-                            color={
-                                filled || half
-                                    ? Colors.accentCoral
-                                    : Colors.hairline
-                            }
+                            color={Colors.accentCoral}
                         />
                     </TouchableOpacity>
                 );

@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "rgba(0,0,0,0.55)",
+        backgroundColor: Colors.overlayScrim,
         padding: Spacing.xl,
     },
     card: {

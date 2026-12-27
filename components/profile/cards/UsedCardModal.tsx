@@ -1,7 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { Text } from "../../ui/Text";
 import {
-    BorderRadius,
     Colors,
     FontSize,
     FontWeight,
@@ -11,6 +10,7 @@ import { describeGrantReason } from "../../../lib/cardGrantReason";
 import { UserCard } from "../../../types";
 import { CardIcon } from "../../ui/CardIcon";
 import { CenteredModal } from "../../ui/CenteredModal";
+import { paperStyles } from "../../ui/paperStyles";
 
 type Props = {
     card: UserCard | null;
@@ -36,7 +36,7 @@ export function UsedCardModal({ card, onClose }: Readonly<Props>) {
 
     return (
         <CenteredModal visible={card !== null} onClose={onClose}>
-            <View style={styles.card}>
+            <View style={paperStyles.modal}>
                 {card && <CardIcon cardType={card.card_type} size={72} />}
 
                 {isReco && card?.used_on_theme ? (
@@ -121,14 +121,6 @@ export function UsedCardModal({ card, onClose }: Readonly<Props>) {
 }
 
 const styles = StyleSheet.create({
-    card: {
-        backgroundColor: Colors.canvas,
-        borderRadius: BorderRadius.lg,
-        padding: Spacing.lg,
-        width: "100%",
-        gap: Spacing.sm,
-        alignItems: "center",
-    },
     theme: {
         fontSize: FontSize.caption,
         color: Colors.inkMuted,

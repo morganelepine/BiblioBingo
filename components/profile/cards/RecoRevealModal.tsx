@@ -2,7 +2,6 @@ import { StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Text } from "../../ui/Text";
 import {
-    BorderRadius,
     Colors,
     FontSize,
     FontWeight,
@@ -10,6 +9,7 @@ import {
 } from "../../../constants/theme";
 import { ThemeRecommendation } from "../../../types";
 import { CenteredModal } from "../../ui/CenteredModal";
+import { paperStyles } from "../../ui/paperStyles";
 
 type Props = {
     reco: ThemeRecommendation | null;
@@ -22,7 +22,7 @@ type Props = {
 export function RecoRevealModal({ reco, onClose }: Readonly<Props>) {
     return (
         <CenteredModal visible={reco !== null} onClose={onClose}>
-            <View style={styles.card}>
+            <View style={paperStyles.modal}>
                 <Text style={styles.eyebrow}>Ta recommandation</Text>
                 <Text style={styles.theme}>{reco?.theme_label}</Text>
                 <Ionicons
@@ -43,14 +43,6 @@ export function RecoRevealModal({ reco, onClose }: Readonly<Props>) {
 }
 
 const styles = StyleSheet.create({
-    card: {
-        backgroundColor: Colors.canvas,
-        borderRadius: BorderRadius.lg,
-        padding: Spacing.lg,
-        width: "100%",
-        gap: Spacing.xs,
-        alignItems: "center",
-    },
     eyebrow: {
         fontSize: FontSize.bodySm,
         color: Colors.textGreen,

@@ -16,6 +16,15 @@ export const paperStyles = StyleSheet.create({
         boxShadow: Shadow.paper,
         padding: Spacing.md,
     },
+    /** The content of a CenteredModal. */
+    modal: {
+        backgroundColor: Colors.canvas,
+        borderRadius: BorderRadius.sm,
+        padding: Spacing.lg,
+        width: "100%",
+        gap: Spacing.sm,
+        alignItems: "center",
+    },
     /** The title of a sheet, or of a group of them. */
     title: {
         fontSize: FontSize.bodyXs,

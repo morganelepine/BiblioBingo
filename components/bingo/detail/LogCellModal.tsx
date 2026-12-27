@@ -7,6 +7,7 @@ import {
     TouchableOpacity,
     View,
 } from "react-native";
+import { CardIcon, JOKER_CARD } from "../../ui/CardIcon";
 import { ModalSheet } from "../../ui/ModalSheet";
 import { Text } from "../../ui/Text";
 import {
@@ -23,7 +24,7 @@ import {
     useAvailableJokerCount,
     useConfirmUseJokerCard,
 } from "../../../hooks/profile/useCards";
-import { cellKey, getBingoStartDate } from "../../../lib/bingo";
+import { cellKey, getBingoStartDate, getThemeColor } from "../../../lib/bingo";
 import { getGridDateBounds } from "../../../lib/date";
 import { reportError } from "../../../lib/reportError";
 import { Bingo, BingoCell } from "../../../types";
@@ -159,7 +160,12 @@ export function LogCellModal({
                                 disabled: useJokerCard.isPending,
                             }}
                         >
-                            <Text>🃏</Text>
+                            <CardIcon
+                                cardType={JOKER_CARD}
+                                size={36}
+                                tintColor={Colors.ink}
+                            />
+                            <Text style={localStyles.jokerText}>Joker</Text>
                         </TouchableOpacity>
                     )}
                 </View>
@@ -169,7 +175,14 @@ export function LogCellModal({
                 contentContainerStyle={styles.content}
                 keyboardShouldPersistTaps="handled"
             >
-                <Text style={styles.title}>
+                <Text
+                    style={[
+                        styles.title,
+                        localStyles.theme,
+                        { backgroundColor: getThemeColor(cell?.theme) },
+                    ]}
+                    accessibilityRole="header"
+                >
                     {cell?.theme?.label ?? "Case"}
                 </Text>
 
@@ -190,16 +203,31 @@ const localStyles = StyleSheet.create({
     },
     jokerButton: {
         borderWidth: 1,
-        borderColor: Colors.hairline,
+        borderColor: Colors.ink,
         borderRadius: BorderRadius.pill,
-        padding: Spacing.sm,
+        paddingHorizontal: Spacing.md,
+        flexDirection: "row",
+        gap: Spacing.xs,
         alignItems: "center",
+    },
+    jokerText: {
+        fontSize: FontSize.bodyXs,
+        fontWeight: FontWeight.semibold,
+        color: Colors.ink,
+    },
+    theme: {
+        borderRadius: BorderRadius.sm,
+        overflow: "hidden",
+        paddingVertical: Spacing.md,
+        paddingHorizontal: Spacing.sm,
+        textAlign: "center",
     },
     submitButton: {
         backgroundColor: Colors.primary,
         borderRadius: BorderRadius.pill,
         paddingVertical: Spacing.sm,
         alignItems: "center",
+        justifyContent: "center",
         flex: 1,
     },
     submitText: {
