@@ -6,9 +6,8 @@ import { GlobalBingoCard } from "./GlobalBingoCard";
 import { AddGridModal } from "../thematic/AddGridModal";
 import { ErrorState } from "../../ui/ErrorState";
 import { LoadingIndicator } from "../../ui/LoadingIndicator";
-import { PageHero } from "../../ui/PageHero";
 import { Screen } from "../../ui/Screen";
-import { Colors, Spacing } from "../../../constants/theme";
+import { Spacing } from "../../../constants/theme";
 import { useGuestBingoTemplate } from "../../../hooks/bingos/useGuestBingo";
 
 /**
@@ -48,19 +47,11 @@ export function GuestBingoScreen() {
     return (
         <Screen edges={["top"]}>
             <View style={styles.view}>
-                <PageHero
-                    color={Colors.blockBlue}
-                    eyebrow="BiblioBingo"
-                    title="Mes bingos"
+                <GlobalBingoCard
+                    mainBingo={bingo}
+                    onPress={() => router.push(`/bingo/${bingo.id}`)}
                 />
-
-                <View style={styles.bingosView}>
-                    <GlobalBingoCard
-                        mainBingo={bingo}
-                        onPress={() => router.push(`/bingo/${bingo.id}`)}
-                    />
-                    <AddGridButton onPress={() => setShowAddGrid(true)} />
-                </View>
+                <AddGridButton onPress={() => setShowAddGrid(true)} />
             </View>
 
             <AddGridModal
@@ -74,10 +65,7 @@ export function GuestBingoScreen() {
 const styles = StyleSheet.create({
     view: {
         padding: Spacing.md,
-        flexGrow: 1,
-    },
-    bingosView: {
-        justifyContent: "space-between" as const,
         flex: 1,
+        gap: Spacing.lg,
     },
 });

@@ -2,23 +2,27 @@ import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
 import { BorderRadius, Colors, CoverSize } from "../../constants/theme";
 
+type Props = {
+    uri: string | null;
+    size?: keyof typeof CoverSize;
+};
+
 /** Small decorative cover in a list row; a blank tile when there is none. */
-export function CoverThumb({ uri }: Readonly<{ uri: string | null }>) {
+export function CoverThumb({ uri, size = "thumb" }: Readonly<Props>) {
     return uri ? (
         <Image
             source={{ uri }}
-            style={[styles.cover, styles.outlined]}
+            style={[styles.cover, CoverSize[size], styles.outlined]}
             contentFit="cover"
             accessible={false}
         />
     ) : (
-        <View style={styles.cover} />
+        <View style={[styles.cover, CoverSize[size]]} />
     );
 }
 
 const styles = StyleSheet.create({
     cover: {
-        ...CoverSize.thumb,
         borderRadius: BorderRadius.xs,
         backgroundColor: Colors.hairline,
     },

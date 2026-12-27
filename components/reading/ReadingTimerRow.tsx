@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import { Spacing } from "../../constants/theme";
+import { Colors, Spacing } from "../../constants/theme";
 import type { ReadingTimer } from "../../hooks/reading/useReadingTimer";
 import { TimerButton } from "./TimerButton";
 import { TimerClock } from "./TimerClock";
@@ -61,6 +61,9 @@ const styles = StyleSheet.create({
         justifyContent: "space-between",
         gap: Spacing.xs,
         marginTop: Spacing.sm,
+        paddingTop: Spacing.sm,
+        borderTopWidth: 1,
+        borderTopColor: Colors.canvas,
     },
     actions: { flexDirection: "row", gap: Spacing.xs },
 });

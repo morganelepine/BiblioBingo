@@ -5,39 +5,40 @@ export const Colors = {
     onPrimary: "#FFFFFF",
     ink: "#2c2684",
     // Screens lie on paper; cards, sheets and modals are canvas laid over it.
-    paper: "#FFF8EF",
+    paper: "#FFFFFF",
     canvas: "#FFFFFF",
     inverseCanvas: "#2c2684",
     inverseInk: "#FFFFFF",
 
-    // Ink opacity variants. 0.75 is the floor for 4.5:1 on paper and on most
-    // pastel blocks: don't go lower for text.
-    inkSecondary: "rgba(44, 38, 132, 0.85)",
-    inkSubtle: "rgba(44, 38, 132, 0.8)",
-    inkMuted: "rgba(44, 38, 132, 0.75)",
-    inkFaint: "rgba(44, 38, 132, 0.75)",
+    // Ink opacity variants. 0.9 is the floor for 4.5:1 on the coral block:
+    // don't go lower for text.
+    inkSecondary: "rgba(44, 38, 132, 0.92)",
+    inkSubtle: "rgba(44, 38, 132, 0.9)",
+    inkMuted: "rgba(44, 38, 132, 0.9)",
+    inkFaint: "rgba(44, 38, 132, 0.9)",
 
     // Surfaces
-    surfaceSoft: "#FBF2E6",
-    hairline: "#E8DCCB",
-    hairlineSoft: "#F3EADE",
+    surfaceSoft: "#F4F5FD",
+    hairline: "#DDE0F2",
+    hairlineSoft: "#ECEEF9",
 
-    // Pastel blocks
-    blockGreen: "#B2EEC9",
-    blockOrange: "#FFCF9F",
-    blockYellow: "#FDE4AB",
-    blockMauve: "#E1BEFF",
-    blockBlue: "#C1E3FF",
-    blockPink: "#FFCBE6",
+    // Blocks: tints of the ink and of a coral accent. Names are the hues they
+    // had in the former pastel palette.
+    blockGreen: "#A6D3FF",
+    blockOrange: "#FF8573",
+    blockYellow: "#E6E9FB",
+    blockMauve: "#9FAFFF",
+    blockBlue: "#BCC7FF",
+    blockPink: "#FFC2B8",
     blockNavy: "#2c2684",
 
     // Colorful texts
-    textGreen: "#5CDFA4",
-    textOrange: "#FF9F63",
-    textMauve: "#9D74D9",
-    textBlue: "#79C3FF",
-    textYellow: "#FFCB51",
-    textPink: "#EF649C",
+    textGreen: "#3FA9F5",
+    textOrange: "#D63E2A",
+    textMauve: "#5E6BEA",
+    textBlue: "#8FA2FF",
+    textYellow: "#FF6B57",
+    textPink: "#FF6B57",
 
     // Accents
     accentMagenta: "#FF3D8B",
@@ -47,6 +48,7 @@ export const Colors = {
     // Tints laid over a coloured block (badges).
     tintOnDark: "rgba(255,255,255,0.15)",
     tintOnLight: "rgba(0,0,0,0.08)",
+    outlineOnDark: "rgba(255,255,255,0.45)",
 
     // Christmas
     christmasGreen: "#086651",
@@ -64,7 +66,7 @@ export function pickBlockColor(id: string): string {
 }
 
 // Same deterministic pick as pickBlockColor, restricted to BlockDarkColorList
-// — for uses where the pastel palette reads as too light (e.g. a border on a white card).
+// — for uses where the block palette reads as too light (e.g. a border on a white card).
 export function pickBlockDarkColor(id: string): string {
     return hashPick(id, BlockDarkColorList);
 }
@@ -80,7 +82,7 @@ export const CategoryBlock: Record<string, string> = {
 };
 
 // card_type.code → border color for the profile Cards tab's slot tiles.
-// Uses the darker text* variants (see BlockDarkColorList) rather than the pastel blocks
+// Uses the darker text* variants (see BlockDarkColorList) rather than the blocks
 export const CardTypeBlock: Record<string, string> = {
     joker: Colors.textBlue,
     reco: Colors.textGreen,
@@ -115,7 +117,7 @@ export const FontWeight = {
 // Names registered in app/_layout.tsx, one per file: a loaded font has a single
 // weight, so components/ui/Text.tsx turns fontWeight into the matching family.
 export const FontFamily = {
-    heading: "Grandstander-Bold",
+    heading: "DMMono-Medium",
     body: "Nunito-Medium",
     bodyBold: "Nunito-Bold",
 } as const;
@@ -137,19 +139,20 @@ export const Spacing = {
 
 // ─── Ordered palette for rotating assignment ───────────────────────────────────────────
 
+// Strongest first: they color a user's first grids.
 export const BlockColorList = [
-    Colors.blockGreen,
-    Colors.blockPink,
-    Colors.blockYellow,
     Colors.blockMauve,
     Colors.blockOrange,
     Colors.blockBlue,
+    Colors.blockPink,
+    Colors.blockGreen,
+    Colors.blockYellow,
 ] as const;
 
 // Assigns each item a color by its position in `orderedIds` (index 0 = first
 // created), cycling through BlockColorList. Unlike pickBlockColor's per-id
-// hash, this stays predictable across a sequence — "the first grid is green,
-// the second is cream, …" — and stable as new items are appended, as long as
+// hash, this stays predictable across a sequence — "the first grid is periwinkle,
+// the second is coral, …" — and stable as new items are appended, as long as
 // `orderedIds` keeps existing items in the same order.
 export function assignBlockColorsByOrder(
     orderedIds: readonly string[],
@@ -180,9 +183,16 @@ export const BorderRadius = {
     full: 9999,
 } as const;
 
+// ─── Shadows ─────────────────────────────────────────────────────────────────
+// Paper laid on paper: a tint of the ink, short, never grey.
+export const Shadow = {
+    paper: "0px 1px 2px rgba(44, 38, 132, 0.16), 0px 4px 10px rgba(44, 38, 132, 0.12)",
+} as const;
+
 // Book covers at a 2:3-ish ratio.
 export const CoverSize = {
     thumb: { width: 58, height: 88 },
+    card: { width: 76, height: 114 },
     hero: { width: 96, height: 144 },
     focus: { width: 160, height: 240 },
 } as const;

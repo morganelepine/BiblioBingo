@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useState, useEffect } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
-import { BingoCard } from "../../components/bingo/home/BingoCard";
+import { BingoCardGrid } from "../../components/bingo/home/BingoCardGrid";
 import { ExpiredBingosSection } from "../../components/bingo/home/ExpiredBingosSection";
 import { BookCard, BookCardItem } from "../../components/books/BookCard";
 import { HighlightedBook } from "../../components/friends/HighlightedBook";
@@ -128,17 +128,11 @@ export default function FriendDetailScreen() {
                             {activeBingos.length === 0 ? (
                                 <EmptyState message="Cette personne n'a pas encore de grille en cours" />
                             ) : (
-                                activeBingos.map((bingo) => (
-                                    <BingoCard
-                                        key={bingo.id}
-                                        bingo={bingo}
-                                        onPress={handleCardPress}
-                                        accent={
-                                            accentByBingoId.get(bingo.id) ??
-                                            Colors.blockMauve
-                                        }
-                                    />
-                                ))
+                                <BingoCardGrid
+                                    bingos={activeBingos}
+                                    onPress={handleCardPress}
+                                    accentByBingoId={accentByBingoId}
+                                />
                             )}
                         </View>
 

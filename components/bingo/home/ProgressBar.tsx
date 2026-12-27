@@ -1,5 +1,5 @@
 import { StyleSheet, View, ViewStyle } from "react-native";
-import { BorderRadius, Colors, Spacing } from "../../../constants/theme";
+import { BorderRadius, Colors } from "../../../constants/theme";
 
 type Props = {
     completed: number;
@@ -56,9 +56,4 @@ const styles = StyleSheet.create({
     trackFill: {
         borderRadius: BorderRadius.full,
     },
-});
-
-/** The gap a bingo card leaves above its bar. */
-export const progressBarStyles = StyleSheet.create({
-    inCard: { marginTop: Spacing.md },
 });

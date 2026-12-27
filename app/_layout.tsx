@@ -165,7 +165,7 @@ function AuthGuard() {
 
 function RootLayout() {
     const [fontsLoaded, fontError] = useFonts({
-        [FontFamily.heading]: require("../assets/fonts/Grandstander-Bold.ttf"),
+        [FontFamily.heading]: require("../assets/fonts/DMMono-Medium.ttf"),
         [FontFamily.body]: require("../assets/fonts/Nunito-Medium.ttf"),
         [FontFamily.bodyBold]: require("../assets/fonts/Nunito-Bold.ttf"),
     });

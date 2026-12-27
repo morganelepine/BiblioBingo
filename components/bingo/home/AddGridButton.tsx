@@ -5,6 +5,7 @@ import {
     BorderRadius,
     Colors,
     FontSize,
+    FontFamily,
     Spacing,
 } from "../../../constants/theme";
 
@@ -21,7 +22,7 @@ export function AddGridButton({ onPress }: Readonly<Props>) {
             accessibilityRole="button"
             accessibilityLabel="Ajouter une grille thématique"
         >
-            <Ionicons name="add-outline" size={18} color={Colors.inkMuted} />
+            <Ionicons name="add-outline" size={20} color={Colors.ink} />
             <Text style={styles.addButtonText}>Ajouter une grille</Text>
         </TouchableOpacity>
     );
@@ -30,22 +31,19 @@ export function AddGridButton({ onPress }: Readonly<Props>) {
 const styles = StyleSheet.create({
     addButton: {
         backgroundColor: Colors.canvas,
-        display: "flex",
         flexDirection: "row",
         gap: Spacing.xs,
         borderStyle: "dashed",
         borderWidth: 2,
-        borderColor: Colors.hairline,
-        borderRadius: BorderRadius.lg,
+        borderColor: Colors.inkFaint,
+        borderRadius: BorderRadius.sm,
         padding: Spacing.md,
-        marginTop: Spacing.xs,
         alignItems: "center",
         justifyContent: "center",
     },
     addButtonText: {
+        fontFamily: FontFamily.heading,
         fontSize: FontSize.button,
-        color: Colors.inkMuted,
-        letterSpacing: 0.5,
-        textTransform: "uppercase",
+        color: Colors.ink,
     },
 });

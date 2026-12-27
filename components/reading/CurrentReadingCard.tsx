@@ -22,19 +22,25 @@ export function CurrentReadingCard({ reading, onPress }: Readonly<Props>) {
     const progress = current != null ? progressText(current, total) : null;
     return (
         <TouchableOpacity
-            style={styles.book}
+            style={styles.card}
             onPress={onPress}
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={[
-                `En cours : ${reading.book_title}${author}`,
+                `Ma lecture du moment : ${reading.book_title}${author}`,
                 progress,
             ]
                 .filter(Boolean)
                 .join(", ")}
             accessibilityHint="Ouvre les actions de ta lecture"
         >
-            <CoverThumb uri={reading.cover_url ?? null} />
+            <Ionicons
+                name="ellipsis-vertical"
+                size={20}
+                color={Colors.ink}
+                style={styles.actions}
+            />
+            <CoverThumb uri={reading.cover_url ?? null} size="card" />
             <View style={styles.bookText}>
                 <Text style={styles.title} numberOfLines={3}>
                     {reading.book_title}
@@ -46,33 +52,32 @@ export function CurrentReadingCard({ reading, onPress }: Readonly<Props>) {
                                 completed={current}
                                 total={total}
                                 color={Colors.primary}
-                                backgroundColor={Colors.hairline}
-                                height={6}
+                                backgroundColor={Colors.canvas}
                             />
                         ) : null}
                         <Text style={styles.pages}>{progress}</Text>
                     </View>
                 )}
             </View>
-            <Ionicons
-                name="chevron-forward"
-                size={20}
-                color={Colors.ink}
-                accessible={false}
-            />
         </TouchableOpacity>
     );
 }
 
 const styles = StyleSheet.create({
-    book: { flexDirection: "row", gap: Spacing.sm, alignItems: "center" },
-    bookText: { flex: 1, gap: Spacing.micro },
+    card: { flexDirection: "row", alignItems: "flex-end", gap: Spacing.sm },
+    // The icon's blank sides would push the cover away from the edge.
+    actions: {
+        alignSelf: "center",
+        marginLeft: -Spacing.xs,
+        marginRight: -Spacing.xs,
+    },
+    bookText: { flex: 1, gap: Spacing.sm },
     title: {
         fontSize: FontSize.bodySm,
         fontFamily: FontFamily.heading,
         color: Colors.ink,
     },
-    progress: { gap: Spacing.xxs, marginTop: Spacing.sm },
+    progress: { gap: Spacing.xxs },
     pages: {
         fontSize: FontSize.caption,
         color: Colors.inkSecondary,

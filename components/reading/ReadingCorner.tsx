@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Text } from "../ui/Text";
-import { Colors, FontSize, Spacing } from "../../constants/theme";
+import { Colors, FontFamily, FontSize, Spacing } from "../../constants/theme";
 import { useOpenBookPage } from "../../hooks/books/useOpenBookPage";
 import {
     useCurrentReading,
@@ -13,10 +13,11 @@ import { useReadingStatusActions } from "../../hooks/books/useReadingStatusActio
 import { useReadingTimer } from "../../hooks/reading/useReadingTimer";
 import { useUserBookModals } from "../books/modals/useUserBookModals";
 import { ActionSheet } from "../ui/ActionSheet";
-import { LegendCard } from "../ui/LegendCard";
+import { PaperCard } from "../ui/PaperCard";
 import { PillButton } from "../ui/PillButton";
 import { CurrentReadingCard } from "./CurrentReadingCard";
 import { IdeaPickerModal } from "./IdeaPickerModal";
+import { ReadingHeader } from "./ReadingHeader";
 import { ReadingProgressModal } from "./ReadingProgressModal";
 import { ReadingTimerRow } from "./ReadingTimerRow";
 // import { ReadingStreakRow } from "./ReadingStreakRow";
@@ -62,105 +63,117 @@ export function ReadingCorner() {
     }
 
     return (
-        <LegendCard label="Ma lecture du moment" style={styles.card}>
-            {reading ? (
-                <>
-                    <CurrentReadingCard
-                        reading={reading}
-                        onPress={() => setShowingActions(true)}
-                    />
-                    {readingTimer.timer && (
-                        <ReadingTimerRow
-                            timer={readingTimer.timer}
-                            onPause={readingTimer.pause}
-                            onResume={readingTimer.resume}
-                            onStop={() => stopTimer(reading)}
-                            onExpand={() => router.push("/reading-timer")}
+        <View>
+            <ReadingHeader />
+            <PaperCard style={styles.card}>
+                {reading ? (
+                    <>
+                        <CurrentReadingCard
+                            reading={reading}
+                            onPress={() => setShowingActions(true)}
                         />
-                    )}
-                    {/* <ReadingStreakRow /> */}
-                </>
-            ) : (
-                <View style={styles.emptyContainer}>
-                    <Text style={styles.empty}>Que lis-tu en ce moment ?</Text>
-                    <View style={styles.choices}>
-                        {ideas.length > 0 && (
-                            <PillButton
-                                label="Mes idées"
-                                icon="bulb-outline"
-                                onPress={() => setPickingIdea(true)}
+                        {readingTimer.timer && (
+                            <ReadingTimerRow
+                                timer={readingTimer.timer}
+                                onPause={readingTimer.pause}
+                                onResume={readingTimer.resume}
+                                onStop={() => stopTimer(reading)}
+                                onExpand={() => router.push("/reading-timer")}
                             />
                         )}
-                        <PillButton
-                            label="Chercher"
-                            icon="search-outline"
-                            variant={ideas.length > 0 ? "outline" : "filled"}
-                            onPress={() =>
-                                userBookModals.showForm({
-                                    status: "reading",
-                                    userBook: null,
-                                })
-                            }
-                        />
+                        {/* <ReadingStreakRow /> */}
+                    </>
+                ) : (
+                    <View style={styles.emptyContainer}>
+                        <Text style={styles.empty}>
+                            Que lis-tu en ce moment ?
+                        </Text>
+                        <View style={styles.choices}>
+                            {ideas.length > 0 && (
+                                <PillButton
+                                    label="Mes idées"
+                                    icon="bulb-outline"
+                                    onPress={() => setPickingIdea(true)}
+                                />
+                            )}
+                            <PillButton
+                                label="Chercher"
+                                icon="search-outline"
+                                variant={
+                                    ideas.length > 0 ? "outline" : "filled"
+                                }
+                                onPress={() =>
+                                    userBookModals.showForm({
+                                        status: "reading",
+                                        userBook: null,
+                                    })
+                                }
+                            />
+                        </View>
                     </View>
-                </View>
-            )}
+                )}
 
-            {reading && (
-                <ActionSheet
-                    visible={showingActions}
-                    title={reading.book_title}
-                    onClose={() => setShowingActions(false)}
-                    actions={[
-                        // A running timer is stopped from its row, which asks for the page.
-                        ...(readingTimer.timer
-                            ? []
-                            : [
-                                  {
-                                      label: "Lancer le chrono",
-                                      icon: "timer-outline" as const,
-                                      onPress: startTimer,
-                                  },
-                              ]),
-                        {
-                            label: "Noter ma page",
-                            icon: "bookmark-outline",
-                            onPress: () => trackPage(reading, false),
-                        },
-                        ...readingStatus.actionsFor(reading, {
-                            withSetAside: false,
-                            onFinish: () =>
-                                userBookModals.showForm({
-                                    status: "read",
-                                    userBook: reading,
-                                }),
-                        }),
-                        {
-                            label: "Voir la fiche",
-                            icon: "book-outline",
-                            onPress: () => openReading(reading),
-                        },
-                    ]}
+                {reading && (
+                    <ActionSheet
+                        visible={showingActions}
+                        title={reading.book_title}
+                        onClose={() => setShowingActions(false)}
+                        actions={[
+                            // A running timer is stopped from its row, which asks for the page.
+                            ...(readingTimer.timer
+                                ? []
+                                : [
+                                      {
+                                          label: "Lancer le chrono",
+                                          icon: "timer-outline" as const,
+                                          onPress: startTimer,
+                                      },
+                                  ]),
+                            {
+                                label: "Noter ma page",
+                                icon: "bookmark-outline",
+                                onPress: () => trackPage(reading, false),
+                            },
+                            ...readingStatus.actionsFor(reading, {
+                                withSetAside: false,
+                                onFinish: () =>
+                                    userBookModals.showForm({
+                                        status: "read",
+                                        userBook: reading,
+                                    }),
+                            }),
+                            {
+                                label: "Voir la fiche",
+                                icon: "book-outline",
+                                onPress: () => openReading(reading),
+                            },
+                        ]}
+                    />
+                )}
+                <ReadingProgressModal
+                    reading={trackingPage}
+                    timed={stoppingTimer}
+                    onClose={() => setTrackingPage(null)}
                 />
-            )}
-            <ReadingProgressModal
-                reading={trackingPage}
-                timed={stoppingTimer}
-                onClose={() => setTrackingPage(null)}
-            />
-            <IdeaPickerModal
-                visible={pickingIdea}
-                ideas={ideas}
-                onClose={() => setPickingIdea(false)}
-            />
-            {userBookModals.modals}
-        </LegendCard>
+                <IdeaPickerModal
+                    visible={pickingIdea}
+                    ideas={ideas}
+                    onClose={() => setPickingIdea(false)}
+                />
+                {userBookModals.modals}
+            </PaperCard>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
-    card: { marginTop: Spacing.sm, marginBottom: Spacing.md },
-    emptyContainer: { alignItems: "center", gap: Spacing.sm },
-    empty: { fontSize: FontSize.bodySm, color: Colors.inkSecondary },
+    card: {
+        backgroundColor: Colors.blockYellow,
+        borderWidth: 0.5,
+        borderColor: Colors.blockBlue,
+    },
+    // Clear of the cat lying across the top edge.
+    emptyContainer: { gap: Spacing.sm, paddingTop: Spacing.lg },
+    empty: { fontSize: FontSize.body, fontFamily: FontFamily.heading },
     choices: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.xs },
 });

@@ -92,15 +92,15 @@ See [types/index.ts](types/index.ts) (app) and [api/prisma/schema.prisma](api/pr
 | ----------- | ------------------------------------------------------------------------------------------------------- |
 | `Bingo`     | A user's grid: `cells: BingoCell[]` (one per template position), `grid_size: GridSize`, `kind`          |
 | `BingoCell` | `position` (0-indexed), `theme` from the template; `id` is `null` until the cell gets a row             |
-| `Theme`     | Admin-managed reading prompts; `category: ThemeCategory` maps to a pastel block color; `periods` in English |
+| `Theme`     | Admin-managed reading prompts; `category: ThemeCategory` maps to a block color; `periods` in English |
 | `Profile`   | One per user; `is_admin` gates admin routes; `main_user_bingo_id` is the main grid                      |
 
 ## Design System
 
 See [DESIGN.md](DESIGN.md) for the full token specification.
 
-- **Palette:** navy ink on warm paper, white cards + pastel block colors (green, orange, cream, mauve, blue, yellow, navy).
+- **Palette:** navy ink on white, plus blocks in tints of the ink and of a coral accent (`Colors.block*`, still named after the former pastel hues).
 - `pickBlockColor(id)` in `constants/theme.ts` deterministically picks a block color from a string id.
-- `CategoryBlock` maps theme categories to their canonical pastel color.
-- Typography: Grandstander for titles, Nunito for the rest (static files in `assets/fonts/`, OFL). `DESIGN.md` still describes the previous monochrome / `figmaSans` look.
+- `CategoryBlock` maps theme categories to their canonical block color.
+- Typography: DM Mono for titles, Nunito for the rest (static files in `assets/fonts/`, OFL). `DESIGN.md` still describes the previous monochrome / `figmaSans` look.
 - Border radius uses pill shapes (`BorderRadius.pill = 50`) for CTAs.

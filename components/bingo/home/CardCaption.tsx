@@ -5,9 +5,6 @@ import { Colors, FontSize } from "../../../constants/theme";
 type Props = {
     completed: number;
     total: number;
-    color?: string;
-    marginTop?: number;
-    suffix?: string;
 };
 
 function getCaptionText(completed: number, total: number): string {
@@ -17,25 +14,16 @@ function getCaptionText(completed: number, total: number): string {
     return `${remaining} case${plural} vide${plural}`;
 }
 
-export function CardCaption({
-    completed,
-    total,
-    color = Colors.ink,
-    marginTop = 2,
-    suffix,
-}: Readonly<Props>) {
-    const text = getCaptionText(completed, total);
+export function CardCaption({ completed, total }: Readonly<Props>) {
     return (
-        <Text style={[styles.caption, { color, marginTop }]}>
-            {suffix && completed !== total ? `${text} · ${suffix}` : text}
-        </Text>
+        <Text style={styles.caption}>{getCaptionText(completed, total)}</Text>
     );
 }
 
 const styles = StyleSheet.create({
     caption: {
-        fontSize: FontSize.caption,
-        textTransform: "uppercase",
-        letterSpacing: 0.5,
+        color: Colors.inkSecondary,
+        fontSize: FontSize.bodyXs,
+        textAlign: "center",
     },
 });
