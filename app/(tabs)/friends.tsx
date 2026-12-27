@@ -1,7 +1,6 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
 import { FriendCard } from "../../components/friends/FriendCard";
 import { FriendRequestCard } from "../../components/friends/FriendRequestCard";
@@ -9,10 +8,11 @@ import { AuthPromptModal } from "../../components/ui/AuthPromptModal";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { ErrorState } from "../../components/ui/ErrorState";
 import { paperStyles } from "../../components/ui/paperStyles";
+import { TapeButton } from "../../components/ui/TapeButton";
 import { PageHero } from "../../components/ui/PageHero";
 import { Text } from "../../components/ui/Text";
 import { Screen } from "../../components/ui/Screen";
-import { BorderRadius, Colors, FontSize, Spacing } from "../../constants/theme";
+import { Colors, Spacing } from "../../constants/theme";
 import { useAuth } from "../../hooks/useAuth";
 import {
     useFriendshipsQuery,
@@ -122,22 +122,11 @@ function FriendsScreenContent() {
                     cat="friends"
                 />
 
-                <TouchableOpacity
-                    style={styles.addButton}
+                <TapeButton
+                    label="Ajouter un·e proche"
+                    color={Colors.blockGreen}
                     onPress={handleSearchPress}
-                    activeOpacity={0.7}
-                    accessibilityRole="button"
-                    accessibilityLabel="Ajouter un·e ami·e"
-                >
-                    <Ionicons
-                        name="add-outline"
-                        size={18}
-                        color={Colors.inkMuted}
-                    />
-                    <Text style={styles.addButtonText}>
-                        Ajouter un·e proche
-                    </Text>
-                </TouchableOpacity>
+                />
 
                 {incoming.length > 0 && (
                     <View style={styles.section}>
@@ -239,21 +228,4 @@ const styles = StyleSheet.create({
     center: { flex: 1, alignItems: "center", justifyContent: "center" },
     section: { marginTop: Spacing.md },
     sectionLabel: { marginBottom: Spacing.xs },
-    addButton: {
-        flexDirection: "row",
-        gap: Spacing.xs,
-        borderStyle: "dashed",
-        borderWidth: 2,
-        borderColor: Colors.hairline,
-        borderRadius: BorderRadius.sm,
-        padding: Spacing.md,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    addButtonText: {
-        fontSize: FontSize.button,
-        color: Colors.inkMuted,
-        letterSpacing: 0.5,
-        textTransform: "uppercase",
-    },
 });

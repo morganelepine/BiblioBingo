@@ -20,7 +20,7 @@ import { GuestGate } from "../../components/ui/GuestGate";
 import { PageHero } from "../../components/ui/PageHero";
 import { TabSwitcher } from "../../components/ui/TabSwitcher";
 import { Screen } from "../../components/ui/Screen";
-import { Colors, Spacing } from "../../constants/theme";
+import { Spacing } from "../../constants/theme";
 import { useAuth } from "../../hooks/useAuth";
 import { useBadgesQuery } from "../../hooks/profile/useBadges";
 import { useMainBingo } from "../../hooks/bingos/useBingos";

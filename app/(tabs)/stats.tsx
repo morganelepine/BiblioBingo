@@ -5,7 +5,7 @@ import { GuestGate } from "../../components/ui/GuestGate";
 import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
 import { PageHero } from "../../components/ui/PageHero";
 import { Screen } from "../../components/ui/Screen";
-import { Colors, Spacing } from "../../constants/theme";
+import { Spacing } from "../../constants/theme";
 import { useAuth } from "../../hooks/useAuth";
 import { useBingosQuery } from "../../hooks/bingos/useBingos";
 import { useBooksQuery } from "../../hooks/books/useBooks";

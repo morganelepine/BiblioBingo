@@ -98,6 +98,15 @@ function ProfileIcon({ focused }: Readonly<{ focused: boolean }>) {
     );
 }
 
+// Not `navigation.isFocused()`: it is false for every tab under a pushed screen.
+function isActive(
+    navigation: { getState: () => { index: number; routes: { key: string }[] } },
+    route: { key: string },
+) {
+    const { index, routes } = navigation.getState();
+    return routes[index].key === route.key;
+}
+
 export default function TabLayout() {
     const insets = useSafeAreaInsets();
     const { data: friendships } = useFriendshipsQuery();
@@ -108,7 +117,7 @@ export default function TabLayout() {
 
     return (
         <Tabs
-            screenOptions={{
+            screenOptions={({ navigation, route }) => ({
                 tabBarActiveTintColor: Colors.ink,
                 tabBarInactiveTintColor: Colors.inkFaint,
                 tabBarStyle: {
@@ -119,12 +128,14 @@ export default function TabLayout() {
                     height: 68 + insets.bottom,
                 },
                 tabBarLabelStyle: {
-                    fontFamily: FontFamily.bodyBold,
+                    fontFamily: isActive(navigation, route)
+                        ? FontFamily.bodyBold
+                        : FontFamily.body,
                     fontSize: FontSize.caption,
                 },
                 headerShown: false,
                 sceneStyle: { backgroundColor: Colors.paper },
-            }}
+            })}
         >
             <Tabs.Screen
                 name="index"

@@ -1,22 +1,22 @@
 import { StyleSheet, View, type ViewStyle } from "react-native";
 
-const STRIPES = [0, 1, 2, 3];
-
 type Props = {
     color: string;
+    /** More of them for a longer strip. */
+    stripes?: number;
     /** Placement only: the parent says where it is stuck. */
     style?: ViewStyle;
 };
 
 /** A strip of washi tape, purely decorative. */
-export function Tape({ color, style }: Readonly<Props>) {
+export function Tape({ color, stripes = 4, style }: Readonly<Props>) {
     return (
         <View
             style={[styles.tape, { backgroundColor: color }, style]}
             pointerEvents="none"
         >
-            {STRIPES.map((stripe) => (
-                <View key={stripe} style={styles.stripe} />
+            {Array.from({ length: stripes }, (_, i) => (
+                <View key={i} style={styles.stripe} />
             ))}
         </View>
     );

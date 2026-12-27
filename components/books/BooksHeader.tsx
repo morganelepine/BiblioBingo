@@ -1,10 +1,10 @@
-import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, TouchableOpacity } from "react-native";
+import { StyleSheet } from "react-native";
 import { Text } from "../ui/Text";
-import { BorderRadius, Colors, FontSize, Spacing } from "../../constants/theme";
+import { Colors, Spacing } from "../../constants/theme";
 import { PageHero } from "../ui/PageHero";
 import { SearchBar } from "../ui/SearchBar";
 import { TabSwitcher } from "../ui/TabSwitcher";
+import { TapeButton } from "../ui/TapeButton";
 
 export type Tab = "mine" | "favorites";
 export type MineSubTab = "withCell" | "withoutCell" | "ideas";
@@ -77,15 +77,12 @@ export function BooksHeader({
             )}
 
             {!!addLabel && onAddPress && (
-                <TouchableOpacity
-                    style={styles.addButton}
+                <TapeButton
+                    label={addLabel}
                     onPress={onAddPress}
-                    accessibilityRole="button"
-                    accessibilityLabel={addLabel}
-                >
-                    <Ionicons name="add" size={16} color={Colors.ink} />
-                    <Text style={styles.addButtonText}>{addLabel}</Text>
-                </TouchableOpacity>
+                    compact
+                    style={styles.spacer}
+                />
             )}
 
             {activeTab === "favorites" && (
@@ -106,23 +103,5 @@ const styles = StyleSheet.create({
         marginBottom: Spacing.md,
         textAlign: "center",
         lineHeight: 20,
-    },
-    addButton: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "center",
-        alignSelf: "center",
-        gap: Spacing.xxs,
-        backgroundColor: Colors.blockOrange,
-        borderRadius: BorderRadius.pill,
-        paddingVertical: Spacing.xs,
-        paddingHorizontal: Spacing.md,
-        marginBottom: Spacing.md,
-    },
-    addButtonText: {
-        fontSize: FontSize.caption,
-        color: Colors.ink,
-        textTransform: "uppercase",
-        letterSpacing: 0.4,
     },
 });
