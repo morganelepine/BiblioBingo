@@ -34,7 +34,7 @@ function dateTile(readAt: string | null) {
     return {
         label: "Date",
         value: readAt ? formatNumericDate(readAt) : "—",
-        color: Colors.blockYellow,
+        color: Colors.blockBlue,
     };
 }
 
@@ -46,7 +46,7 @@ function durationTiles(startedAt?: string | null, readAt?: string | null) {
         {
             label: "Lu en",
             value: plural(days, "jour"),
-            color: Colors.blockBlue,
+            color: Colors.blockYellow,
         },
     ];
 }

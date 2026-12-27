@@ -18,7 +18,7 @@ function BingosIcon({ focused }: Readonly<{ focused: boolean }>) {
         <View
             style={[
                 styles.pill,
-                focused && { backgroundColor: Colors.blockBlue },
+                focused && { backgroundColor: Colors.blockPink },
             ]}
         >
             <Feather
@@ -52,7 +52,7 @@ function FriendsIcon({ focused }: Readonly<{ focused: boolean }>) {
         <View
             style={[
                 styles.pill,
-                focused && { backgroundColor: Colors.blockMauve },
+                focused && { backgroundColor: Colors.blockPink },
             ]}
         >
             <Feather
@@ -69,7 +69,7 @@ function StatsIcon({ focused }: Readonly<{ focused: boolean }>) {
         <View
             style={[
                 styles.pill,
-                focused && { backgroundColor: Colors.blockOrange },
+                focused && { backgroundColor: Colors.blockPink },
             ]}
         >
             <Feather
@@ -86,7 +86,7 @@ function ProfileIcon({ focused }: Readonly<{ focused: boolean }>) {
         <View
             style={[
                 styles.pill,
-                focused && { backgroundColor: Colors.blockGreen },
+                focused && { backgroundColor: Colors.blockPink },
             ]}
         >
             <Feather

@@ -112,9 +112,12 @@ function FriendsScreenContent() {
 
     return (
         <Screen edges={["top"]}>
-            <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+            <ScrollView
+                contentContainerStyle={styles.scroll}
+                keyboardShouldPersistTaps="handled"
+            >
                 <PageHero
-                    color={Colors.blockMauve}
+                    color={Colors.blockPink}
                     eyebrow="BiblioBingo"
                     title="Ma commu"
                 />

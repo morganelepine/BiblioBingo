@@ -91,7 +91,7 @@ function ProfileScreenContent() {
                     keyboardShouldPersistTaps="handled"
                 >
                     <PageHero
-                        color={Colors.blockGreen}
+                        color={Colors.blockPink}
                         eyebrow={user?.email}
                         title={"Mon profil"}
                     />

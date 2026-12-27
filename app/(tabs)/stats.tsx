@@ -66,9 +66,12 @@ function StatsScreenContent() {
 
     return (
         <Screen edges={["top"]}>
-            <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+            <ScrollView
+                contentContainerStyle={styles.container}
+                keyboardShouldPersistTaps="handled"
+            >
                 <PageHero
-                    color={Colors.blockOrange}
+                    color={Colors.blockPink}
                     eyebrow="BiblioBingo"
                     title="Mes stats"
                 />

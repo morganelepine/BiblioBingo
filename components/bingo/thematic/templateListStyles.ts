@@ -14,7 +14,7 @@ export const templateListStyles = StyleSheet.create({
         gap: Spacing.sm,
     },
     heading: {
-        fontSize: FontSize.headline,
+        fontSize: FontSize.bodyXl,
         fontFamily: FontFamily.heading,
         color: Colors.ink,
         textAlign: "center",
