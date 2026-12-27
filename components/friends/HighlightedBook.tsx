@@ -1,61 +1,99 @@
+import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, View } from "react-native";
-import { Text } from "../ui/Text";
 import {
     BorderRadius,
     Colors,
     FontSize,
     FontWeight,
+    Shadow,
     Spacing,
 } from "../../constants/theme";
-import { PillBadge, pillBadgeStyles } from "../ui/PillBadge";
+import { BookPhoto } from "../books/BookPhoto";
+import { PaperCard } from "../ui/PaperCard";
+import { TapeLabel } from "../ui/TapeLabel";
+import { Text } from "../ui/Text";
+
+const PHOTO_AREA = { width: 70, height: 98 };
 
 type Props = {
-    eyebrow: string;
+    label: string;
     title: string;
     author?: string | null;
-    /** Block colour; `inverse` puts light text on a dark block. */
-    color: string;
-    inverse?: boolean;
+    coverUrl?: string;
+    /** The favourite book: a heart stands for the cover, which it never has. */
+    favorite?: boolean;
 };
 
 /** A friend's book singled out above their library (in progress, favourite). */
 export function HighlightedBook({
-    eyebrow,
+    label,
     title,
     author,
-    color,
-    inverse = false,
+    coverUrl,
+    favorite = false,
 }: Readonly<Props>) {
-    const ink = { color: inverse ? Colors.inverseInk : Colors.ink };
     return (
-        <View
-            style={[styles.section, { backgroundColor: color }]}
+        <PaperCard
+            style={[styles.card, favorite ? styles.favorite : styles.reading]}
             accessible
-            accessibilityLabel={`${eyebrow} : ${title}${author ? `, de ${author}` : ""}`}
+            accessibilityLabel={`${label} : ${title}${author ? `, de ${author}` : ""}`}
         >
-            <PillBadge
-                label={eyebrow}
-                tone={inverse ? "onDark" : "onLight"}
-                style={pillBadgeStyles.leading}
+            {favorite ? (
+                <View style={styles.heart}>
+                    <Ionicons
+                        name="heart"
+                        size={36}
+                        color={Colors.accentCoral}
+                    />
+                </View>
+            ) : (
+                <BookPhoto
+                    coverUrl={coverUrl}
+                    width={PHOTO_AREA.width}
+                    height={PHOTO_AREA.height}
+                />
+            )}
+            <View style={styles.texts}>
+                <Text style={styles.title} numberOfLines={3}>
+                    {title}
+                </Text>
+                {author ? <Text style={styles.author}>{author}</Text> : null}
+            </View>
+            <TapeLabel
+                label={label}
+                color={favorite ? Colors.blockGreen : Colors.blockPink}
             />
-            <Text style={[styles.title, ink]}>{title}</Text>
-            {author ? (
-                <Text style={[styles.author, ink]}>de {author}</Text>
-            ) : null}
-        </View>
+        </PaperCard>
     );
 }
 
 const styles = StyleSheet.create({
-    section: {
-        borderRadius: BorderRadius.md,
-        padding: Spacing.md,
+    card: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: Spacing.sm,
+        paddingHorizontal: Spacing.sm,
+        // Room for the tape, astride the top edge.
+        marginTop: Spacing.xs,
         marginBottom: Spacing.md,
     },
-    title: {
-        fontSize: FontSize.body,
-        fontWeight: FontWeight.bold,
-        letterSpacing: 0.4,
+    reading: { backgroundColor: Colors.blockMauve },
+    favorite: { backgroundColor: Colors.blockPink },
+    // As large as the photos below, for the titles to line up.
+    heart: {
+        width: PHOTO_AREA.width - Spacing.sm,
+        height: PHOTO_AREA.height - Spacing.sm,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: Colors.canvas,
+        borderRadius: BorderRadius.xs,
+        boxShadow: Shadow.paper,
     },
-    author: { fontSize: FontSize.bodyXs },
+    texts: { flex: 1, gap: Spacing.xxs },
+    title: {
+        fontSize: FontSize.bodySm,
+        fontWeight: FontWeight.bold,
+        color: Colors.ink,
+    },
+    author: { fontSize: FontSize.caption, color: Colors.inkSubtle },
 });

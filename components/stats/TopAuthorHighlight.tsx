@@ -32,8 +32,9 @@ export function TopAuthorHighlight({ author, count }: Readonly<Props>) {
 const styles = StyleSheet.create({
     card: {
         backgroundColor: Colors.blockBlue,
-        borderRadius: BorderRadius.md,
+        borderRadius: BorderRadius.sm,
         padding: Spacing.md,
+        marginBottom: Spacing.md,
         alignItems: "center",
     },
     eyebrow: {

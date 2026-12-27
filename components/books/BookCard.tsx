@@ -1,6 +1,7 @@
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { Hearts } from "../ui/Hearts";
 import { formatNumericDate } from "../../lib/date";
+import { plural } from "../../lib/plural";
 import { paperStyles } from "../ui/paperStyles";
 import { Text } from "../ui/Text";
 import { BookPhoto } from "./BookPhoto";
@@ -27,9 +28,8 @@ type Props = {
 
 export function BookCard({ item, linkedLabel, onPress }: Readonly<Props>) {
     const authorLabel = item.book_author ? `, ${item.book_author}` : "";
-    const starSuffix = item.book_rating && item.book_rating > 1 ? "s" : "";
     const ratingLabel = item.book_rating
-        ? `, ${item.book_rating} étoile${starSuffix} sur 5`
+        ? `, ${plural(item.book_rating, "cœur")} sur 5`
         : "";
     const dateLabel = item.read_at
         ? `, lu le ${formatNumericDate(item.read_at)}`
@@ -45,6 +45,7 @@ export function BookCard({ item, linkedLabel, onPress }: Readonly<Props>) {
             onPress={onPress}
             activeOpacity={onPress ? 0.8 : undefined}
             accessibilityRole={onPress ? "button" : undefined}
+            accessible
             accessibilityLabel={a11yLabel}
         >
             <BookPhoto

@@ -1,13 +1,7 @@
 import { StyleSheet, View } from "react-native";
-import { Tape } from "./Tape";
+import { TapeLabel } from "./TapeLabel";
 import { Text } from "./Text";
-import {
-    BorderRadius,
-    Colors,
-    FontFamily,
-    FontSize,
-    Spacing,
-} from "../../constants/theme";
+import { BorderRadius, Colors, FontSize, Spacing } from "../../constants/theme";
 
 type Props = {
     label: string;
@@ -22,12 +16,7 @@ export function DetailRow({ label, value, quote = false }: Readonly<Props>) {
                 <View style={styles.quoteBox}>
                     <Text style={styles.quoteValue}>{value}</Text>
                 </View>
-                <View style={styles.quoteTagRow} pointerEvents="none">
-                    <View style={styles.quoteTag}>
-                        <Tape color={Colors.blockPink} stripes={10} fill />
-                        <Text style={styles.quoteTagText}>{label}</Text>
-                    </View>
-                </View>
+                <TapeLabel label={label} />
             </View>
         );
     }
@@ -70,22 +59,5 @@ const styles = StyleSheet.create({
         color: Colors.ink,
         fontStyle: "italic",
         letterSpacing: 0.15,
-    },
-    quoteTagRow: {
-        position: "absolute",
-        top: -12,
-        left: 0,
-        right: 0,
-        alignItems: "center",
-    },
-    quoteTag: {
-        paddingHorizontal: Spacing.md,
-        paddingVertical: Spacing.xxs,
-        transform: [{ rotate: "-1.5deg" }],
-    },
-    quoteTagText: {
-        fontSize: FontSize.caption,
-        fontFamily: FontFamily.heading,
-        color: Colors.ink,
     },
 });

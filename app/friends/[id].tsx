@@ -1,21 +1,18 @@
-import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
-import { useState, useEffect } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useState } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { BingoCardGrid } from "../../components/bingo/home/BingoCardGrid";
 import { ExpiredBingosSection } from "../../components/bingo/home/ExpiredBingosSection";
-import { BookCard, BookCardItem } from "../../components/books/BookCard";
-import { HighlightedBook } from "../../components/friends/HighlightedBook";
+import { FriendLibrary } from "../../components/friends/FriendLibrary";
 import { BadgesSection } from "../../components/profile/badges/BadgesSection";
 import { YearStats } from "../../components/stats/YearStats";
 import { TabSwitcher } from "../../components/ui/TabSwitcher";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { ErrorState } from "../../components/ui/ErrorState";
+import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
+import { PageHero } from "../../components/ui/PageHero";
 import { Screen } from "../../components/ui/Screen";
-import {
-    assignBlockColorsByOrder,
-    Colors,
-    Spacing,
-} from "../../constants/theme";
+import { assignBlockColorsByOrder, Spacing } from "../../constants/theme";
 import { useFriendBadgesQuery } from "../../hooks/profile/useBadges";
 import { useFriendBingosQuery } from "../../hooks/bingos/useBingos";
 import { useFriendBooksQuery } from "../../hooks/books/useBooks";
@@ -25,15 +22,12 @@ import { isBingoExpired } from "../../lib/date";
 import { Bingo } from "../../types";
 
 type Tab = "bingos" | "books" | "stats" | "badges";
-type BooksSubTab = "read" | "ideas";
 
 export default function FriendDetailScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
     const router = useRouter();
-    const navigation = useNavigation();
 
     const [activeTab, setActiveTab] = useState<Tab>("bingos");
-    const [booksSubTab, setBooksSubTab] = useState<BooksSubTab>("read");
 
     const {
         data: profile,
@@ -41,12 +35,6 @@ export default function FriendDetailScreen() {
         isError: isProfileError,
         refetch: refetchProfile,
     } = useFriendProfileQuery(id);
-
-    useEffect(() => {
-        navigation.setOptions({
-            title: profile?.username ? `@${profile.username}` : "Ami·e",
-        });
-    }, [navigation, profile?.username]);
 
     const {
         data: bingos,
@@ -63,11 +51,7 @@ export default function FriendDetailScreen() {
     }
 
     if (isProfileLoading || isBingosLoading) {
-        return (
-            <View style={styles.center}>
-                <ActivityIndicator size="large" color={Colors.primary} />
-            </View>
-        );
+        return <LoadingIndicator />;
     }
 
     if (isProfileError || isBingosError) {
@@ -82,18 +66,7 @@ export default function FriendDetailScreen() {
         );
     }
 
-    const ideaBooks = (readUserBooks ?? []).filter((b) => b.status === "idea");
-    const currentReading = readUserBooks?.find((b) => b.status === "reading");
-
-    const combinedBooks: { key: string; item: BookCardItem }[] = [
-        ...(books ?? []).map((b) => ({ key: b.user_bingo_cell_id, item: b })),
-        ...(readUserBooks ?? [])
-            .filter((b) => b.status === "read")
-            .map((b) => ({ key: b.id, item: b })),
-    ].sort((a, b) =>
-        (b.item.read_at ?? "").localeCompare(a.item.read_at ?? ""),
-    );
-
+    const username = profile?.username ?? "Cette personne";
     const allFriendBingos = bingos ?? [];
     const activeBingos = allFriendBingos.filter(
         (b) => !isBingoExpired(b.valid_until),
@@ -110,6 +83,10 @@ export default function FriendDetailScreen() {
     return (
         <Screen edges={["bottom"]}>
             <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+                <PageHero
+                    title={profile?.username ? `@${profile.username}` : "Proche"}
+                    cat="friends"
+                />
                 <TabSwitcher
                     active={activeTab}
                     onChange={setActiveTab}
@@ -145,59 +122,19 @@ export default function FriendDetailScreen() {
                 )}
 
                 {activeTab === "books" && (
-                    <>
-                        <TabSwitcher
-                            active={booksSubTab}
-                            onChange={setBooksSubTab}
-                            tabs={[
-                                { key: "read", label: "Lus" },
-                                { key: "ideas", label: "À lire" },
-                            ]}
-                            style={{ marginBottom: Spacing.md }}
-                        />
-
-                        {booksSubTab === "read" && currentReading && (
-                            <HighlightedBook
-                                eyebrow="Lecture en cours"
-                                title={currentReading.book_title}
-                                author={currentReading.book_author}
-                                color={Colors.blockYellow}
-                            />
-                        )}
-
-                        {booksSubTab === "read" &&
-                            !!profile?.favorite_book_title && (
-                                <HighlightedBook
-                                    eyebrow="Coup de coeur"
-                                    title={profile.favorite_book_title}
-                                    author={profile.favorite_book_author}
-                                    color={Colors.blockNavy}
-                                    inverse
-                                />
-                            )}
-
-                        {booksSubTab === "read" &&
-                            (combinedBooks.length === 0 ? (
-                                <EmptyState
-                                    message={`${profile?.username} n'a pas encore enregistré de lecture`}
-                                />
-                            ) : (
-                                combinedBooks.map(({ key, item }) => (
-                                    <BookCard key={key} item={item} />
-                                ))
-                            ))}
-
-                        {booksSubTab === "ideas" &&
-                            (ideaBooks.length === 0 ? (
-                                <EmptyState
-                                    message={`${profile?.username} n'a pas encore ajouté d'idée de lecture`}
-                                />
-                            ) : (
-                                ideaBooks.map((item) => (
-                                    <BookCard key={item.id} item={item} />
-                                ))
-                            ))}
-                    </>
+                    <FriendLibrary
+                        username={username}
+                        gridBooks={books ?? []}
+                        userBooks={readUserBooks ?? []}
+                        favorite={
+                            profile?.favorite_book_title
+                                ? {
+                                      title: profile.favorite_book_title,
+                                      author: profile.favorite_book_author,
+                                  }
+                                : null
+                        }
+                    />
                 )}
 
                 {activeTab === "stats" && (
@@ -208,7 +145,7 @@ export default function FriendDetailScreen() {
                         friendId={id}
                         badges={badges}
                         emptyMessage={(year) =>
-                            `${profile?.username} n'a pas terminé de livre en ${year}`
+                            `${username} n'a pas terminé de livre en ${year}`
                         }
                     />
                 )}
@@ -222,7 +159,7 @@ export default function FriendDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-    scroll: { padding: Spacing.md, flexGrow: 1 },
-    center: { flex: 1, alignItems: "center", justifyContent: "center" },
+    // PageHero already keeps room above itself.
+    scroll: { padding: Spacing.md, paddingTop: 0, flexGrow: 1 },
     bingosView: { gap: Spacing.xxs, flexGrow: 1 },
 });

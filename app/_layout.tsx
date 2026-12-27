@@ -158,7 +158,10 @@ function AuthGuard() {
                     animation: "slide_from_bottom",
                 }}
             />
-            <Stack.Screen name="friends/[id]" />
+            <Stack.Screen
+                name="friends/[id]"
+                options={{ title: "Son carnet" }}
+            />
         </Stack>
     );
 }
