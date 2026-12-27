@@ -23,7 +23,7 @@ export function AuthPromptModal({
         <CenteredModal visible={visible} onClose={onClose} inset={Spacing.xxl}>
             <View style={paperStyles.modal}>
                 <Image
-                    source={require("../../assets/badges/12-bingo.png")}
+                    source={require("../../assets/cats/writing.png")}
                     style={styles.image}
                     contentFit="contain"
                     cachePolicy="memory"

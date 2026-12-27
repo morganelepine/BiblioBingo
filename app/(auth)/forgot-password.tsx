@@ -1,15 +1,14 @@
-import { Link } from "expo-router";
+import { useRouter } from "expo-router";
 import { useState } from "react";
-import { TouchableOpacity } from "react-native";
+import { AuthButton } from "../../components/ui/AuthButton";
 import { AuthScreen } from "../../components/ui/AuthScreen";
 import { formStyles } from "../../components/ui/formStyles";
-import { SubmitButton } from "../../components/ui/SubmitButton";
-import { Text } from "../../components/ui/Text";
 import { TextInput } from "../../components/ui/TextInput";
 import { Colors } from "../../constants/theme";
 import { requestPasswordReset, translateAuthError } from "../../lib/auth";
 
 export default function ForgotPasswordScreen() {
+    const router = useRouter();
     const [email, setEmail] = useState("");
     const [loading, setLoading] = useState(false);
     const [sent, setSent] = useState(false);
@@ -49,17 +48,10 @@ export default function ForgotPasswordScreen() {
             }
         >
             {sent ? (
-                <Link href="/(auth)/login" asChild>
-                    <TouchableOpacity
-                        style={formStyles.button}
-                        accessibilityRole="link"
-                        accessibilityLabel="Retour à la connexion"
-                    >
-                        <Text style={formStyles.buttonText}>
-                            Retour à la connexion
-                        </Text>
-                    </TouchableOpacity>
-                </Link>
+                <AuthButton
+                    label="Retour à la connexion"
+                    onPress={() => router.navigate("/(auth)/login")}
+                />
             ) : (
                 <>
                     <TextInput
@@ -77,7 +69,7 @@ export default function ForgotPasswordScreen() {
                         onSubmitEditing={handleReset}
                         accessibilityLabel="Adresse email"
                     />
-                    <SubmitButton
+                    <AuthButton
                         label="Envoyer le lien"
                         accessibilityLabel="Envoyer le lien de réinitialisation"
                         onPress={handleReset}

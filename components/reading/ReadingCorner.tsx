@@ -10,9 +10,11 @@ import {
 } from "../../hooks/books/useUserBooks";
 import type { UserBook } from "../../types";
 import { useReadingStatusActions } from "../../hooks/books/useReadingStatusActions";
+import { useAuth } from "../../hooks/useAuth";
 import { useReadingTimer } from "../../hooks/reading/useReadingTimer";
 import { useUserBookModals } from "../books/modals/useUserBookModals";
 import { ActionSheet } from "../ui/ActionSheet";
+import { AuthPromptModal } from "../ui/AuthPromptModal";
 import { PaperCard } from "../ui/PaperCard";
 import { PillButton } from "../ui/PillButton";
 import { CurrentReadingCard } from "./CurrentReadingCard";
@@ -24,9 +26,12 @@ import { ReadingTimerRow } from "./ReadingTimerRow";
 
 /**
  * Home block: the book in progress and the daily reading streak, which only
- * shows once a book is in progress.
+ * shows once a book is in progress. A guest gets the empty block, which asks
+ * to sign in.
  */
 export function ReadingCorner() {
+    const { session } = useAuth();
+    const [showAuthPrompt, setShowAuthPrompt] = useState(false);
     const { data: userBooks } = useUserBooksQuery();
     const openBookPage = useOpenBookPage();
     const userBookModals = useUserBookModals();
@@ -39,6 +44,14 @@ export function ReadingCorner() {
     const { data: reading } = useCurrentReading();
     const readingTimer = useReadingTimer(reading);
     const router = useRouter();
+
+    function searchBook() {
+        if (!session) {
+            setShowAuthPrompt(true);
+            return;
+        }
+        userBookModals.showForm({ status: "reading", userBook: null });
+    }
 
     function startTimer() {
         readingTimer.start();
@@ -102,12 +115,7 @@ export function ReadingCorner() {
                                 variant={
                                     ideas.length > 0 ? "outline" : "filled"
                                 }
-                                onPress={() =>
-                                    userBookModals.showForm({
-                                        status: "reading",
-                                        userBook: null,
-                                    })
-                                }
+                                onPress={searchBook}
                             />
                         </View>
                     </View>
@@ -161,6 +169,11 @@ export function ReadingCorner() {
                     onClose={() => setPickingIdea(false)}
                 />
                 {userBookModals.modals}
+                <AuthPromptModal
+                    visible={showAuthPrompt}
+                    onClose={() => setShowAuthPrompt(false)}
+                    message="Connecte-toi pour suivre ta lecture du moment."
+                />
             </PaperCard>
         </View>
     );
@@ -173,7 +186,20 @@ const styles = StyleSheet.create({
         borderColor: Colors.blockPowder,
     },
     // Clear of the cat lying across the top edge.
-    emptyContainer: { gap: Spacing.sm, paddingTop: Spacing.lg },
-    empty: { fontSize: FontSize.body, fontFamily: FontFamily.heading },
-    choices: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.xs },
+    emptyContainer: {
+        alignItems: "center",
+        gap: Spacing.sm,
+        paddingTop: Spacing.lg,
+    },
+    empty: {
+        fontSize: FontSize.body,
+        fontFamily: FontFamily.heading,
+        textAlign: "center",
+    },
+    choices: {
+        flexDirection: "row",
+        flexWrap: "wrap",
+        justifyContent: "center",
+        gap: Spacing.xs,
+    },
 });

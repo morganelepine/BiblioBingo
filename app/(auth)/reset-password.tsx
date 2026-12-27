@@ -1,8 +1,8 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
+import { AuthButton } from "../../components/ui/AuthButton";
 import { AuthScreen } from "../../components/ui/AuthScreen";
 import { PasswordInput } from "../../components/ui/PasswordInput";
-import { SubmitButton } from "../../components/ui/SubmitButton";
 import { TextInput } from "../../components/ui/TextInput";
 import { Colors } from "../../constants/theme";
 import { resetPassword, translateAuthError } from "../../lib/auth";
@@ -57,11 +57,10 @@ export default function ResetPasswordScreen() {
                 cat="stats"
                 error={INVALID_LINK}
             >
-                <SubmitButton
+                <AuthButton
                     label="Renvoyer un lien"
                     accessibilityLabel="Renvoyer un lien"
                     onPress={() => router.replace("/(auth)/forgot-password")}
-                    pending={false}
                 />
             </AuthScreen>
         );
@@ -95,7 +94,7 @@ export default function ResetPasswordScreen() {
                 returnKeyType="done"
                 onSubmitEditing={handleUpdate}
             />
-            <SubmitButton
+            <AuthButton
                 label="Enregistrer"
                 accessibilityLabel="Enregistrer le nouveau mot de passe"
                 onPress={handleUpdate}

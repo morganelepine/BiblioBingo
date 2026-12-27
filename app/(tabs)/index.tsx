@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
 import { AddGridButton } from "../../components/bingo/home/AddGridButton";
 import { AddGridModal } from "../../components/bingo/thematic/AddGridModal";
@@ -8,10 +8,11 @@ import { BingoCardGrid } from "../../components/bingo/home/BingoCardGrid";
 import { ExpiredBingosSection } from "../../components/bingo/home/ExpiredBingosSection";
 import { GlobalBingoCard } from "../../components/bingo/home/GlobalBingoCard";
 import { GuestBingoScreen } from "../../components/bingo/home/GuestBingoScreen";
+import { homeStyles } from "../../components/bingo/home/homeLayout";
 import { ReadingCorner } from "../../components/reading/ReadingCorner";
 import { ErrorState } from "../../components/ui/ErrorState";
 import { Screen } from "../../components/ui/Screen";
-import { assignBlockColorsByOrder, Spacing } from "../../constants/theme";
+import { assignBlockColorsByOrder } from "../../constants/theme";
 import { useAuth } from "../../hooks/useAuth";
 import { useMainBingo } from "../../hooks/bingos/useBingos";
 import { useThematicExpiryAlerts } from "../../hooks/bingos/useThematicExpiryAlerts";
@@ -89,7 +90,7 @@ function AuthenticatedHomeScreen() {
     return (
         <Screen edges={["top"]}>
             <ScrollView
-                contentContainerStyle={styles.scroll}
+                contentContainerStyle={homeStyles.scroll}
                 keyboardShouldPersistTaps="handled"
             >
                 <ReadingCorner />
@@ -106,7 +107,7 @@ function AuthenticatedHomeScreen() {
                 />
 
                 {/* Together: the toggle has its own spacing. */}
-                <View>
+                <View style={homeStyles.bottom}>
                     <AddGridButton onPress={() => setShowAddGrid(true)} />
                     <ExpiredBingosSection
                         bingos={expiredThematicBingos}
@@ -123,12 +124,3 @@ function AuthenticatedHomeScreen() {
         </Screen>
     );
 }
-
-const styles = StyleSheet.create({
-    scroll: {
-        paddingBottom: Spacing.md,
-        paddingHorizontal: Spacing.md,
-        gap: Spacing.lg,
-        flexGrow: 1,
-    },
-});

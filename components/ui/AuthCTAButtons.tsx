@@ -1,8 +1,8 @@
 import { useRouter } from "expo-router";
-import { TouchableOpacity, StyleSheet } from "react-native";
+import { TouchableOpacity } from "react-native";
+import { AuthButton } from "./AuthButton";
 import { formStyles } from "./formStyles";
 import { Text } from "./Text";
-import { Spacing } from "../../constants/theme";
 
 export function AuthCTAButtons({
     onClick,
@@ -16,15 +16,10 @@ export function AuthCTAButtons({
 
     return (
         <>
-            <TouchableOpacity
-                style={[formStyles.button, styles.loginButton]}
+            <AuthButton
+                label="Se connecter"
                 onPress={() => navigate("/(auth)/login")}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel="Se connecter"
-            >
-                <Text style={formStyles.buttonText}>Se connecter</Text>
-            </TouchableOpacity>
+            />
 
             <TouchableOpacity
                 style={formStyles.link}
@@ -40,10 +35,3 @@ export function AuthCTAButtons({
         </>
     );
 }
-
-const styles = StyleSheet.create({
-    loginButton: {
-        alignSelf: "center",
-        paddingHorizontal: Spacing.xl,
-    },
-});

@@ -1,10 +1,10 @@
 import { Link, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { TouchableOpacity } from "react-native";
+import { AuthButton } from "../../components/ui/AuthButton";
 import { AuthScreen } from "../../components/ui/AuthScreen";
 import { PasswordInput } from "../../components/ui/PasswordInput";
 import { formStyles } from "../../components/ui/formStyles";
-import { SubmitButton } from "../../components/ui/SubmitButton";
 import { Text } from "../../components/ui/Text";
 import { TextInput } from "../../components/ui/TextInput";
 import { Colors } from "../../constants/theme";
@@ -89,7 +89,7 @@ export default function RegisterScreen() {
                 onSubmitEditing={handleRegister}
             />
 
-            <SubmitButton
+            <AuthButton
                 label="S'inscrire"
                 accessibilityLabel="S'inscrire"
                 onPress={handleRegister}

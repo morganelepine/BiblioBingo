@@ -13,7 +13,6 @@ import {
     useAvailableJokerCount,
     useJokerCardType,
 } from "../../../hooks/profile/useCards";
-import { CardIcon, JOKER_CARD } from "../../ui/CardIcon";
 import { CardInfoModal } from "../../ui/CardInfoModal";
 import { ProgressBar } from "../home/ProgressBar";
 
@@ -55,11 +54,6 @@ export function BingoDetailHero({
                         accessibilityRole="button"
                         accessibilityLabel={`${jokerLabel} disponible${jokerCount > 1 ? "s" : ""}. Voir le détail`}
                     >
-                        <CardIcon
-                            cardType={JOKER_CARD}
-                            size={36}
-                            tintColor={ink}
-                        />
                         <Text style={[styles.joker, { color: ink }]}>
                             {jokerLabel}
                         </Text>
@@ -108,5 +102,5 @@ const styles = StyleSheet.create({
         // Keeps the block as thin as its title: the cat is taller.
         marginVertical: -Spacing.xs,
     },
-    joker: { fontSize: FontSize.bodyXs, fontWeight: FontWeight.bold },
+    joker: { fontSize: FontSize.bodyXs },
 });

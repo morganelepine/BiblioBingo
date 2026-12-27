@@ -1,20 +1,22 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { AddGridButton } from "./AddGridButton";
 import { GlobalBingoCard } from "./GlobalBingoCard";
+import { homeStyles } from "./homeLayout";
 import { AddGridModal } from "../thematic/AddGridModal";
+import { ReadingCorner } from "../../reading/ReadingCorner";
 import { ErrorState } from "../../ui/ErrorState";
 import { LoadingIndicator } from "../../ui/LoadingIndicator";
 import { Screen } from "../../ui/Screen";
-import { Spacing } from "../../../constants/theme";
 import { useGuestBingoTemplate } from "../../../hooks/bingos/useGuestBingo";
 
 /**
  * What a signed-out visitor sees on the Bingos tab — the same layout as the
  * authenticated home screen (see AuthenticatedHomeScreen in
- * app/(tabs)/index.tsx): a main grid card and an "Ajouter une grille"
- * button. The card is the real base "constant" grid (useGuestBingoTemplate)
+ * app/(tabs)/index.tsx): the reading block, a main grid card and an
+ * "Ajouter une grille" button. The reading block is empty, and looking for a
+ * book prompts for sign-in (see ReadingCorner). The card is the real base "constant" grid (useGuestBingoTemplate)
  * and opens the same app/bingo/[id].tsx detail page, which prompts for
  * sign-in on any cell tap. "Ajouter une grille" opens the same AddGridModal
  * a signed-in user gets — a visitor can browse upcoming/available thematic
@@ -46,13 +48,16 @@ export function GuestBingoScreen() {
 
     return (
         <Screen edges={["top"]}>
-            <View style={styles.view}>
+            <ScrollView contentContainerStyle={homeStyles.scroll}>
+                <ReadingCorner />
                 <GlobalBingoCard
                     mainBingo={bingo}
                     onPress={() => router.push(`/bingo/${bingo.id}`)}
                 />
-                <AddGridButton onPress={() => setShowAddGrid(true)} />
-            </View>
+                <View style={homeStyles.bottom}>
+                    <AddGridButton onPress={() => setShowAddGrid(true)} />
+                </View>
+            </ScrollView>
 
             <AddGridModal
                 visible={showAddGrid}
@@ -61,11 +66,3 @@ export function GuestBingoScreen() {
         </Screen>
     );
 }
-
-const styles = StyleSheet.create({
-    view: {
-        padding: Spacing.md,
-        flex: 1,
-        gap: Spacing.lg,
-    },
-});
