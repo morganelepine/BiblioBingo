@@ -5,6 +5,7 @@ import { GRID_LEVELS, SizePickerModal } from "../../bingo/SizePickerModal";
 import { useUpgradeMainBingo } from "../../../hooks/bingos/useBingos";
 import { reportError } from "../../../lib/reportError";
 import { AppAlert } from "../../../lib/appAlert";
+import { getEditionYear, isBingoExpired } from "../../../lib/date";
 import { Bingo, GridSize } from "../../../types";
 import { SectionCard, sectionRowStyle } from "../sections/SectionCard";
 import { TextActionLink } from "../../ui/TextActionLink";
@@ -21,6 +22,20 @@ export function MainGridSection({ mainBingo }: Readonly<Props>) {
 
     const currentSize = mainBingo?.grid_size;
     const currentLevel = GRID_LEVELS.find((l) => l.size === currentSize);
+
+    function handleEditPress() {
+        // The API refuses to resize an expired grid: the yearly renewal
+        // replaces it a few hours after it ends.
+        if (mainBingo && isBingoExpired(mainBingo.valid_until)) {
+            const year = getEditionYear(mainBingo.valid_from);
+            AppAlert.alert(
+                "Ta nouvelle grille arrive 🎉",
+                `Ta grille ${year} est terminée. Celle de ${year + 1} sera là dans quelques heures, et tu pourras alors choisir sa taille.`,
+            );
+            return;
+        }
+        setShowPicker(true);
+    }
 
     function doUpgrade(newSize: GridSize) {
         if (!mainBingo) return;
@@ -88,7 +103,7 @@ export function MainGridSection({ mainBingo }: Readonly<Props>) {
                     {!!mainBingo && (
                         <TextActionLink
                             label="Modifier"
-                            onPress={() => setShowPicker(true)}
+                            onPress={handleEditPress}
                             accessibilityLabel="Modifier la grille annuelle"
                         />
                     )}

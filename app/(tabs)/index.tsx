@@ -53,8 +53,10 @@ function AuthenticatedHomeScreen() {
         .sort(
             (a, b) => Number(isBingoComplete(a)) - Number(isBingoComplete(b)),
         );
-    const expiredThematicBingos = thematicBingos.filter((b) =>
-        isBingoExpired(b.valid_until),
+    // Past annual grids included, but not the main one: it keeps its own card
+    // until the yearly renewal replaces it, a few hours after it expires.
+    const expiredBingos = (bingos ?? []).filter(
+        (b) => isBingoExpired(b.valid_until) && b.id !== mainBingo?.id,
     );
     // thematicBingos is oldest → newest (see useBingosQuery), so active and
     // expired grids share one stable creation-order sequence.
@@ -110,7 +112,7 @@ function AuthenticatedHomeScreen() {
                 <View style={homeStyles.bottom}>
                     <AddGridButton onPress={() => setShowAddGrid(true)} />
                     <ExpiredBingosSection
-                        bingos={expiredThematicBingos}
+                        bingos={expiredBingos}
                         onPress={handleCardPress}
                         accentByBingoId={accentByBingoId}
                     />

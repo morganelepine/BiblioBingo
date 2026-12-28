@@ -276,6 +276,32 @@ describe("PATCH /bingos/main", () => {
         expect(profile.main_grid_size).toBe(24);
     });
 
+    it("refuses an expired main grid, left to the yearly renewal", async () => {
+        const user = await createSignedInUser();
+        const expired = await createTestTemplate({
+            gridSize: 12,
+            validFrom: daysFromNow(-400),
+            validUntil: daysFromNow(-1),
+        });
+        const { userBingoId } = await createTestBingo(user.id, {
+            templateId: expired.id,
+            gridSize: 12,
+            isMain: true,
+        });
+        await createTestTemplate({ gridSize: 24 });
+
+        await user.agent
+            .patch("/bingos/main")
+            .send({ grid_size: 24 })
+            .expect(409);
+
+        expect(
+            await prisma.userBingo.findUniqueOrThrow({
+                where: { id: userBingoId },
+            }),
+        ).toMatchObject({ template_id: expired.id, grid_size: 12 });
+    });
+
     it("puts the books of dropped cells back in the library when shrinking", async () => {
         await ensureCardCatalogue();
         const user = await createSignedInUser();

@@ -1,6 +1,6 @@
 import type { Db } from "../db/prisma.js";
 import { HttpError } from "../lib/httpError.js";
-import { startOfTodayUtc } from "./bingos.js";
+import { isExpired, startOfTodayUtc } from "./bingos.js";
 import { grantCardsOnce, spendCard } from "./cardInventory.js";
 import { returnBooksToLibrary } from "./cells.js";
 import { lockProfile } from "./locks.js";
@@ -48,11 +48,21 @@ export function resizeMainBingo(db: Db, userId: string, gridSize: number) {
         const profile = await tx.profile.findUniqueOrThrow({
             where: { id: userId },
             select: {
-                main_user_bingo: { select: { id: true, grid_size: true } },
+                main_user_bingo: {
+                    select: {
+                        id: true,
+                        grid_size: true,
+                        extended_until: true,
+                        template: { select: { valid_until: true } },
+                    },
+                },
             },
         });
         const bingo = profile.main_user_bingo;
         if (!bingo) throw new HttpError(404, "Not found");
+        // Resizing would carry last year's cells into the new edition, and the
+        // yearly renewal would then skip this grid.
+        if (isExpired(bingo)) throw new HttpError(409, "Grid expired");
 
         const template = await tx.bingoTemplate.findFirst({
             ...currentConstantEdition(gridSize),

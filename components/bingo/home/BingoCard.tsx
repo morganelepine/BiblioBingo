@@ -37,11 +37,13 @@ function getDaysText(days: number | null): string | undefined {
     return `${days} jour${plural} restant${plural}`;
 }
 
-function getKindLabel(bingo: Bingo): string | undefined {
+function getKindLabel(bingo: Bingo): string {
     if (isAlphabetGrid(bingo)) {
         return `Abécédaire ${getEditionYear(bingo.valid_from)}`;
     }
-    return bingo.kind === "thematic" ? "Thématique" : undefined;
+    return bingo.kind === "thematic"
+        ? "Thématique"
+        : `Grille annuelle ${getEditionYear(bingo.valid_from)}`;
 }
 
 /** A grid as a photo taped on the page, two to a row (see BingoCardGrid). */
