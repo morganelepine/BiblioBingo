@@ -12,6 +12,7 @@ import {
 } from "../../hooks/reading/useReadingTimer";
 import { AppAlert } from "../../lib/appAlert";
 import { formatDuration } from "../../lib/date";
+import { plural } from "../../lib/plural";
 import type { ReadingProgress } from "../../types";
 import { formStyles } from "../ui/formStyles";
 import { ModalSheet } from "../ui/ModalSheet";
@@ -80,6 +81,28 @@ export function ReadingProgressModal({
         }
     }
 
+    // Live, from the page being typed: what this session read, since the
+    // timer started or else since the page last noted.
+    function sessionText() {
+        const startPage = timer ? timer.start_page : reading?.current_page;
+        const pages =
+            fields.current && startPage != null
+                ? Number(fields.current) - startPage
+                : 0;
+        const pagesText = pages > 0 ? plural(pages, "page") : null;
+        if (!timer) {
+            return pagesText
+                ? `Tu as lu ${pagesText} durant cette session.`
+                : null;
+        }
+        const duration = formatDuration(timerElapsedMs(timer) / 1000);
+        return pagesText
+            ? `Tu as lu ${pagesText} en ${duration} durant cette session.`
+            : `Tu as lu ${duration} durant cette session.`;
+    }
+
+    const sessionLine = sessionText();
+
     function discardTimer() {
         readingTimer.discard();
         onClose();
@@ -91,9 +114,12 @@ export function ReadingProgressModal({
                 <Text style={formStyles.sheetTitle} accessibilityRole="header">
                     Où en es-tu&nbsp;?
                 </Text>
-                {timer && (
-                    <Text style={styles.duration}>
-                        Tu as lu {formatDuration(timerElapsedMs(timer) / 1000)}.
+                {sessionLine && (
+                    <Text
+                        style={styles.duration}
+                        accessibilityLiveRegion="polite"
+                    >
+                        {sessionLine}
                     </Text>
                 )}
                 <PageFields fields={fields} pageRef={pageInput} />
