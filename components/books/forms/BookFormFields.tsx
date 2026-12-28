@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { TouchableOpacity } from "react-native";
 import { Text } from "../../ui/Text";
 import { TextInput } from "../../ui/TextInput";
@@ -19,6 +20,8 @@ type Props = {
     dateBounds?: { minimumDate?: Date; maximumDate: Date };
     /** Only the review fields: the book itself is already chosen. */
     reviewOnly?: boolean;
+    /** Shown under the search until a book is chosen. */
+    ideas?: ReactNode;
 };
 
 export function BookFormFields({
@@ -26,12 +29,15 @@ export function BookFormFields({
     searchBarKey,
     dateBounds,
     reviewOnly = false,
+    ideas,
 }: Readonly<Props>) {
     return (
         <>
             {!reviewOnly && (
                 <BookFields form={form} searchBarKey={searchBarKey} />
             )}
+
+            {!form.showManual && ideas}
 
             {dateBounds && (
                 <>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { AccessibilityInfo, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "./Text";
 import {
@@ -17,6 +17,11 @@ export function ToastHost() {
 
     /** Subscribes to toast state changes and updates the local state accordingly. */
     useEffect(() => subscribeAppToast(setState), []);
+
+    // Screen readers don't read a view that merely appears.
+    useEffect(() => {
+        if (state) AccessibilityInfo.announceForAccessibility(state.message);
+    }, [state]);
 
     if (!state) return null;
 

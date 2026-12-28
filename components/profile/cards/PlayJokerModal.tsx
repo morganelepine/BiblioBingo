@@ -5,6 +5,8 @@ import { CellPickerModal } from "../../books/modals/CellPickerModal";
 type Props = {
     visible: boolean;
     onClose: () => void;
+    /** Back to the hand of cards, when played from there. */
+    onBack?: () => void;
 };
 
 /** Grid → empty case picker for spending an available Joker straight from
@@ -13,7 +15,11 @@ type Props = {
  * confirm-then-spend flow LogCellModal uses for a cell already picked by
  * the user (useConfirmUseJokerCard) — here a fresh card is consumed once a
  * grid and cell are chosen. */
-export function PlayJokerModal({ visible, onClose }: Readonly<Props>) {
+export function PlayJokerModal({
+    visible,
+    onClose,
+    onBack,
+}: Readonly<Props>) {
     const { confirm, isPending } = useConfirmUseJokerCard();
 
     function handleSelectCell(cell: BingoCell) {
@@ -24,6 +30,7 @@ export function PlayJokerModal({ visible, onClose }: Readonly<Props>) {
         <CellPickerModal
             visible={visible}
             onClose={onClose}
+            onBack={onBack}
             onSelectCell={handleSelectCell}
             isBusy={isPending}
             isJoker

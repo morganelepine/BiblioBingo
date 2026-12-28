@@ -30,5 +30,5 @@ const styles = StyleSheet.create({
         zIndex: 1,
         pointerEvents: "none",
     },
-    cat: { width: 124, height: 88 },
+    cat: { width: 118, height: 82 },
 });

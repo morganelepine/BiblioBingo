@@ -23,12 +23,15 @@ import {
 } from "../../../lib/bingo";
 import { isBingoExpired } from "../../../lib/date";
 import { BingoCell } from "../../../types";
+import { templateListStyles } from "../../bingo/thematic/templateListStyles";
+import { BackLink } from "../../ui/BackLink";
 import { ModalSheet } from "../../ui/ModalSheet";
-import { paperStyles } from "../../ui/paperStyles";
 
 type Props = {
     visible: boolean;
     onClose: () => void;
+    /** From the first step, goes back to the window that opened this one. */
+    onBack?: () => void;
     onSelectCell: (cell: BingoCell) => void;
     isBusy?: boolean;
     /** True when placing a joker rather than a book — swaps the wording accordingly. */
@@ -50,6 +53,7 @@ type Props = {
 export function CellPickerModal({
     visible,
     onClose,
+    onBack,
     onSelectCell,
     isBusy = false,
     isJoker = false,
@@ -93,10 +97,19 @@ export function CellPickerModal({
 
     const subheadingText = getSubheadingText(selectedBingo, itemLabel, isReco);
 
+    // Nothing to go back to when there's only one grid
+    // The picker skipped straight to it,
+    // so there's no grid list behind this screen.
+    const canChangeBingo = !!selectedBingo && (bingos?.length ?? 0) > 1;
+
     return (
-        <ModalSheet visible={visible} onClose={onClose}>
+        <ModalSheet
+            visible={visible}
+            onClose={onClose}
+            onBack={canChangeBingo ? undefined : onBack}
+        >
             {renderHeader(noBingosAvailable, subheadingText)}
-            {renderBackButton(selectedBingo, bingos, setSelectedBingoId)}
+            {renderBackButton(canChangeBingo, setSelectedBingoId)}
 
             <ScrollView
                 style={styles.list}
@@ -150,9 +163,9 @@ function getSubheadingText(
 function renderHeader(noBingosAvailable: boolean, subheadingText: string) {
     if (noBingosAvailable) return null;
     return (
-        <View style={styles.header}>
+        <View style={templateListStyles.header}>
             <Text
-                style={[paperStyles.title, styles.subheading]}
+                style={templateListStyles.subheading}
                 accessibilityRole="header"
             >
                 {subheadingText}
@@ -161,26 +174,14 @@ function renderHeader(noBingosAvailable: boolean, subheadingText: string) {
     );
 }
 
-function renderBackButton(
-    selectedBingo: any,
-    bingos: any,
-    setSelectedBingoId: any,
-) {
-    if (!selectedBingo) return null;
-    // Nothing to go back to when there's only one grid
-    // The picker skipped straight to it,
-    // so there's no grid list behind this screen.
-    if ((bingos?.length ?? 0) <= 1) return null;
+function renderBackButton(canChangeBingo: boolean, setSelectedBingoId: any) {
+    if (!canChangeBingo) return null;
     return (
-        <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => setSelectedBingoId(null)}
-            accessibilityRole="button"
+        <BackLink
+            label="Choisir la grille"
             accessibilityLabel="Revenir au choix de la grille"
-        >
-            <Ionicons name="chevron-back" size={14} color={Colors.inkMuted} />
-            <Text style={styles.backButtonText}>Choisir la grille</Text>
-        </TouchableOpacity>
+            onPress={() => setSelectedBingoId(null)}
+        />
     );
 }
 
@@ -267,28 +268,6 @@ function renderLoader(isBusy: boolean) {
 }
 
 const styles = StyleSheet.create({
-    header: {
-        paddingHorizontal: Spacing.lg,
-        paddingBottom: Spacing.sm,
-        gap: Spacing.sm,
-    },
-    subheading: {
-        textAlign: "center",
-        paddingTop: Spacing.xs,
-        paddingBottom: Spacing.sm,
-    },
-    backButton: {
-        flexDirection: "row",
-        alignItems: "center",
-        alignSelf: "flex-start",
-        marginLeft: Spacing.lg,
-        marginBottom: Spacing.xs,
-        gap: 3,
-    },
-    backButtonText: {
-        fontSize: FontSize.bodyXs,
-        color: Colors.inkMuted,
-    },
     list: {
         maxHeight: 420,
     },

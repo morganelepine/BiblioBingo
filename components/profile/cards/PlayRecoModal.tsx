@@ -9,13 +9,19 @@ import { RecoRevealModal } from "./RecoRevealModal";
 type Props = {
     visible: boolean;
     onClose: () => void;
+    /** Back to the hand of cards, when played from there. */
+    onBack?: () => void;
 };
 
 /** Grid → case picker for spending an available Reco card straight from the profile's Cards tab.
  * Reuses the same CellPickerModal flow PlayJokerModal uses,
  * but instead of completing the chosen case
  * it reveals the case's theme recommendation in a follow-up modal — see useUseRecoCard. */
-export function PlayRecoModal({ visible, onClose }: Readonly<Props>) {
+export function PlayRecoModal({
+    visible,
+    onClose,
+    onBack,
+}: Readonly<Props>) {
     const useRecoCard = useUseRecoCard();
     const [reco, setReco] = useState<ThemeRecommendation | null>(null);
 
@@ -44,6 +50,7 @@ export function PlayRecoModal({ visible, onClose }: Readonly<Props>) {
             <CellPickerModal
                 visible={visible && reco === null}
                 onClose={onClose}
+                onBack={onBack}
                 onSelectCell={handleSelectCell}
                 isBusy={useRecoCard.isPending}
                 isReco

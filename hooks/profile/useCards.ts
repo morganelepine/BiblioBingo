@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
 import { Alert } from "react-native";
 import { api } from "../../lib/api";
+import { showAppToast } from "../../lib/appToast";
 import { reportError } from "../../lib/reportError";
 import {
     CellRef,
@@ -18,9 +20,11 @@ import {
     CardType,
     ThematicTemplate,
     ThemeRecommendation,
+    UsedOnTheme,
     UserBook,
     UserCard,
 } from "../../types";
+import { CardTypeFill } from "../../constants/theme";
 import { PERSISTED_QUERY } from "../../query/persistence";
 import { useAuth } from "../useAuth";
 
@@ -49,6 +53,39 @@ function countAvailable(cards: UserCard[] | undefined, code: string): number {
     return (cards ?? []).filter(
         (c) => c.status === "available" && c.card_type.code === code,
     ).length;
+}
+
+export type AvailableCard = { cardType: CardType; count: number };
+
+/** The cards left to play, one entry per type, in the order of the hand. */
+export function useAvailableCards(): AvailableCard[] {
+    const { data: cards } = useCardsQuery();
+    return useMemo(() => {
+        const byCode = new Map<string, AvailableCard>();
+        for (const { status, card_type } of cards ?? []) {
+            if (status !== "available") continue;
+            const entry = byCode.get(card_type.code);
+            if (entry) entry.count += 1;
+            else byCode.set(card_type.code, { cardType: card_type, count: 1 });
+        }
+        const order = Object.keys(CardTypeFill);
+        return [...byCode.values()].sort(
+            (a, b) =>
+                order.indexOf(a.cardType.code) - order.indexOf(b.cardType.code),
+        );
+    }, [cards]);
+}
+
+/** What a reco card already revealed for this theme, if one was spent on it. */
+export function useRevealedReco(themeId: string): UsedOnTheme | undefined {
+    const { data: cards } = useCardsQuery();
+    return cards?.find((card) => card.used_on_theme_id === themeId)
+        ?.used_on_theme;
+}
+
+export function useAvailableRecoCardCount(): number {
+    const { data: cards } = useCardsQuery();
+    return countAvailable(cards, "reco");
 }
 
 export function useAvailableJokerCount(): number {
@@ -96,6 +133,40 @@ export function useUseRecoCard() {
             void queryClient.invalidateQueries({ queryKey: CARDS_QUERY_KEY });
         },
     });
+}
+
+export function useConfirmUseRecoCard() {
+    const recoCard = useUseRecoCard();
+    const recoCount = useAvailableRecoCardCount();
+
+    function confirm(cell: Pick<BingoCell, "theme_id" | "theme">) {
+        const remaining = recoCount - 1;
+        const message = `Tu vas découvrir une idée de livre pour la case "${cell.theme?.label ?? "Case"}".\n${
+            remaining > 0
+                ? `Il te restera encore ${remaining} carte${remaining > 1 ? "s" : ""} "Recommandations".`
+                : 'C\'est ta dernière carte "Recommandations".'
+        }`;
+
+        Alert.alert("Utiliser une carte Reco ?", message, [
+            { text: "Annuler", style: "cancel" },
+            {
+                text: "Découvrir",
+                onPress: async () => {
+                    try {
+                        await recoCard.mutateAsync({ themeId: cell.theme_id });
+                    } catch (error) {
+                        reportError("Error using reco card:", error);
+                        Alert.alert(
+                            "Erreur",
+                            "Impossible d'obtenir une recommandation pour cette case.",
+                        );
+                    }
+                },
+            },
+        ]);
+    }
+
+    return { confirm, isPending: recoCard.isPending, reco: recoCard.data };
 }
 
 type UseJokerCardInput = {
@@ -151,6 +222,7 @@ export function useConfirmUseJokerCard() {
                     try {
                         await useJokerCard.mutateAsync({ cell });
                         onSuccess();
+                        showAppToast("Carte Joker jouée");
                     } catch (error) {
                         reportError("Error using joker card:", error);
                         Alert.alert(
@@ -190,6 +262,7 @@ export function useConfirmUseGridCard() {
                             useGridCard: true,
                         });
                         onSuccess();
+                        showAppToast("Carte Avant-première jouée");
                     } catch (error) {
                         reportError("Error using grid card:", error);
                         Alert.alert(
@@ -231,6 +304,7 @@ ${
                             userBingoId: bingo.id,
                         });
                         onSuccess();
+                        showAppToast("Carte Retardataire jouée");
                     } catch (error) {
                         reportError("Error using late card:", error);
                         Alert.alert(
@@ -274,6 +348,7 @@ ${
                     try {
                         await playFlashback.mutateAsync({ userBook, cell });
                         onSuccess();
+                        showAppToast("Carte Flashback jouée");
                     } catch (error) {
                         reportError("Error using flashback card:", error);
                         Alert.alert(

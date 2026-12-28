@@ -12,9 +12,15 @@ import { templateListStyles as styles } from "../../bingo/thematic/templateListS
 type Props = {
     visible: boolean;
     onClose: () => void;
+    /** Back to the hand of cards, when played from there. */
+    onBack?: () => void;
 };
 
-export function PlayLateCardModal({ visible, onClose }: Readonly<Props>) {
+export function PlayLateCardModal({
+    visible,
+    onClose,
+    onBack,
+}: Readonly<Props>) {
     const { data: bingos, isLoading } = useBingosQuery();
     const { confirm, isPending } = useConfirmUseLateCard();
 
@@ -27,7 +33,7 @@ export function PlayLateCardModal({ visible, onClose }: Readonly<Props>) {
     );
 
     return (
-        <ModalSheet visible={visible} onClose={onClose}>
+        <ModalSheet visible={visible} onClose={onClose} onBack={onBack}>
             <View style={styles.header}>
                 <Text style={styles.subheading}>
                     {"Rouvre une grille expirée pendant 1\u00A0mois"}

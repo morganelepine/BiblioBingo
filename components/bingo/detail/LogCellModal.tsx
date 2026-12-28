@@ -29,13 +29,14 @@ import { getGridDateBounds } from "../../../lib/date";
 import { reportError } from "../../../lib/reportError";
 import { Bingo, BingoCell } from "../../../types";
 import { BookFormFields } from "../../books/forms/BookFormFields";
+import { CellCardIdeas } from "./CellCardIdeas";
 import { bookFormStyles as styles } from "../../books/forms/bookFormLayout";
 
 interface LogCellModalProps {
     cell: BingoCell | null;
     onClose: () => void;
     // Its dates bound the date picker
-    bingo?: Pick<Bingo, "valid_from" | "valid_until" | "created_at">;
+    bingo?: Pick<Bingo, "valid_from" | "valid_until" | "created_at" | "cells">;
 }
 
 export function LogCellModal({
@@ -190,6 +191,18 @@ export function LogCellModal({
                     form={form}
                     searchBarKey={cell ? cellKey(cell) : undefined}
                     dateBounds={dateBounds}
+                    ideas={
+                        cell &&
+                        bingo &&
+                        !cell.completed && (
+                            <CellCardIdeas
+                                key={cellKey(cell)}
+                                cell={cell}
+                                bingo={bingo}
+                                onFilled={onClose}
+                            />
+                        )
+                    }
                 />
             </ScrollView>
         </ModalSheet>

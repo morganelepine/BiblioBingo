@@ -16,9 +16,15 @@ import { templateListStyles as styles } from "../../bingo/thematic/templateListS
 type Props = {
     visible: boolean;
     onClose: () => void;
+    /** Back to the hand of cards, when played from there. */
+    onBack?: () => void;
 };
 
-export function PlayGridCardModal({ visible, onClose }: Readonly<Props>) {
+export function PlayGridCardModal({
+    visible,
+    onClose,
+    onBack,
+}: Readonly<Props>) {
     const { data: templates, isLoading } = useThematicTemplates();
     const { data: bingos } = useBingosQuery();
     const { confirm, isPending } = useConfirmUseGridCard();
@@ -41,7 +47,7 @@ export function PlayGridCardModal({ visible, onClose }: Readonly<Props>) {
     }
 
     return (
-        <ModalSheet visible={visible} onClose={onClose}>
+        <ModalSheet visible={visible} onClose={onClose} onBack={onBack}>
             <View style={styles.header}>
                 <Text style={styles.subheading}>
                     Débloque une grille à venir avant sa sortie

@@ -9,6 +9,7 @@ import { ExpiredBingosSection } from "../../components/bingo/home/ExpiredBingosS
 import { GlobalBingoCard } from "../../components/bingo/home/GlobalBingoCard";
 import { GuestBingoScreen } from "../../components/bingo/home/GuestBingoScreen";
 import { homeStyles } from "../../components/bingo/home/homeLayout";
+import { CardHand } from "../../components/profile/cards/CardHand";
 import { ReadingCorner } from "../../components/reading/ReadingCorner";
 import { ErrorState } from "../../components/ui/ErrorState";
 import { Screen } from "../../components/ui/Screen";
@@ -107,6 +108,8 @@ function AuthenticatedHomeScreen() {
                     onPress={handleCardPress}
                     accentByBingoId={accentByBingoId}
                 />
+
+                <CardHand />
 
                 {/* Together: the toggle has its own spacing. */}
                 <View style={homeStyles.bottom}>

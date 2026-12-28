@@ -8,6 +8,7 @@ import {
     View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BackLink } from "./BackLink";
 import { Text } from "./Text";
 import { BorderRadius, Colors, FontSize, Spacing } from "../../constants/theme";
 import { useKeyboardHeight } from "../../hooks/useKeyboardHeight";
@@ -15,6 +16,8 @@ import { useKeyboardHeight } from "../../hooks/useKeyboardHeight";
 type Props = {
     visible: boolean;
     onClose: () => void;
+    /** Goes back to the window this one was opened from. */
+    onBack?: () => void;
     children: ReactNode;
     footer?: ReactNode;
     testID?: string;
@@ -26,6 +29,7 @@ type Props = {
 export function ModalSheet({
     visible,
     onClose,
+    onBack,
     children,
     footer,
     testID,
@@ -56,6 +60,13 @@ export function ModalSheet({
                 <Animated.View
                     style={[styles.sheet, { paddingBottom: keyboardHeight }]}
                 >
+                    {onBack && (
+                        <BackLink
+                            label="Retour"
+                            accessibilityLabel="Revenir à l'étape précédente"
+                            onPress={onBack}
+                        />
+                    )}
                     {children}
                     {addCloseButton && (
                         <View
