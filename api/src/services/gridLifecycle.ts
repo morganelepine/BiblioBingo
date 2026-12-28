@@ -1,4 +1,5 @@
 import type { Db } from "../db/prisma.js";
+import type { Prisma } from "../generated/prisma/client.js";
 import { HttpError } from "../lib/httpError.js";
 import { isExpired, startOfTodayUtc } from "./bingos.js";
 import { grantCardsOnce, spendCard } from "./cardInventory.js";
@@ -103,9 +104,34 @@ export function resizeMainBingo(db: Db, userId: string, gridSize: number) {
     });
 }
 
+const THEMATIC_REASON_PREFIX = "thematic_bingo:";
+
+// A Joker first, then a Flashback, and so on: the opposite of the last card
+// received for a thematic grid. Once per template: the unique index includes the
+// card type, so it wouldn't stop a re-added grid from granting the other card.
+// The caller holds the profile lock, so two grids added at once still alternate.
+async function grantThematicCard(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    templateId: string,
+): Promise<void> {
+    const reason = `${THEMATIC_REASON_PREFIX}${templateId}`;
+    const granted = await tx.userCard.findMany({
+        where: {
+            user_id: userId,
+            granted_reason: { startsWith: THEMATIC_REASON_PREFIX },
+        },
+        orderBy: { created_at: "desc" },
+        select: { granted_reason: true, card: { select: { code: true } } },
+    });
+    if (granted.some((card) => card.granted_reason === reason)) return;
+
+    const code = granted[0]?.card.code === "joker" ? "flashback" : "joker";
+    await grantCardsOnce(tx, userId, [code], reason);
+}
+
 // Adds a thematic grid: a current one for free, an upcoming one by spending
-// a "grid" (avant-première) card. Every grid of 6 cells or more comes with a
-// Joker, once per template (removing and re-adding it grants nothing more).
+// a "grid" (avant-première) card. Every grid of 6 cells or more comes with a card.
 export function addThematicBingo(
     db: Db,
     userId: string,
@@ -158,12 +184,7 @@ export function addThematicBingo(
             select: { id: true },
         });
         if (template.grid_size > 3) {
-            await grantCardsOnce(
-                tx,
-                userId,
-                ["joker"],
-                `thematic_bingo:${templateId}`,
-            );
+            await grantThematicCard(tx, userId, templateId);
         }
         return bingo;
     });

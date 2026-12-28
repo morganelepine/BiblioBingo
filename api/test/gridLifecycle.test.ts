@@ -74,7 +74,7 @@ describe("POST /bingos/thematic", () => {
         ]);
     });
 
-    it("grants no Joker for a 3-cell grid", async () => {
+    it("grants no card for a 3-cell grid", async () => {
         await ensureCardCatalogue();
         const user = await createSignedInUser();
         const template = await thematic({ gridSize: 3 });
@@ -87,7 +87,49 @@ describe("POST /bingos/thematic", () => {
         expect(await grantedCards(user.id)).toEqual([]);
     });
 
-    it("doesn't grant the Joker again after removing and re-adding the template", async () => {
+    it("alternates Joker and Flashback, whatever the other cards received", async () => {
+        await ensureCardCatalogue();
+        const user = await createSignedInUser();
+        const templates = [await thematic(), await thematic(), await thematic()];
+
+        for (const { id } of templates) {
+            await user.agent
+                .post("/bingos/thematic")
+                .send({ template_id: id })
+                .expect(201);
+            await giveTestCard(user.id, "joker");
+        }
+
+        expect(await grantedCards(user.id)).toEqual(
+            [
+                `joker:thematic_bingo:${templates[0]!.id}`,
+                `flashback:thematic_bingo:${templates[1]!.id}`,
+                `joker:thematic_bingo:${templates[2]!.id}`,
+            ].sort(),
+        );
+    });
+
+    it("alternates even when two grids are added at once", async () => {
+        await ensureCardCatalogue();
+        const user = await createSignedInUser();
+        const templates = [await thematic(), await thematic()];
+
+        await Promise.all(
+            templates.map(({ id }) =>
+                user.agent
+                    .post("/bingos/thematic")
+                    .send({ template_id: id })
+                    .expect(201),
+            ),
+        );
+
+        const codes = (await grantedCards(user.id)).map(
+            (card) => card.split(":")[0],
+        );
+        expect(codes).toEqual(["flashback", "joker"]);
+    });
+
+    it("grants neither card again after removing and re-adding the template", async () => {
         await ensureCardCatalogue();
         const user = await createSignedInUser();
         const template = await thematic();
@@ -101,7 +143,9 @@ describe("POST /bingos/thematic", () => {
             .send({ template_id: template.id })
             .expect(201);
 
-        expect(await grantedCards(user.id)).toHaveLength(1);
+        expect(await grantedCards(user.id)).toEqual([
+            `joker:thematic_bingo:${template.id}`,
+        ]);
     });
 
     it("unlocks an upcoming template with a grid card, and spends it", async () => {
