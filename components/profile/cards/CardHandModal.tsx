@@ -43,10 +43,11 @@ export function CardHandModal({
 }: Readonly<Props>) {
     const { width } = useWindowDimensions();
     const [selectedCode, setSelectedCode] = useState<string | null>(null);
-    // The last card of a type leaves the hand once played.
+    // The rightmost card, on top of the others, until one is picked.
+    // Also once the last card of the picked type is played, as it leaves the hand.
     const selected =
         cards.find(({ cardType }) => cardType.code === selectedCode) ??
-        cards[Math.floor(cards.length / 2)];
+        cards.at(-1);
 
     if (!selected) return null;
 

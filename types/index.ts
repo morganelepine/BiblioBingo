@@ -279,6 +279,9 @@ export type CatalogueEntry = {
     edition_count: number | null;
 };
 
+/** A book other readers logged for a theme. */
+export type ThemeBook = CatalogueEntry & { average_rating: number | null };
+
 export type CatalogueBookIds = { work_id: string; book_id: string };
 
 export type BookFormat =

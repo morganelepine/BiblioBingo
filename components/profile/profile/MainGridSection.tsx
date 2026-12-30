@@ -69,11 +69,11 @@ export function MainGridSection({ mainBingo }: Readonly<Props>) {
                     "Attention 👀",
                     `${lostCount} livre${plural ? "s" : ""} ajouté${plural ? "s" : ""} à ta grille actuelle ${plural ? "seront déplacés" : "sera déplacé"} dans l'onglet "Lus" de ta bibliothèque car ${plural ? "ces thèmes n'existent" : "ce thème n'existe"} pas dans la grille plus petite. Cette action est irréversible.`,
                     [
+                        { text: "Annuler", style: "cancel" },
                         {
                             text: "Continuer",
                             onPress: () => doUpgrade(newSize),
                         },
-                        { text: "Annuler", style: "cancel" },
                     ],
                 );
                 return;

@@ -26,6 +26,7 @@ export function ApplyUserBookModal({ userBook, onClose }: Readonly<Props>) {
         const message = warning ? `${warning}\n${consequence}` : consequence;
 
         Alert.alert("Choisir cette case", message, [
+            { text: "Annuler", style: "cancel" },
             {
                 text: "Confirmer",
                 onPress: async () => {
@@ -49,7 +50,6 @@ export function ApplyUserBookModal({ userBook, onClose }: Readonly<Props>) {
                     }
                 },
             },
-            { text: "Annuler", style: "cancel" },
         ]);
     }
 

@@ -94,11 +94,11 @@ export const CardTypeBlock: Record<string, string> = {
 // card_type.code → background of the card once drawn as a playing card, in the
 // order of the hand: blues and corals take turns.
 export const CardTypeFill: Record<string, string> = {
-    flashback: Colors.blockPowder,
-    late: Colors.blockCoral,
-    joker: Colors.blockSky,
-    reco: Colors.blockSalmon,
     grid: Colors.blockPeriwinkle,
+    reco: Colors.blockSalmon,
+    joker: Colors.blockSky,
+    late: Colors.blockCoral,
+    flashback: Colors.blockPowder,
     swap: Colors.blockPeach,
 };
 

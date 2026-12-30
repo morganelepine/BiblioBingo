@@ -1,9 +1,11 @@
 import type { Db } from "../db/prisma.js";
 import { HttpError } from "../lib/httpError.js";
+import { workEntry, workEntrySelect } from "./bookCatalogue.js";
 import { getWorkReadingTime } from "./readingSessions.js";
 import { readingsOf, workIdOf } from "./workReview.js";
 
 const AUTHOR_WORKS_PAGE = 20;
+const THEME_BOOKS = 6;
 
 // A work's page: summary, genres, authors and the editions already in the catalogue.
 export async function getWork(db: Db, workId: string) {
@@ -65,7 +67,7 @@ export async function getBookPage(db: Db, userId: string, bookId: string) {
         read_at: true,
     } as const;
 
-    const [work, cells, userBooks, community, readingTime] = await Promise.all([
+    const [work, cells, userBooks, communities, readingTime] = await Promise.all([
         getWork(db, workId),
         db.userBingoCell.findMany({
             where: readingsOf(userId, workId).cells,
@@ -90,7 +92,7 @@ export async function getBookPage(db: Db, userId: string, bookId: string) {
                 book: { select: { page_count: true } },
             },
         }),
-        communityOf(db, workId),
+        communitiesOf(db, [workId]),
         getWorkReadingTime(db, userId, workId),
     ]);
 
@@ -105,40 +107,86 @@ export async function getBookPage(db: Db, userId: string, bookId: string) {
         })),
         my_user_books: userBooks,
         my_reading_time: readingTime,
-        community,
+        community: communities.get(workId) ?? NO_COMMUNITY,
     };
 }
 
+type Community = {
+    readers: number;
+    ratings: number;
+    average_rating: number | null;
+};
+
+const NO_COMMUNITY: Community = { readers: 0, ratings: 0, average_rating: null };
+
 // One reader per user, however many grids or editions they logged the work on.
-async function communityOf(db: Db, workId: string) {
-    const [row] = await db.$queryRaw<
-        { readers: number; ratings: number; average: number | null }[]
-    >`
+async function communitiesOf(
+    db: Db,
+    workIds: string[],
+): Promise<Map<string, Community>> {
+    const rows = await db.$queryRaw<({ work_id: string } & Community)[]>`
         WITH readings AS (
-            SELECT b.user_id, c.book_rating
+            SELECT e.work_id, b.user_id, c.book_rating
             FROM user_bingo_cells c
             JOIN user_bingos b ON b.id = c.user_bingo_id
             JOIN books e ON e.id = c.book_id
-            WHERE e.work_id = ${workId}::uuid AND c.completed
+            WHERE e.work_id = ANY(${workIds}::uuid[]) AND c.completed
             UNION ALL
-            SELECT u.user_id, u.book_rating
+            SELECT e.work_id, u.user_id, u.book_rating
             FROM user_books u
             JOIN books e ON e.id = u.book_id
-            WHERE e.work_id = ${workId}::uuid AND u.status = 'read'
+            WHERE e.work_id = ANY(${workIds}::uuid[]) AND u.status = 'read'
         ),
         readers AS (
-            SELECT user_id, avg(book_rating) AS rating FROM readings GROUP BY user_id
+            SELECT work_id, user_id, avg(book_rating) AS rating
+            FROM readings GROUP BY work_id, user_id
         )
-        SELECT count(*)::int AS readers,
+        SELECT work_id,
+               count(*)::int AS readers,
                count(rating)::int AS ratings,
-               round(avg(rating), 1)::float AS average
-        FROM readers`;
-    const { readers = 0, ratings = 0, average = null } = row ?? {};
-    return {
-        readers,
-        ratings,
-        average_rating: average,
-    };
+               round(avg(rating), 1)::float AS average_rating
+        FROM readers
+        GROUP BY work_id`;
+    return new Map(
+        rows.map(({ work_id, ...community }) => [work_id, community]),
+    );
+}
+
+// What other readers logged for a theme, on any grid, most read first.
+// Anonymous: neither who read it nor their private notes.
+export async function getThemeBooks(db: Db, userId: string, themeId: string) {
+    const rows = await db.$queryRaw<{ work_id: string }[]>`
+        SELECT e.work_id
+        FROM user_bingo_cells c
+        JOIN user_bingos b ON b.id = c.user_bingo_id
+        JOIN books e ON e.id = c.book_id
+        JOIN works w ON w.id = e.work_id
+        WHERE c.theme_id = ${themeId}::uuid
+          AND c.completed
+          AND b.user_id <> ${userId}::uuid
+          AND w.default_book_id IS NOT NULL
+        GROUP BY e.work_id
+        ORDER BY count(DISTINCT b.user_id) DESC,
+                 avg(c.book_rating) DESC NULLS LAST,
+                 e.work_id
+        LIMIT ${THEME_BOOKS}`;
+    if (!rows.length) return [];
+
+    const workIds = rows.map((row) => row.work_id);
+    const [works, communities] = await Promise.all([
+        db.work.findMany({
+            where: { id: { in: workIds } },
+            select: workEntrySelect,
+        }),
+        communitiesOf(db, workIds),
+    ]);
+    const byId = new Map(works.map((work) => [work.id, work]));
+    return workIds.flatMap((id) => {
+        const work = byId.get(id);
+        if (!work) return [];
+        const { average_rating } = communities.get(id) ?? NO_COMMUNITY;
+        return [{ ...workEntry(work), average_rating }];
+    });
 }
 
 // An author's page, with their works in the catalogue, oldest first, paginated.

@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import {
-    BorderRadius,
     Colors,
-    FontFamily,
     FontSize,
     FontWeight,
     Spacing,
 } from "../../../constants/theme";
+import { useThemeBooks } from "../../../hooks/books/useBookCatalogue";
 import { useUserBooksQuery } from "../../../hooks/books/useUserBooks";
 import {
     useAvailableFlashbackCardCount,
@@ -21,6 +20,7 @@ import { Bingo, BingoCell } from "../../../types";
 import { FlashbackBookSheet } from "../../profile/cards/FlashbackBookSheet";
 import { PlayingCard } from "../../ui/PlayingCard";
 import { Text } from "../../ui/Text";
+import { ideaStyles } from "./ideaStyles";
 import { RevealedReco } from "./RevealedReco";
 
 type Props = {
@@ -33,6 +33,7 @@ type Props = {
 /** The cards that can help with an empty cell; nothing when none can. */
 export function CellCardIdeas({ cell, bingo, onFilled }: Readonly<Props>) {
     const { data: userBooks } = useUserBooksQuery();
+    const themeBooks = useThemeBooks(cell.theme_id);
     const recoCount = useAvailableRecoCardCount();
     const flashbackCount = useAvailableFlashbackCardCount();
     const revealed = useRevealedReco(cell.theme_id);
@@ -46,8 +47,14 @@ export function CellCardIdeas({ cell, bingo, onFilled }: Readonly<Props>) {
             book.status === "read" && isFlashbackTarget(bingo, book.read_at),
     );
 
+    // Other readers' books already give ideas: the card is worth spending only
+    // while nobody has read anything for this theme.
+    const lacksIdeas = !themeBooks.isPending && !themeBooks.data?.length;
     const canPlayReco =
-        !reco && recoCount > 0 && !!cell.theme?.recommended_book_title;
+        lacksIdeas &&
+        !reco &&
+        recoCount > 0 &&
+        !!cell.theme?.recommended_book_title;
     const canPlayFlashback = flashbackCount > 0 && flashbackBooks.length > 0;
     const canPlay = canPlayReco || canPlayFlashback;
 
@@ -64,7 +71,7 @@ export function CellCardIdeas({ cell, bingo, onFilled }: Readonly<Props>) {
 
             {canPlay && (
                 <>
-                    <Text style={styles.title} accessibilityRole="header">
+                    <Text style={ideaStyles.title} accessibilityRole="header">
                         {reco ? "Ou joue une carte" : "En panne d'idée\u00A0?"}
                     </Text>
                     <View style={styles.row}>
@@ -72,7 +79,7 @@ export function CellCardIdeas({ cell, bingo, onFilled }: Readonly<Props>) {
                             <CardIdea
                                 code="reco"
                                 icon="💡"
-                                name="Jouer une carte Reco"
+                                name="Jouer une carte Coup de pouce"
                                 description="On te souffle un livre pour ce thème"
                                 lean={-4}
                                 disabled={recoCard.isPending}
@@ -131,7 +138,7 @@ function CardIdea({
 }: Readonly<CardIdeaProps>) {
     return (
         <TouchableOpacity
-            style={styles.idea}
+            style={[ideaStyles.tile, styles.idea]}
             onPress={onPress}
             disabled={disabled}
             activeOpacity={0.8}
@@ -150,24 +157,8 @@ function CardIdea({
 
 const styles = StyleSheet.create({
     ideas: { gap: Spacing.sm, marginVertical: Spacing.md },
-    title: {
-        fontSize: FontSize.bodySm,
-        fontFamily: FontFamily.heading,
-        color: Colors.ink,
-        textAlign: "center",
-    },
     row: { flexDirection: "row", gap: Spacing.sm },
-    idea: {
-        flex: 1,
-        alignItems: "center",
-        gap: Spacing.xxs,
-        backgroundColor: Colors.surfaceSoft,
-        borderWidth: 1,
-        borderColor: Colors.hairline,
-        borderRadius: BorderRadius.md,
-        paddingVertical: Spacing.md,
-        paddingHorizontal: Spacing.xs,
-    },
+    idea: { flex: 1 },
     name: {
         marginTop: Spacing.xs,
         fontSize: FontSize.bodyXs,

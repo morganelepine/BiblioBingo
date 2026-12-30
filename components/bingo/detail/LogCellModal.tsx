@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 import {
     ActivityIndicator,
     Alert,
@@ -30,6 +30,7 @@ import { reportError } from "../../../lib/reportError";
 import { Bingo, BingoCell } from "../../../types";
 import { BookFormFields } from "../../books/forms/BookFormFields";
 import { CellCardIdeas } from "./CellCardIdeas";
+import { CellCommunityBooks } from "./CellCommunityBooks";
 import { bookFormStyles as styles } from "../../books/forms/bookFormLayout";
 
 interface LogCellModalProps {
@@ -195,12 +196,22 @@ export function LogCellModal({
                         cell &&
                         bingo &&
                         !cell.completed && (
-                            <CellCardIdeas
-                                key={cellKey(cell)}
-                                cell={cell}
-                                bingo={bingo}
-                                onFilled={onClose}
-                            />
+                            <Fragment key={cellKey(cell)}>
+                                <CellCommunityBooks
+                                    themeId={cell.theme_id}
+                                    tapeColor={getThemeColor(cell.theme)}
+                                    onPick={(book) => {
+                                        form.selectEntry(book);
+                                        form.setShowManual(true);
+                                    }}
+                                    onNavigate={onClose}
+                                />
+                                <CellCardIdeas
+                                    cell={cell}
+                                    bingo={bingo}
+                                    onFilled={onClose}
+                                />
+                            </Fragment>
                         )
                     }
                 />

@@ -168,7 +168,7 @@ const dedupKey = (title: string, authors: string[]) =>
 // Search
 // ============================================================
 
-const workEntrySelect = {
+export const workEntrySelect = {
     id: true,
     title: true,
     first_published_year: true,
@@ -184,7 +184,7 @@ const workEntrySelect = {
 
 type WorkEntryRow = Prisma.WorkGetPayload<{ select: typeof workEntrySelect }>;
 
-function workEntry(work: WorkEntryRow): CatalogueEntry {
+export function workEntry(work: WorkEntryRow): CatalogueEntry {
     return {
         work_id: work.id,
         book_id: work.default_book_id,

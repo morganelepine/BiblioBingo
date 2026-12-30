@@ -24,7 +24,7 @@ if (confirmed !== host) {
 
 const CARD_LABELS: Record<(typeof CARD_CODES)[number], [string, string]> = {
     joker: ["Joker", "Valide une case sans livre."],
-    reco: ["Reco", "Dévoile le livre conseillé pour un thème."],
+    reco: ["Coup de pouce", "Dévoile le livre conseillé pour un thème."],
     grid: ["Avant-première", "Ajoute une grille thématique en avance."],
     late: ["Retardataire", "Rouvre une grille thématique expirée pour un mois."],
     flashback: ["Flashback", "Pose sur une case un livre lu avant la grille."],

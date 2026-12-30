@@ -16,7 +16,12 @@ import {
     searchBooks,
     setMyEdition,
 } from "../services/bookCatalogue.js";
-import { getAuthor, getBookPage, getWork } from "../services/catalogueViews.js";
+import {
+    getAuthor,
+    getBookPage,
+    getThemeBooks,
+    getWork,
+} from "../services/catalogueViews.js";
 import { rateWork } from "../services/workReview.js";
 import { bookRating, optionalText, orNull, uuidParam } from "./schemas.js";
 
@@ -139,6 +144,16 @@ bookCatalogueRoutes.get(
     async (req, res) => {
         const { id } = uuidParam.parse(req.params);
         res.json(await getBookPage(prisma, currentUser(req).id, id));
+    },
+);
+
+// Not CDN-cached: the caller's own readings are left out.
+bookCatalogueRoutes.get(
+    "/catalogue/themes/:id/books",
+    requireAuth,
+    async (req, res) => {
+        const { id } = uuidParam.parse(req.params);
+        res.json(await getThemeBooks(prisma, currentUser(req).id, id));
     },
 );
 

@@ -16,7 +16,7 @@ BiblioBingo est une app React Native / Expo pour Android & iOS, avec une API Exp
 - **Grille annuelle** — un défi de lecture principal (12 à 60 cases), avec des thèmes à valider en lisant un livre correspondant.
 - **Grilles thématiques** — des défis saisonniers en complément de la grille annuelle (Halloween, Été, Noël…), avec fenêtre de validité.
 - **Bibliothèque personnelle** — suivi des livres lus, à lire, et des coups de cœur de la communauté, avec notation et couverture récupérée automatiquement (scan ISBN ou recherche Google Books).
-- **Badges & cartes** — badges de progression (nombre de livres lus, diversité des thèmes, régularité…) et cartes à usage unique (Joker pour valider une case sans lire le livre correspondant, Reco pour piocher une suggestion).
+- **Badges & cartes** — badges de progression (nombre de livres lus, diversité des thèmes, régularité…) et cartes à usage unique (Joker pour valider une case sans lire le livre correspondant, Coup de pouce pour piocher une suggestion).
 - **Communauté** — ajout d'ami·e·s, consultation de leurs grilles.
 - **Notifications** — rappels de relance en cas d'inactivité prolongée.
 

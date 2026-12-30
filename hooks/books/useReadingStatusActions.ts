@@ -36,11 +36,11 @@ export function useReadingStatusActions() {
             "Changer de lecture",
             `« ${current.book_title} » retournera dans tes idées de lecture.`,
             [
+                { text: "Annuler", style: "cancel" },
                 {
                     text: "Commencer",
                     onPress: () => void run(idea, true, onStarted),
                 },
-                { text: "Annuler", style: "cancel" },
             ],
         );
     };

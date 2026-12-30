@@ -33,6 +33,7 @@ export function MoveBookModal({ sourceCell, onClose }: Readonly<Props>) {
             "Changer de case",
             warning ? `${warning}\n\n${question}` : question,
             [
+                { text: "Annuler", style: "cancel" },
                 {
                     text: "Déplacer",
                     onPress: async () => {
@@ -63,7 +64,6 @@ export function MoveBookModal({ sourceCell, onClose }: Readonly<Props>) {
                         }
                     },
                 },
-                { text: "Annuler", style: "cancel" },
             ],
         );
     }

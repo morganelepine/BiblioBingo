@@ -10,11 +10,13 @@ import type {
     CatalogueBookIds,
     CatalogueEntry,
     CatalogueImportRef,
+    ThemeBook,
 } from "../../types";
 
 export const MIN_BOOK_QUERY_LENGTH = 3;
 // The API caches searches for an hour on the CDN: no need to refetch sooner.
 const SEARCH_STALE_MS = 1000 * 60 * 60;
+const THEME_BOOKS_STALE_MS = 1000 * 60 * 10;
 
 export function useBookSearch(typed: string) {
     // "Hiver  Cosy" and "hiver cosy" share one CDN entry (and one source call).
@@ -62,6 +64,16 @@ export function useImportBook() {
     return useMutation({
         mutationFn: (ref: CatalogueImportRef) =>
             api<CatalogueBookIds>("POST", "/catalogue/import", ref),
+    });
+}
+
+/** What other readers read for a theme, most read first. */
+export function useThemeBooks(themeId: string) {
+    return useQuery({
+        queryKey: ["catalogue", "theme", themeId],
+        queryFn: () =>
+            api<ThemeBook[]>("GET", `/catalogue/themes/${themeId}/books`),
+        staleTime: THEME_BOOKS_STALE_MS,
     });
 }
 

@@ -1,16 +1,26 @@
-import { useKeepIdea } from "../../hooks/books/useKeepIdea";
-import { useOpenBookPage } from "../../hooks/books/useOpenBookPage";
-import { showAppToast } from "../../lib/appToast";
-import type { BookRef } from "../../lib/stats";
-import { ActionSheet, type SheetAction } from "../ui/ActionSheet";
+import { useKeepIdea } from "../../../hooks/books/useKeepIdea";
+import { useOpenBookPage } from "../../../hooks/books/useOpenBookPage";
+import { showAppToast } from "../../../lib/appToast";
+import type { BookRef } from "../../../lib/stats";
+import { ActionSheet, type SheetAction } from "../../ui/ActionSheet";
 
 type Props = {
     book: BookRef | null;
     onClose: () => void;
+    /** Logs the book as read, where the sheet is opened from a cell. */
+    onPick?: () => void;
+    /** Closes the modal hosting the sheet before leaving the screen. */
+    onNavigate?: () => void;
 };
 
-/** What to do with a friend's book: keep it to read, or open its page. */
-export function FriendBookSheet({ book, onClose }: Readonly<Props>) {
+/** What to do with a book found through other readers: log it, keep it to
+ * read, or open its page. */
+export function FoundBookSheet({
+    book,
+    onClose,
+    onPick,
+    onNavigate,
+}: Readonly<Props>) {
     const { isInLibrary, keep, isPending } = useKeepIdea();
     const openBookPage = useOpenBookPage();
 
@@ -21,6 +31,13 @@ export function FriendBookSheet({ book, onClose }: Readonly<Props>) {
 
     const isKept = !!book && isInLibrary(book);
     const actions: SheetAction[] = [];
+    if (book && onPick) {
+        actions.push({
+            label: "Je l'ai lu pour cette case",
+            icon: "checkmark-circle-outline",
+            onPress: onPick,
+        });
+    }
     if (book && !isKept) {
         actions.push({
             label: "Ajouter à ma liste À lire",
@@ -33,7 +50,10 @@ export function FriendBookSheet({ book, onClose }: Readonly<Props>) {
         actions.push({
             label: "Voir la fiche du livre",
             icon: "book-outline",
-            onPress: () => openBookPage(book.book_id),
+            onPress: () => {
+                onNavigate?.();
+                openBookPage(book.book_id);
+            },
         });
     }
 

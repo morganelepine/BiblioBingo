@@ -16,6 +16,7 @@ export function useConfirmDeleteCell() {
                 ? 'La case sera décochée et le livre déplacé dans l\'onglet "Lus" de ta bibli'
                 : "La case sera décochée et le joker perdu",
             [
+                { text: "Annuler", style: "cancel" },
                 {
                     text: "Supprimer",
                     onPress: async () => {
@@ -31,7 +32,6 @@ export function useConfirmDeleteCell() {
                         }
                     },
                 },
-                { text: "Annuler", style: "cancel" },
             ],
         );
     };

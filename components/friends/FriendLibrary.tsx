@@ -4,9 +4,9 @@ import { Spacing } from "../../constants/theme";
 import { type BookRef, isSameBook } from "../../lib/stats";
 import type { BookEntry, UserBook } from "../../types";
 import { BookCard } from "../books/BookCard";
+import { FoundBookSheet } from "../books/modals/FoundBookSheet";
 import { EmptyState } from "../ui/EmptyState";
 import { TabSwitcher } from "../ui/TabSwitcher";
-import { FriendBookSheet } from "./FriendBookSheet";
 import { HighlightedBook } from "./HighlightedBook";
 
 type SubTab = "read" | "ideas";
@@ -110,7 +110,7 @@ export function FriendLibrary({
                 ))
             )}
 
-            <FriendBookSheet
+            <FoundBookSheet
                 book={selected}
                 onClose={() => setSelected(null)}
             />

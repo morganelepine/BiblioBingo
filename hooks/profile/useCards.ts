@@ -143,11 +143,11 @@ export function useConfirmUseRecoCard() {
         const remaining = recoCount - 1;
         const message = `Tu vas découvrir une idée de livre pour la case "${cell.theme?.label ?? "Case"}".\n${
             remaining > 0
-                ? `Il te restera encore ${remaining} carte${remaining > 1 ? "s" : ""} "Recommandations".`
-                : 'C\'est ta dernière carte "Recommandations".'
+                ? `Il te restera encore ${remaining} carte${remaining > 1 ? "s" : ""} "Coup de pouce".`
+                : 'C\'est ta dernière carte "Coup de pouce".'
         }`;
 
-        Alert.alert("Utiliser une carte Reco ?", message, [
+        Alert.alert("Utiliser une carte Coup de pouce ?", message, [
             { text: "Annuler", style: "cancel" },
             {
                 text: "Découvrir",
@@ -216,6 +216,7 @@ export function useConfirmUseJokerCard() {
         }`;
 
         Alert.alert("Utiliser un Joker ?", message, [
+            { text: "Annuler", style: "cancel" },
             {
                 text: "Utiliser",
                 onPress: async () => {
@@ -232,7 +233,6 @@ export function useConfirmUseJokerCard() {
                     }
                 },
             },
-            { text: "Annuler", style: "cancel" },
         ]);
     }
 

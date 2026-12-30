@@ -9,6 +9,7 @@ export function useConfirmDeleteUserBook() {
 
     const confirm = (userBook: UserBook, onDeleted?: () => void) => {
         Alert.alert("Supprimer", `Supprimer « ${userBook.book_title} » ?`, [
+            { text: "Annuler", style: "cancel" },
             {
                 text: "Supprimer",
                 onPress: async () => {
@@ -24,7 +25,6 @@ export function useConfirmDeleteUserBook() {
                     }
                 },
             },
-            { text: "Annuler", style: "cancel" },
         ]);
     };
     return { confirm, isPending: deleteUserBook.isPending };
