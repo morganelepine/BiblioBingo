@@ -12,6 +12,7 @@ import { BingoDetailHero } from "../../components/bingo/detail/BingoDetailHero";
 import { BingoGrid } from "../../components/bingo/detail/BingoGrid";
 import { CellDetailModal } from "../../components/bingo/detail/CellDetailModal";
 import { LogCellModal } from "../../components/bingo/detail/LogCellModal";
+import { ReopenBanner } from "../../components/bingo/detail/ReopenBanner";
 import { MoveBookModal } from "../../components/books/modals/MoveBookModal";
 import { AuthPromptModal } from "../../components/ui/AuthPromptModal";
 import { ErrorBoundary } from "../../components/ui/ErrorBoundary";
@@ -30,8 +31,13 @@ import {
 } from "../../hooks/bingos/useBingos";
 import { useConfirmDeleteCell } from "../../hooks/bingos/useConfirmDeleteCell";
 import { useGuestBingoTemplate } from "../../hooks/bingos/useGuestBingo";
+import {
+    useAvailableLateCardCount,
+    useConfirmUseLateCard,
+} from "../../hooks/profile/useCards";
 import { useAuth } from "../../hooks/useAuth";
 import { AppAlert } from "../../lib/appAlert";
+import { isBingoReopenable } from "../../lib/bingo";
 import { isPastDate } from "../../lib/date";
 import { reportError } from "../../lib/reportError";
 import { BingoCell } from "../../types";
@@ -146,6 +152,17 @@ export default function BingoDetailScreen() {
         ? isPastDate(bingo.valid_until)
         : false;
 
+    const lateCard = useConfirmUseLateCard();
+    const lateCardCount = useAvailableLateCardCount();
+    const canReopen =
+        !!bingo &&
+        !readOnly &&
+        !isGuest &&
+        lateCardCount > 0 &&
+        isBingoReopenable(bingo);
+    // Undefined otherwise, so the cells keep a stable onPress on other grids.
+    const reopen = canReopen ? () => lateCard.confirm(bingo) : undefined;
+
     const handleCellPress = useCallback(
         (cell: BingoCell) => {
             if (isGuest) {
@@ -157,6 +174,10 @@ export default function BingoDetailScreen() {
                 return;
             }
             if (readOnly) return;
+            if (reopen) {
+                reopen();
+                return;
+            }
             if (isExpired) {
                 AppAlert.alert(
                     "Grille expirée",
@@ -166,7 +187,7 @@ export default function BingoDetailScreen() {
             }
             setModalState({ mode: "log", cell });
         },
-        [isGuest, isExpired, readOnly],
+        [isGuest, isExpired, readOnly, reopen],
     );
 
     function handleMoveCell() {
@@ -201,6 +222,9 @@ export default function BingoDetailScreen() {
 
     const completed = bingo.cells.filter((c) => c.completed).length;
     const isCompact = bingo.grid_size <= 12;
+    const reopenBanner = reopen && (
+        <ReopenBanner onPress={reopen} isPending={lateCard.isPending} />
+    );
 
     return (
         <Screen edges={["bottom"]}>
@@ -213,6 +237,7 @@ export default function BingoDetailScreen() {
                             accent={accent}
                             readOnly={readOnly || isGuest}
                         />
+                        {reopenBanner}
                         <BingoGrid
                             bingo={bingo}
                             onCellPress={handleCellPress}
@@ -227,6 +252,7 @@ export default function BingoDetailScreen() {
                             accent={accent}
                             readOnly={readOnly || isGuest}
                         />
+                        {reopenBanner}
                         <BingoGrid
                             bingo={bingo}
                             onCellPress={handleCellPress}

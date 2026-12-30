@@ -3,7 +3,7 @@ import { useBingosQuery } from "../../../hooks/bingos/useBingos";
 import { useConfirmUseLateCard } from "../../../hooks/profile/useCards";
 import { Text } from "../../ui/Text";
 import { Colors } from "../../../constants/theme";
-import { isBingoExpired } from "../../../lib/date";
+import { isBingoReopenable } from "../../../lib/bingo";
 import { Bingo } from "../../../types";
 import { ModalSheet } from "../../ui/ModalSheet";
 import { TemplateCard } from "../../bingo/thematic/TemplateCard";
@@ -24,13 +24,7 @@ export function PlayLateCardModal({
     const { data: bingos, isLoading } = useBingosQuery();
     const { confirm, isPending } = useConfirmUseLateCard();
 
-    // A grid can only be reopened once: extended_until is set for good.
-    const reopenableBingos = (bingos ?? []).filter(
-        (b) =>
-            b.kind === "thematic" &&
-            !b.extended_until &&
-            isBingoExpired(b.valid_until),
-    );
+    const reopenableBingos = (bingos ?? []).filter(isBingoReopenable);
 
     return (
         <ModalSheet visible={visible} onClose={onClose} onBack={onBack}>

@@ -284,7 +284,7 @@ export function useConfirmUseLateCard() {
 
     function confirm(
         bingo: Pick<Bingo, "id" | "title">,
-        onSuccess: () => void,
+        onSuccess?: () => void,
     ) {
         const remaining = lateCardCount - 1;
         const message = `La grille "${bingo.title}" sera rouverte pendant 1 mois.
@@ -303,7 +303,7 @@ ${
                         await extendBingo.mutateAsync({
                             userBingoId: bingo.id,
                         });
-                        onSuccess();
+                        onSuccess?.();
                         showAppToast("Carte Retardataire jouée");
                     } catch (error) {
                         reportError("Error using late card:", error);

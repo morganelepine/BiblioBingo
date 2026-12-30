@@ -13,6 +13,19 @@ export function isBingoComplete(bingo: Bingo): boolean {
     return bingo.cells.filter((c) => c.completed).length === bingo.grid_size;
 }
 
+/**
+ * Whether a "late" card is of use on this grid. It can only be reopened once:
+ * `extended_until` is set for good.
+ */
+export function isBingoReopenable(bingo: Bingo): boolean {
+    return (
+        bingo.kind === "thematic" &&
+        !bingo.extended_until &&
+        isBingoExpired(bingo.valid_until) &&
+        !isBingoComplete(bingo)
+    );
+}
+
 export type ThematicTemplateStatus = "valid" | "coming_soon" | "expired";
 
 export function getThematicTemplateStatus(
