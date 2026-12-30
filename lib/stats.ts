@@ -76,12 +76,16 @@ export function normalizeReadBooks(
     ];
 }
 
-/** Pages of these books, as far as their length is known. */
-export function countPages(readBooks: ReadBookLike[]): number {
-    return readBooks.reduce(
-        (sum, b) => sum + (b.page_total ?? b.book?.page_count ?? 0),
-        0,
-    );
+/** Average length of these books, leaving out those of unknown length. */
+export function averageBookPages(
+    readBooks: ReadBookLike[],
+): number | undefined {
+    const lengths = readBooks
+        .map((b) => b.page_total ?? b.book?.page_count)
+        .filter((pages) => !!pages) as number[];
+    if (lengths.length === 0) return undefined;
+    const sum = lengths.reduce((acc, pages) => acc + pages, 0);
+    return Math.round(sum / lengths.length);
 }
 
 /** Books read per calendar month, index 0 = January: one year's books. */

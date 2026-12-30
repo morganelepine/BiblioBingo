@@ -12,13 +12,13 @@ import { YearPills } from "./YearPills";
 import { EmptyState } from "../ui/EmptyState";
 import { getCurrentYear } from "../../lib/date";
 import {
+    averageBookPages,
     averageBookRating,
     countBingosCompletedInYear,
     countBooksByCategory,
     countBooksByMonth,
     countBooksByRating,
     countEarnedInYear,
-    countPages,
     findTopAuthors,
     normalizeReadBooks,
     readInYear,
@@ -62,7 +62,7 @@ export function YearStats({
 
             <StatsOverview
                 bookCount={readBooks.length}
-                pageCount={countPages(readBooks)}
+                averagePages={averageBookPages(readBooks)}
                 gridBookCount={uniqueBooks(gridBooks).length}
                 completedBingoCount={countBingosCompletedInYear(bingos, year)}
                 averageRating={averageBookRating(readBooks)}

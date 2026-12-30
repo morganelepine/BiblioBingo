@@ -4,7 +4,7 @@ import { StatTile, StatTileRow } from "../ui/StatTile";
 
 type Props = {
     bookCount: number;
-    pageCount: number;
+    averagePages: number | undefined;
     gridBookCount: number;
     completedBingoCount: number;
     averageRating: number | undefined;
@@ -13,7 +13,7 @@ type Props = {
 
 export function StatsOverview({
     bookCount,
-    pageCount,
+    averagePages,
     gridBookCount,
     completedBingoCount,
     averageRating,
@@ -29,8 +29,8 @@ export function StatsOverview({
                 />
                 <StatTile
                     color={Colors.blockLavender}
-                    value={pageCount.toLocaleString("fr-FR")}
-                    label={pageCount < 2 ? "Page\nlue" : "Pages\nlues"}
+                    value={averagePages?.toLocaleString("fr-FR") ?? "–"}
+                    label={"Pages\npar livre"}
                 />
                 <StatTile
                     color={Colors.blockPeach}
