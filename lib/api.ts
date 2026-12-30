@@ -1,6 +1,8 @@
+import { API_URL } from "./apiUrl";
 import { authClient } from "./authClient";
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "";
+// Above the API's slowest answers (cold start, book sources).
+const TIMEOUT_MS = 15_000;
 
 export const isApiConfigured = Boolean(API_URL);
 
@@ -19,6 +21,14 @@ export class ApiError extends Error {
     ) {
         super(message);
         this.name = "ApiError";
+    }
+}
+
+/** No answer in time: the request may still have gone through. */
+export class ApiTimeoutError extends Error {
+    constructor() {
+        super(`No answer within ${TIMEOUT_MS / 1000} s`);
+        this.name = "ApiTimeoutError";
     }
 }
 
@@ -41,8 +51,31 @@ export async function api<T>(
     body?: unknown,
 ): Promise<T> {
     const cookie = await authClient.getCookie();
+    // React Native has no AbortSignal.timeout().
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    try {
+        return await send<T>(method, path, body, cookie, controller.signal);
+    } catch (error) {
+        if (controller.signal.aborted && !(error instanceof ApiError)) {
+            throw new ApiTimeoutError();
+        }
+        throw error;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+async function send<T>(
+    method: Method,
+    path: string,
+    body: unknown,
+    cookie: string,
+    signal: AbortSignal,
+): Promise<T> {
     const response = await fetch(`${API_URL}${path}`, {
         method,
+        signal,
         headers: {
             ...(cookie ? { Cookie: cookie } : {}),
             ...(body === undefined
