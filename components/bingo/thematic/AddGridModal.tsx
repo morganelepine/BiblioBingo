@@ -5,6 +5,10 @@ import {
     useBingosQuery,
     useThematicTemplates,
 } from "../../../hooks/bingos/useBingos";
+import {
+    useAvailableGridCardCount,
+    useConfirmUseGridCard,
+} from "../../../hooks/profile/useCards";
 import { useAuth } from "../../../hooks/useAuth";
 import { Text } from "../../ui/Text";
 import { Colors } from "../../../constants/theme";
@@ -13,6 +17,7 @@ import { reportError } from "../../../lib/reportError";
 import { getLocalToday } from "../../../lib/date";
 import { ThematicTemplate } from "../../../types";
 import { AuthPromptModal } from "../../ui/AuthPromptModal";
+import { GRID_CARD } from "../../ui/CardIcon";
 import { ModalSheet } from "../../ui/ModalSheet";
 import { TemplateCard } from "./TemplateCard";
 import { templateListStyles as styles } from "./templateListStyles";
@@ -28,6 +33,9 @@ export function AddGridModal({ visible, onClose }: Readonly<Props>) {
     const { data: templates, isLoading } = useThematicTemplates();
     const { data: bingos } = useBingosQuery();
     const addThematic = useAddThematicBingo();
+    const gridCard = useConfirmUseGridCard();
+    const canUnlock = useAvailableGridCardCount() > 0 && !isGuest;
+    const isPending = addThematic.isPending || gridCard.isPending;
     const [showAuthPrompt, setShowAuthPrompt] = useState(false);
 
     const addedTemplateIds = new Set(
@@ -92,7 +100,7 @@ export function AddGridModal({ visible, onClose }: Readonly<Props>) {
                             template={template}
                             status="valid"
                             onAdd={handleAdd}
-                            isPending={addThematic.isPending}
+                            isPending={isPending}
                         />
                     ))}
 
@@ -101,9 +109,11 @@ export function AddGridModal({ visible, onClose }: Readonly<Props>) {
                             key={template.id}
                             template={template}
                             status="coming_soon"
-                            onAdd={handleAdd}
-                            isPending={addThematic.isPending}
-                            showComingSoonBadge={true}
+                            onAdd={(t) => gridCard.confirm(t, onClose)}
+                            isPending={isPending}
+                            showComingSoonBadge
+                            unlockable={canUnlock}
+                            cardToPlay={canUnlock ? GRID_CARD : undefined}
                         />
                     ))}
                 </ScrollView>

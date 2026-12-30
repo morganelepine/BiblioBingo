@@ -6,11 +6,13 @@ import {
     Colors,
     FontFamily,
     FontSize,
+    FontWeight,
     Spacing,
     pickBlockColor,
 } from "../../../constants/theme";
 import { formatShortDate } from "../../../lib/date";
-import { ThematicTemplate } from "../../../types";
+import { CardType, ThematicTemplate } from "../../../types";
+import { PlayingCard } from "../../ui/PlayingCard";
 
 export type TemplateStatus = "valid" | "coming_soon" | "expired";
 
@@ -22,6 +24,8 @@ type Props = {
     unlockable?: boolean; // avant-première card flow
     reopenable?: boolean; // retardataire card flow
     showComingSoonBadge?: boolean;
+    /** Drawn as the button, where the list isn't already about playing it. */
+    cardToPlay?: Pick<CardType, "code" | "icon">;
 };
 
 export function TemplateCard({
@@ -32,6 +36,7 @@ export function TemplateCard({
     unlockable = false,
     reopenable = false,
     showComingSoonBadge = false,
+    cardToPlay,
 }: Readonly<Props>) {
     const isActionable =
         status === "valid" ||
@@ -48,52 +53,57 @@ export function TemplateCard({
                 { backgroundColor: isDisabled ? Colors.surfaceSoft : accent },
             ]}
         >
-            {status === "coming_soon" && showComingSoonBadge && (
-                <Text style={[styles.eyebrow, styles.eyebrowComingSoon]}>
-                    À venir
+            <View style={styles.cardInfo}>
+                {status === "coming_soon" && showComingSoonBadge && (
+                    <Text style={[styles.eyebrow, styles.eyebrowComingSoon]}>
+                        À venir
+                    </Text>
+                )}
+                <Text
+                    style={[
+                        styles.cardTitle,
+                        isDisabled && styles.cardTitleDimmed,
+                    ]}
+                >
+                    {template.title}
                 </Text>
-            )}
+                <Text
+                    style={[styles.cardSub, isDisabled && styles.cardSubDimmed]}
+                >
+                    {dateRange}
+                </Text>
+            </View>
 
-            <View style={styles.cardBody}>
-                <View style={styles.cardInfo}>
-                    <Text
-                        style={[
-                            styles.cardTitle,
-                            isDisabled && styles.cardTitleDimmed,
-                        ]}
-                    >
-                        {template.title}
-                    </Text>
-                    <Text
-                        style={[
-                            styles.cardSub,
-                            isDisabled && styles.cardSubDimmed,
-                        ]}
-                    >
-                        {dateRange}
-                    </Text>
-                </View>
-
-                {isActionable && (
-                    <TouchableOpacity
-                        style={styles.addBtn}
-                        onPress={() => onAdd(template)}
-                        disabled={isPending}
-                        activeOpacity={0.7}
-                        accessibilityRole="button"
-                        accessibilityLabel={ACTIONS[status].label(
-                            template.title,
-                        )}
-                        accessibilityState={{ disabled: isPending }}
-                    >
+            {isActionable && (
+                <TouchableOpacity
+                    style={cardToPlay ? styles.playBtn : styles.addBtn}
+                    onPress={() => onAdd(template)}
+                    disabled={isPending}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                        cardToPlay
+                            ? `Jouer une carte pour débloquer la grille ${template.title}`
+                            : ACTIONS[status].label(template.title)
+                    }
+                    accessibilityState={{ disabled: isPending }}
+                >
+                    {cardToPlay ? (
+                        <>
+                            <View style={styles.playingCard}>
+                                <PlayingCard cardType={cardToPlay} width={44} />
+                            </View>
+                            <Text style={styles.playText}>Jouer</Text>
+                        </>
+                    ) : (
                         <Ionicons
                             name={ACTIONS[status].icon}
                             size={18}
                             color={Colors.inverseInk}
                         />
-                    </TouchableOpacity>
-                )}
-            </View>
+                    )}
+                </TouchableOpacity>
+            )}
         </View>
     );
 }
@@ -117,7 +127,9 @@ const styles = StyleSheet.create({
     card: {
         borderRadius: BorderRadius.lg,
         padding: Spacing.md,
-        gap: Spacing.xxs,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: Spacing.sm,
     },
     eyebrow: {
         fontSize: 10,
@@ -130,11 +142,6 @@ const styles = StyleSheet.create({
     },
     eyebrowComingSoon: {
         backgroundColor: Colors.blockPowder,
-    },
-    cardBody: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: Spacing.sm,
     },
     cardInfo: {
         flex: 1,
@@ -160,5 +167,17 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.primary,
         borderRadius: BorderRadius.pill,
         padding: Spacing.xs,
+    },
+    playBtn: {
+        alignItems: "center",
+        gap: Spacing.xxs,
+        // Into the block's padding, so the card doesn't make it taller.
+        marginVertical: -Spacing.xs,
+    },
+    playingCard: { transform: [{ rotate: "6deg" }] },
+    playText: {
+        fontSize: FontSize.bodyXs,
+        fontWeight: FontWeight.bold,
+        color: Colors.ink,
     },
 });
