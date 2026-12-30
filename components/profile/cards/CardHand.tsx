@@ -1,6 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import {
+    StyleSheet,
+    TouchableOpacity,
+    useWindowDimensions,
+    View,
+} from "react-native";
 import {
     Colors,
     FontFamily,
@@ -8,17 +13,20 @@ import {
     Spacing,
 } from "../../../constants/theme";
 import { useAvailableCards } from "../../../hooks/profile/useCards";
-import { fanSlot } from "../../../lib/fan";
+import { fanSlot, fittingStep } from "../../../lib/fan";
 import { PlayingCard, playingCardHeight } from "../../ui/PlayingCard";
 import { Text } from "../../ui/Text";
 import { CardHandModal } from "./CardHandModal";
 import { PlayCardModals } from "./PlayCardModals";
 
 const CARD_WIDTH = 82;
-const FAN = { step: 50, angle: 10, drop: 5 };
+const CARD = { width: CARD_WIDTH, height: playingCardHeight(CARD_WIDTH) };
+const MAX_STEP = 50;
+const ANGLE = 10;
 
 /** The cards left to play, held in a hand that opens on press. */
 export function CardHand() {
+    const { width } = useWindowDimensions();
     const cards = useAvailableCards();
     const [isOpen, setIsOpen] = useState(false);
     const [playedCode, setPlayedCode] = useState<string | null>(null);
@@ -26,6 +34,15 @@ export function CardHand() {
     const [wasOpened, setWasOpened] = useState(false);
 
     const total = cards.reduce((sum, { count }) => sum + count, 0);
+
+    const fan = {
+        step: fittingStep(cards.length, width - 2 * Spacing.md, CARD, {
+            angle: ANGLE,
+            maxStep: MAX_STEP,
+        }),
+        angle: ANGLE,
+        drop: 5,
+    };
 
     function open() {
         setWasOpened(true);
@@ -49,7 +66,7 @@ export function CardHand() {
                 >
                     <View style={styles.fan}>
                         {cards.map(({ cardType }, index) => {
-                            const slot = fanSlot(index, cards.length, FAN);
+                            const slot = fanSlot(index, cards.length, fan);
                             return (
                                 <View
                                     key={cardType.code}
@@ -75,13 +92,15 @@ export function CardHand() {
                         })}
                     </View>
                     <View style={styles.caption}>
-                        <Text style={styles.title}>Mes cartes</Text>
+                        <View style={styles.titleRow}>
+                            <Text style={styles.title}>Mes cartes</Text>
+                            <Ionicons
+                                name="chevron-forward"
+                                size={16}
+                                color={Colors.ink}
+                            />
+                        </View>
                         <Text style={styles.count}>{total} à jouer</Text>
-                        <Ionicons
-                            name="chevron-forward"
-                            size={16}
-                            color={Colors.ink}
-                        />
                     </View>
                 </TouchableOpacity>
             )}
@@ -120,26 +139,20 @@ const styles = StyleSheet.create({
     },
     fan: {
         // Room for the outer cards, lower and tilted.
-        height: playingCardHeight(CARD_WIDTH) + Spacing.lg,
+        height: CARD.height + Spacing.lg,
         alignItems: "center",
     },
     card: { position: "absolute", top: 0 },
-    caption: {
+    caption: { alignItems: "center", gap: Spacing.xxs },
+    titleRow: {
         flexDirection: "row",
-        flexWrap: "wrap",
         alignItems: "center",
-        justifyContent: "center",
-        gap: Spacing.xs,
+        gap: Spacing.xxs,
     },
     title: {
         fontSize: FontSize.bodySm,
         fontFamily: FontFamily.heading,
         color: Colors.ink,
     },
-    count: {
-        fontSize: FontSize.bodyXs,
-        color: Colors.inkSubtle,
-        paddingLeft: Spacing.xs,
-        paddingRight: Spacing.xxs,
-    },
+    count: { fontSize: FontSize.bodyXs, color: Colors.inkSubtle },
 });

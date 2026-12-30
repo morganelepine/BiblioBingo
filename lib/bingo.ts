@@ -1,5 +1,5 @@
 import { CategoryBlock, Colors } from "../constants/theme";
-import { Bingo, BingoCell, ThematicTemplate } from "../types";
+import { Bingo, BingoCell, ThematicTemplate, Theme } from "../types";
 import { isBingoExpired, isDateWithinRange, toLocalDateString } from "./date";
 
 /** Identifies a cell even before it has a row (its `id` is null until then). */
@@ -89,6 +89,8 @@ export function isFlashbackTarget(
 }
 
 /** A cell's color in its grid, from its theme's category. */
-export function getThemeColor(theme: BingoCell["theme"]): string {
+export function getThemeColor(
+    theme: Pick<Theme, "category"> | null | undefined,
+): string {
     return theme?.category ? CategoryBlock[theme.category] : Colors.surfaceSoft;
 }

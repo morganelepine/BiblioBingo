@@ -47,6 +47,7 @@ const bingoSelect = (cellSelect: Prisma.UserBingoCellSelect) =>
             },
         },
         cells: { select: cellSelect },
+        theme_swaps: { select: { position: true, theme_id: true, theme: true } },
     }) satisfies Prisma.UserBingoSelect;
 
 // Today at 00:00 UTC, what a `date` column compares against.
@@ -63,7 +64,7 @@ export function isExpired(bingo: {
 }
 
 // Unarchived grids, oldest first, each with one cell per template position:
-// the template's theme, merged with the user's row for it when there is one
+// the template's theme (or the one swapped in by the user), merged with the user's row for it when there is one
 // (rows only exist once a cell is completed or holds a suggestion; id is null otherwise).
 export async function listBingos(db: Db, userId: string, viewer: "owner" | "friend") {
     const rows = await db.userBingo.findMany({
@@ -72,7 +73,8 @@ export async function listBingos(db: Db, userId: string, viewer: "owner" | "frie
         select: bingoSelect(viewer === "owner" ? OWN_CELL_SELECT : FRIEND_CELL_SELECT),
     });
 
-    return rows.map(({ template, cells, ...bingo }) => {
+    return rows.map(({ template, cells, theme_swaps, ...bingo }) => {
+        const swaps = new Map(theme_swaps.map((swap) => [swap.position, swap]));
         const userCells = new Map(cells.map((cell) => [cell.position, cell]));
         return {
             ...bingo,
@@ -85,8 +87,8 @@ export async function listBingos(db: Db, userId: string, viewer: "owner" | "frie
                 completed: false,
                 ...userCells.get(position),
                 position,
-                theme_id,
-                theme,
+                theme_id: swaps.get(position)?.theme_id ?? theme_id,
+                theme: swaps.get(position)?.theme ?? theme,
             })),
         };
     });

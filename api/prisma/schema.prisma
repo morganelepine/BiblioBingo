@@ -220,18 +220,19 @@ model Card {
 }
 
 model Theme {
-  id                      String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                      String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   label                   String
   category                ThemeCategory
-  periods                 ThemePeriod[]       @default([])
+  periods                 ThemePeriod[]        @default([])
   recommended_book_title  String?
   recommended_book_author String?
-  recommended_book_id     String?             @db.Uuid
-  recommended_book        Book?               @relation(fields: [recommended_book_id], references: [id], onDelete: SetNull)
-  created_at              DateTime            @default(now()) @db.Timestamptz(6)
+  recommended_book_id     String?              @db.Uuid
+  recommended_book        Book?                @relation(fields: [recommended_book_id], references: [id], onDelete: SetNull)
+  created_at              DateTime             @default(now()) @db.Timestamptz(6)
   template_cells          BingoTemplateCell[]
   user_bingo_cells        UserBingoCell[]
   reco_cards_used         UserCard[]
+  theme_swaps             UserBingoThemeSwap[]
 
   @@map("themes")
 }
@@ -349,9 +350,9 @@ model Book {
   created_at     DateTime    @default(now()) @db.Timestamptz(6)
   updated_at     DateTime    @default(now()) @db.Timestamptz(6)
 
-  default_of            Work?           @relation("WorkDefaultBook")
-  user_bingo_cells      UserBingoCell[] @relation("CellBook")
-  suggested_on_cells    UserBingoCell[] @relation("CellSuggestedBook")
+  default_of            Work?            @relation("WorkDefaultBook")
+  user_bingo_cells      UserBingoCell[]  @relation("CellBook")
+  suggested_on_cells    UserBingoCell[]  @relation("CellSuggestedBook")
   user_books            UserBook[]
   reading_sessions      ReadingSession[]
   favorite_of           Profile[]
@@ -420,25 +421,41 @@ model Profile {
 }
 
 model UserBingo {
-  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  user_id        String          @db.Uuid
-  user           User            @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  template_id    String          @db.Uuid
-  template       BingoTemplate   @relation(fields: [template_id], references: [id], onDelete: Restrict)
+  id             String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id        String               @db.Uuid
+  user           User                 @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  template_id    String               @db.Uuid
+  template       BingoTemplate        @relation(fields: [template_id], references: [id], onDelete: Restrict)
   title          String
-  grid_size      Int             @db.SmallInt
-  is_archived    Boolean         @default(false)
-  archived_at    DateTime?       @db.Timestamptz(6)
+  grid_size      Int                  @db.SmallInt
+  is_archived    Boolean              @default(false)
+  archived_at    DateTime?            @db.Timestamptz(6)
   // Set once a "late" card reopened this expired thematic grid; overrides
   // the template's valid_until for this user only.
-  extended_until DateTime?       @db.Date
-  created_at     DateTime        @default(now()) @db.Timestamptz(6)
-  updated_at     DateTime        @default(now()) @db.Timestamptz(6)
+  extended_until DateTime?            @db.Date
+  created_at     DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime             @default(now()) @db.Timestamptz(6)
   cells          UserBingoCell[]
-  main_of        Profile?        @relation("MainBingo")
+  theme_swaps    UserBingoThemeSwap[]
+  main_of        Profile?             @relation("MainBingo")
 
   @@index([user_id, is_archived, created_at(sort: Desc)], map: "idx_user_bingos_user_active_created")
   @@map("user_bingos")
+}
+
+// A theme the user changed with a "swap" (Bonne pioche) card: it replaces the
+// template's at this position, for this grid only. Kept apart from the cells,
+// whose rows are deleted when a cell is emptied.
+model UserBingoThemeSwap {
+  user_bingo_id String    @db.Uuid
+  user_bingo    UserBingo @relation(fields: [user_bingo_id], references: [id], onDelete: Cascade)
+  position      Int       @db.SmallInt
+  theme_id      String    @db.Uuid
+  theme         Theme     @relation(fields: [theme_id], references: [id], onDelete: Restrict)
+  created_at    DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@id([user_bingo_id, position])
+  @@map("user_bingo_theme_swaps")
 }
 
 // Created lazily: a template cell has no row until it's completed or

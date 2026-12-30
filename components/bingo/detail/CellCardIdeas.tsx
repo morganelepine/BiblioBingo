@@ -11,13 +11,17 @@ import { useUserBooksQuery } from "../../../hooks/books/useUserBooks";
 import {
     useAvailableFlashbackCardCount,
     useAvailableRecoCardCount,
+    useAvailableSwapCardCount,
     useConfirmUseFlashbackCard,
     useConfirmUseRecoCard,
     useRevealedReco,
 } from "../../../hooks/profile/useCards";
+import { useSwapDraw } from "../../../hooks/profile/useSwapDraw";
+import { isAlphabetGrid } from "../../../lib/alphabetGrid";
 import { isFlashbackTarget } from "../../../lib/bingo";
 import { Bingo, BingoCell } from "../../../types";
 import { FlashbackBookSheet } from "../../profile/cards/FlashbackBookSheet";
+import { SwapDrawModal } from "../../profile/cards/SwapDrawModal";
 import { PlayingCard } from "../../ui/PlayingCard";
 import { Text } from "../../ui/Text";
 import { ideaStyles } from "./ideaStyles";
@@ -25,13 +29,16 @@ import { RevealedReco } from "./RevealedReco";
 
 type Props = {
     cell: BingoCell;
-    bingo: Pick<Bingo, "valid_from" | "valid_until" | "created_at" | "cells">;
-    /** Once a card has filled the cell. */
-    onFilled: () => void;
+    bingo: Pick<
+        Bingo,
+        "valid_from" | "valid_until" | "created_at" | "cells" | "grid_size"
+    >;
+    /** Once a card has filled the cell or changed its theme. */
+    onPlayed: () => void;
 };
 
 /** The cards that can help with an empty cell; nothing when none can. */
-export function CellCardIdeas({ cell, bingo, onFilled }: Readonly<Props>) {
+export function CellCardIdeas({ cell, bingo, onPlayed }: Readonly<Props>) {
     const { data: userBooks } = useUserBooksQuery();
     const themeBooks = useThemeBooks(cell.theme_id);
     const recoCount = useAvailableRecoCardCount();
@@ -39,6 +46,8 @@ export function CellCardIdeas({ cell, bingo, onFilled }: Readonly<Props>) {
     const revealed = useRevealedReco(cell.theme_id);
     const recoCard = useConfirmUseRecoCard();
     const flashbackCard = useConfirmUseFlashbackCard();
+    const swapCount = useAvailableSwapCardCount();
+    const swapDraw = useSwapDraw({ onKept: onPlayed });
     const [showBooks, setShowBooks] = useState(false);
 
     const reco = recoCard.reco ?? revealed;
@@ -56,7 +65,8 @@ export function CellCardIdeas({ cell, bingo, onFilled }: Readonly<Props>) {
         recoCount > 0 &&
         !!cell.theme?.recommended_book_title;
     const canPlayFlashback = flashbackCount > 0 && flashbackBooks.length > 0;
-    const canPlay = canPlayReco || canPlayFlashback;
+    const canPlaySwap = swapCount > 0 && !isAlphabetGrid(bingo);
+    const canPlay = canPlayReco || canPlayFlashback || canPlaySwap;
 
     if (!canPlay && !reco?.recommended_book_title) return null;
 
@@ -97,10 +107,22 @@ export function CellCardIdeas({ cell, bingo, onFilled }: Readonly<Props>) {
                                 onPress={() => setShowBooks(true)}
                             />
                         )}
+                        {canPlaySwap && (
+                            <CardIdea
+                                code="swap"
+                                icon="🔄"
+                                name="Jouer une carte Bonne pioche"
+                                description="Change le thème de la case"
+                                lean={-4}
+                                disabled={swapDraw.isDrawing}
+                                onPress={() => swapDraw.start(cell)}
+                            />
+                        )}
                     </View>
                 </>
             )}
 
+            <SwapDrawModal {...swapDraw.sheet} />
             <FlashbackBookSheet
                 visible={showBooks}
                 onClose={() => setShowBooks(false)}
@@ -109,7 +131,7 @@ export function CellCardIdeas({ cell, bingo, onFilled }: Readonly<Props>) {
                 onSelectBook={(book) =>
                     flashbackCard.confirm(book, cell, () => {
                         setShowBooks(false);
-                        onFilled();
+                        onPlayed();
                     })
                 }
             />
@@ -157,8 +179,8 @@ function CardIdea({
 
 const styles = StyleSheet.create({
     ideas: { gap: Spacing.sm, marginVertical: Spacing.md },
-    row: { flexDirection: "row", gap: Spacing.sm },
-    idea: { flex: 1 },
+    row: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
+    idea: { flex: 1, minWidth: 96 },
     name: {
         marginTop: Spacing.xs,
         fontSize: FontSize.bodyXs,

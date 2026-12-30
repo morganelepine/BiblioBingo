@@ -4,7 +4,7 @@ import type { Db } from "../db/prisma.js";
 const STARTING_CARDS = [
     { code: "grid", reason: "starting_grid" },
     { code: "joker", reason: "starting_joker" },
-    // { code: "swap", reason: "starting_swap" }, // not published yet
+    { code: "swap", reason: "starting_swap" },
     { code: "flashback", reason: "starting_flashback" },
     { code: "late", reason: "starting_late" },
     { code: "reco", reason: "starting_reco" },

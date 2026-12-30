@@ -9,6 +9,7 @@ import {
     playJokerCard,
     playRecoCard,
 } from "../services/cards.js";
+import { listSwapThemes, playSwapCard } from "../services/themeSwap.js";
 import { cellTarget } from "./schemas.js";
 
 export const cardRoutes = Router();
@@ -43,6 +44,20 @@ const recoUse = z.object({ theme_id: z.uuid() }).strict();
 cardRoutes.post("/cards/reco/use", requireAuth, async (req, res) => {
     const { theme_id } = recoUse.parse(req.body);
     res.json(await playRecoCard(prisma, currentUser(req).id, theme_id));
+});
+
+// The themes a cell can be swapped to: drawing one is free, keeping it isn't.
+cardRoutes.get("/cards/swap/themes", requireAuth, async (req, res) => {
+    const target = toTarget(cellTarget.parse(req.query));
+    res.json(await listSwapThemes(prisma, currentUser(req).id, target));
+});
+
+const swapUse = cellTarget.extend({ theme_id: z.uuid() }).strict();
+
+// Returns the cell's new theme.
+cardRoutes.post("/cards/swap/use", requireAuth, async (req, res) => {
+    const { theme_id, ...target } = swapUse.parse(req.body);
+    res.json(await playSwapCard(prisma, currentUser(req).id, toTarget(target), theme_id));
 });
 
 const flashbackPlay = cellTarget.extend({ user_book_id: z.uuid() }).strict();

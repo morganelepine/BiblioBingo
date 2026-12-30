@@ -4,6 +4,7 @@ import { PlayGridCardModal } from "./PlayGridCardModal";
 import { PlayJokerModal } from "./PlayJokerModal";
 import { PlayLateCardModal } from "./PlayLateCardModal";
 import { PlayRecoModal } from "./PlayRecoModal";
+import { PlaySwapModal } from "./PlaySwapModal";
 
 type PlayModal = ComponentType<{
     visible: boolean;
@@ -18,6 +19,7 @@ const PLAY_MODALS: Record<string, PlayModal> = {
     grid: PlayGridCardModal,
     late: PlayLateCardModal,
     flashback: PlayFlashbackCardModal,
+    swap: PlaySwapModal,
 };
 
 export const isPlayable = (code: string) => code in PLAY_MODALS;

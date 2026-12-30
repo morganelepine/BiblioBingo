@@ -254,6 +254,9 @@ export type UserCard = {
     card_type: CardType;
 };
 
+/** A theme drawn with a "swap" (Bonne pioche) card, before it is kept. */
+export type SwapTheme = Pick<Theme, "id" | "label" | "category">;
+
 /** Result of spending a Reco card (use_reco_card RPC) — the theme's
  * recommendation, read fresh at the moment the card is used. */
 export type ThemeRecommendation = {

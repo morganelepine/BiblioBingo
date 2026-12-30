@@ -15,7 +15,7 @@ import {
     Spacing,
 } from "../../../constants/theme";
 import type { AvailableCard } from "../../../hooks/profile/useCards";
-import { fanSlot } from "../../../lib/fan";
+import { fanSlot, fittingStep } from "../../../lib/fan";
 import { CardType } from "../../../types";
 import { ModalSheet } from "../../ui/ModalSheet";
 import { PlayingCard, playingCardHeight } from "../../ui/PlayingCard";
@@ -24,7 +24,9 @@ import { Text } from "../../ui/Text";
 import { isPlayable } from "./PlayCardModals";
 
 const CARD_WIDTH = 106;
+const CARD = { width: CARD_WIDTH, height: playingCardHeight(CARD_WIDTH) };
 const MAX_STEP = 55;
+const ANGLE = 8;
 const LIFT = 36;
 
 type Props = {
@@ -51,11 +53,12 @@ export function CardHandModal({
 
     if (!selected) return null;
 
-    // The outer cards lean out of their slot: keep them on the screen.
-    const room = width - CARD_WIDTH - 2 * Spacing.lg;
     const fan = {
-        step: Math.min(MAX_STEP, room / Math.max(cards.length - 1, 1)),
-        angle: 8,
+        step: fittingStep(cards.length, width - 2 * Spacing.md, CARD, {
+            angle: ANGLE,
+            maxStep: MAX_STEP,
+        }),
+        angle: ANGLE,
         drop: 7,
     };
     const { cardType } = selected;
@@ -183,7 +186,7 @@ const styles = StyleSheet.create({
     },
     fan: {
         // Room for the lowest cards of a full hand, once tilted.
-        height: playingCardHeight(CARD_WIDTH) + LIFT + Spacing.xxl,
+        height: CARD.height + LIFT + Spacing.xxl,
         marginTop: Spacing.lg,
         alignItems: "center",
     },

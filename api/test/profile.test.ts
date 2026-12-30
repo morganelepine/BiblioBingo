@@ -205,7 +205,7 @@ describe("review prompt", () => {
 });
 
 describe("starting cards", () => {
-    const STARTING = ["flashback", "grid", "joker", "late", "reco"];
+    const STARTING = ["flashback", "grid", "joker", "late", "reco", "swap"];
 
     it("grants one of each starting card, available", async () => {
         await ensureCardCatalogue();

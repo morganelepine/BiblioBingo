@@ -19,7 +19,8 @@
         "link-readings": "tsx scripts/link-readings.ts",
         "refresh-bnf-summaries": "tsx scripts/refresh-bnf-summaries.ts",
         "merge-authors": "tsx scripts/merge-authors.ts",
-        "create-alphabet-grid": "tsx scripts/create-alphabet-grid.ts"
+        "create-alphabet-grid": "tsx scripts/create-alphabet-grid.ts",
+        "grant-swap-card": "tsx scripts/grant-swap-card.ts"
     },
     "dependencies": {
         "@better-auth/expo": "1.7.22",

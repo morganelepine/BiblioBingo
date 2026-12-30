@@ -30,6 +30,7 @@ describe("awardMilestoneCards", () => {
         expect(await grantedReasons(user.id)).toEqual(
             [
                 "joker_books_10", "joker_books_60",
+                "swap_books_15", "swap_books_70",
                 "reco_books_30", "reco_books_110",
                 "grid_books_5", "grid_books_40", "grid_books_120",
                 "late_books_25", "late_books_90",

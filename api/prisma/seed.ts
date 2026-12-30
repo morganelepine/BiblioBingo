@@ -28,7 +28,7 @@ const CARD_LABELS: Record<(typeof CARD_CODES)[number], [string, string]> = {
     grid: ["Avant-première", "Ajoute une grille thématique en avance."],
     late: ["Retardataire", "Rouvre une grille thématique expirée pour un mois."],
     flashback: ["Flashback", "Pose sur une case un livre lu avant la grille."],
-    swap: ["Échange", "Bientôt disponible."],
+    swap: ["Bonne pioche", "Change un thème de ta grille."],
 };
 
 // Codes match the app's artwork (lib/badgeImages.ts); thresholds are dev values.
@@ -76,7 +76,6 @@ await prisma.card.createMany({
         code,
         label: CARD_LABELS[code][0],
         description: CARD_LABELS[code][1],
-        coming_soon: code === "swap",
     })),
     skipDuplicates: true,
 });

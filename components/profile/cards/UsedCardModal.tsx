@@ -33,6 +33,7 @@ export function UsedCardModal({ card, onClose }: Readonly<Props>) {
     const isJoker = card?.card_type.code === "joker";
     const isLate = card?.card_type.code === "late";
     const isFlashback = card?.card_type.code === "flashback";
+    const isSwap = card?.card_type.code === "swap";
 
     return (
         <CenteredModal visible={card !== null} onClose={onClose}>
@@ -71,6 +72,19 @@ export function UsedCardModal({ card, onClose }: Readonly<Props>) {
                         Carte utilisée pour rouvrir la grille "
                         {card.used_on_grid.title}" pendant 1 mois
                     </Text>
+                ) : null}
+
+                {isSwap && card?.used_on_theme ? (
+                    <>
+                        <Text style={styles.theme}>
+                            {card.used_on_grid
+                                ? `Carte utilisée dans la grille "${card.used_on_grid.title}" pour piocher le thème :`
+                                : "Carte utilisée pour piocher le thème :"}
+                        </Text>
+                        <Text style={styles.book}>
+                            {card.used_on_theme.label}
+                        </Text>
+                    </>
                 ) : null}
 
                 {isFlashback && card?.used_on_cell ? (

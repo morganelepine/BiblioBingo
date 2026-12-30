@@ -21,6 +21,7 @@ import {
     isBingoEligibleForBookDate,
     isFlashbackTarget,
 } from "../../../lib/bingo";
+import { isAlphabetGrid } from "../../../lib/alphabetGrid";
 import { isBingoExpired } from "../../../lib/date";
 import { BingoCell } from "../../../types";
 import { templateListStyles } from "../../bingo/thematic/templateListStyles";
@@ -47,9 +48,12 @@ type Props = {
     /** True when placing a book with a "flashback" card — lists only the
      * current grids whose dates DON'T cover `bookReadAt`, instead of those that do. */
     isFlashback?: boolean;
+    /** True when picking a case whose theme a "swap" card will change
+     * (PlaySwapModal) — hides the alphabet grid, whose letters are fixed. */
+    isSwap?: boolean;
 };
 
-/** Grid → empty case picker shared by MoveBookModal, ApplyUserBookModal, PlayRecoModal and PlayFlashbackCardModal. */
+/** Grid → empty case picker shared by MoveBookModal, ApplyUserBookModal, PlayRecoModal, PlaySwapModal and PlayFlashbackCardModal. */
 export function CellPickerModal({
     visible,
     onClose,
@@ -60,6 +64,7 @@ export function CellPickerModal({
     isReco = false,
     bookReadAt,
     isFlashback = false,
+    isSwap = false,
 }: Readonly<Props>) {
     const { data: allBingos } = useBingosQuery();
     const datedBingos = isFlashback
@@ -68,8 +73,10 @@ export function CellPickerModal({
               ?.filter((b) => !isBingoExpired(b.valid_until))
               .filter((b) => isBingoEligibleForBookDate(b, bookReadAt));
     // A grid with no usable case would only be a dead-end extra tap
-    const bingos = datedBingos?.filter((b) =>
-        b.cells.some((cell) => isCellAvailable(cell, isReco)),
+    const bingos = datedBingos?.filter(
+        (b) =>
+            !(isSwap && isAlphabetGrid(b)) &&
+            b.cells.some((cell) => isCellAvailable(cell, isReco)),
     );
     const [selectedBingoId, setSelectedBingoId] = useState<string | null>(null);
     // Skips the grid-selection step entirely when there's only one to pick from
@@ -95,7 +102,12 @@ export function CellPickerModal({
         isReco,
     );
 
-    const subheadingText = getSubheadingText(selectedBingo, itemLabel, isReco);
+    const subheadingText = getSubheadingText(
+        selectedBingo,
+        itemLabel,
+        isReco,
+        isSwap,
+    );
 
     // Nothing to go back to when there's only one grid
     // The picker skipped straight to it,
@@ -125,6 +137,7 @@ export function CellPickerModal({
                     availableCells,
                     itemLabel,
                     isReco,
+                    isSwap,
                     isBusy,
                     onSelectCell,
                 )}
@@ -149,7 +162,13 @@ function getSubheadingText(
     selectedBingo: any,
     itemLabel: string,
     isReco: boolean,
+    isSwap: boolean,
 ): string {
+    if (isSwap) {
+        return selectedBingo
+            ? "Quel thème veux-tu changer\u00A0?"
+            : "Dans quelle grille veux-tu changer un thème\u00A0?";
+    }
     if (isReco) {
         return selectedBingo
             ? "Pour quel thème souhaites-tu une recommandation\u00A0?"
@@ -223,6 +242,7 @@ function renderCellList(
     availableCells: BingoCell[],
     itemLabel: string,
     isReco: boolean,
+    isSwap: boolean,
     isBusy: boolean,
     onSelectCell: (cell: BingoCell) => void,
 ) {
@@ -238,6 +258,7 @@ function renderCellList(
                 cell,
                 itemLabel,
                 isReco,
+                isSwap,
             )}
             accessibilityState={{ disabled: isBusy }}
         >
@@ -250,8 +271,10 @@ function getCellAccessibilityLabel(
     cell: BingoCell,
     itemLabel: string,
     isReco: boolean,
+    isSwap: boolean,
 ): string {
     const cellLabel = cell.theme?.label ?? "";
+    if (isSwap) return `Changer le thème "${cellLabel}"`;
     if (isReco) {
         return `Obtenir une recommandation pour la case "${cellLabel}"`;
     }

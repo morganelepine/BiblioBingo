@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Text } from "../../ui/Text";
 import {
     BorderRadius,
     Colors,
     FontFamily,
     FontSize,
-    FontWeight,
     Spacing,
 } from "../../../constants/theme";
 import {
@@ -34,7 +33,6 @@ export function BingoDetailHero({
     const jokerCardType = useJokerCardType();
     const [showJokerInfo, setShowJokerInfo] = useState(false);
     const isComplete = gridSize > 0 && completed === gridSize;
-    const jokerLabel = `${jokerCount} joker${jokerCount > 1 ? "s" : ""}`;
     const isDark = accent === Colors.blockNavy;
     const ink = isDark ? Colors.inverseInk : Colors.ink;
 
@@ -46,19 +44,6 @@ export function BingoDetailHero({
                         ? "Bingo terminé !"
                         : `${completed} case${completed > 1 ? "s" : ""} sur ${gridSize}`}
                 </Text>
-                {!readOnly && jokerCount > 0 && (
-                    <TouchableOpacity
-                        onPress={() => setShowJokerInfo(true)}
-                        style={styles.jokers}
-                        hitSlop={Spacing.sm}
-                        accessibilityRole="button"
-                        accessibilityLabel={`${jokerLabel} disponible${jokerCount > 1 ? "s" : ""}. Voir le détail`}
-                    >
-                        <Text style={[styles.joker, { color: ink }]}>
-                            {jokerLabel}
-                        </Text>
-                    </TouchableOpacity>
-                )}
             </View>
             {!isComplete && (
                 <ProgressBar
@@ -93,14 +78,6 @@ const styles = StyleSheet.create({
     line: {
         flexDirection: "row",
         alignItems: "center",
-        justifyContent: "space-between",
+        justifyContent: "center",
     },
-    jokers: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: Spacing.xs,
-        // Keeps the block as thin as its title: the cat is taller.
-        marginVertical: -Spacing.xs,
-    },
-    joker: { fontSize: FontSize.bodyXs },
 });

@@ -37,7 +37,10 @@ interface LogCellModalProps {
     cell: BingoCell | null;
     onClose: () => void;
     // Its dates bound the date picker
-    bingo?: Pick<Bingo, "valid_from" | "valid_until" | "created_at" | "cells">;
+    bingo?: Pick<
+        Bingo,
+        "valid_from" | "valid_until" | "created_at" | "cells" | "grid_size"
+    >;
 }
 
 export function LogCellModal({
@@ -209,7 +212,7 @@ export function LogCellModal({
                                 <CellCardIdeas
                                     cell={cell}
                                     bingo={bingo}
-                                    onFilled={onClose}
+                                    onPlayed={onClose}
                                 />
                             </Fragment>
                         )

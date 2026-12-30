@@ -33,6 +33,7 @@ import {
     CellCompletionSource,
     GridSize,
     ThematicTemplate,
+    Theme,
     UserBook,
 } from "../../types";
 
@@ -349,6 +350,19 @@ function updateCachedCell(
 /** A cell whose row the server just removed (unchecked, or moved away). */
 export function emptyCachedCell(queryClient: QueryClient, cell: CellRef) {
     updateCachedCell(queryClient, cell, emptiedCell);
+}
+
+/** An empty cell given another theme: the server unpinned the idea it held. */
+export function swapCachedTheme(
+    queryClient: QueryClient,
+    cell: CellRef,
+    theme: Theme,
+) {
+    updateCachedCell(queryClient, cell, (current) => ({
+        ...emptiedCell(current),
+        theme_id: theme.id,
+        theme,
+    }));
 }
 
 function forgetGridBook(queryClient: QueryClient, cellId: string | null) {

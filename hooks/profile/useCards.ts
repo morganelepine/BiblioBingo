@@ -8,6 +8,7 @@ import {
     CellRef,
     emptyCachedCell,
     SavedCellRow,
+    swapCachedTheme,
     useAddThematicBingo,
     useOnCellSaved,
     useExtendExpiredBingo,
@@ -18,13 +19,17 @@ import {
     Bingo,
     BingoCell,
     CardType,
+    SwapTheme,
     ThematicTemplate,
+    Theme,
     ThemeRecommendation,
     UsedOnTheme,
     UserBook,
     UserCard,
 } from "../../types";
 import { CardTypeFill } from "../../constants/theme";
+import { seededShuffle } from "../../lib/shuffle";
+import { USER_BOOKS_QUERY_KEY } from "../../query/keys";
 import { PERSISTED_QUERY } from "../../query/persistence";
 import { useAuth } from "../useAuth";
 
@@ -51,7 +56,10 @@ export function useAllCardTypesQuery() {
 
 function countAvailable(cards: UserCard[] | undefined, code: string): number {
     return (cards ?? []).filter(
-        (c) => c.status === "available" && c.card_type.code === code,
+        (c) =>
+            c.status === "available" &&
+            c.card_type.code === code &&
+            !c.card_type.coming_soon,
     ).length;
 }
 
@@ -63,7 +71,7 @@ export function useAvailableCards(): AvailableCard[] {
     return useMemo(() => {
         const byCode = new Map<string, AvailableCard>();
         for (const { status, card_type } of cards ?? []) {
-            if (status !== "available") continue;
+            if (status !== "available" || card_type.coming_soon) continue;
             const entry = byCode.get(card_type.code);
             if (entry) entry.count += 1;
             else byCode.set(card_type.code, { cardType: card_type, count: 1 });
@@ -79,8 +87,12 @@ export function useAvailableCards(): AvailableCard[] {
 /** What a reco card already revealed for this theme, if one was spent on it. */
 export function useRevealedReco(themeId: string): UsedOnTheme | undefined {
     const { data: cards } = useCardsQuery();
-    return cards?.find((card) => card.used_on_theme_id === themeId)
-        ?.used_on_theme;
+    // A swap card is spent on a theme too, but reveals nothing.
+    return cards?.find(
+        (card) =>
+            card.card_type.code === "reco" &&
+            card.used_on_theme_id === themeId,
+    )?.used_on_theme;
 }
 
 export function useAvailableRecoCardCount(): number {
@@ -106,6 +118,11 @@ export function useAvailableLateCardCount(): number {
 export function useAvailableFlashbackCardCount(): number {
     const { data: cards } = useCardsQuery();
     return countAvailable(cards, "flashback");
+}
+
+export function useAvailableSwapCardCount(): number {
+    const { data: cards } = useCardsQuery();
+    return countAvailable(cards, "swap");
 }
 
 export function useJokerCardType(): CardType | undefined {
@@ -167,6 +184,41 @@ export function useConfirmUseRecoCard() {
     }
 
     return { confirm, isPending: recoCard.isPending, reco: recoCard.data };
+}
+
+/** Every theme a cell can be swapped to, in a random order: drawing again is
+ * then instant and only repeats once they have all been seen. */
+export function useDrawSwapThemes() {
+    return useMutation({
+        mutationFn: async ({ cell }: { cell: CellRef }) => {
+            const themes = await api<SwapTheme[]>(
+                "GET",
+                `/cards/swap/themes?user_bingo_id=${cell.user_bingo_id}&position=${cell.position}`,
+            );
+            return seededShuffle(themes, Math.floor(Math.random() * 2 ** 32));
+        },
+    });
+}
+
+/** Spends one available "swap" (Bonne pioche) card to give an empty cell another theme. */
+export function useUseSwapCard() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({ cell, themeId }: { cell: CellRef; themeId: string }) =>
+            api<Theme>("POST", "/cards/swap/use", {
+                user_bingo_id: cell.user_bingo_id,
+                position: cell.position,
+                theme_id: themeId,
+            }),
+        onSuccess: (theme, { cell }) => {
+            swapCachedTheme(queryClient, cell, theme);
+            void queryClient.invalidateQueries({ queryKey: CARDS_QUERY_KEY });
+            void queryClient.invalidateQueries({
+                queryKey: USER_BOOKS_QUERY_KEY,
+            });
+        },
+    });
 }
 
 type UseJokerCardInput = {

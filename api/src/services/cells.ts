@@ -83,9 +83,9 @@ const NO_SUGGESTION = {
 };
 
 // The caller's grid, still open, and the theme of one of its positions.
-// The theme comes from the template, never from the client: it decides which
-// category badges a book counts towards.
-async function openPosition(
+// The theme comes from the template or a swap card, never from the client:
+// it decides which category badges a book counts towards.
+export async function openPosition(
     tx: Tx,
     userId: string,
     bingoId: string,
@@ -99,6 +99,7 @@ async function openPosition(
             template_id: true,
             extended_until: true,
             template: { select: { valid_until: true } },
+            theme_swaps: { where: { position }, select: { theme_id: true } },
         },
     });
     if (!bingo) throw new HttpError(404, "Not found");
@@ -124,7 +125,10 @@ async function openPosition(
     });
     if (existing?.completed) throw new HttpError(409, "Cell already completed");
 
-    return { themeId: templateCell.theme_id, existingId: existing?.id };
+    return {
+        themeId: bingo.theme_swaps[0]?.theme_id ?? templateCell.theme_id,
+        existingId: existing?.id,
+    };
 }
 
 const NO_BOOK = {

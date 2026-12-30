@@ -5,7 +5,7 @@ import type { Db } from "../db/prisma.js";
 export const BOOK_MILESTONES = {
     grid: [5, 40, 120, 180, 250],
     joker: [10, 60, 130, 190, 260],
-    // swap: [15, 70, 140, 210, 270], // not published yet
+    swap: [15, 70, 140, 210, 270],
     flashback: [20, 80, 150, 220, 280],
     late: [25, 90, 160, 230, 300],
     reco: [30, 110, 170, 240, 310],
