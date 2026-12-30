@@ -33,9 +33,23 @@ type ReadBookLike = {
     book?: { page_count: number | null; work_id?: string } | null;
 };
 
-const bookKey = (book: ReadBookLike) =>
-    book.book?.work_id ??
+/** What identifies a book, whichever list it comes from. */
+export type BookRef = Pick<
+    UserBook,
+    "book_id" | "book_title" | "book_author" | "cover_url" | "book"
+>;
+
+const textKey = (book: BookRef) =>
     `${book.book_title.trim()}|${(book.book_author ?? "").trim()}`.toLowerCase();
+
+const bookKey = (book: ReadBookLike) => book.book?.work_id ?? textKey(book);
+
+/** Same work, or same title and author when one isn't in the catalogue. */
+export function isSameBook(a: BookRef, b: BookRef): boolean {
+    const workA = a.book?.work_id;
+    const workB = b.book?.work_id;
+    return workA && workB ? workA === workB : textKey(a) === textKey(b);
+}
 
 /** Each book once, even when on several cells or also in the library: the
  * rated reading wins. Same rule as the genres, counted by work in the API. */

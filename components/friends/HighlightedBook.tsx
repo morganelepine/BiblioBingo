@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 import {
     BorderRadius,
     Colors,
@@ -9,7 +9,7 @@ import {
     Spacing,
 } from "../../constants/theme";
 import { BookPhoto } from "../books/BookPhoto";
-import { PaperCard } from "../ui/PaperCard";
+import { paperStyles } from "../ui/paperStyles";
 import { TapeLabel } from "../ui/TapeLabel";
 import { Text } from "../ui/Text";
 
@@ -22,6 +22,7 @@ type Props = {
     coverUrl?: string;
     /** The favourite book: a heart stands for the cover, which it never has. */
     favorite?: boolean;
+    onPress: () => void;
 };
 
 /** A friend's book singled out above their library (in progress, favourite). */
@@ -31,11 +32,18 @@ export function HighlightedBook({
     author,
     coverUrl,
     favorite = false,
+    onPress,
 }: Readonly<Props>) {
     return (
-        <PaperCard
-            style={[styles.card, favorite ? styles.favorite : styles.reading]}
-            accessible
+        <TouchableOpacity
+            style={[
+                paperStyles.card,
+                styles.card,
+                favorite ? styles.favorite : styles.reading,
+            ]}
+            onPress={onPress}
+            activeOpacity={0.8}
+            accessibilityRole="button"
             accessibilityLabel={`${label} : ${title}${author ? `, de ${author}` : ""}`}
         >
             {favorite ? (
@@ -63,7 +71,7 @@ export function HighlightedBook({
                 label={label}
                 color={favorite ? Colors.blockSky : Colors.blockSalmon}
             />
-        </PaperCard>
+        </TouchableOpacity>
     );
 }
 

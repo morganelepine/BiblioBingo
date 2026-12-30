@@ -1,4 +1,4 @@
-import { Alert, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import {
     Colors,
     FontFamily,
@@ -6,11 +6,7 @@ import {
     FontWeight,
     Spacing,
 } from "../../../constants/theme";
-import {
-    useAddUserBook,
-    useUserBooksQuery,
-} from "../../../hooks/books/useUserBooks";
-import { reportError } from "../../../lib/reportError";
+import { useKeepIdea } from "../../../hooks/books/useKeepIdea";
 import { BookPhoto } from "../../books/BookPhoto";
 import { PillButton } from "../../ui/PillButton";
 import { Text } from "../../ui/Text";
@@ -22,22 +18,8 @@ type Props = {
 
 /** The book a reco card revealed for a cell, ready to be kept for later. */
 export function RevealedReco({ title, author }: Readonly<Props>) {
-    const { data: userBooks } = useUserBooksQuery();
-    const addUserBook = useAddUserBook();
-    const isKept = userBooks?.some((book) => book.book_title === title);
-
-    async function handleKeep() {
-        try {
-            await addUserBook.mutateAsync({
-                status: "idea",
-                book_title: title,
-                book_author: author ?? undefined,
-            });
-        } catch (error) {
-            reportError("Error keeping recommendation:", error);
-            Alert.alert("Erreur", "Impossible d'ajouter ce livre.");
-        }
-    }
+    const { isInLibrary, keep, isPending } = useKeepIdea();
+    const book = { book_title: title, book_author: author ?? undefined };
 
     return (
         <View style={styles.row}>
@@ -51,15 +33,15 @@ export function RevealedReco({ title, author }: Readonly<Props>) {
                 <Text style={styles.eyebrow}>Notre idée pour toi</Text>
                 <Text style={styles.title}>{title}</Text>
                 {author ? <Text style={styles.author}>de {author}</Text> : null}
-                {isKept ? (
+                {isInLibrary(book) ? (
                     <Text style={styles.kept}>✓ Dans ta bibliothèque</Text>
                 ) : (
                     <View style={styles.action}>
                         <PillButton
                             label="Garder dans À lire"
                             variant="outline"
-                            onPress={handleKeep}
-                            disabled={addUserBook.isPending}
+                            onPress={() => void keep(book)}
+                            disabled={isPending}
                         />
                     </View>
                 )}

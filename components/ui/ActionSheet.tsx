@@ -16,6 +16,8 @@ export type SheetAction = {
 type Props = {
     visible: boolean;
     title: string;
+    /** A line under the title, e.g. why an action is missing. */
+    note?: string;
     actions: SheetAction[];
     onClose: () => void;
 };
@@ -24,6 +26,7 @@ type Props = {
 export function ActionSheet({
     visible,
     title,
+    note,
     actions,
     onClose,
 }: Readonly<Props>) {
@@ -33,6 +36,7 @@ export function ActionSheet({
                 <Text style={formStyles.sheetTitle} accessibilityRole="header">
                     {title}
                 </Text>
+                {note ? <Text style={styles.note}>{note}</Text> : null}
                 {actions.map((action) => {
                     const color = action.destructive
                         ? Colors.semanticError
@@ -66,6 +70,7 @@ export function ActionSheet({
 
 const styles = StyleSheet.create({
     sheet: { paddingBottom: Spacing.md, paddingHorizontal: Spacing.lg },
+    note: { fontSize: FontSize.bodyXs, color: Colors.inkSecondary },
     action: {
         flexDirection: "row",
         alignItems: "center",
