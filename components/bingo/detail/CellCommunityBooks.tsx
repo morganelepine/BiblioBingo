@@ -35,7 +35,7 @@ const toBookRef = (book: ThemeBook): BookRef => ({
     book: book.work_id ? { page_count: null, work_id: book.work_id } : null,
 });
 
-/** What other readers read for this theme; nothing when nobody has yet. */
+/** What other readers read or plan to read for this theme, if anything. */
 export function CellCommunityBooks({
     themeId,
     tapeColor,
@@ -51,7 +51,7 @@ export function CellCommunityBooks({
     return (
         <View style={styles.section}>
             <Text style={ideaStyles.title} accessibilityRole="header">
-                {"D'autres personnes l'ont lu\npour cette case"}
+                {"D'autres personnes l'ont lu\nou envisagent de le lire"}
             </Text>
             <ScrollView
                 horizontal
@@ -128,7 +128,9 @@ function BookTile({
                 {book.title}
             </Text>
             <Hearts rating={rating ?? undefined} />
-            {isKept && <Text style={styles.kept}>✓ Dans ta bibliothèque</Text>}
+            {isKept && (
+                <Text style={styles.caption}>✓ Dans ta bibliothèque</Text>
+            )}
         </TouchableOpacity>
     );
 }
@@ -148,7 +150,7 @@ const styles = StyleSheet.create({
         color: Colors.ink,
         textAlign: "center",
     },
-    kept: {
+    caption: {
         fontSize: FontSize.caption,
         color: Colors.inkSecondary,
         textAlign: "center",

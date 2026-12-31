@@ -62,7 +62,7 @@ export function CellCardIdeas({ cell, bingo, onPlayed }: Readonly<Props>) {
 
     // Other readers' books already give ideas: the card is worth spending only
     // while nobody has read anything for this theme.
-    const lacksIdeas = !themeBooks.isPending && !themeBooks.data?.length;
+    const lacksIdeas = !themeBooks.isPending && !themeBooks.data?.some((book) => book.is_read);
     const canPlayReco =
         lacksIdeas &&
         !reco &&

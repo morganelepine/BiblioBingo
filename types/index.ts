@@ -283,8 +283,12 @@ export type CatalogueEntry = {
     edition_count: number | null;
 };
 
-/** A book other readers logged for a theme. */
-export type ThemeBook = CatalogueEntry & { average_rating: number | null };
+/** A book other readers logged for a theme, or plan to read for it. */
+export type ThemeBook = CatalogueEntry & {
+    average_rating: number | null;
+    /** False while it is only an idea pinned on their cells. */
+    is_read: boolean;
+};
 
 export type CatalogueBookIds = { work_id: string; book_id: string };
 

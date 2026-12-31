@@ -5,7 +5,7 @@ import { getWorkReadingTime } from "./readingSessions.js";
 import { readingsOf, workIdOf } from "./workReview.js";
 
 const AUTHOR_WORKS_PAGE = 20;
-const THEME_BOOKS = 6;
+const THEME_BOOKS = 10;
 
 // A work's page: summary, genres, authors and the editions already in the catalogue.
 export async function getWork(db: Db, workId: string) {
@@ -152,22 +152,24 @@ async function communitiesOf(
     );
 }
 
-// What other readers logged for a theme, on any grid, most read first.
-// Anonymous: neither who read it nor their private notes.
+// What other readers logged for a theme or pinned on its empty cells as an idea,
+// on any grid: most read first, then the ideas nobody has read for it yet.
+// Anonymous: neither who picked it nor their private notes.
 export async function getThemeBooks(db: Db, userId: string, themeId: string) {
-    const rows = await db.$queryRaw<{ work_id: string }[]>`
-        SELECT e.work_id
+    const rows = await db.$queryRaw<{ work_id: string; is_read: boolean }[]>`
+        SELECT e.work_id, bool_or(c.completed) AS is_read
         FROM user_bingo_cells c
         JOIN user_bingos b ON b.id = c.user_bingo_id
-        JOIN books e ON e.id = c.book_id
+        JOIN books e ON e.id =
+            CASE WHEN c.completed THEN c.book_id ELSE c.suggested_book_id END
         JOIN works w ON w.id = e.work_id
         WHERE c.theme_id = ${themeId}::uuid
-          AND c.completed
           AND b.user_id <> ${userId}::uuid
           AND w.default_book_id IS NOT NULL
         GROUP BY e.work_id
-        ORDER BY count(DISTINCT b.user_id) DESC,
-                 avg(c.book_rating) DESC NULLS LAST,
+        ORDER BY count(DISTINCT b.user_id) FILTER (WHERE c.completed) DESC,
+                 avg(c.book_rating) FILTER (WHERE c.completed) DESC NULLS LAST,
+                 count(DISTINCT b.user_id) DESC,
                  e.work_id
         LIMIT ${THEME_BOOKS}`;
     if (!rows.length) return [];
@@ -181,11 +183,11 @@ export async function getThemeBooks(db: Db, userId: string, themeId: string) {
         communitiesOf(db, workIds),
     ]);
     const byId = new Map(works.map((work) => [work.id, work]));
-    return workIds.flatMap((id) => {
+    return rows.flatMap(({ work_id: id, is_read }) => {
         const work = byId.get(id);
         if (!work) return [];
         const { average_rating } = communities.get(id) ?? NO_COMMUNITY;
-        return [{ ...workEntry(work), average_rating }];
+        return [{ ...workEntry(work), average_rating, is_read }];
     });
 }
 

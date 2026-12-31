@@ -70,6 +70,39 @@ describe("GET /catalogue/themes/:id/books", () => {
         expect(res.body).toEqual([]);
     });
 
+    it("adds the ideas pinned on others' cells, after the books read", async () => {
+        const user = await createSignedInUser();
+        const themeId = await createTestTheme();
+        const read = await createTestWork();
+        const idea = await createTestWork();
+        const mine = await createTestWork();
+        const pin = (bookId: string) => ({
+            completed: false,
+            suggested_book_id: bookId,
+            suggested_book_title: "Idée",
+        });
+        // Planned by two readers, still after the book one reader finished.
+        await readFor(themeId, pin(idea.bookIds[0]!));
+        await readFor(themeId, pin(idea.bookIds[0]!));
+        await readFor(themeId, { book_id: read.bookIds[0] });
+        await readFor(themeId, pin(read.bookIds[0]!));
+        await readFor(themeId, pin(mine.bookIds[0]!), user.id);
+
+        const res = await user.agent
+            .get(`/catalogue/themes/${themeId}/books`)
+            .expect(200);
+
+        expect(
+            res.body.map((book: { work_id: string; is_read: boolean }) => [
+                book.work_id,
+                book.is_read,
+            ]),
+        ).toEqual([
+            [read.workId, true],
+            [idea.workId, false],
+        ]);
+    });
+
     it("groups editions, counts each reader once and puts the most read first", async () => {
         const user = await createSignedInUser();
         const themeId = await createTestTheme();

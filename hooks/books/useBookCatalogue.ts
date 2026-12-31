@@ -67,7 +67,7 @@ export function useImportBook() {
     });
 }
 
-/** What other readers read for a theme, most read first. */
+/** What other readers read for a theme, most read first, then their ideas. */
 export function useThemeBooks(themeId: string) {
     return useQuery({
         queryKey: ["catalogue", "theme", themeId],
