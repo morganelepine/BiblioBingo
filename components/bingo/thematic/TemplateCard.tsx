@@ -28,6 +28,13 @@ type Props = {
     cardToPlay?: Pick<CardType, "code" | "icon">;
 };
 
+// One light color for every upcoming grid: the card drawn on it is dark enough.
+function getBackground(templateId: string, status: TemplateStatus): string {
+    return status === "coming_soon"
+        ? Colors.blockLavender
+        : pickBlockColor(templateId);
+}
+
 export function TemplateCard({
     template,
     status,
@@ -43,14 +50,13 @@ export function TemplateCard({
         (unlockable && status === "coming_soon") ||
         (reopenable && status === "expired");
     const isDisabled = !isActionable;
-    const accent = pickBlockColor(template.id);
     const dateRange = `${formatShortDate(template.valid_from)} → ${formatShortDate(template.valid_until)} · ${template.grid_size} cases`;
 
     return (
         <View
             style={[
                 styles.card,
-                { backgroundColor: isDisabled ? Colors.surfaceSoft : accent },
+                { backgroundColor: getBackground(template.id, status) },
             ]}
         >
             <View style={styles.cardInfo}>

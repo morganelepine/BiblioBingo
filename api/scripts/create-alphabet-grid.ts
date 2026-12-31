@@ -3,22 +3,7 @@
 //
 //   npm run create-alphabet-grid -- --confirm-host=<host of DATABASE_URL>
 
-import { confirmedHost } from "./cli.js";
+import { createAlphabetGrid } from "./alphabetGrid/create.js";
+import { runGridCreation } from "./yearlyGrid/run.js";
 
-const host = confirmedHost();
-
-// Imported once the target is confirmed: src/env.ts validates on import.
-const { prisma } = await import("../src/db/prisma.js");
-const { createAlphabetGrid } = await import("./alphabetGrid/create.js");
-
-try {
-    const { themesCreated, gridCreated } = await prisma.$transaction(
-        (tx) => createAlphabetGrid(tx),
-        { timeout: 30_000 },
-    );
-    console.log(
-        `${themesCreated} theme(s) created, grid ${gridCreated ? "created" : "already there"} on ${host}`,
-    );
-} finally {
-    await prisma.$disconnect();
-}
+await runGridCreation(createAlphabetGrid);

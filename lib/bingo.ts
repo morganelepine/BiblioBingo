@@ -39,6 +39,18 @@ export function isSwappable(bingo: Pick<Bingo, "kind" | "grid_size">): boolean {
     return bingo.kind !== "custom" && !isAlphabetGrid(bingo);
 }
 
+const YEAR_LONG_MIN_DAYS = 180;
+
+/** Runs over the year, like the alphabet grid, rather than for a season or an
+ * event. From its dates: an admin may open or close a grid a bit off the year. */
+export function isYearLongTemplate(
+    template: Pick<ThematicTemplate, "valid_from" | "valid_until">,
+): boolean {
+    const duration =
+        Date.parse(template.valid_until) - Date.parse(template.valid_from);
+    return duration / 86_400_000 >= YEAR_LONG_MIN_DAYS;
+}
+
 export type ThematicTemplateStatus = "valid" | "coming_soon" | "expired";
 
 export function getThematicTemplateStatus(

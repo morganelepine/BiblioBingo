@@ -40,6 +40,15 @@ export const templateListStyles = StyleSheet.create({
         paddingBottom: Spacing.lg,
         gap: Spacing.sm,
     },
+    section: {
+        gap: Spacing.sm,
+        paddingBottom: Spacing.sm,
+    },
+    sectionTitle: {
+        fontSize: FontSize.bodySm,
+        fontFamily: FontFamily.heading,
+        color: Colors.ink,
+    },
     emptyHint: {
         fontSize: FontSize.bodySm,
         color: Colors.inkFaint,

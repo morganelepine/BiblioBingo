@@ -12,7 +12,10 @@ import {
 import { useAuth } from "../../../hooks/useAuth";
 import { Text } from "../../ui/Text";
 import { Colors } from "../../../constants/theme";
-import { getThematicTemplateStatus } from "../../../lib/bingo";
+import {
+    getThematicTemplateStatus,
+    isYearLongTemplate,
+} from "../../../lib/bingo";
 import { reportError } from "../../../lib/reportError";
 import { getLocalToday } from "../../../lib/date";
 import { ThematicTemplate } from "../../../types";
@@ -47,16 +50,21 @@ export function AddGridModal({ visible, onClose }: Readonly<Props>) {
     const today = getLocalToday();
     const all = templates ?? [];
 
-    const validTemplates = all.filter(
+    const available = all.filter(
         (t) =>
-            getThematicTemplateStatus(t, today) === "valid" &&
+            getThematicTemplateStatus(t, today) !== "expired" &&
             !addedTemplateIds.has(t.id),
     );
-    const comingSoonTemplates = all.filter(
-        (t) =>
-            getThematicTemplateStatus(t, today) === "coming_soon" &&
-            !addedTemplateIds.has(t.id),
-    );
+    const sections = [
+        {
+            title: "Annuelles",
+            templates: available.filter(isYearLongTemplate),
+        },
+        {
+            title: "Ponctuelles",
+            templates: available.filter((t) => !isYearLongTemplate(t)),
+        },
+    ].filter((section) => section.templates.length > 0);
 
     function handleAdd(template: ThematicTemplate) {
         if (isGuest) {
@@ -75,12 +83,39 @@ export function AddGridModal({ visible, onClose }: Readonly<Props>) {
         );
     }
 
+    // The API sorts by start date: upcoming grids come after the current ones.
+    function renderTemplate(template: ThematicTemplate) {
+        if (getThematicTemplateStatus(template, today) === "valid") {
+            return (
+                <TemplateCard
+                    key={template.id}
+                    template={template}
+                    status="valid"
+                    onAdd={handleAdd}
+                    isPending={isPending}
+                />
+            );
+        }
+        return (
+            <TemplateCard
+                key={template.id}
+                template={template}
+                status="coming_soon"
+                onAdd={(t) => gridCard.confirm(t, onClose)}
+                isPending={isPending}
+                showComingSoonBadge
+                unlockable={canUnlock}
+                cardToPlay={canUnlock ? GRID_CARD : undefined}
+            />
+        );
+    }
+
     return (
         <ModalSheet visible={visible} onClose={onClose}>
             <View style={styles.header}>
                 <Text style={styles.heading}>Grilles thématiques</Text>
                 <Text style={styles.subheading}>
-                    Des défis saisonniers en complément de la grille annuelle
+                    Des défis en complément de ta grille principale
                 </Text>
             </View>
 
@@ -94,27 +129,18 @@ export function AddGridModal({ visible, onClose }: Readonly<Props>) {
                     contentContainerStyle={styles.listContent}
                     showsVerticalScrollIndicator={false}
                 >
-                    {validTemplates.map((template) => (
-                        <TemplateCard
-                            key={template.id}
-                            template={template}
-                            status="valid"
-                            onAdd={handleAdd}
-                            isPending={isPending}
-                        />
-                    ))}
-
-                    {comingSoonTemplates.map((template) => (
-                        <TemplateCard
-                            key={template.id}
-                            template={template}
-                            status="coming_soon"
-                            onAdd={(t) => gridCard.confirm(t, onClose)}
-                            isPending={isPending}
-                            showComingSoonBadge
-                            unlockable={canUnlock}
-                            cardToPlay={canUnlock ? GRID_CARD : undefined}
-                        />
+                    {sections.map(({ title, templates }) => (
+                        <View key={title} style={styles.section}>
+                            {sections.length > 1 && (
+                                <Text
+                                    style={styles.sectionTitle}
+                                    accessibilityRole="header"
+                                >
+                                    {title}
+                                </Text>
+                            )}
+                            {templates.map(renderTemplate)}
+                        </View>
                     ))}
                 </ScrollView>
             )}
