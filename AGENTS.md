@@ -90,7 +90,7 @@ See [types/index.ts](types/index.ts) (app) and [api/prisma/schema.prisma](api/pr
 
 | Type        | Notes                                                                                                   |
 | ----------- | ------------------------------------------------------------------------------------------------------- |
-| `Bingo`     | A user's grid: `cells: BingoCell[]` (one per template position), `grid_size: GridSize`, `kind`          |
+| `Bingo`     | A user's grid: `cells: BingoCell[]` (one per template position), `grid_size: GridSize`, `kind` (`custom` = made by its owner on a private template, deleted with it) |
 | `BingoCell` | `position` (0-indexed), `theme` from the template; `id` is `null` until the cell gets a row             |
 | `Theme`     | Admin-managed reading prompts; `category: ThemeCategory` maps to a block color; `periods` in English |
 | `Profile`   | One per user; `is_admin` gates admin routes; `main_user_bingo_id` is the main grid                      |

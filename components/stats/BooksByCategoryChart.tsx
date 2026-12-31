@@ -2,16 +2,7 @@ import { BarRow } from "./BarRow";
 import { SectionCard } from "../ui/SectionCard";
 import { CategoryBlock } from "../../constants/theme";
 import { CategoryCount } from "../../lib/stats";
-import { ThemeCategory } from "../../types";
-
-const CATEGORY_LABELS: Record<ThemeCategory, string> = {
-    author: "Auteur·ice",
-    title: "Titre",
-    cover: "Couverture",
-    genre: "Genre",
-    theme: "Thème",
-    reading: "Lecture",
-};
+import { CATEGORY_LABELS } from "../../lib/themeCategories";
 
 type Props = {
     categories: CategoryCount[];

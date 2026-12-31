@@ -7,23 +7,27 @@ import { returnBooksToLibrary } from "./cells.js";
 import { lockProfile } from "./locks.js";
 import { currentConstantEdition } from "./templates.js";
 
-// Removes a thematic grid; its books go back to the library.
+// Removes a thematic or custom grid; its books go back to the library.
+// A custom grid's template goes too: nobody else uses it.
 // The main grid is constant and can't be removed, only resized.
 export function removeBingo(db: Db, userId: string, bingoId: string) {
     return db.$transaction(async (tx) => {
         const bingo = await tx.userBingo.findFirst({
             where: { id: bingoId, user_id: userId },
-            select: { template: { select: { kind: true } } },
+            select: { template: { select: { id: true, kind: true } } },
         });
         if (!bingo) throw new HttpError(404, "Not found");
-        if (bingo.template.kind !== "thematic") {
-            throw new HttpError(409, "Only thematic grids can be removed");
+        if (bingo.template.kind === "constant") {
+            throw new HttpError(409, "The main grid can't be removed");
         }
 
         const userBooks = await returnBooksToLibrary(tx, userId, {
             user_bingo_id: bingoId,
         });
         await tx.userBingo.delete({ where: { id: bingoId } });
+        if (bingo.template.kind === "custom") {
+            await tx.bingoTemplate.delete({ where: { id: bingo.template.id } });
+        }
         return { user_books: userBooks };
     });
 }
@@ -153,7 +157,7 @@ export function addThematicBingo(
         if (!template) throw new HttpError(404, "Not found");
 
         const today = startOfTodayUtc();
-        if (template.valid_until < today)
+        if (template.valid_until && template.valid_until < today)
             throw new HttpError(409, "This template has expired");
         const upcoming = template.valid_from > today;
         if (upcoming && !useGridCard)
@@ -225,7 +229,7 @@ export function extendExpiredBingo(db: Db, userId: string, bingoId: string) {
             throw new HttpError(409, "Only thematic grids can be reopened");
         }
         const today = startOfTodayUtc();
-        if (bingo.template.valid_until >= today)
+        if (!isExpired({ ...bingo, extended_until: null }))
             throw new HttpError(409, "This grid has not expired");
         if (bingo.extended_until)
             throw new HttpError(409, "This grid was already reopened");

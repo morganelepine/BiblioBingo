@@ -1,5 +1,6 @@
 import { CategoryBlock, Colors } from "../constants/theme";
 import { Bingo, BingoCell, ThematicTemplate, Theme } from "../types";
+import { isAlphabetGrid } from "./alphabetGrid";
 import { isBingoExpired, isDateWithinRange, toLocalDateString } from "./date";
 
 /** Identifies a cell even before it has a row (its `id` is null until then). */
@@ -24,6 +25,18 @@ export function isBingoReopenable(bingo: Bingo): boolean {
         isBingoExpired(bingo.valid_until) &&
         !isBingoComplete(bingo)
     );
+}
+
+/** Closed by its owner, who can open it again. No card extends a custom grid:
+ * only archiving sets `extended_until` on one. */
+export function isBingoArchived(bingo: Bingo): boolean {
+    return bingo.kind === "custom" && !!bingo.extended_until;
+}
+
+/** Whether a "swap" card can change a theme of this grid: the alphabet's letters
+ * are fixed, and a custom grid's themes are edited for free. */
+export function isSwappable(bingo: Pick<Bingo, "kind" | "grid_size">): boolean {
+    return bingo.kind !== "custom" && !isAlphabetGrid(bingo);
 }
 
 export type ThematicTemplateStatus = "valid" | "coming_soon" | "expired";

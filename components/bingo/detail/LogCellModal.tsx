@@ -39,7 +39,12 @@ interface LogCellModalProps {
     // Its dates bound the date picker
     bingo?: Pick<
         Bingo,
-        "valid_from" | "valid_until" | "created_at" | "cells" | "grid_size"
+        | "valid_from"
+        | "valid_until"
+        | "created_at"
+        | "cells"
+        | "grid_size"
+        | "kind"
     >;
 }
 

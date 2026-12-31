@@ -44,9 +44,9 @@ export { BINGO_QUERY_KEY };
 const REVIEW_PROMPT_DELAY_MS = 600;
 
 // Fixed per grid, so a cell keeps its place between renders and devices.
-// The alphabet grid stays in order, from A to Z.
+// The alphabet grid stays in order, from A to Z, and a custom one as it was made.
 function shuffleCells(bingo: Bingo): Bingo {
-    if (isAlphabetGrid(bingo)) return bingo;
+    if (isAlphabetGrid(bingo) || bingo.kind === "custom") return bingo;
     return {
         ...bingo,
         cells: seededShuffle(bingo.cells, uuidToSeed(bingo.id)),
@@ -477,7 +477,7 @@ export function useUpgradeMainBingo() {
     });
 }
 
-/** Removes a thematic grid; its books go back to the library in the same transaction. */
+/** Removes a thematic or custom grid; its books go back to the library in the same transaction. */
 export function useRemoveBingo() {
     const queryClient = useQueryClient();
 

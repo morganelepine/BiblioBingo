@@ -178,7 +178,7 @@ export function playFlashbackCard(
                 ? addedOn
                 : bingo.template.valid_from;
         const validUntil = bingo.extended_until ?? bingo.template.valid_until;
-        if (readOn >= validFrom && readOn <= validUntil) {
+        if (readOn >= validFrom && (!validUntil || readOn <= validUntil)) {
             throw new HttpError(
                 409,
                 "This book was read within the grid's dates",

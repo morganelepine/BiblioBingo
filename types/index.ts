@@ -10,7 +10,8 @@ export type ThemeCategory =
 
 export type ThemePeriod = "spring" | "summer" | "autumn" | "winter";
 
-export type BingoKind = "constant" | "thematic";
+/** "custom": made by its owner, from the catalogue's themes. */
+export type BingoKind = "constant" | "thematic" | "custom";
 
 export type Theme = {
     id: string;
@@ -19,7 +20,6 @@ export type Theme = {
     periods?: ThemePeriod[] | null;
     recommended_book_title?: string | null;
     recommended_book_author?: string | null;
-    created_at: string;
 };
 
 export type Bingo = {
@@ -31,6 +31,7 @@ export type Bingo = {
     kind: BingoKind;
     cells: BingoCell[];
     valid_from?: string;
+    /** Empty on a custom grid without an end date. */
     valid_until?: string;
     extended_until?: string;
     created_at: string;

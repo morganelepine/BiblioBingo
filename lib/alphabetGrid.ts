@@ -1,6 +1,7 @@
 import { BlockColorList } from "../constants/theme";
 import { Bingo } from "../types";
 import { seededShuffle, uuidToSeed } from "./shuffle";
+import { stripAccents } from "./text";
 
 // This size is reserved for the alphabet grid, whose cells go from A to Z.
 const ALPHABET_GRID_SIZE = 26;
@@ -72,9 +73,7 @@ export type LetterCheckedBook = {
 };
 
 function toWords(text: string): string[] {
-    return text
-        .normalize("NFD")
-        .replaceAll(/[\u0300-\u036f]/g, "")
+    return stripAccents(text)
         .toUpperCase()
         .replaceAll("Œ", "OE")
         .replaceAll("Æ", "AE")

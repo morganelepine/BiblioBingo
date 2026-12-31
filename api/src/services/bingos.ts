@@ -56,11 +56,13 @@ export function startOfTodayUtc(now = new Date()): Date {
 }
 
 // A "late" card's extension overrides the template's end date for this grid only.
+// A custom grid without an end date never expires.
 export function isExpired(bingo: {
     extended_until: Date | null;
-    template: { valid_until: Date };
+    template: { valid_until: Date | null };
 }): boolean {
-    return (bingo.extended_until ?? bingo.template.valid_until) < startOfTodayUtc();
+    const until = bingo.extended_until ?? bingo.template.valid_until;
+    return until !== null && until < startOfTodayUtc();
 }
 
 // Unarchived grids, oldest first, each with one cell per template position:

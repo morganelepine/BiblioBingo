@@ -104,6 +104,8 @@ model RateLimit {
 enum BingoTemplateKind {
   constant
   thematic
+  // Made by a user for themselves; its template is private to them.
+  custom
 
   @@map("bingo_template_kind")
 }
@@ -243,7 +245,8 @@ model BingoTemplate {
   grid_size       Int                 @db.SmallInt
   kind            BingoTemplateKind
   valid_from      DateTime            @db.Date
-  valid_until     DateTime            @db.Date
+  // null = no end date, custom grids only (CHECK in SQL).
+  valid_until     DateTime?           @db.Date
   created_by      String?             @db.Uuid
   creator         User?               @relation(fields: [created_by], references: [id], onDelete: SetNull)
   created_at      DateTime            @default(now()) @db.Timestamptz(6)
@@ -254,6 +257,7 @@ model BingoTemplate {
   grid_cards_used UserCard[]
 
   @@index([kind, valid_from, valid_until], map: "idx_bingo_templates_kind_active")
+  @@index([created_by], map: "idx_bingo_templates_created_by")
   @@map("bingo_templates")
 }
 
@@ -431,7 +435,8 @@ model UserBingo {
   is_archived    Boolean              @default(false)
   archived_at    DateTime?            @db.Timestamptz(6)
   // Set once a "late" card reopened this expired thematic grid; overrides
-  // the template's valid_until for this user only.
+  // the template's valid_until for this user only. On a custom grid:
+  // set in the past while its owner keeps it archived.
   extended_until DateTime?            @db.Date
   created_at     DateTime             @default(now()) @db.Timestamptz(6)
   updated_at     DateTime             @default(now()) @db.Timestamptz(6)

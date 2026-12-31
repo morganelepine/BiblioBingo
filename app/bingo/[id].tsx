@@ -1,16 +1,16 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
     ActivityIndicator,
     ScrollView,
     StyleSheet,
-    TouchableOpacity,
     View,
 } from "react-native";
 import { BingoDetailHero } from "../../components/bingo/detail/BingoDetailHero";
 import { BingoGrid } from "../../components/bingo/detail/BingoGrid";
 import { CellDetailModal } from "../../components/bingo/detail/CellDetailModal";
+import { GridBanner } from "../../components/bingo/detail/GridBanner";
+import { GridHeaderActions } from "../../components/bingo/detail/GridHeaderActions";
 import { LogCellModal } from "../../components/bingo/detail/LogCellModal";
 import { ReopenBanner } from "../../components/bingo/detail/ReopenBanner";
 import { MoveBookModal } from "../../components/books/modals/MoveBookModal";
@@ -29,6 +29,7 @@ import {
     useFriendBingosQuery,
     useRemoveBingo,
 } from "../../hooks/bingos/useBingos";
+import { useConfirmArchiveGrid } from "../../hooks/bingos/useConfirmArchiveGrid";
 import { useConfirmDeleteCell } from "../../hooks/bingos/useConfirmDeleteCell";
 import { useGuestBingoTemplate } from "../../hooks/bingos/useGuestBingo";
 import {
@@ -37,8 +38,8 @@ import {
 } from "../../hooks/profile/useCards";
 import { useAuth } from "../../hooks/useAuth";
 import { AppAlert } from "../../lib/appAlert";
-import { isBingoReopenable } from "../../lib/bingo";
-import { isPastDate } from "../../lib/date";
+import { isBingoArchived, isBingoReopenable } from "../../lib/bingo";
+import { isBingoExpired, isPastDate } from "../../lib/date";
 import { reportError } from "../../lib/reportError";
 import { BingoCell } from "../../types";
 
@@ -82,6 +83,8 @@ export default function BingoDetailScreen() {
 
     const confirmDeleteCell = useConfirmDeleteCell();
     const removeBingo = useRemoveBingo();
+    const archiving = useConfirmArchiveGrid();
+    const { confirmArchive } = archiving;
 
     const [modalState, setModalState] = useState<CellModalState>(null);
     const [showAuthPrompt, setShowAuthPrompt] = useState(false);
@@ -98,10 +101,15 @@ export default function BingoDetailScreen() {
             ? Colors.blockNavy
             : (accentByBingoId.get(id) ?? Colors.blockPeriwinkle);
 
+    const isCustom = bingo?.kind === "custom";
+
     const handleRemoveBingo = useCallback(() => {
+        const consequence = isCustom
+            ? "Ta grille sera définitivement supprimée."
+            : "Cette grille sera supprimée mais tu pourras la rajouter plus tard.";
         AppAlert.alert(
             "Retirer la grille",
-            'Cette grille sera supprimée mais tu pourras la rajouter plus tard. Les livres déjà casés seront déplacés dans l\'onglet "Lus" de ta bibliothèque.',
+            `${consequence} Les livres déjà casés seront déplacés dans l'onglet "Lus" de ta bibliothèque.`,
             [
                 {
                     text: "Retirer",
@@ -121,32 +129,44 @@ export default function BingoDetailScreen() {
                 { text: "Annuler", style: "cancel" },
             ],
         );
-    }, [id, removeBingo.mutateAsync, router]);
+    }, [id, isCustom, removeBingo.mutateAsync, router]);
 
     useEffect(() => {
         if (!bingo) return;
         navigation.setOptions({
             title: bingo.title,
             headerRight:
-                !readOnly && !isGuest && bingo.kind === "thematic"
+                !readOnly && !isGuest && bingo.kind !== "constant"
                     ? () => (
-                          <TouchableOpacity
-                              onPress={handleRemoveBingo}
-                              accessibilityRole="button"
-                              accessibilityLabel="Retirer cette grille"
-                              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                              style={styles.headerTrash}
-                          >
-                              <Ionicons
-                                  name="trash-outline"
-                                  size={20}
-                                  color={Colors.ink}
-                              />
-                          </TouchableOpacity>
+                          <GridHeaderActions
+                              onEdit={
+                                  bingo.kind === "custom"
+                                      ? () =>
+                                            router.push(
+                                                `/grid-editor?id=${bingo.id}`,
+                                            )
+                                      : undefined
+                              }
+                              onArchive={
+                                  bingo.kind === "custom" &&
+                                  !isBingoExpired(bingo.valid_until)
+                                      ? () => confirmArchive(bingo)
+                                      : undefined
+                              }
+                              onRemove={handleRemoveBingo}
+                          />
                       )
                     : undefined,
         });
-    }, [bingo, navigation, handleRemoveBingo, readOnly, isGuest]);
+    }, [
+        bingo,
+        navigation,
+        router,
+        confirmArchive,
+        handleRemoveBingo,
+        readOnly,
+        isGuest,
+    ]);
 
     const isExpired = bingo?.valid_until
         ? isPastDate(bingo.valid_until)
@@ -163,6 +183,11 @@ export default function BingoDetailScreen() {
     // Undefined otherwise, so the cells keep a stable onPress on other grids.
     const reopen = canReopen ? () => lateCard.confirm(bingo) : undefined;
 
+    const unarchive =
+        bingo && !readOnly && isBingoArchived(bingo)
+            ? () => archiving.confirmReopen(bingo)
+            : undefined;
+
     const handleCellPress = useCallback(
         (cell: BingoCell) => {
             if (isGuest) {
@@ -174,8 +199,9 @@ export default function BingoDetailScreen() {
                 return;
             }
             if (readOnly) return;
-            if (reopen) {
-                reopen();
+            const openAgain = reopen ?? unarchive;
+            if (openAgain) {
+                openAgain();
                 return;
             }
             if (isExpired) {
@@ -187,7 +213,7 @@ export default function BingoDetailScreen() {
             }
             setModalState({ mode: "log", cell });
         },
-        [isGuest, isExpired, readOnly, reopen],
+        [isGuest, isExpired, readOnly, reopen, unarchive],
     );
 
     function handleMoveCell() {
@@ -222,9 +248,18 @@ export default function BingoDetailScreen() {
 
     const completed = bingo.cells.filter((c) => c.completed).length;
     const isCompact = bingo.grid_size <= 12;
-    const reopenBanner = reopen && (
+    const banner = reopen ? (
         <ReopenBanner onPress={reopen} isPending={lateCard.isPending} />
-    );
+    ) : unarchive ? (
+        <GridBanner
+            title="Grille archivée"
+            description="Rouvre-la pour y ajouter des livres"
+            action="Rouvrir"
+            accessibilityLabel="Rouvrir cette grille archivée"
+            onPress={unarchive}
+            isPending={archiving.isPending}
+        />
+    ) : null;
 
     return (
         <Screen edges={["bottom"]}>
@@ -237,7 +272,7 @@ export default function BingoDetailScreen() {
                             accent={accent}
                             readOnly={readOnly || isGuest}
                         />
-                        {reopenBanner}
+                        {banner}
                         <BingoGrid
                             bingo={bingo}
                             onCellPress={handleCellPress}
@@ -252,7 +287,7 @@ export default function BingoDetailScreen() {
                             accent={accent}
                             readOnly={readOnly || isGuest}
                         />
-                        {reopenBanner}
+                        {banner}
                         <BingoGrid
                             bingo={bingo}
                             onCellPress={handleCellPress}
@@ -300,5 +335,4 @@ const styles = StyleSheet.create({
         color: Colors.semanticError,
         textAlign: "center",
     },
-    headerTrash: { opacity: 0.45, paddingHorizontal: Spacing.xs },
 });

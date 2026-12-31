@@ -17,6 +17,7 @@ type Counters = {
 // The grid_* counters only look at the evaluated cell's grid.
 // A grid is complete once its completed cells reach its grid_size
 // (same rule as isBingoComplete() in the app's lib/bingo.ts).
+// Custom grids don't count as completed: a 3-cell one would be too easy.
 async function getCounters(
     db: Db,
     userId: string,
@@ -41,7 +42,9 @@ async function getCounters(
             (SELECT count(*) FROM read_cells WHERE category = 'cover')::int AS cover_theme_completions,
             (SELECT count(*) FROM read_cells WHERE category = 'title')::int AS title_theme_completions,
             (SELECT count(*) FROM user_bingos b
+                JOIN bingo_templates bt ON bt.id = b.template_id
                 WHERE b.user_id = ${userId}::uuid
+                AND bt.kind <> 'custom'
                 AND b.grid_size = (SELECT count(*) FROM user_bingo_cells c
                                    WHERE c.user_bingo_id = b.id AND c.completed)
             )::int AS completed_bingos_count,

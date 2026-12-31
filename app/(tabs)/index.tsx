@@ -1,12 +1,10 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { LoadingIndicator } from "../../components/ui/LoadingIndicator";
-import { AddGridButton } from "../../components/bingo/home/AddGridButton";
-import { AddGridModal } from "../../components/bingo/thematic/AddGridModal";
 import { BingoCardGrid } from "../../components/bingo/home/BingoCardGrid";
 import { ExpiredBingosSection } from "../../components/bingo/home/ExpiredBingosSection";
 import { GlobalBingoCard } from "../../components/bingo/home/GlobalBingoCard";
+import { GridActions } from "../../components/bingo/home/GridActions";
 import { GuestBingoScreen } from "../../components/bingo/home/GuestBingoScreen";
 import { homeStyles } from "../../components/bingo/home/homeLayout";
 import { CardHand } from "../../components/profile/cards/CardHand";
@@ -45,8 +43,6 @@ function AuthenticatedHomeScreen() {
     } = useMainBingo();
 
     const router = useRouter();
-
-    const [showAddGrid, setShowAddGrid] = useState(false);
 
     const thematicBingos = bingos?.filter((b) => b.kind !== "constant") ?? [];
     const validThematicBingos = thematicBingos
@@ -113,7 +109,7 @@ function AuthenticatedHomeScreen() {
 
                 {/* Together: the toggle has its own spacing. */}
                 <View style={homeStyles.bottom}>
-                    <AddGridButton onPress={() => setShowAddGrid(true)} />
+                    <GridActions />
                     <ExpiredBingosSection
                         bingos={expiredBingos}
                         onPress={handleCardPress}
@@ -121,11 +117,6 @@ function AuthenticatedHomeScreen() {
                     />
                 </View>
             </ScrollView>
-
-            <AddGridModal
-                visible={showAddGrid}
-                onClose={() => setShowAddGrid(false)}
-            />
         </Screen>
     );
 }

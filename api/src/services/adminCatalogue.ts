@@ -52,10 +52,13 @@ export async function updateTheme(
     });
 }
 
+// Users' own grids are private: the backoffice neither lists nor edits them.
+const PUBLISHED = { kind: { not: "custom" } } as const;
+
 // Titles of the live (non-archived) grids using each theme, keyed by theme id.
 export async function themeUsage(db: Db) {
     const cells = await db.bingoTemplateCell.findMany({
-        where: { template: { archived_at: null } },
+        where: { template: { ...PUBLISHED, archived_at: null } },
         select: { theme_id: true, template: { select: { title: true } } },
     });
     const usage: Record<string, string[]> = {};
@@ -72,7 +75,7 @@ export async function themeUsage(db: Db) {
 
 export type TemplateInput = {
     title: string;
-    kind: BingoTemplateKind;
+    kind: Exclude<BingoTemplateKind, "custom">;
     grid_size: number;
     valid_from: Date;
     valid_until: Date;
@@ -93,7 +96,7 @@ const TEMPLATE_SELECT = {
 
 export function listTemplates(db: Db) {
     return db.bingoTemplate.findMany({
-        where: { archived_at: null },
+        where: { ...PUBLISHED, archived_at: null },
         orderBy: [{ valid_from: "asc" }, { created_at: "desc" }],
         select: TEMPLATE_SELECT,
     });
@@ -101,7 +104,10 @@ export function listTemplates(db: Db) {
 
 export function getTemplate(db: Db, id: string) {
     return findOr404(
-        db.bingoTemplate.findUnique({ where: { id }, select: TEMPLATE_SELECT }),
+        db.bingoTemplate.findUnique({
+            where: { id, ...PUBLISHED },
+            select: TEMPLATE_SELECT,
+        }),
     );
 }
 
@@ -124,7 +130,7 @@ export async function updateTemplate(
 ) {
     const current = await findOr404(
         db.bingoTemplate.findUnique({
-            where: { id },
+            where: { id, ...PUBLISHED },
             select: {
                 grid_size: true,
                 valid_from: true,
@@ -232,7 +238,7 @@ export async function changeTemplateCellTheme(
 async function assertNotInPlay(db: Db, templateId: string) {
     const template = await findOr404(
         db.bingoTemplate.findUnique({
-            where: { id: templateId },
+            where: { id: templateId, ...PUBLISHED },
             select: { _count: { select: { user_bingos: true } } },
         }),
     );
@@ -251,8 +257,8 @@ async function assertThemesExist(db: Db, themeIds: string[]) {
 }
 
 // Same rule as the database CHECK, as a 400 rather than a failed query (500).
-function assertDateRange(from: Date, until: Date) {
-    if (from > until)
+function assertDateRange(from: Date, until: Date | null) {
+    if (until && from > until)
         throw new HttpError(400, "valid_from is after valid_until");
 }
 

@@ -20,8 +20,8 @@ import {
     getThemeColor,
     isBingoEligibleForBookDate,
     isFlashbackTarget,
+    isSwappable,
 } from "../../../lib/bingo";
-import { isAlphabetGrid } from "../../../lib/alphabetGrid";
 import { isBingoExpired } from "../../../lib/date";
 import { BingoCell } from "../../../types";
 import { templateListStyles } from "../../bingo/thematic/templateListStyles";
@@ -49,7 +49,7 @@ type Props = {
      * current grids whose dates DON'T cover `bookReadAt`, instead of those that do. */
     isFlashback?: boolean;
     /** True when picking a case whose theme a "swap" card will change
-     * (PlaySwapModal) — hides the alphabet grid, whose letters are fixed. */
+     * (PlaySwapModal) — hides the grids it can't be played on (see isSwappable). */
     isSwap?: boolean;
 };
 
@@ -75,7 +75,7 @@ export function CellPickerModal({
     // A grid with no usable case would only be a dead-end extra tap
     const bingos = datedBingos?.filter(
         (b) =>
-            !(isSwap && isAlphabetGrid(b)) &&
+            !(isSwap && !isSwappable(b)) &&
             b.cells.some((cell) => isCellAvailable(cell, isReco)),
     );
     const [selectedBingoId, setSelectedBingoId] = useState<string | null>(null);

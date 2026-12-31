@@ -5,12 +5,10 @@ import { startOfTodayUtc } from "./bingos.js";
 import { spendCard } from "./cardInventory.js";
 import { openPosition, removeSuggestion } from "./cells.js";
 import { lockProfile } from "./locks.js";
+import { ALPHABET_GRID_SIZE } from "./templates.js";
 
 type Tx = Prisma.TransactionClient;
 type Target = { bingoId: string; position: number };
-
-// Reserved for the alphabet grid: each letter is drawn from its position.
-const ALPHABET_GRID_SIZE = 26;
 
 // The season shared by more than half of a grid's themes, if any.
 function seasonOf(
@@ -49,6 +47,9 @@ async function swapOptions(tx: Tx, userId: string, target: Target) {
             theme_swaps: { select: { theme_id: true } },
         },
     });
+    if (template.kind === "custom") {
+        throw new HttpError(409, "A custom grid's themes are edited, not swapped");
+    }
     if (template.grid_size === ALPHABET_GRID_SIZE) {
         throw new HttpError(409, "The alphabet grid's themes can't be swapped");
     }
@@ -76,7 +77,9 @@ async function swapOptions(tx: Tx, userId: string, target: Target) {
             { extended_until: { gte: today } },
             {
                 extended_until: null,
-                template: { valid_until: { gte: today } },
+                template: {
+                    OR: [{ valid_until: null }, { valid_until: { gte: today } }],
+                },
             },
         ],
     };

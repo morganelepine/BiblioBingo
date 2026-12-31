@@ -17,8 +17,7 @@ import {
     useRevealedReco,
 } from "../../../hooks/profile/useCards";
 import { useSwapDraw } from "../../../hooks/profile/useSwapDraw";
-import { isAlphabetGrid } from "../../../lib/alphabetGrid";
-import { isFlashbackTarget } from "../../../lib/bingo";
+import { isFlashbackTarget, isSwappable } from "../../../lib/bingo";
 import { Bingo, BingoCell } from "../../../types";
 import { FlashbackBookSheet } from "../../profile/cards/FlashbackBookSheet";
 import { SwapDrawModal } from "../../profile/cards/SwapDrawModal";
@@ -31,7 +30,12 @@ type Props = {
     cell: BingoCell;
     bingo: Pick<
         Bingo,
-        "valid_from" | "valid_until" | "created_at" | "cells" | "grid_size"
+        | "valid_from"
+        | "valid_until"
+        | "created_at"
+        | "cells"
+        | "grid_size"
+        | "kind"
     >;
     /** Once a card has filled the cell or changed its theme. */
     onPlayed: () => void;
@@ -65,7 +69,7 @@ export function CellCardIdeas({ cell, bingo, onPlayed }: Readonly<Props>) {
         recoCount > 0 &&
         !!cell.theme?.recommended_book_title;
     const canPlayFlashback = flashbackCount > 0 && flashbackBooks.length > 0;
-    const canPlaySwap = swapCount > 0 && !isAlphabetGrid(bingo);
+    const canPlaySwap = swapCount > 0 && isSwappable(bingo);
     const canPlay = canPlayReco || canPlayFlashback || canPlaySwap;
 
     if (!canPlay && !reco?.recommended_book_title) return null;

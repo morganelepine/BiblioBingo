@@ -41,6 +41,7 @@ function getKindLabel(bingo: Bingo): string {
     if (isAlphabetGrid(bingo)) {
         return `Abécédaire ${getEditionYear(bingo.valid_from)}`;
     }
+    if (bingo.kind === "custom") return "Grille perso";
     return bingo.kind === "thematic"
         ? "Thématique"
         : `Grille annuelle ${getEditionYear(bingo.valid_from)}`;

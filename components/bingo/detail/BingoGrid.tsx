@@ -19,7 +19,7 @@ const STACKED_WIDTH = 0.45;
 const LARGE_GRID = 24;
 
 type Props = {
-    bingo: Bingo;
+    bingo: Pick<Bingo, "id" | "grid_size" | "cells">;
     onCellPress?: (cell: BingoCellType) => void;
     /** Fits the rows in the height available, instead of scrolling. */
     expand?: boolean;

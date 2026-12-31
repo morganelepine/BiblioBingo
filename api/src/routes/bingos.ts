@@ -10,6 +10,12 @@ import {
     logBook,
     moveBook,
 } from "../services/cells.js";
+import {
+    createCustomBingo,
+    CUSTOM_GRID_SIZES,
+    setCustomBingoArchived,
+    updateCustomBingo,
+} from "../services/customGrids.js";
 import { assertFriendship } from "../services/friends.js";
 import {
     addThematicBingo,
@@ -17,7 +23,7 @@ import {
     removeBingo,
     resizeMainBingo,
 } from "../services/gridLifecycle.js";
-import { bookFields, cellPosition, cellTarget, uuidParam } from "./schemas.js";
+import { bookFields, cellPosition, cellTarget, orNull, uuidParam } from "./schemas.js";
 
 export const bingoRoutes = Router();
 
@@ -110,6 +116,68 @@ bingoRoutes.post("/bingos/thematic", requireAuth, async (req, res) => {
     res.status(201).json(
         await addThematicBingo(prisma, currentUser(req).id, template_id, use_grid_card),
     );
+});
+
+const customTitle = z.string().trim().min(1).max(60);
+
+const customGrid = z
+    .object({
+        title: customTitle,
+        theme_ids: z
+            .array(z.uuid())
+            .refine(
+                (ids) => (CUSTOM_GRID_SIZES as readonly number[]).includes(ids.length),
+                "Invalid grid size",
+            )
+            .refine((ids) => new Set(ids).size === ids.length, "Duplicate theme"),
+        valid_until: orNull(
+            z.iso.date().transform((value) => new Date(value)),
+        ),
+    })
+    .strict();
+
+bingoRoutes.post("/bingos/custom", requireAuth, async (req, res) => {
+    res.status(201).json(
+        await createCustomBingo(prisma, currentUser(req).id, customGrid.parse(req.body)),
+    );
+});
+
+const customChanges = z
+    .object({
+        title: customTitle.optional(),
+        themes: z
+            .array(z.object({ position: cellPosition, theme_id: z.uuid() }).strict())
+            .max(Math.max(...CUSTOM_GRID_SIZES))
+            .refine(
+                (cells) =>
+                    new Set(cells.map((cell) => cell.position)).size === cells.length,
+                "Duplicate position",
+            )
+            .optional(),
+    })
+    .strict();
+
+bingoRoutes.patch("/bingos/custom/:id", requireAuth, async (req, res) => {
+    const { id } = uuidParam.parse(req.params);
+    await updateCustomBingo(
+        prisma,
+        currentUser(req).id,
+        id,
+        customChanges.parse(req.body),
+    );
+    res.status(204).end();
+});
+
+bingoRoutes.put("/bingos/custom/:id/archive", requireAuth, async (req, res) => {
+    const { id } = uuidParam.parse(req.params);
+    await setCustomBingoArchived(prisma, currentUser(req).id, id, true);
+    res.status(204).end();
+});
+
+bingoRoutes.delete("/bingos/custom/:id/archive", requireAuth, async (req, res) => {
+    const { id } = uuidParam.parse(req.params);
+    await setCustomBingoArchived(prisma, currentUser(req).id, id, false);
+    res.status(204).end();
 });
 
 bingoRoutes.post("/bingos/:id/extend", requireAuth, async (req, res) => {

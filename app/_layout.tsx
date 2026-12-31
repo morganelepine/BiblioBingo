@@ -145,6 +145,10 @@ function AuthGuard() {
             />
             <Stack.Screen name="bingo/[id]" />
             <Stack.Screen
+                name="grid-editor"
+                options={{ title: "Ma grille" }}
+            />
+            <Stack.Screen
                 name="friends/search"
                 options={{ title: "Ajouter un·e proche" }}
             />

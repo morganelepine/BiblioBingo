@@ -63,7 +63,7 @@ const date = z.iso.date().transform((value) => new Date(value));
 const template = z
     .object({
         title: z.string().trim().min(1).max(200),
-        kind: z.enum(BingoTemplateKind),
+        kind: z.enum(BingoTemplateKind).exclude(["custom"]),
         grid_size: gridSize,
         valid_from: date,
         valid_until: date,
